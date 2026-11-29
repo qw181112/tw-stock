@@ -4,7 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>台股盤後復盤 & 明日策略助手</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f172a'/%3E%3Cpath d='M14 44L26 32L35 38L50 18' stroke='%23ef4444' stroke-width='5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Cpath d='M41 18H50V27' stroke='%23ef4444' stroke-width='5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231e1b4b'/%3E%3Cpath d='M14 20H30M22 20V44' fill='none' stroke='%23ffffff' stroke-width='4.6' stroke-linecap='round'/%3E%3Cpath d='M30 28L36 44L42 30L48 44L53 22' fill='none' stroke='%23f43f5e' stroke-width='4.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='53' cy='22' r='3' fill='%23fbbf24'/%3E%3C/svg%3E" />
+  <script>try{if(localStorage.getItem('tw_v4_theme')==='dark')document.documentElement.classList.add('dark');}catch(e){}</script>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -14,18 +15,284 @@
   <style>
     body {
       font-family: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: #f1f5f9;
+      background-color: #f6f7fb;
+      background-image: radial-gradient(at 20% 0%, rgba(37, 99, 235, 0.05) 0px, transparent 45%),
+                        radial-gradient(at 85% 5%, rgba(15, 23, 42, 0.03) 0px, transparent 40%);
       color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    html.dark body {
+      background-color: #090d16;
+      background-image: radial-gradient(at 20% 0%, rgba(37, 99, 235, 0.12) 0px, transparent 50%),
+                        radial-gradient(at 85% 10%, rgba(99, 102, 241, 0.08) 0px, transparent 45%);
+      color: #f1f5f9;
+    }
+    html.dark header {
+      background-color: rgba(15, 23, 42, 0.88) !important;
+      border-color: rgba(255, 255, 255, 0.08) !important;
+    }
+    html.dark #desktop-tabs {
+      background-color: rgba(30, 41, 59, 0.85) !important;
+      border-color: rgba(255, 255, 255, 0.08) !important;
+    }
+    html.dark .nav-tab.bg-white {
+      background-color: #2563eb !important;
+      color: #ffffff !important;
+    }
+    html.dark .nav-tab:not(.bg-white) {
+      color: #94a3b8 !important;
+    }
+    html.dark .bg-white {
+      background-color: #111827 !important;
+      border-color: rgba(255, 255, 255, 0.08) !important;
+    }
+    html.dark .bg-slate-50, html.dark .bg-slate-100 {
+      background-color: #1e293b !important;
+      border-color: rgba(255, 255, 255, 0.08) !important;
+    }
+    html.dark .text-slate-900, html.dark .text-slate-800 {
+      color: #f1f5f9 !important;
+    }
+    html.dark .text-slate-700, html.dark .text-slate-600 {
+      color: #cbd5e1 !important;
+    }
+    html.dark .text-slate-500, html.dark .text-slate-400 {
+      color: #94a3b8 !important;
+    }
+    html.dark .border-slate-200, html.dark .border-slate-100, html.dark .border-slate-300 {
+      border-color: rgba(255, 255, 255, 0.09) !important;
+    }
+    html.dark input, html.dark select {
+      background-color: #0f172a !important;
+      color: #f1f5f9 !important;
+      border-color: rgba(255, 255, 255, 0.14) !important;
+    }
+    html.dark #splash-overlay {
+      background: radial-gradient(circle at 50% 42%, #131c33 0%, #070b14 70%);
+      color: #f8fafc;
+    }
+    html:not(.dark) #splash-overlay {
+      background: radial-gradient(circle at 50% 42%, #ffffff 0%, #f1f5f9 80%);
+      color: #0f172a;
+    }
+    @keyframes logoPop {
+      0% { opacity: 0; transform: scale(0.88) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes splashShimmer {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(220%); }
+    }
+    .splash-logo-anim { animation: logoPop 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .splash-shimmer { animation: splashShimmer 1.05s ease-in-out infinite; }
+    .thermo-spectrum {
+      background: linear-gradient(to right, #f43f5e, #fbbf24, #10b981) !important;
+    }
+    #thermo-bar {
+      background-color: #ffffff !important;
+    }
+    html.dark .thermo-card {
+      background: linear-gradient(135deg, #0f172a 0%, #0f172a 50%, #1e1b4b 100%);
+      border-color: #1e293b;
+      color: #ffffff;
+    }
+    html:not(.dark) .thermo-card {
+      background: linear-gradient(135deg, #ffffff 0%, #f8fafc 55%, #eff6ff 100%);
+      border-color: #dbeafe;
+      color: #0f172a;
+    }
+    html.dark .thermo-tile {
+      background: rgba(255,255,255,0.06);
+      border-color: rgba(255,255,255,0.1);
+    }
+    html:not(.dark) .thermo-tile {
+      background: rgba(255,255,255,0.85);
+      border-color: #e2e8f0;
+    }
+    html.dark .stat-buy { background: rgba(244,63,94,0.14); border-color: rgba(244,63,94,0.28); color: #fda4af; }
+    html:not(.dark) .stat-buy { background: #fff1f2; border-color: #fecdd3; color: #be123c; }
+    html.dark .stat-watch { background: rgba(245,158,11,0.14); border-color: rgba(245,158,11,0.28); color: #fcd34d; }
+    html:not(.dark) .stat-watch { background: #fffbeb; border-color: #fde68a; color: #b45309; }
+    html.dark .stat-skip { background: rgba(148,163,184,0.1); border-color: rgba(148,163,184,0.2); color: #cbd5e1; }
+    html:not(.dark) .stat-skip { background: #f1f5f9; border-color: #cbd5e1; color: #475569; }
+    .wcard {
+      background: #ffffff;
+      border-color: rgba(15, 23, 42, 0.09);
+    }
+    html.dark .wcard {
+      background: rgba(255, 255, 255, 0.025);
+      border-color: rgba(255, 255, 255, 0.08);
+    }
+    .wcard-active {
+      background: linear-gradient(135deg, rgba(239, 246, 255, 0.9), #ffffff);
+      border-color: #2563eb;
+      box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.15), 0 8px 20px rgba(37, 99, 235, 0.08);
+    }
+    html.dark .wcard-active {
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.18), rgba(17, 24, 39, 0.95));
+      border-color: rgba(59, 130, 246, 0.75);
+      box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.25), 0 8px 24px rgba(37, 99, 235, 0.12);
+    }
+    .nav-ghost-btn {
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      color: #334155;
+    }
+    .nav-ghost-btn:hover { background: #e2e8f0; }
+    html.dark .nav-ghost-btn {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #e2e8f0;
+    }
+    html.dark .nav-ghost-btn:hover { background: rgba(255, 255, 255, 0.14); }
+    html.dark #mobile-tabs {
+      background-color: rgba(15, 23, 42, 0.92) !important;
+      border-color: rgba(255, 255, 255, 0.08) !important;
+    }
+    html.dark [class*="from-rose-50"] {
+      background-image: linear-gradient(to bottom, rgba(244, 63, 94, 0.20), rgba(17, 24, 39, 0.96)) !important;
+    }
+    html.dark [class*="from-blue-50"] {
+      background-image: linear-gradient(to bottom, rgba(59, 130, 246, 0.20), rgba(17, 24, 39, 0.96)) !important;
+    }
+    html.dark [class*="from-purple-50"] {
+      background-image: linear-gradient(to bottom, rgba(168, 85, 247, 0.20), rgba(17, 24, 39, 0.96)) !important;
+    }
+    html.dark [class*="from-amber-50"] {
+      background-image: linear-gradient(to bottom, rgba(245, 158, 11, 0.20), rgba(17, 24, 39, 0.96)) !important;
+    }
+    html.dark [class*="from-emerald-50"] {
+      background-image: linear-gradient(to bottom, rgba(16, 185, 129, 0.20), rgba(17, 24, 39, 0.96)) !important;
+    }
+    html.dark [class*="from-slate-50"] {
+      background-image: linear-gradient(to right, rgba(30, 41, 59, 0.85), rgba(17, 24, 39, 0.96)) !important;
+    }
+    html.dark [class*="bg-blue-50"] {
+      background-color: rgba(37, 99, 235, 0.14) !important;
+    }
+    html.dark [class*="bg-emerald-50"] {
+      background-color: rgba(16, 185, 129, 0.12) !important;
+    }
+    html.dark [class*="bg-amber-50"] {
+      background-color: rgba(245, 158, 11, 0.14) !important;
+    }
+    html.dark [class*="bg-red-50"] {
+      background-color: rgba(239, 68, 68, 0.14) !important;
+    }
+    html.dark .hover\:bg-slate-50:hover,
+    html.dark .hover\:bg-slate-100:hover,
+    html.dark .hover\:bg-slate-200:hover {
+      background-color: #1e293b !important;
+    }
+    html.dark .text-blue-900,
+    html.dark .text-blue-800,
+    html.dark .text-blue-700,
+    html.dark .text-blue-600 {
+      color: #93c5fd !important;
+    }
+    html.dark .text-emerald-900,
+    html.dark .text-emerald-800,
+    html.dark .text-emerald-700,
+    html.dark .text-emerald-600 {
+      color: #6ee7b7 !important;
+    }
+    html.dark .text-amber-900,
+    html.dark .text-amber-800,
+    html.dark .text-amber-700 {
+      color: #fcd34d !important;
+    }
+    html.dark .text-red-900,
+    html.dark .text-red-800,
+    html.dark .text-red-700,
+    html.dark .text-red-600,
+    html.dark .text-rose-900,
+    html.dark .text-rose-800,
+    html.dark .text-rose-700 {
+      color: #fecaca !important;
+    }
+    html.dark .text-purple-700 {
+      color: #d8b4fe !important;
+    }
+    html.dark [class*="bg-blue-100"] {
+      background-color: rgba(37, 99, 235, 0.24) !important;
+    }
+    html.dark [class*="bg-emerald-100"] {
+      background-color: rgba(16, 185, 129, 0.22) !important;
+    }
+    html.dark [class*="bg-amber-100"] {
+      background-color: rgba(245, 158, 11, 0.22) !important;
+    }
+    html.dark [class*="bg-red-100"] {
+      background-color: rgba(239, 68, 68, 0.22) !important;
     }
     input[type="range"] {
       accent-color: #2563eb;
+    }
+    .tab-panel:not(.hidden) {
+      animation: panelFadeIn 0.22s ease-out;
+    }
+    @keyframes panelFadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
     }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
+  <!-- Splash Screen -->
+  <div id="splash-overlay" class="fixed inset-0 z-50 flex flex-col items-center justify-center transition-all duration-500">
+    <div class="splash-logo-anim flex flex-col items-center text-center space-y-5 px-6">
+      <div class="relative">
+        <div class="absolute -inset-3 rounded-3xl bg-gradient-to-tr from-indigo-500/25 via-rose-500/20 to-amber-400/20 blur-xl"></div>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="relative w-20 h-20 drop-shadow-2xl">
+          <defs>
+            <linearGradient id="splashBg6" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#1e1b4b"/>
+              <stop offset="100%" stop-color="#090d16"/>
+            </linearGradient>
+            <linearGradient id="splashTwGrad" x1="0" y1="1" x2="1" y2="0">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="100%" stop-color="#cbd5e1"/>
+            </linearGradient>
+          </defs>
+          <rect width="64" height="64" rx="16" fill="url(#splashBg6)" stroke="rgba(255,255,255,0.16)" stroke-width="1.2"/>
+          <path d="M14 20 H30 M22 20 V44" fill="none" stroke="url(#splashTwGrad)" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M30 28 L36 44 L42 30 L48 44 L53 22" fill="none" stroke="#f43f5e" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="53" cy="22" r="2.6" fill="#fbbf24"/>
+        </svg>
+      </div>
+      <div class="space-y-1">
+        <div class="flex items-center justify-center gap-2">
+          <h2 class="text-lg sm:text-xl font-bold tracking-tight">台股盤後復盤 &amp; 明日策略助手</h2>
+          <span class="px-2 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-bold">v3.0</span>
+        </div>
+        <p class="text-xs opacity-60">正在同步雲端持股與今日盤後數據...</p>
+      </div>
+      <div class="w-40 h-1 rounded-full bg-slate-500/20 overflow-hidden">
+        <div class="splash-shimmer w-16 h-full rounded-full bg-gradient-to-r from-indigo-500 via-rose-500 to-amber-400"></div>
+      </div>
+    </div>
+    <div class="absolute bottom-8 text-[11px] opacity-40 tracking-wider uppercase">TW-Stock Strategy Terminal</div>
+  </div>
+
   <!-- Toast -->
-  <div id="toast" class="fixed top-4 right-4 z-50 hidden max-w-xs sm:max-w-sm rounded-xl bg-slate-900 text-white px-4 py-2.5 text-xs sm:text-sm shadow-xl">
+  <div id="toast" class="fixed top-4 right-4 z-50 hidden max-w-xs sm:max-w-sm rounded-xl bg-slate-900/95 backdrop-blur-md border border-white/10 text-white px-4 py-2.5 text-xs sm:text-sm shadow-2xl">
     <span id="toast-msg"></span>
   </div>
 
@@ -87,69 +354,94 @@
     </div>
   </div>
 
-  <!-- Top Header + Live Ticker -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
-    <div class="bg-slate-900 text-white px-3 sm:px-4 py-2">
-      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs">
-        <div class="flex flex-wrap items-center gap-x-3.5 gap-y-1">
-          <div class="flex items-center gap-1.5">
-            <span class="px-1.5 py-0.5 rounded bg-red-600 font-bold text-[11px]">市加權</span>
-            <span id="ticker-taiex-price" class="font-bold tabular-nums text-sm">39,308.08</span>
-            <span id="ticker-taiex-chg" class="text-red-400 font-semibold tabular-nums">+156.27</span>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <span class="px-1.5 py-0.5 rounded bg-blue-600 font-bold text-[11px]">台指近(日)</span>
-            <span id="ticker-tx-price" class="font-bold tabular-nums">39,363</span>
-            <span id="ticker-tx-chg" class="text-emerald-400 font-semibold tabular-nums">-129</span>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <span class="px-1.5 py-0.5 rounded bg-purple-600 font-bold text-[11px]">台指近全(夜)</span>
-            <span id="ticker-tx-night-price" class="font-bold tabular-nums">--</span>
-            <span id="ticker-tx-night-chg" class="text-slate-300 font-semibold tabular-nums">更新中</span>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <span class="px-1.5 py-0.5 rounded bg-amber-600 font-bold text-[11px]">USD/TWD</span>
-            <span id="ticker-fx-rate" class="font-bold tabular-nums">32.963</span>
-          </div>
-        </div>
-
-        <div class="flex items-center gap-1.5">
-          <button id="open-settings-btn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-medium">
-            <i data-lucide="cloud" class="w-3 h-3"></i>
-            <span>雲端同步</span>
-          </button>
-          <button id="refresh-all-eod-btn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-semibold">
-            <i data-lucide="refresh-cw" class="w-3 h-3"></i>
-            <span>盤後更新</span>
-          </button>
-        </div>
+  <!-- Top Header + Slim Live Ticker -->
+  <header class="bg-white/90 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-30 shadow-[0_1px_12px_rgba(15,23,42,0.04)]">
+    <!-- Slim Dark Ticker Strip -->
+    <div class="bg-[#060911] text-slate-300 px-3 sm:px-4 py-1.5 border-b border-white/10 text-[11px]">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-center sm:justify-start gap-x-5 gap-y-1">
+        <span class="inline-flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+          <span class="text-slate-400">市加權</span>
+          <b id="ticker-taiex-price" class="text-white tabular-nums">39,308.08</b>
+          <span id="ticker-taiex-chg" class="text-red-400 font-semibold tabular-nums">+156.27</span>
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-blue-400"></span>
+          <span class="text-slate-400">台指近(日)</span>
+          <b id="ticker-tx-price" class="text-white tabular-nums">39,363</b>
+          <span id="ticker-tx-chg" class="text-emerald-400 font-semibold tabular-nums">-129</span>
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-purple-400"></span>
+          <span class="text-slate-400">台指近全(夜)</span>
+          <b id="ticker-tx-night-price" class="text-white tabular-nums">--</b>
+          <span id="ticker-tx-night-chg" class="text-slate-400 font-semibold tabular-nums">更新中</span>
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+          <span class="text-slate-400">USD/TWD</span>
+          <b id="ticker-fx-rate" class="text-white tabular-nums">32.963</b>
+        </span>
       </div>
     </div>
 
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3">
+    <!-- Unified Navbar -->
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
       <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-slate-900 flex items-center justify-center shadow-sm shrink-0">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="w-7 h-7">
-            <path d="M12 44L25 31L35 38L52 17" stroke="#ef4444" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-            <path d="M42 17H52V27" stroke="#ef4444" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-          </svg>
-        </div>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="w-9 h-9 rounded-xl shadow-sm shrink-0">
+          <defs>
+            <linearGradient id="navBg6" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#1e1b4b"/>
+              <stop offset="100%" stop-color="#090d16"/>
+            </linearGradient>
+          </defs>
+          <rect width="64" height="64" rx="16" fill="url(#navBg6)" stroke="rgba(255,255,255,0.14)" stroke-width="1.5"/>
+          <path d="M14 20 H30 M22 20 V44" fill="none" stroke="#f8fafc" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M30 28 L36 44 L42 30 L48 44 L53 22" fill="none" stroke="#f43f5e" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="53" cy="22" r="2.8" fill="#fbbf24"/>
+        </svg>
         <div>
           <div class="flex items-center gap-1.5">
-            <h1 class="text-sm sm:text-base font-bold text-slate-900 leading-tight">台股盤後復盤 & 明日策略助手</h1>
-            <span class="px-1.5 py-0.5 rounded-md bg-blue-100 text-blue-700 text-[10px] font-bold">v2.8</span>
+            <h1 class="text-sm sm:text-base font-bold text-slate-900 tracking-tight leading-tight">台股盤後復盤 &amp; 明日策略助手</h1>
+            <span class="px-2 py-0.5 rounded-full bg-slate-900 text-white text-[10px] font-bold tracking-wide">v3.0</span>
           </div>
-          <p id="sync-status-line" class="text-[11px] text-slate-500">正在同步最新 1 年期日線與大盤數據...</p>
+          <p id="sync-status-line" class="text-[11px] text-slate-500 mt-0.5">正在同步最新 1 年期日線與大盤數據...</p>
         </div>
       </div>
 
-      <!-- Desktop Tabs -->
-      <nav class="hidden md:flex items-center gap-1" id="desktop-tabs">
-        <button type="button" data-tab="strategy" class="nav-tab px-3 py-2 rounded-xl text-xs font-semibold bg-blue-600 text-white">明日策略總表</button>
-        <button type="button" data-tab="portfolio" class="nav-tab px-3 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100">我的持股</button>
-        <button type="button" data-tab="search" class="nav-tab px-3 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100">個股搜尋</button>
-        <button type="button" data-tab="indicators" class="nav-tab px-3 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100">大盤 · 匯率 · 指標</button>
-        <button type="button" data-tab="watchlist" class="nav-tab px-3 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100">自選追蹤 (<span id="desktop-watch-count">5</span>)</button>
+      <!-- Desktop Tabs (Segmented Control) -->
+      <nav class="hidden lg:flex items-center gap-1 bg-slate-100/90 p-1 rounded-xl border border-slate-200/70" id="desktop-tabs">
+        <button type="button" data-tab="strategy" class="nav-tab px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-blue-600 shadow-xs transition-all">明日策略總表</button>
+        <button type="button" data-tab="portfolio" class="nav-tab px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition-all">我的持股</button>
+        <button type="button" data-tab="search" class="nav-tab px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition-all">個股搜尋</button>
+        <button type="button" data-tab="indicators" class="nav-tab px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition-all">大盤 · 匯率 · 指標</button>
+        <button type="button" data-tab="watchlist" class="nav-tab px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition-all">自選追蹤 (<span id="desktop-watch-count">5</span>)</button>
+      </nav>
+
+      <!-- Action Buttons -->
+      <div class="flex items-center gap-1.5">
+        <button id="theme-toggle-btn" type="button" class="nav-ghost-btn inline-flex items-center justify-center w-8 h-8 rounded-xl text-[11px] font-medium transition-colors focus:outline-none" title="切換淺色 / 暗黑看盤模式">
+          <span id="theme-toggle-icon" class="inline-flex items-center justify-center"></span>
+        </button>
+        <button id="open-settings-btn" type="button" class="nav-ghost-btn inline-flex items-center gap-1.5 px-2.5 h-8 rounded-xl text-[11px] font-medium transition-colors focus:outline-none">
+          <i data-lucide="cloud" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">雲端同步</span>
+        </button>
+        <button id="refresh-all-eod-btn" type="button" class="inline-flex items-center gap-1.5 px-3 h-8 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-semibold shadow-sm transition-all focus:outline-none">
+          <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+          <span>盤後更新</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Tablet Tabs (md to lg) -->
+    <div class="hidden md:flex lg:hidden max-w-7xl mx-auto px-4 pb-2">
+      <nav class="flex items-center gap-1 bg-slate-100/90 p-1 rounded-xl border border-slate-200/70 w-full justify-center">
+        <button type="button" data-tab="strategy" class="nav-tab px-3 py-1 rounded-lg text-xs font-semibold bg-white text-blue-600 shadow-xs transition-all">明日策略總表</button>
+        <button type="button" data-tab="portfolio" class="nav-tab px-3 py-1 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition-all">我的持股</button>
+        <button type="button" data-tab="search" class="nav-tab px-3 py-1 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition-all">個股搜尋</button>
+        <button type="button" data-tab="indicators" class="nav-tab px-3 py-1 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition-all">大盤 · 匯率 · 指標</button>
+        <button type="button" data-tab="watchlist" class="nav-tab px-3 py-1 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition-all">自選追蹤</button>
       </nav>
     </div>
   </header>
@@ -159,39 +451,49 @@
 
     <!-- ==================== TAB 1: 明日策略總表 & 大盤風險溫度計 ==================== -->
     <section id="panel-strategy" class="tab-panel space-y-4">
-      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
+      <div class="thermo-card rounded-2xl border p-5 sm:p-6 shadow-[0_12px_30px_rgba(15,23,42,0.10)] space-y-4 transition-colors">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <span class="text-xs font-bold text-blue-600">大盤風險溫度計</span>
-            <h2 id="thermo-title" class="text-lg sm:text-xl font-bold text-slate-900 mt-0.5">震盪警戒 · 建議分批控管水位 (50%–65%)</h2>
+            <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-blue-500">
+              <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>
+              大盤風險溫度計
+            </span>
+            <h2 id="thermo-title" class="text-lg sm:text-xl font-bold text-slate-900 mt-1 tracking-tight">震盪警戒 · 建議分批控管水位 (50%–65%)</h2>
           </div>
-          <span id="thermo-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200">
+          <span id="thermo-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200 shadow-xs">
             中性偏謹慎
           </span>
         </div>
 
-        <div class="w-full bg-slate-100 rounded-full h-3 overflow-hidden">
-          <div id="thermo-bar" class="h-3 rounded-full bg-amber-500 transition-all duration-300" style="width: 58%"></div>
+        <div class="space-y-1.5">
+          <div class="thermo-spectrum relative h-2.5 w-full rounded-full shadow-inner">
+            <div id="thermo-bar" class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-white ring-4 ring-amber-400/50 border border-slate-300 shadow-lg transition-all duration-300" style="left: 58%"></div>
+          </div>
+          <div class="flex items-center justify-between text-[10px] text-slate-400">
+            <span>偏空低水位</span>
+            <span>中性震盪</span>
+            <span>偏多積極</span>
+          </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
-          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
-            <p class="text-slate-500 font-medium">市加權與期貨價差</p>
-            <p id="thermo-taiex-note" class="font-semibold text-slate-800 mt-1">加權 39,308 · 台指正價差 +54.92</p>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+          <div class="thermo-tile rounded-xl border p-3.5">
+            <p class="text-slate-400 font-medium">市加權與期貨價差</p>
+            <p id="thermo-taiex-note" class="font-semibold text-slate-900 mt-1.5 tabular-nums">加權 39,308 · 台指正價差 +54.92</p>
           </div>
-          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
-            <p class="text-slate-500 font-medium">台幣匯率警戒</p>
-            <p id="thermo-fx-note" class="font-semibold text-slate-800 mt-1">USD/TWD 32.963（逼近 33 元關卡）</p>
+          <div class="thermo-tile rounded-xl border p-3.5">
+            <p class="text-slate-400 font-medium">台幣匯率警戒</p>
+            <p id="thermo-fx-note" class="font-semibold text-slate-900 mt-1.5 tabular-nums">USD/TWD 32.963（逼近 33 元關卡）</p>
           </div>
-          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
-            <p class="text-slate-500 font-medium">明日操作總原則</p>
-            <p id="thermo-rule-note" class="font-semibold text-slate-800 mt-1">個股嚴守支撐與停利；ETF 依長線位階分批配置</p>
+          <div class="thermo-tile rounded-xl border p-3.5">
+            <p class="text-slate-400 font-medium">明日操作總原則</p>
+            <p id="thermo-rule-note" class="font-semibold text-slate-900 mt-1.5 tabular-nums">個股嚴守支撐與停利；ETF 依長線位階分批配置</p>
           </div>
         </div>
       </div>
 
       <!-- 盤後戰報摘要（三則速覽） -->
-      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-[0_4px_20px_rgba(15,23,42,0.05)] space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <div class="flex items-center gap-2">
@@ -214,7 +516,7 @@
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <!-- 明日推薦買進 / 觀察清單 (含分類篩選與推薦理由) -->
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-[0_4px_20px_rgba(15,23,42,0.05)] space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 class="text-sm sm:text-base font-bold text-slate-900">明日買進 / 加碼觀察清單（評分排序）</h3>
@@ -246,11 +548,11 @@
         </div>
 
         <!-- 明日持股健檢（自動區分 ETF 長期持有 vs 個股停利防守） -->
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-[0_4px_20px_rgba(15,23,42,0.05)] space-y-3">
           <div class="flex items-center justify-between">
             <div>
               <h3 class="text-sm sm:text-base font-bold text-slate-900">明日持股健檢與操作建議</h3>
-              <p class="text-xs text-slate-500">個股提供停利／防守價位；ETF 採長期持有客觀位階分析</p>
+              <p id="strategy-sell-subtitle" class="text-xs text-slate-500">個股提供停利／防守價位；ETF 採長期持有客觀位階分析</p>
             </div>
             <span class="px-2 py-0.5 rounded-lg bg-red-50 text-red-700 text-xs font-bold">持股策略</span>
           </div>
@@ -262,26 +564,26 @@
     <!-- ==================== TAB 2: 我的持股 ==================== -->
     <section id="panel-portfolio" class="tab-panel hidden space-y-4">
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-          <p class="text-xs text-slate-500">總投入成本</p>
-          <p id="pf-total-cost" class="text-lg sm:text-xl font-bold text-slate-900 mt-1 tabular-nums">0 元</p>
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-[0_2px_12px_rgba(15,23,42,0.03)]">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">總投入成本</p>
+          <p id="pf-total-cost" class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 mt-2 tabular-nums">0 元</p>
         </div>
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-          <p class="text-xs text-slate-500">目前總市值</p>
-          <p id="pf-total-value" class="text-lg sm:text-xl font-bold text-slate-900 mt-1 tabular-nums">0 元</p>
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-[0_2px_12px_rgba(15,23,42,0.03)]">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">目前總市值</p>
+          <p id="pf-total-value" class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 mt-2 tabular-nums">0 元</p>
         </div>
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-          <p class="text-xs text-slate-500">帳面未實現損益</p>
-          <p id="pf-total-pnl" class="text-lg sm:text-xl font-bold text-slate-900 mt-1 tabular-nums">0 元</p>
+        <div id="pf-pnl-card" class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-[0_2px_12px_rgba(15,23,42,0.03)] transition-all">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">帳面未實現損益</p>
+          <p id="pf-total-pnl" class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 mt-2 tabular-nums">0 元</p>
         </div>
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-          <p class="text-xs text-slate-500">帳面報酬率</p>
-          <p id="pf-total-roi" class="text-lg sm:text-xl font-bold text-slate-900 mt-1 tabular-nums">0.00%</p>
+        <div id="pf-roi-card" class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-[0_2px_12px_rgba(15,23,42,0.03)] transition-all">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">帳面報酬率</p>
+          <p id="pf-total-roi" class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 mt-2 tabular-nums">0.00%</p>
         </div>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
+        <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-[0_4px_20px_rgba(15,23,42,0.05)] space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 class="text-sm sm:text-base font-bold text-slate-900">新增 / 更新持股</h2>
@@ -325,7 +627,7 @@
           <div id="pf-list-container" class="pt-2 space-y-2.5"></div>
         </div>
 
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col">
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-[0_4px_20px_rgba(15,23,42,0.05)] flex flex-col">
           <h3 class="text-sm sm:text-base font-bold text-slate-900 mb-2">持股配置佔比</h3>
           <div class="relative h-64 flex-1">
             <canvas id="portfolioChart"></canvas>
@@ -337,7 +639,7 @@
 
     <!-- ==================== TAB 3: 個股即時搜尋與健檢 ==================== -->
     <section id="panel-search" class="tab-panel hidden space-y-4">
-      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-[0_4px_20px_rgba(15,23,42,0.05)] space-y-3">
         <h2 class="text-sm sm:text-base font-bold text-slate-900">個股 / ETF 代號搜尋與均線健檢</h2>
         <div class="flex gap-2">
           <input id="search-ticker-input" type="text" placeholder="輸入台股代號或中文股名，如 2330、台積電、高股息" class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
@@ -357,29 +659,30 @@
         <p id="search-status" class="text-xs text-slate-500 hidden"></p>
       </div>
 
-      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
-        <div class="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <div class="flex items-center gap-2 flex-wrap">
-              <span id="sr-code" class="px-2 py-0.5 rounded-md bg-slate-900 text-white text-xs font-bold">2330</span>
-              <h3 id="sr-name" class="text-xl font-bold text-slate-900">台積電</h3>
-              <span id="sr-sector" class="px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 text-xs font-medium">科技電子</span>
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-[0_4px_20px_rgba(15,23,42,0.05)] space-y-4">
+        <div class="rounded-2xl bg-gradient-to-r from-slate-50 via-white to-blue-50/50 border border-slate-200/80 p-4 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span id="sr-code" class="px-2.5 py-0.5 rounded-lg bg-slate-900 text-white text-xs font-bold tracking-wide shadow-xs">2330</span>
+                <h3 id="sr-name" class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900">台積電</h3>
+                <span id="sr-sector" class="px-2.5 py-0.5 rounded-full bg-blue-100/80 text-blue-800 text-xs font-semibold">科技電子</span>
+              </div>
+              <p id="sr-meta" class="text-xs text-slate-500 mt-1.5">盤後收盤價與中長線均線位階</p>
             </div>
-            <p id="sr-meta" class="text-xs text-slate-500 mt-1">盤後收盤價與中長線均線位階</p>
+            <div class="text-right">
+              <p id="sr-price" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 tabular-nums">--</p>
+              <p id="sr-chg" class="text-xs font-bold tabular-nums mt-0.5">--</p>
+            </div>
           </div>
-          <div class="text-right">
-            <p id="sr-price" class="text-2xl font-bold text-slate-900 tabular-nums">--</p>
-            <p id="sr-chg" class="text-xs font-semibold tabular-nums">--</p>
+          <div class="flex flex-wrap items-center gap-2 pt-2.5 border-t border-slate-200/70">
+            <button id="sr-add-watch-btn" type="button" class="nav-ghost-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors">
+              ★ 加入自選清單
+            </button>
+            <button id="sr-to-indicators-btn" type="button" class="px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold shadow-sm transition-colors">
+              查看籌碼與年線技術圖 →
+            </button>
           </div>
-        </div>
-
-        <div class="flex flex-wrap gap-2">
-          <button id="sr-add-watch-btn" type="button" class="px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700">
-            ★ 加入自選清單
-          </button>
-          <button id="sr-to-indicators-btn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">
-            查看籌碼與年線技術圖 →
-          </button>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3" id="sr-analysis-grid"></div>
@@ -395,7 +698,7 @@
 
     <!-- ==================== TAB 4: 市加權 · 台指近全 · 匯率 · 籌碼技術 ==================== -->
     <section id="panel-indicators" class="tab-panel hidden space-y-4">
-      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-[0_4px_20px_rgba(15,23,42,0.05)] space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="text-sm sm:text-base font-bold text-slate-900">市加權 (TAIEX)、台指近全（日/夜盤）與台幣匯率</h2>
@@ -406,26 +709,26 @@
           </button>
         </div>
 
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
-          <div class="rounded-xl bg-red-50/60 border border-red-100 p-3">
-            <p class="text-[11px] font-semibold text-red-700">市加權 (TAIEX)</p>
-            <p id="taiex-card-close" class="text-base sm:text-lg font-bold text-slate-900 tabular-nums mt-0.5">39,308.08</p>
-            <p id="taiex-card-chg" class="text-[11px] font-semibold text-red-600">+156.27 · 量 6,660.7 億</p>
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="rounded-xl bg-gradient-to-b from-rose-50/70 to-white border border-rose-200/80 border-t-2 border-t-rose-500 p-3.5 shadow-xs">
+            <p class="text-[11px] font-bold text-rose-700">市加權 (TAIEX)</p>
+            <p id="taiex-card-close" class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 tabular-nums mt-1">39,308.08</p>
+            <p id="taiex-card-chg" class="text-[11px] font-semibold text-red-600 mt-0.5">+156.27 · 量 6,660.7 億</p>
           </div>
-          <div class="rounded-xl bg-blue-50/60 border border-blue-100 p-3">
-            <p class="text-[11px] font-semibold text-blue-700">台指近 (日盤)</p>
-            <p id="tx-card-close" class="text-base sm:text-lg font-bold text-slate-900 tabular-nums mt-0.5">39,363</p>
-            <p id="tx-card-chg" class="text-[11px] font-semibold text-emerald-600">-129（正價差 +54.92）</p>
+          <div class="rounded-xl bg-gradient-to-b from-blue-50/70 to-white border border-blue-200/80 border-t-2 border-t-blue-500 p-3.5 shadow-xs">
+            <p class="text-[11px] font-bold text-blue-700">台指近 (日盤)</p>
+            <p id="tx-card-close" class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 tabular-nums mt-1">39,363</p>
+            <p id="tx-card-chg" class="text-[11px] font-semibold text-emerald-600 mt-0.5">-129（正價差 +54.92）</p>
           </div>
-          <div class="rounded-xl bg-purple-50/60 border border-purple-100 p-3">
-            <p class="text-[11px] font-semibold text-purple-700">台指近全 (夜盤/盤後)</p>
-            <p id="tx-night-close" class="text-base sm:text-lg font-bold text-slate-900 tabular-nums mt-0.5">更新中</p>
-            <p id="tx-night-chg" class="text-[11px] text-slate-500">自動載入最新夜盤</p>
+          <div class="rounded-xl bg-gradient-to-b from-purple-50/70 to-white border border-purple-200/80 border-t-2 border-t-purple-500 p-3.5 shadow-xs">
+            <p class="text-[11px] font-bold text-purple-700">台指近全 (夜盤/盤後)</p>
+            <p id="tx-night-close" class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 tabular-nums mt-1">更新中</p>
+            <p id="tx-night-chg" class="text-[11px] text-slate-500 mt-0.5">自動載入最新夜盤</p>
           </div>
-          <div class="rounded-xl bg-amber-50/60 border border-amber-100 p-3">
-            <p class="text-[11px] font-semibold text-amber-800">台幣匯率 (USD/TWD)</p>
-            <p id="fx-card-rate" class="text-base sm:text-lg font-bold text-slate-900 tabular-nums mt-0.5">32.963</p>
-            <p id="fx-card-note" class="text-[11px] text-slate-600">11/26 央行收盤 32.947</p>
+          <div class="rounded-xl bg-gradient-to-b from-amber-50/70 to-white border border-amber-200/80 border-t-2 border-t-amber-500 p-3.5 shadow-xs">
+            <p class="text-[11px] font-bold text-amber-800">台幣匯率 (USD/TWD)</p>
+            <p id="fx-card-rate" class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 tabular-nums mt-1">32.963</p>
+            <p id="fx-card-note" class="text-[11px] text-slate-600 mt-0.5">11/26 央行收盤 32.947</p>
           </div>
         </div>
 
@@ -434,7 +737,7 @@
         </div>
       </div>
 
-      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-[0_4px_20px_rgba(15,23,42,0.05)] space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 class="text-sm sm:text-base font-bold text-slate-900">全市場三大法人每日買賣超金額（近 15 個交易日）</h3>
@@ -447,7 +750,7 @@
         </div>
       </div>
 
-      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-[0_4px_20px_rgba(15,23,42,0.05)] space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 class="text-sm sm:text-base font-bold text-slate-900">
@@ -502,7 +805,7 @@
 
     <!-- ==================== TAB 5: 自選追蹤清單 ==================== -->
     <section id="panel-watchlist" class="tab-panel hidden space-y-4">
-      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-[0_4px_20px_rgba(15,23,42,0.05)] space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="text-sm sm:text-base font-bold text-slate-900">自選股追蹤清單</h2>
@@ -530,7 +833,7 @@
         <div id="wl-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
       </div>
 
-      <div id="wl-detail-panel" class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
+      <div id="wl-detail-panel" class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-[0_4px_20px_rgba(15,23,42,0.05)] space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
           <div>
             <span class="text-xs font-semibold text-blue-600">追蹤標的診斷與分析</span>
@@ -543,18 +846,22 @@
         </div>
 
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5" id="wl-detail-metrics"></div>
+        <div id="wl-detail-gauge"></div>
 
         <div class="rounded-2xl bg-blue-50 border border-blue-100 p-4 space-y-1.5">
           <p class="text-xs font-bold text-blue-900">客觀分析與明日觀察重點</p>
           <p id="wl-detail-advice" class="text-xs sm:text-sm text-slate-700 leading-relaxed">--</p>
         </div>
 
-        <div id="wl-odd-lot-box" class="rounded-2xl bg-emerald-50/70 border border-emerald-200 p-4 space-y-2">
+        <div id="wl-odd-lot-box" class="rounded-2xl bg-emerald-50/70 border border-emerald-200 p-4 space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <span class="text-xs font-bold text-emerald-900">🧮 零股 / 分批買進試算</span>
-            <div class="flex items-center gap-1.5">
-              <span class="text-[11px] text-slate-600">預計投入</span>
-              <input type="number" min="100" step="1000" value="30000" class="odd-budget-input w-24 rounded-lg border border-emerald-300 bg-white px-2 py-1 text-xs font-semibold text-right focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" data-amt="10000" class="odd-quick-amt nav-ghost-btn px-2 py-0.5 rounded-lg text-[11px] font-semibold">1萬</button>
+              <button type="button" data-amt="30000" class="odd-quick-amt nav-ghost-btn px-2 py-0.5 rounded-lg text-[11px] font-semibold">3萬</button>
+              <button type="button" data-amt="50000" class="odd-quick-amt nav-ghost-btn px-2 py-0.5 rounded-lg text-[11px] font-semibold">5萬</button>
+              <button type="button" data-amt="100000" class="odd-quick-amt nav-ghost-btn px-2 py-0.5 rounded-lg text-[11px] font-semibold">10萬</button>
+              <input type="number" min="100" step="1000" value="30000" class="odd-budget-input w-24 rounded-lg border border-emerald-300 bg-white px-2 py-1 text-xs font-semibold text-right ml-1 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
               <span class="text-[11px] text-slate-600">元</span>
             </div>
           </div>
@@ -575,7 +882,7 @@
   </main>
 
   <!-- Mobile Bottom Navigation Bar -->
-  <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-slate-200 px-1 py-1.5 grid grid-cols-5 gap-0.5 shadow-lg" id="mobile-tabs">
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/90 backdrop-blur-md border-t border-slate-200/80 px-1.5 py-1.5 grid grid-cols-5 gap-0.5 shadow-[0_-4px_20px_rgba(15,23,42,0.06)]" id="mobile-tabs">
     <button type="button" data-tab="strategy" class="m-nav-tab flex flex-col items-center justify-center py-1 rounded-xl text-blue-600 font-semibold">
       <i data-lucide="compass" class="w-4 h-4 mb-0.5"></i>
       <span class="text-[10px]">明日策略</span>
@@ -725,6 +1032,110 @@
       indOsc: null,
       chips: null
     };
+
+    if (window.Chart) {
+      Chart.register(
+        {
+          id: 'crosshairLine',
+          afterDatasetsDraw(chart) {
+            if (!chart.tooltip || !chart.tooltip._active || !chart.tooltip._active.length) return;
+            const ctx = chart.ctx;
+            const x = chart.tooltip._active[0].element.x;
+            const { top, bottom } = chart.chartArea;
+            const isDark = document.documentElement.classList.contains('dark');
+            ctx.save();
+            ctx.beginPath();
+            ctx.setLineDash([3, 3]);
+            ctx.lineWidth = 1;
+            ctx.strokeStyle = isDark ? 'rgba(148, 163, 184, 0.45)' : 'rgba(15, 23, 42, 0.25)';
+            ctx.moveTo(x, top);
+            ctx.lineTo(x, bottom);
+            ctx.stroke();
+            ctx.restore();
+          }
+        },
+        {
+          id: 'kdZones',
+          beforeDatasetsDraw(chart) {
+            if (chart.canvas.id !== 'indOscChart') return;
+            const { ctx, chartArea, scales } = chart;
+            if (!chartArea || !scales || !scales.y) return;
+            const { left, right } = chartArea;
+            const y = scales.y;
+            const isDark = document.documentElement.classList.contains('dark');
+            ctx.save();
+            const y100 = y.getPixelForValue(100);
+            const y80 = y.getPixelForValue(80);
+            ctx.fillStyle = isDark ? 'rgba(244, 63, 94, 0.07)' : 'rgba(244, 63, 94, 0.06)';
+            ctx.fillRect(left, y100, right - left, y80 - y100);
+            const y20 = y.getPixelForValue(20);
+            const y0 = y.getPixelForValue(0);
+            ctx.fillStyle = isDark ? 'rgba(16, 185, 129, 0.07)' : 'rgba(16, 185, 129, 0.06)';
+            ctx.fillRect(left, y20, right - left, y0 - y20);
+            ctx.restore();
+          }
+        },
+        {
+          id: 'doughnutCenterText',
+          afterDraw(c) {
+            if (c.config.type !== 'doughnut' || c.canvas.id !== 'portfolioChart') return;
+            const meta = c.getDatasetMeta(0);
+            if (!meta || !meta.data || !meta.data[0]) return;
+            const total = c.data.datasets[0].data.reduce((a, b) => a + Number(b || 0), 0);
+            if (total <= 0) return;
+            const { x, y } = meta.data[0];
+            const ctx = c.ctx;
+            const isDark = document.documentElement.classList.contains('dark');
+            ctx.save();
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
+            ctx.font = '600 11px Inter, "Noto Sans TC", sans-serif';
+            ctx.fillText('總市值', x, y - 10);
+            ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
+            ctx.font = '700 15px Inter, "Noto Sans TC", sans-serif';
+            const wan = total >= 10000 ? `${(total / 10000).toFixed(1)} 萬` : `${Math.round(total).toLocaleString('zh-TW')} 元`;
+            ctx.fillText(wan, x, y + 10);
+            ctx.restore();
+          }
+        }
+      );
+    }
+
+    function getProChartTheme() {
+      const isDark = document.documentElement.classList.contains('dark');
+      return {
+        isDark,
+        textColor: isDark ? '#64748b' : '#94a3b8',
+        gridColor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(15,23,42,0.05)',
+        tooltip: {
+          mode: 'index',
+          intersect: false,
+          backgroundColor: isDark ? 'rgba(15, 23, 42, 0.96)' : 'rgba(255, 255, 255, 0.98)',
+          titleColor: isDark ? '#f8fafc' : '#0f172a',
+          bodyColor: isDark ? '#cbd5e1' : '#334155',
+          borderColor: isDark ? 'rgba(255,255,255,0.14)' : 'rgba(15,23,42,0.1)',
+          borderWidth: 1,
+          padding: 10,
+          cornerRadius: 10,
+          usePointStyle: true,
+          titleFont: { size: 11, weight: '700' },
+          bodyFont: { size: 11 }
+        },
+        legend: {
+          align: 'start',
+          labels: {
+            color: isDark ? '#94a3b8' : '#64748b',
+            usePointStyle: true,
+            pointStyle: 'circle',
+            boxWidth: 6,
+            boxHeight: 6,
+            padding: 14,
+            font: { size: 11, weight: '500' }
+          }
+        }
+      };
+    }
 
     const APPS_SCRIPT_TEMPLATE = `function doGet() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -1449,6 +1860,9 @@ function doPost(e) {
         adviceBody = `站上月線達 ${aboveMa20Count}/${total} 檔且均漲 ${avgSign}${avgChgPct}%，多方結構穩健。可優先從 BUY / WATCH 清單中挑選無量價警示標的，依建議區間分批進場。`;
       }
 
+      const dotColorFor = (icon) => icon === '🔴' ? 'bg-rose-500' : (icon === '🟢' ? 'bg-emerald-500' : (icon === '🟡' ? 'bg-amber-400' : 'bg-slate-400'));
+      const moodLabelClean = ma20Ratio < 0.25 ? '偏空' : (ma20Ratio < 0.5 ? '震盪' : '偏多');
+
       const focusRowsHtml = topList.map(item => {
         const isBuy = item.score >= 80 && !(item.volSignal && item.volSignal.includes('⚠️'));
         const tagCls = isBuy ? 'bg-red-100 text-red-700' : (item.score >= 60 ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600');
@@ -1457,30 +1871,56 @@ function doPost(e) {
           ? `逢低區 ${item.safeBuyLow}~${item.safeBuyHigh}`
           : `損 ${item.stopLoss} / 標 ${item.targetSell}`;
         return `
-          <div class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-xs py-1 border-b border-slate-100 last:border-b-0">
-            <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${tagCls}">${tagLabel}</span>
-            <span class="font-bold text-slate-900">${item.code} ${item.name}</span>
-            <span class="text-slate-500">(${item.score}分)</span>
-            <span class="text-slate-400">｜</span>
-            <span class="font-semibold text-slate-800 tabular-nums">${item.price.toLocaleString('zh-TW')} → ${pricePlan}</span>
-            <span class="text-slate-400">｜</span>
-            <span class="text-slate-600">${item.reasonText}</span>
+          <div class="py-2 first:pt-0 last:pb-0 space-y-0.5">
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0 ${tagCls}">${tagLabel}</span>
+                <span class="font-bold text-slate-900 truncate">${item.code} ${item.name}</span>
+                <span class="text-[11px] text-slate-500 shrink-0">(${item.score}分)</span>
+              </div>
+              <span class="font-bold text-slate-900 tabular-nums shrink-0 whitespace-nowrap">${item.price.toLocaleString('zh-TW')} <span class="text-[11px] font-normal text-slate-500">· ${pricePlan}</span></span>
+            </div>
+            <p class="text-[11px] text-slate-500 truncate">${item.reasonText}</p>
           </div>`;
       }).join('');
 
       container.innerHTML = `
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
-          <div class="lg:col-span-5 rounded-xl bg-slate-50 border border-slate-200 p-3.5 space-y-1.5 text-xs">
-            <p class="font-bold text-slate-800">第一則 — 市場總覽</p>
-            <p class="font-semibold text-slate-900">掃描 ${total} 檔：<span class="text-red-600">BUY ${buyItems.length}</span> ｜ <span class="text-amber-700">WATCH ${watchItems.length}</span> ｜ <span class="text-slate-500">SKIP ${skipItems.length}</span></p>
-            <p class="text-slate-700">大盤濾鏡：${taiexFilterIcon} ${taiexText}</p>
-            <p class="text-slate-700">夜盤濾鏡：${nightFilterIcon} ${nightText}</p>
-            <p class="text-slate-700">市場氛圍：${moodIcon}（均漲 ${avgSign}${avgChgPct}% ｜ ${upCount}/${total} 上漲 ｜ ${aboveMa20Count}/${total} 站上月線）</p>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
+          <div class="lg:col-span-5 rounded-xl bg-slate-50 border border-slate-200 p-3.5 space-y-3 text-xs">
+            <p class="font-bold text-slate-800">第一則 — 市場總覽（掃描 ${total} 檔）</p>
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="stat-buy rounded-xl border py-2 px-1">
+                <div class="text-[10px] font-bold uppercase tracking-wider opacity-80">BUY</div>
+                <div class="text-lg font-extrabold tabular-nums mt-0.5">${buyItems.length}</div>
+              </div>
+              <div class="stat-watch rounded-xl border py-2 px-1">
+                <div class="text-[10px] font-bold uppercase tracking-wider opacity-80">WATCH</div>
+                <div class="text-lg font-extrabold tabular-nums mt-0.5">${watchItems.length}</div>
+              </div>
+              <div class="stat-skip rounded-xl border py-2 px-1">
+                <div class="text-[10px] font-bold uppercase tracking-wider opacity-80">SKIP</div>
+                <div class="text-lg font-extrabold tabular-nums mt-0.5">${skipItems.length}</div>
+              </div>
+            </div>
+            <div class="space-y-2 pt-2 border-t border-slate-200/70">
+              <div class="flex items-center justify-between gap-2">
+                <span class="inline-flex items-center gap-2 text-slate-500"><span class="w-2 h-2 rounded-full ${dotColorFor(taiexFilterIcon)} shrink-0"></span>大盤濾鏡</span>
+                <span class="font-semibold text-slate-800 tabular-nums text-right">${taiexText}</span>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="inline-flex items-center gap-2 text-slate-500"><span class="w-2 h-2 rounded-full ${dotColorFor(nightFilterIcon)} shrink-0"></span>夜盤濾鏡</span>
+                <span class="font-semibold text-slate-800 tabular-nums text-right">${nightText}</span>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="inline-flex items-center gap-2 text-slate-500"><span class="w-2 h-2 rounded-full ${dotColorFor(moodIcon)} shrink-0"></span>市場氛圍</span>
+                <span class="font-semibold text-slate-800 tabular-nums text-right">${moodLabelClean}（${aboveMa20Count}/${total} 站上月線）</span>
+              </div>
+            </div>
           </div>
 
-          <div class="lg:col-span-7 rounded-xl bg-slate-50 border border-slate-200 p-3.5 space-y-1">
-            <p class="font-bold text-slate-800 text-xs mb-1">第二則 — 焦點標的（TOP ${topList.length}）</p>
-            <div>${focusRowsHtml || '<p class="text-xs text-slate-400">暫無資料</p>'}</div>
+          <div class="lg:col-span-7 rounded-xl bg-slate-50 border border-slate-200 p-3.5 space-y-2">
+            <p class="font-bold text-slate-800 text-xs">第二則 — 焦點標的（TOP ${topList.length}）</p>
+            <div class="divide-y divide-slate-200/70">${focusRowsHtml || '<p class="text-xs text-slate-400">暫無資料</p>'}</div>
           </div>
         </div>
 
@@ -1513,6 +1953,74 @@ function doPost(e) {
       ].join('\n');
     }
 
+    function renderPriceGaugeHtml(curr, lowBound, highBound, leftLabel, rightLabel, isBuyZone = false) {
+      if (!curr || !lowBound || !highBound || highBound <= lowBound) return '';
+      const rawMin = Math.min(lowBound, curr);
+      const rawMax = Math.max(highBound, curr);
+      const padSpan = (rawMax - rawMin) || (highBound - lowBound);
+      const minAxis = rawMin - padSpan * 0.08;
+      const maxAxis = rawMax + padSpan * 0.08;
+      const axisSpan = maxAxis - minAxis || 1;
+      const pct = Math.min(97, Math.max(3, ((curr - minAxis) / axisSpan) * 100));
+      const zoneLeft = Math.max(0, ((lowBound - minAxis) / axisSpan) * 100);
+      const zoneWidth = Math.min(100 - zoneLeft, ((highBound - lowBound) / axisSpan) * 100);
+
+      if (isBuyZone) {
+        let statusNote = '';
+        let dotColor = 'bg-emerald-500 ring-emerald-200';
+        if (curr <= highBound && curr >= lowBound) {
+          statusNote = `<span class="text-emerald-600 font-semibold">現價 ${curr}（已進入加碼區！）</span>`;
+        } else if (curr < lowBound) {
+          statusNote = `<span class="text-emerald-600 font-semibold">現價 ${curr}（低於下緣，逢低區）</span>`;
+        } else {
+          const diffPct = (((curr - highBound) / highBound) * 100).toFixed(1);
+          statusNote = `<span class="text-amber-600 font-semibold">現價 ${curr}（高於加碼區 +${diffPct}%，先觀望）</span>`;
+          dotColor = 'bg-amber-400 ring-amber-200';
+        }
+        return `
+          <div class="pt-1 space-y-1">
+            <div class="flex flex-wrap items-center justify-between gap-1 text-[10px] text-slate-500 tabular-nums">
+              <span>綠色為加碼區 (${lowBound}～${highBound})</span>
+              ${statusNote}
+            </div>
+            <div class="relative h-1.5 w-full rounded-full bg-slate-500/20 overflow-visible">
+              <div class="absolute top-0 bottom-0 rounded-full bg-emerald-400/55" style="left:${zoneLeft.toFixed(1)}%;width:${zoneWidth.toFixed(1)}%"></div>
+              <div class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-2.5 h-2.5 rounded-full ${dotColor} ring-2 shadow-xs" style="left:${pct.toFixed(1)}%" title="現價 ${curr}"></div>
+            </div>
+            <div class="flex items-center justify-between text-[10px] text-slate-400 tabular-nums">
+              <span>${lowBound} (${leftLabel})</span>
+              <span>${highBound} (${rightLabel})</span>
+            </div>
+          </div>
+        `;
+      }
+
+      const toTargetPct = curr > 0 ? (((highBound - curr) / curr) * 100).toFixed(1) : '0.0';
+      const topRight = curr >= highBound * 0.97
+        ? `<span class="text-red-500 font-semibold">已接近目標區</span>`
+        : (curr <= lowBound
+          ? `<span class="text-red-500 font-semibold">已跌破防守價</span>`
+          : `<span>距目標還有 +${toTargetPct}%</span>`);
+      const dotColor = curr >= highBound * 0.97 ? 'bg-red-500 ring-red-200' : (curr <= lowBound * 1.02 ? 'bg-amber-500 ring-amber-200' : 'bg-blue-600 ring-blue-200');
+
+      return `
+        <div class="pt-1 space-y-1">
+          <div class="flex items-center justify-between text-[10px] text-slate-500 tabular-nums">
+            <span>現價位階：<b class="text-slate-900">${curr}</b></span>
+            ${topRight}
+          </div>
+          <div class="relative h-1.5 w-full rounded-full bg-slate-500/20 overflow-visible">
+            <div class="absolute top-0 bottom-0 rounded-full bg-gradient-to-r from-emerald-400/50 via-blue-400/40 to-rose-400/50" style="left:${zoneLeft.toFixed(1)}%;width:${zoneWidth.toFixed(1)}%"></div>
+            <div class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-2.5 h-2.5 rounded-full ${dotColor} ring-2 shadow-xs" style="left:${pct.toFixed(1)}%" title="現價 ${curr}"></div>
+          </div>
+          <div class="flex items-center justify-between text-[10px] text-slate-400 tabular-nums">
+            <span>${leftLabel} ${lowBound}</span>
+            <span>${rightLabel} ${highBound}</span>
+          </div>
+        </div>
+      `;
+    }
+
     // ==================== RENDER TAB 1: 明日策略總表 ====================
     function renderStrategy() {
       const titleEl = document.getElementById('thermo-title');
@@ -1526,26 +2034,26 @@ function doPost(e) {
         titleEl.textContent = `市場偏空 · 站上月線僅 ${br.aboveMa20Count}/${br.total} 檔，建議觀望不接刀`;
         badgeEl.textContent = '空手 / 低水位警戒';
         badgeEl.className = 'px-3 py-1 rounded-full text-xs font-bold bg-red-100 text-red-800 border border-red-200';
-        barEl.style.width = '25%';
-        barEl.className = 'h-3 rounded-full bg-red-500 transition-all duration-300';
+        barEl.style.left = '18%';
+        barEl.className = 'absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-white ring-4 ring-rose-400/60 border border-slate-300 shadow-lg transition-all duration-300';
       } else if (marketState.usdTwd >= 32.9) {
         titleEl.textContent = '震盪警戒 · 建議控管個股水位 (50%–65%)';
         badgeEl.textContent = '台幣逼近 33 元警戒';
         badgeEl.className = 'px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200';
-        barEl.style.width = '62%';
-        barEl.className = 'h-3 rounded-full bg-amber-500 transition-all duration-300';
+        barEl.style.left = '52%';
+        barEl.className = 'absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-white ring-4 ring-amber-400/60 border border-slate-300 shadow-lg transition-all duration-300';
       } else if (marketState.txSpread > 30) {
         titleEl.textContent = '偏多穩健 · 可維持積極配置 (70%–85%)';
         badgeEl.textContent = '正價差偏多';
-        badgeEl.className = 'px-3 py-1 rounded-full text-xs font-bold bg-red-100 text-red-800 border border-red-200';
-        barEl.style.width = '78%';
-        barEl.className = 'h-3 rounded-full bg-red-500 transition-all duration-300';
+        badgeEl.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200';
+        barEl.style.left = '82%';
+        barEl.className = 'absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-white ring-4 ring-emerald-400/60 border border-slate-300 shadow-lg transition-all duration-300';
       } else {
         titleEl.textContent = '區間整理 · 汰弱留強 (60%–70%)';
         badgeEl.textContent = '中性整理';
         badgeEl.className = 'px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-800 border border-blue-200';
-        barEl.style.width = '55%';
-        barEl.className = 'h-3 rounded-full bg-blue-500 transition-all duration-300';
+        barEl.style.left = '58%';
+        barEl.className = 'absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-white ring-4 ring-blue-400/60 border border-slate-300 shadow-lg transition-all duration-300';
       }
 
       document.getElementById('thermo-taiex-note').textContent = `市加權 ${marketState.taiexClose.toLocaleString('zh-TW')} · 台指價差 ${marketState.txSpread >= 0 ? '+' : ''}${marketState.txSpread}`;
@@ -1568,24 +2076,40 @@ function doPost(e) {
           filteredTop.slice(0, 10).forEach(item => {
             const scoreCls = item.score >= 75 ? 'bg-red-100 text-red-700' : (item.score >= 55 ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600');
             const el = document.createElement('div');
-            el.className = 'rounded-xl border border-slate-200 p-3.5 hover:bg-slate-50 space-y-1.5';
+            el.className = 'rounded-xl bg-slate-50 border border-slate-200 p-3.5 hover:bg-slate-100/70 transition-colors space-y-2';
             el.innerHTML = `
-              <div class="flex items-start justify-between gap-3">
-                <div class="min-w-0 flex-1 flex items-center gap-1.5 flex-wrap">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5 flex-wrap">
                   <span class="font-bold text-sm text-slate-900">${item.code} ${item.name}</span>
-                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${scoreCls}">適合度 ${item.score} 分</span>
-                  <span class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 text-[10px] font-semibold">${item.sector}</span>
-                  ${item.volSignal ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${item.volSignal.includes('⚠️') ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-700'}">${item.volSignal}</span>` : ''}
-                  <span class="text-[10px] text-slate-400">${item.lastDate} · 量 ${Number(item.volumeLots || 0).toLocaleString('zh-TW')}張</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${scoreCls}">${item.score} 分</span>
                 </div>
-                <span class="text-sm font-bold text-slate-900 tabular-nums shrink-0 whitespace-nowrap">現價 ${Number(item.price).toLocaleString('zh-TW')} 元</span>
+                <span class="text-base font-extrabold text-slate-900 tabular-nums shrink-0 whitespace-nowrap">${Number(item.price).toLocaleString('zh-TW')} 元</span>
+              </div>
+              <div class="flex items-center gap-1.5 flex-wrap text-[10px]">
+                <span class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-semibold">${item.sector}</span>
+                ${item.volSignal ? `<span class="px-2 py-0.5 rounded-full font-semibold ${item.volSignal.includes('⚠️') ? 'bg-amber-100 text-amber-800' : 'nav-ghost-btn'}">${item.volSignal}</span>` : ''}
+                <span class="text-slate-400">${item.lastDate} · 量 ${Number(item.volumeLots || 0).toLocaleString('zh-TW')}張</span>
               </div>
               <div class="text-xs text-emerald-700 font-bold">
                 ${item.etfMode ? '定期定額 / 逢低加碼參考區' : '建議分批買點區間'}：${item.safeBuyLow} ～ ${item.safeBuyHigh} 元
               </div>
-              <p class="text-[11px] text-slate-600">推薦理由：${item.reasonText}</p>
+              ${item.etfMode
+                ? renderPriceGaugeHtml(Number(item.price), Number(item.safeBuyLow), Number(item.safeBuyHigh), '加碼下緣', '加碼上緣', true)
+                : renderPriceGaugeHtml(Number(item.price), Number(item.stopLoss), Number(item.targetSell), '防守', '目標', false)}
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                <p class="text-[11px] text-slate-600 flex-1 min-w-0">推薦理由：${item.reasonText}</p>
+                <button type="button" data-jump-code="${item.code}" class="strat-jump-btn text-[11px] font-semibold text-blue-600 hover:underline whitespace-nowrap shrink-0">看線圖 / 試算 →</button>
+              </div>
             `;
             buyList.appendChild(el);
+          });
+          buyList.querySelectorAll('.strat-jump-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const code = btn.dataset.jumpCode;
+              switchTab('search');
+              document.getElementById('search-ticker-input').value = code;
+              handleSearch(code);
+            });
           });
         }
       } else {
@@ -1606,23 +2130,39 @@ function doPost(e) {
           const staleWarn = !s.isDaily ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">基準資料</span>' : `<span class="text-[10px] text-slate-400">${s.lastDate}</span>`;
           const scoreCls = a.score >= 75 ? 'bg-red-100 text-red-700' : (a.score >= 55 ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600');
           const item = document.createElement('div');
-          item.className = 'rounded-xl border border-slate-200 p-3.5 hover:bg-slate-50 space-y-1.5';
+          item.className = 'rounded-xl bg-slate-50 border border-slate-200 p-3.5 hover:bg-slate-100/70 transition-colors space-y-2';
           item.innerHTML = `
-            <div class="flex items-start justify-between gap-3">
-              <div class="min-w-0 flex-1 flex items-center gap-1.5 flex-wrap">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 flex-wrap">
                 <span class="font-bold text-sm text-slate-900">${s.code} ${s.name}</span>
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${scoreCls}">適合度 ${a.score} 分</span>
-                <span class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 text-[10px] font-semibold">${s.sector}</span>
-                ${staleWarn}
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${scoreCls}">${a.score} 分</span>
               </div>
-              <span class="text-sm font-bold text-slate-900 tabular-nums shrink-0 whitespace-nowrap">現價 ${s.price.toLocaleString('zh-TW')} 元</span>
+              <span class="text-base font-extrabold text-slate-900 tabular-nums shrink-0 whitespace-nowrap">${s.price.toLocaleString('zh-TW')} 元</span>
+            </div>
+            <div class="flex items-center gap-1.5 flex-wrap text-[10px]">
+              <span class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-semibold">${s.sector}</span>
+              ${staleWarn}
             </div>
             <div class="text-xs text-emerald-700 font-bold">
               ${a.etfMode ? '定期定額 / 逢低加碼參考區' : '建議分批買點區間'}：${a.safeBuyLow} ～ ${a.safeBuyHigh} 元
             </div>
-            <p class="text-[11px] text-slate-600">推薦理由：${a.reasonText}</p>
+            ${a.etfMode
+              ? renderPriceGaugeHtml(Number(s.price), Number(a.safeBuyLow), Number(a.safeBuyHigh), '加碼下緣', '加碼上緣', true)
+              : renderPriceGaugeHtml(Number(s.price), Number(a.stopLoss), Number(a.targetSell), '防守', '目標', false)}
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+              <p class="text-[11px] text-slate-600 flex-1 min-w-0">推薦理由：${a.reasonText}</p>
+              <button type="button" data-jump-code="${s.code}" class="strat-jump-btn text-[11px] font-semibold text-blue-600 hover:underline whitespace-nowrap shrink-0">看線圖 / 試算 →</button>
+            </div>
           `;
           buyList.appendChild(item);
+          });
+          buyList.querySelectorAll('.strat-jump-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const code = btn.dataset.jumpCode;
+              switchTab('search');
+              document.getElementById('search-ticker-input').value = code;
+              handleSearch(code);
+            });
           });
         }
       }
@@ -1630,6 +2170,12 @@ function doPost(e) {
       // 明日持股健檢（區分 ETF 長期持有 vs 個股停利防守）
       const sellList = document.getElementById('strategy-sell-list');
       sellList.innerHTML = '';
+      const sellSub = document.getElementById('strategy-sell-subtitle');
+      if (sellSub) {
+        sellSub.textContent = state.portfolio.length === 0
+          ? '個股提供停利／防守價位；ETF 採長期持有客觀位階分析'
+          : `共 ${state.portfolio.length} 檔持股 · 含狀態燈號、集中度檢查與價位區間`;
+      }
       if (state.portfolio.length === 0) {
         sellList.innerHTML = `
           <div class="rounded-xl border border-dashed border-slate-300 p-5 text-center space-y-2">
@@ -1714,6 +2260,7 @@ function doPost(e) {
                 <span class="text-xs font-bold tabular-nums ${roiCls}">${roi >= 0 ? '+' : ''}${roi.toFixed(2)}%</span>
               </div>
               <p class="text-xs text-slate-600">均價 ${h.avgCost} · 現價 ${currPrice}（${s && s.lastDate ? s.lastDate : '基準'}）</p>
+              ${a ? renderPriceGaugeHtml(currPrice, a.safeBuyLow, a.safeBuyHigh, '加碼下緣', '加碼上緣', true) : ''}
               <p class="text-xs text-slate-700 bg-slate-50 rounded-lg p-2">
                 客觀分析：${a ? `${a.trendLabel}（${a.maSummary}），${a.reasonText}。適合長期續抱，若回測 ${a.safeBuyLow}–${a.safeBuyHigh} 元可留意加碼。` : '適合長期定期定額持有。'}
               </p>
@@ -1744,10 +2291,7 @@ function doPost(e) {
                 </div>
                 <span class="text-xs font-bold tabular-nums ${roiCls}">${roi >= 0 ? '+' : ''}${roi.toFixed(2)}%</span>
               </div>
-              <div class="grid grid-cols-2 gap-2 text-xs pt-0.5">
-                <span class="text-red-700 font-semibold">停利賣出目標：${targetSell} 元以上</span>
-                <span class="text-emerald-700 font-semibold">跌破防守價：${stopLoss} 元</span>
-              </div>
+              ${renderPriceGaugeHtml(currPrice, stopLoss, targetSell, '防守', '停利', false)}
               <p class="text-xs text-slate-600">${actionHint}</p>
             `;
           }
@@ -1783,6 +2327,13 @@ function doPost(e) {
           });
         }
       } else {
+        const pfPalette = ['#6366f1', '#10b981', '#f59e0b', '#f43f5e', '#38bdf8', '#8b5cf6', '#ec4899'];
+        const pfTotalMarketVal = state.portfolio.reduce((acc, item) => {
+          const st = STOCK_DB[item.code];
+          const cp = st ? st.price : item.avgCost;
+          return acc + item.shares * cp;
+        }, 0);
+
         state.portfolio.forEach((h, idx) => {
           const stock = STOCK_DB[h.code];
           const meta = STOCK_META[h.code] || {};
@@ -1806,39 +2357,47 @@ function doPost(e) {
 
           const pnlCls = pnl > 0 ? 'text-red-600' : (pnl < 0 ? 'text-emerald-600' : 'text-slate-700');
           const sign = pnl > 0 ? '+' : '';
+          const weightPct = pfTotalMarketVal > 0 ? ((val / pfTotalMarketVal) * 100).toFixed(1) : '0.0';
+          const barColor = pfPalette[idx % pfPalette.length];
 
           const card = document.createElement('div');
           card.dataset.pfIdx = String(idx);
           card.draggable = true;
-          card.className = 'pf-card cursor-grab active:cursor-grabbing rounded-xl border border-slate-200 p-3.5 flex flex-wrap items-center justify-between gap-3 hover:bg-slate-50 transition-colors select-none';
+          card.className = 'pf-card cursor-grab active:cursor-grabbing rounded-xl border border-slate-200 p-3.5 space-y-2.5 hover:bg-slate-50 transition-all select-none';
           card.innerHTML = `
-            <div class="flex items-center gap-2.5">
-              <button type="button" class="pf-drag-handle cursor-grab active:cursor-grabbing p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 touch-none" title="按住拖曳調整順序" aria-label="拖曳排序">
-                ⋮⋮
-              </button>
-              <div>
-                <div class="flex items-center gap-2">
-                  <span class="font-bold text-slate-900">${h.code} ${stock ? stock.name : (meta.name || '')}</span>
-                  <span class="text-xs text-slate-500">${h.shares.toLocaleString('zh-TW')} 股</span>
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5">
+                <button type="button" class="pf-drag-handle cursor-grab active:cursor-grabbing p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 touch-none" title="按住拖曳調整順序" aria-label="拖曳排序">
+                  ⋮⋮
+                </button>
+                <div>
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="font-bold text-slate-900">${h.code} ${stock ? stock.name : (meta.name || '')}</span>
+                    <span class="text-xs text-slate-500">${h.shares.toLocaleString('zh-TW')} 股</span>
+                    <span class="nav-ghost-btn px-1.5 py-0.5 rounded-md text-[10px] font-semibold">佔比 ${weightPct}%</span>
+                  </div>
+                  <p class="text-xs text-slate-500 mt-0.5 tabular-nums">均價 ${h.avgCost.toLocaleString('zh-TW')} · 現價 ${currPrice.toLocaleString('zh-TW')} <span class="text-[11px] text-slate-400">(${stock && stock.lastDate ? stock.lastDate : '基準價'})</span></p>
                 </div>
-                <p class="text-xs text-slate-500 mt-0.5">均價 ${h.avgCost.toLocaleString('zh-TW')} · 現價 ${currPrice.toLocaleString('zh-TW')} <span class="text-[11px] text-slate-400">(${stock && stock.lastDate ? stock.lastDate : '基準價'})</span></p>
+              </div>
+              <div class="flex items-center gap-2 sm:gap-3">
+                <div class="text-right mr-1">
+                  <p class="text-sm font-bold tabular-nums ${pnlCls}">${sign}${Math.round(pnl).toLocaleString('zh-TW')} 元</p>
+                  <p class="text-xs font-semibold tabular-nums ${pnlCls}">${sign}${roi.toFixed(2)}%</p>
+                </div>
+                <div class="flex items-center gap-1 opacity-80 hover:opacity-100 transition-opacity">
+                  <button type="button" data-edit-idx="${idx}" class="pf-edit-btn nav-ghost-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold">
+                    編輯
+                  </button>
+                  <button type="button" data-up-idx="${idx}" ${idx === 0 ? 'disabled' : ''} class="pf-up-btn nav-ghost-btn px-1.5 py-1 rounded-lg disabled:opacity-30 text-[11px]" title="上移">▲</button>
+                  <button type="button" data-down-idx="${idx}" ${idx === state.portfolio.length - 1 ? 'disabled' : ''} class="pf-down-btn nav-ghost-btn px-1.5 py-1 rounded-lg disabled:opacity-30 text-[11px]" title="下移">▼</button>
+                  <button type="button" data-del-idx="${idx}" class="pf-del-btn nav-ghost-btn px-2 py-1 rounded-lg hover:text-red-500 text-[11px]">
+                    刪除
+                  </button>
+                </div>
               </div>
             </div>
-            <div class="flex items-center gap-2 sm:gap-3">
-              <div class="text-right mr-1">
-                <p class="text-sm font-bold tabular-nums ${pnlCls}">${sign}${Math.round(pnl).toLocaleString('zh-TW')} 元</p>
-                <p class="text-xs font-semibold tabular-nums ${pnlCls}">${sign}${roi.toFixed(2)}%</p>
-              </div>
-              <div class="flex items-center gap-1">
-                <button type="button" data-edit-idx="${idx}" class="pf-edit-btn px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-xs font-semibold text-blue-700">
-                  編輯
-                </button>
-                <button type="button" data-up-idx="${idx}" ${idx === 0 ? 'disabled' : ''} class="pf-up-btn px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 disabled:opacity-30 text-xs text-slate-700" title="上移">▲</button>
-                <button type="button" data-down-idx="${idx}" ${idx === state.portfolio.length - 1 ? 'disabled' : ''} class="pf-down-btn px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 disabled:opacity-30 text-xs text-slate-700" title="下移">▼</button>
-                <button type="button" data-del-idx="${idx}" class="pf-del-btn px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-red-50 hover:text-red-600 text-xs text-slate-600">
-                  刪除
-                </button>
-              </div>
+            <div class="h-1 w-full rounded-full bg-slate-500/15 overflow-hidden">
+              <div class="h-full rounded-full" style="width:${weightPct}%;background:${barColor}"></div>
             </div>
           `;
           if (state.editingPfIdx === idx) {
@@ -2023,10 +2582,19 @@ function doPost(e) {
       document.getElementById('pf-total-value').textContent = `${Math.round(totalVal).toLocaleString('zh-TW')} 元`;
       const pnlEl = document.getElementById('pf-total-pnl');
       pnlEl.textContent = `${sign}${Math.round(totalPnl).toLocaleString('zh-TW')} 元`;
-      pnlEl.className = `text-lg sm:text-xl font-bold mt-1 tabular-nums ${cls}`;
+      pnlEl.className = `text-xl sm:text-2xl font-extrabold tracking-tight mt-1.5 tabular-nums ${cls}`;
       const roiEl = document.getElementById('pf-total-roi');
       roiEl.textContent = `${sign}${totalRoi.toFixed(2)}%`;
-      roiEl.className = `text-lg sm:text-xl font-bold mt-1 tabular-nums ${cls}`;
+      roiEl.className = `text-xl sm:text-2xl font-extrabold tracking-tight mt-1.5 tabular-nums ${cls}`;
+      const cardTint = totalPnl > 0
+        ? 'bg-gradient-to-br from-rose-50/70 to-white rounded-2xl border border-rose-200/80 p-4 sm:p-5 shadow-[0_2px_12px_rgba(225,29,72,0.04)] transition-all'
+        : (totalPnl < 0
+          ? 'bg-gradient-to-br from-emerald-50/70 to-white rounded-2xl border border-emerald-200/80 p-4 sm:p-5 shadow-[0_2px_12px_rgba(5,150,105,0.04)] transition-all'
+          : 'bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-[0_2px_12px_rgba(15,23,42,0.03)] transition-all');
+      const pnlCard = document.getElementById('pf-pnl-card');
+      const roiCard = document.getElementById('pf-roi-card');
+      if (pnlCard) pnlCard.className = cardTint;
+      if (roiCard) roiCard.className = cardTint;
 
       const emptyNote = document.getElementById('pf-chart-empty');
       if (charts.portfolio) charts.portfolio.destroy();
@@ -2034,12 +2602,62 @@ function doPost(e) {
         emptyNote.classList.remove('hidden');
       } else {
         emptyNote.classList.add('hidden');
-        const labels = state.portfolio.map(h => h.code);
+        const pfPaletteChart = ['#6366f1', '#10b981', '#f59e0b', '#f43f5e', '#38bdf8', '#8b5cf6', '#ec4899'];
+        const labels = state.portfolio.map(h => {
+          const st = STOCK_DB[h.code];
+          const mt = STOCK_META[h.code] || {};
+          return `${h.code} ${st ? st.name : (mt.name || '')}`.trim();
+        });
         const values = state.portfolio.map(h => Math.round(h.shares * (STOCK_DB[h.code] ? STOCK_DB[h.code].price : h.avgCost)));
+        const t = getProChartTheme();
         charts.portfolio = new Chart(document.getElementById('portfolioChart').getContext('2d'), {
           type: 'doughnut',
-          data: { labels, datasets: [{ data: values, backgroundColor: ['#2563eb', '#dc2626', '#f59e0b', '#10b981', '#7c3aed'] }] },
-          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+          data: {
+            labels,
+            datasets: [{
+              data: values,
+              backgroundColor: state.portfolio.map((_, i) => pfPaletteChart[i % pfPaletteChart.length]),
+              borderWidth: 0,
+              borderRadius: 5,
+              spacing: 3,
+              hoverOffset: 6
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '74%',
+            plugins: {
+              legend: {
+                position: 'bottom',
+                labels: {
+                  color: t.textColor,
+                  usePointStyle: true,
+                  pointStyle: 'circle',
+                  boxWidth: 6,
+                  boxHeight: 6,
+                  padding: 12,
+                  font: { size: 11 }
+                }
+              },
+              tooltip: {
+                backgroundColor: 'rgba(15, 23, 42, 0.95)',
+                titleColor: '#f8fafc',
+                bodyColor: '#e2e8f0',
+                borderColor: 'rgba(255, 255, 255, 0.14)',
+                borderWidth: 1,
+                padding: 10,
+                cornerRadius: 10,
+                callbacks: {
+                  label: (ctx) => {
+                    const v = Number(ctx.parsed || 0);
+                    const pct = totalVal > 0 ? ((v / totalVal) * 100).toFixed(1) : '0.0';
+                    return ` ${v.toLocaleString('zh-TW')} 元 (${pct}%)`;
+                  }
+                }
+              }
+            }
+          }
         });
       }
     }
@@ -2074,6 +2692,12 @@ function doPost(e) {
         outEl.innerHTML = calcOddLotResultText(val, lowPrice, highPrice);
       };
       inputEl.addEventListener('input', update);
+      box.querySelectorAll('.odd-quick-amt').forEach(btn => {
+        btn.addEventListener('click', () => {
+          inputEl.value = btn.dataset.amt;
+          update();
+        });
+      });
       update();
     }
 
@@ -2099,25 +2723,48 @@ function doPost(e) {
       document.getElementById('sr-add-watch-btn').textContent = inWatch ? '★ 已在自選清單' : '☆ 加入自選清單';
 
       const a = s.isTop100Fallback && s.fallbackAnalysis ? s.fallbackAnalysis : generateStockAnalysis(s);
+      const gaugeHtml = a.etfMode
+        ? renderPriceGaugeHtml(s.price, a.safeBuyLow, a.safeBuyHigh, '加碼下緣', '加碼上緣', true)
+        : renderPriceGaugeHtml(s.price, a.stopLoss, a.targetSell, '防守', '停利', false);
+      const maShortText = s.isTop100Fallback
+        ? `適合度 ${a.score} 分`
+        : `${a.maShort || '--'} / ${a.maMid || '--'} / ${a.maLong || '--'}`;
+      const volText = s.latestVolLots ? `${s.latestVolLots.toLocaleString('zh-TW')}張` : '--';
+      const drawText = a.drawdownPct !== undefined ? `${a.drawdownPct}% · ${volText}` : volText;
+
       document.getElementById('sr-analysis-grid').innerHTML = `
-        <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
-          <p class="text-xs font-bold text-slate-800">${s.isTop100Fallback ? '綜合評分與位階' : '均線位階（含年線 240MA）'}</p>
-          <p class="text-xs text-slate-600 mt-1">${s.isTop100Fallback ? `適合度 ${a.score} 分 · ${a.reasonText}` : a.maSummary}</p>
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 md:col-span-2">
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+            <p class="text-[11px] text-slate-500">${s.isTop100Fallback ? '綜合評分' : '月 / 季 / 年線'}</p>
+            <p class="text-xs sm:text-sm font-bold text-slate-900 mt-1 tabular-nums">${maShortText}</p>
+          </div>
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+            <p class="text-[11px] text-slate-500">${a.etfMode ? '加碼觀察區' : '建議買點區間'}</p>
+            <p class="text-xs sm:text-sm font-bold text-emerald-700 mt-1 tabular-nums">${a.safeBuyLow}–${a.safeBuyHigh} 元</p>
+          </div>
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+            <p class="text-[11px] text-slate-500">${a.etfMode ? '持有策略' : '停利 / 防守價'}</p>
+            <p class="text-xs sm:text-sm font-bold ${a.etfMode ? 'text-emerald-700' : 'text-red-700'} mt-1 tabular-nums">${a.etfMode ? '長期持有續抱' : `${a.targetSell} / ${a.stopLoss}`}</p>
+          </div>
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+            <p class="text-[11px] text-slate-500">距高點回檔 / 成交量</p>
+            <p class="text-xs sm:text-sm font-bold text-slate-900 mt-1 tabular-nums">${drawText}</p>
+          </div>
         </div>
-        <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
-          <p class="text-xs font-bold text-slate-800">${a.etfMode ? '逢低分批加碼參考區' : '明日買賣價位參考'}</p>
-          <p class="text-xs text-slate-600 mt-1">${a.etfMode ? `${a.safeBuyLow}–${a.safeBuyHigh} 元（長期持有免停利）` : `買點區：${a.safeBuyLow}–${a.safeBuyHigh} 元 · 停利目標：${a.targetSell} 元 · 防守：${a.stopLoss} 元`}</p>
-        </div>
-        <div class="rounded-xl bg-blue-50 border border-blue-100 p-3 md:col-span-2">
+        ${gaugeHtml ? `<div class="rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 md:col-span-2">${gaugeHtml}</div>` : ''}
+        <div class="rounded-xl bg-blue-50 border border-blue-100 p-3.5 md:col-span-2">
           <p class="text-xs font-bold text-blue-900">盤後綜合診斷</p>
-          <p class="text-xs text-slate-700 mt-1">${a.advice}</p>
+          <p class="text-xs text-slate-700 mt-1 leading-relaxed">${a.advice}</p>
         </div>
-        <div id="sr-odd-lot-box" class="rounded-xl bg-emerald-50/70 border border-emerald-200 p-3 md:col-span-2 space-y-2">
+        <div id="sr-odd-lot-box" class="rounded-xl bg-emerald-50/70 border border-emerald-200 p-3.5 md:col-span-2 space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <span class="text-xs font-bold text-emerald-900">🧮 零股 / 分批買進試算（依建議買點 ${a.safeBuyLow}–${a.safeBuyHigh} 元）</span>
-            <div class="flex items-center gap-1.5">
-              <span class="text-[11px] text-slate-600">預計投入</span>
-              <input type="number" min="100" step="1000" value="${state.oddLotBudget}" class="odd-budget-input w-24 rounded-lg border border-emerald-300 bg-white px-2 py-1 text-xs font-semibold text-right focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" data-amt="10000" class="odd-quick-amt nav-ghost-btn px-2 py-0.5 rounded-lg text-[11px] font-semibold">1萬</button>
+              <button type="button" data-amt="30000" class="odd-quick-amt nav-ghost-btn px-2 py-0.5 rounded-lg text-[11px] font-semibold">3萬</button>
+              <button type="button" data-amt="50000" class="odd-quick-amt nav-ghost-btn px-2 py-0.5 rounded-lg text-[11px] font-semibold">5萬</button>
+              <button type="button" data-amt="100000" class="odd-quick-amt nav-ghost-btn px-2 py-0.5 rounded-lg text-[11px] font-semibold">10萬</button>
+              <input type="number" min="100" step="1000" value="${state.oddLotBudget}" class="odd-budget-input w-24 rounded-lg border border-emerald-300 bg-white px-2 py-1 text-xs font-semibold text-right ml-1 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
               <span class="text-[11px] text-slate-600">元</span>
             </div>
           </div>
@@ -2136,22 +2783,37 @@ function doPost(e) {
         return;
       }
       const sliceN = Math.min(60, s.prices.length);
-      charts.search = new Chart(document.getElementById('searchChart').getContext('2d'), {
+      const t = getProChartTheme();
+      const sCtx = document.getElementById('searchChart').getContext('2d');
+      const sGrad = sCtx.createLinearGradient(0, 0, 0, 240);
+      sGrad.addColorStop(0, t.isDark ? 'rgba(56, 189, 248, 0.18)' : 'rgba(37, 99, 235, 0.14)');
+      sGrad.addColorStop(1, 'rgba(37, 99, 235, 0)');
+      charts.search = new Chart(sCtx, {
         type: 'line',
         data: {
           labels: s.labels.slice(-sliceN),
           datasets: [{
             label: `${s.code} 收盤價`,
             data: s.prices.slice(-sliceN),
-            borderColor: '#dc2626',
-            backgroundColor: 'rgba(220, 38, 38, 0.08)',
+            borderColor: t.isDark ? '#e2e8f0' : '#0f172a',
+            backgroundColor: sGrad,
             borderWidth: 2,
             pointRadius: s.isDaily ? 0 : 3,
+            pointHoverRadius: 4,
             fill: true,
-            tension: 0.2
+            tension: 0.25
           }]
         },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: { legend: { display: false }, tooltip: t.tooltip },
+          scales: {
+            x: { grid: { display: false }, border: { display: false }, ticks: { color: t.textColor, maxRotation: 0, maxTicksLimit: 6, font: { size: 10 } } },
+            y: { position: 'right', grid: { color: t.gridColor }, border: { display: false }, ticks: { color: t.textColor, font: { size: 10 } } }
+          }
+        }
       });
     }
 
@@ -2177,21 +2839,26 @@ function doPost(e) {
       const taiexSrc = (marketState.taiexSeries && Array.isArray(marketState.taiexSeries.labels) && marketState.taiexSeries.labels.length > 0)
         ? marketState.taiexSeries
         : TAIEX_SERIES;
+      const t = getProChartTheme();
       if (charts.taiex) charts.taiex.destroy();
       charts.taiex = new Chart(document.getElementById('taiexChart').getContext('2d'), {
         data: {
           labels: taiexSrc.labels,
           datasets: [
-            { type: 'line', label: '市加權指數', data: taiexSrc.closes, borderColor: '#dc2626', borderWidth: 2.5, tension: 0.2, yAxisID: 'y' },
-            { type: 'bar', label: '上市融資餘額(億)', data: taiexSrc.marginBillion, backgroundColor: 'rgba(37, 99, 235, 0.2)', yAxisID: 'y1' }
+            { type: 'line', label: '市加權指數', data: taiexSrc.closes, borderColor: 'rgba(244, 63, 94, 0.9)', borderWidth: 2.2, pointRadius: 2, pointHoverRadius: 4, tension: 0.25, yAxisID: 'y' },
+            { type: 'bar', label: '上市融資餘額(億)', data: taiexSrc.marginBillion, backgroundColor: t.isDark ? 'rgba(99, 102, 241, 0.28)' : 'rgba(59, 130, 246, 0.22)', borderRadius: 4, yAxisID: 'y1' }
           ]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
           interaction: { mode: 'index', intersect: false },
-          plugins: { tooltip: { mode: 'index', intersect: false } },
-          scales: { y: { position: 'left' }, y1: { position: 'right', grid: { drawOnChartArea: false } } }
+          plugins: { tooltip: t.tooltip, legend: t.legend },
+          scales: {
+            x: { grid: { display: false }, border: { display: false }, ticks: { color: t.textColor, maxRotation: 0, font: { size: 10 } } },
+            y: { position: 'left', grid: { color: t.gridColor }, border: { display: false }, ticks: { color: t.textColor, font: { size: 10 } } },
+            y1: { position: 'right', grid: { drawOnChartArea: false }, border: { display: false }, ticks: { color: t.textColor, font: { size: 10 } } }
+          }
         }
       });
 
@@ -2201,22 +2868,30 @@ function doPost(e) {
 
       const sliceN = Math.min(90, s.prices.length);
       if (charts.indPrice) charts.indPrice.destroy();
-      charts.indPrice = new Chart(document.getElementById('indPriceChart').getContext('2d'), {
+      const ipCtx = document.getElementById('indPriceChart').getContext('2d');
+      const ipGrad = ipCtx.createLinearGradient(0, 0, 0, 220);
+      ipGrad.addColorStop(0, t.isDark ? 'rgba(56, 189, 248, 0.16)' : 'rgba(37, 99, 235, 0.12)');
+      ipGrad.addColorStop(1, 'rgba(37, 99, 235, 0)');
+      charts.indPrice = new Chart(ipCtx, {
         type: 'line',
         data: {
           labels: s.labels.slice(-sliceN),
           datasets: [
-            { label: '收盤價', data: s.prices.slice(-sliceN), borderColor: '#0f172a', borderWidth: 2, pointRadius: 0 },
-            { label: s.isDaily ? '20MA' : 'MA3', data: a.maShortArr.slice(-sliceN), borderColor: '#dc2626', borderWidth: 1.5, pointRadius: 0 },
-            { label: s.isDaily ? '60MA' : 'MA6', data: a.maMidArr.slice(-sliceN), borderColor: '#2563eb', borderWidth: 1.5, pointRadius: 0 },
-            { label: s.isDaily ? '240MA(年線)' : 'MA12', data: a.maLongArr.slice(-sliceN), borderColor: '#f59e0b', borderWidth: 1.5, borderDash: [4, 3], pointRadius: 0 }
+            { label: '收盤價', data: s.prices.slice(-sliceN), borderColor: t.isDark ? '#e2e8f0' : '#0f172a', backgroundColor: ipGrad, fill: true, borderWidth: 2, pointRadius: 0, pointHoverRadius: 4, tension: 0.25 },
+            { label: s.isDaily ? '20MA' : 'MA3', data: a.maShortArr.slice(-sliceN), borderColor: 'rgba(244, 63, 94, 0.85)', borderWidth: 1.4, pointRadius: 0, tension: 0.25 },
+            { label: s.isDaily ? '60MA' : 'MA6', data: a.maMidArr.slice(-sliceN), borderColor: 'rgba(56, 189, 248, 0.85)', borderWidth: 1.4, pointRadius: 0, tension: 0.25 },
+            { label: s.isDaily ? '240MA(年線)' : 'MA12', data: a.maLongArr.slice(-sliceN), borderColor: 'rgba(245, 158, 11, 0.85)', borderWidth: 1.4, borderDash: [4, 3], pointRadius: 0, tension: 0.25 }
           ]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
           interaction: { mode: 'index', intersect: false },
-          plugins: { tooltip: { mode: 'index', intersect: false } }
+          plugins: { tooltip: t.tooltip, legend: t.legend },
+          scales: {
+            x: { grid: { display: false }, border: { display: false }, ticks: { color: t.textColor, maxRotation: 0, maxTicksLimit: 6, font: { size: 10 } } },
+            y: { position: 'right', grid: { color: t.gridColor }, border: { display: false }, ticks: { color: t.textColor, font: { size: 10 } } }
+          }
         }
       });
 
@@ -2228,17 +2903,20 @@ function doPost(e) {
         data: {
           labels: s.labels.slice(-sliceN),
           datasets: [
-            { label: 'K9', data: kArr.slice(-sliceN), borderColor: '#dc2626', borderWidth: 1.8, pointRadius: 0 },
-            { label: 'D9', data: dArr.slice(-sliceN), borderColor: '#2563eb', borderWidth: 1.8, pointRadius: 0 },
-            { label: 'RSI(6)', data: rsi, borderColor: '#7c3aed', borderWidth: 1.5, borderDash: [3, 3], pointRadius: 0 }
+            { label: 'K9', data: kArr.slice(-sliceN), borderColor: 'rgba(244, 63, 94, 0.9)', borderWidth: 1.7, pointRadius: 0, pointHoverRadius: 4, tension: 0.25 },
+            { label: 'D9', data: dArr.slice(-sliceN), borderColor: 'rgba(56, 189, 248, 0.9)', borderWidth: 1.7, pointRadius: 0, pointHoverRadius: 4, tension: 0.25 },
+            { label: 'RSI(6)', data: rsi, borderColor: 'rgba(168, 85, 247, 0.85)', borderWidth: 1.3, borderDash: [3, 3], pointRadius: 0, tension: 0.25 }
           ]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
           interaction: { mode: 'index', intersect: false },
-          plugins: { tooltip: { mode: 'index', intersect: false } },
-          scales: { y: { min: 0, max: 100 } }
+          plugins: { tooltip: t.tooltip, legend: t.legend },
+          scales: {
+            x: { grid: { display: false }, border: { display: false }, ticks: { color: t.textColor, maxRotation: 0, maxTicksLimit: 6, font: { size: 10 } } },
+            y: { position: 'right', min: 0, max: 100, grid: { color: t.gridColor }, border: { display: false }, ticks: { stepSize: 20, color: t.textColor, font: { size: 10 } } }
+          }
         }
       });
 
@@ -2284,6 +2962,7 @@ function doPost(e) {
         }`;
       }
 
+      const t = getProChartTheme();
       charts.marketChips = new Chart(canvas.getContext('2d'), {
         type: 'bar',
         data: {
@@ -2293,17 +2972,17 @@ function doPost(e) {
               type: 'line',
               label: '三大法人合計(億)',
               data: mc.total,
-              borderColor: '#0f172a',
-              backgroundColor: '#0f172a',
-              borderWidth: 2.2,
+              borderColor: t.isDark ? '#e2e8f0' : '#0f172a',
+              backgroundColor: t.isDark ? '#e2e8f0' : '#0f172a',
+              borderWidth: 2,
               pointRadius: 2.5,
               pointHoverRadius: 4,
-              tension: 0.15,
+              tension: 0.2,
               order: 0
             },
-            { type: 'bar', label: '外資(億)', data: mc.foreign, backgroundColor: '#dc2626', order: 1 },
-            { type: 'bar', label: '投信(億)', data: mc.trust, backgroundColor: '#2563eb', order: 1 },
-            { type: 'bar', label: '自營商(億)', data: mc.dealer, backgroundColor: '#f59e0b', order: 1 }
+            { type: 'bar', label: '外資(億)', data: mc.foreign, backgroundColor: 'rgba(244, 63, 94, 0.82)', borderRadius: 4, barPercentage: 0.72, order: 1 },
+            { type: 'bar', label: '投信(億)', data: mc.trust, backgroundColor: 'rgba(99, 102, 241, 0.85)', borderRadius: 4, barPercentage: 0.72, order: 1 },
+            { type: 'bar', label: '自營商(億)', data: mc.dealer, backgroundColor: 'rgba(245, 158, 11, 0.78)', borderRadius: 4, barPercentage: 0.72, order: 1 }
           ]
         },
         options: {
@@ -2311,9 +2990,9 @@ function doPost(e) {
           maintainAspectRatio: false,
           interaction: { mode: 'index', intersect: false },
           plugins: {
+            legend: t.legend,
             tooltip: {
-              mode: 'index',
-              intersect: false,
+              ...t.tooltip,
               callbacks: {
                 label: (ctx) => {
                   const v = Number(ctx.parsed.y || 0);
@@ -2324,10 +3003,12 @@ function doPost(e) {
             }
           },
           scales: {
+            x: { grid: { display: false }, border: { display: false }, ticks: { color: t.textColor, maxRotation: 0, font: { size: 10 } } },
             y: {
-              ticks: {
-                callback: (val) => `${val} 億`
-              }
+              position: 'right',
+              grid: { color: t.gridColor },
+              border: { display: false },
+              ticks: { color: t.textColor, font: { size: 10 }, callback: (val) => `${val} 億` }
             }
           }
         }
@@ -2350,21 +3031,26 @@ function doPost(e) {
       }
 
       statusEl.textContent = `已載入 ${state.activeCode} 近 ${chipData.labels.length} 日三大法人買賣超（張）`;
+      const t = getProChartTheme();
       charts.chips = new Chart(document.getElementById('chipsChart').getContext('2d'), {
         type: 'bar',
         data: {
           labels: chipData.labels,
           datasets: [
-            { label: '外資(張)', data: chipData.foreign, backgroundColor: '#dc2626' },
-            { label: '投信(張)', data: chipData.trust, backgroundColor: '#2563eb' },
-            { label: '自營商(張)', data: chipData.dealer, backgroundColor: '#f59e0b' }
+            { label: '外資(張)', data: chipData.foreign, backgroundColor: 'rgba(244, 63, 94, 0.82)', borderRadius: 4, barPercentage: 0.72 },
+            { label: '投信(張)', data: chipData.trust, backgroundColor: 'rgba(99, 102, 241, 0.85)', borderRadius: 4, barPercentage: 0.72 },
+            { label: '自營商(張)', data: chipData.dealer, backgroundColor: 'rgba(245, 158, 11, 0.78)', borderRadius: 4, barPercentage: 0.72 }
           ]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
           interaction: { mode: 'index', intersect: false },
-          plugins: { tooltip: { mode: 'index', intersect: false } }
+          plugins: { tooltip: t.tooltip, legend: t.legend },
+          scales: {
+            x: { grid: { display: false }, border: { display: false }, ticks: { color: t.textColor, maxRotation: 0, font: { size: 10 } } },
+            y: { position: 'right', grid: { color: t.gridColor }, border: { display: false }, ticks: { color: t.textColor, font: { size: 10 } } }
+          }
         }
       });
     }
@@ -2529,17 +3215,38 @@ function doPost(e) {
         const price = s ? s.price : null;
         const chg = s ? getChangeInfo(s.prices) : { text: '待更新', cls: 'text-slate-400' };
         const isActive = code === state.activeCode;
+        const sparkPts = s && Array.isArray(s.prices) && s.prices.length >= 2 ? s.prices.slice(-15) : null;
+        let sparkHtml = '';
+        if (sparkPts) {
+          const sw = 78, sh = 26, spad = 2;
+          const smin = Math.min(...sparkPts), smax = Math.max(...sparkPts);
+          const sspan = smax - smin || 1;
+          const scoords = sparkPts.map((v, idx) => {
+            const x = spad + (idx / (sparkPts.length - 1)) * (sw - spad * 2);
+            const y = sh - spad - ((v - smin) / sspan) * (sh - spad * 2);
+            return `${x.toFixed(1)},${y.toFixed(1)}`;
+          });
+          const isUp = chg.diff >= 0;
+          const sStroke = isUp ? '#f43f5e' : '#10b981';
+          const sFill = isUp ? 'rgba(244,63,94,0.14)' : 'rgba(16,185,129,0.14)';
+          const areaPts = `${spad},${sh} ${scoords.join(' ')} ${sw - spad},${sh}`;
+          sparkHtml = `<svg viewBox="0 0 ${sw} ${sh}" class="w-20 h-7 shrink-0 overflow-visible"><polygon points="${areaPts}" fill="${sFill}" /><polyline points="${scoords.join(' ')}" fill="none" stroke="${sStroke}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /></svg>`;
+        }
+
         const card = document.createElement('div');
-        card.className = `cursor-pointer rounded-2xl border p-4 transition-all ${
-          isActive ? 'border-blue-600 bg-blue-50/50 shadow-sm' : 'border-slate-200 bg-white hover:bg-slate-50'
+        card.className = `cursor-pointer rounded-2xl border p-4 transition-all duration-150 hover:-translate-y-0.5 ${
+          isActive ? 'wcard-active' : 'wcard hover:shadow-md'
         }`;
         card.innerHTML = `
           <div class="flex items-start justify-between gap-2">
             <div>
-              <span class="text-xs font-bold text-slate-500">${code}</span>
-              <h4 class="text-base font-bold text-slate-900">${name}</h4>
+              <span class="text-[11px] font-bold text-slate-400 tracking-wide">${code}</span>
+              <h4 class="text-base font-bold text-slate-900 leading-tight">${name}</h4>
             </div>
-            <button type="button" data-rm-watch="${code}" class="wl-rm-btn text-xs text-slate-400 hover:text-red-600 px-1.5 py-0.5 rounded">移除</button>
+            <div class="flex items-center gap-1.5">
+              ${sparkHtml}
+              <button type="button" data-rm-watch="${code}" class="wl-rm-btn text-[11px] text-slate-400 opacity-50 hover:opacity-100 hover:text-red-500 px-1.5 py-0.5 rounded transition-opacity">移除</button>
+            </div>
           </div>
           <div class="mt-3 flex items-baseline justify-between">
             <span class="text-lg font-bold text-slate-900 tabular-nums">${price !== null ? price.toLocaleString('zh-TW') + ' 元' : '--'}</span>
@@ -2576,7 +3283,7 @@ function doPost(e) {
       const chg = getChangeInfo(active.prices);
       const a = generateStockAnalysis(active);
 
-      document.getElementById('wl-detail-title').textContent = `${active.code} ${active.name}（${active.sector} · ${active.lastDate || '基準'}）`;
+      document.getElementById('wl-detail-title').innerHTML = `<span class="inline-flex items-center gap-2 flex-wrap"><span class="px-2 py-0.5 rounded-lg bg-slate-900 text-white text-xs font-bold">${active.code}</span><span>${active.name}</span><span class="px-2.5 py-0.5 rounded-full bg-blue-100/80 text-blue-800 text-xs font-semibold">${active.sector}</span><span class="text-xs font-normal text-slate-400">${active.lastDate || '基準'}</span></span>`;
       document.getElementById('wl-detail-price').textContent = `${active.price.toLocaleString('zh-TW')} 元`;
       const detChg = document.getElementById('wl-detail-chg');
       detChg.textContent = chg.text;
@@ -2601,6 +3308,13 @@ function doPost(e) {
         </div>
       `;
 
+      const gaugeEl = document.getElementById('wl-detail-gauge');
+      if (gaugeEl) {
+        const gHtml = a.etfMode
+          ? renderPriceGaugeHtml(active.price, a.safeBuyLow, a.safeBuyHigh, '加碼下緣', '加碼上緣', true)
+          : renderPriceGaugeHtml(active.price, a.stopLoss, a.targetSell, '防守', '停利', false);
+        gaugeEl.innerHTML = gHtml ? `<div class="rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5">${gHtml}</div>` : '';
+      }
       document.getElementById('wl-detail-advice').textContent = a.advice;
       const wlInput = document.querySelector('#wl-odd-lot-box .odd-budget-input');
       if (wlInput) wlInput.value = state.oddLotBudget;
@@ -2611,8 +3325,8 @@ function doPost(e) {
       state.activeTab = tabName;
       document.querySelectorAll('.nav-tab').forEach(btn => {
         const active = btn.dataset.tab === tabName;
-        btn.className = `nav-tab px-3 py-2 rounded-xl text-xs whitespace-nowrap ${
-          active ? 'font-semibold bg-blue-600 text-white' : 'font-medium text-slate-600 hover:bg-slate-100'
+        btn.className = `nav-tab px-3 py-1.5 rounded-lg text-xs whitespace-nowrap transition-all ${
+          active ? 'font-semibold bg-white text-blue-600 shadow-xs' : 'font-medium text-slate-600 hover:text-slate-900'
         }`;
       });
       document.querySelectorAll('.m-nav-tab').forEach(btn => {
@@ -2869,7 +3583,43 @@ function doPost(e) {
       if (showNotification) showToast(`更新完成！共載入 ${okCount} 檔最新日線（今日重開免重複抓）`);
     }
 
+    let __splashDismissed = false;
+    function dismissSplash() {
+      if (__splashDismissed) return;
+      __splashDismissed = true;
+      const ov = document.getElementById('splash-overlay');
+      if (!ov) return;
+      ov.classList.add('opacity-0', 'scale-105', 'pointer-events-none');
+      setTimeout(() => ov.classList.add('hidden'), 500);
+    }
+
     async function init() {
+      const __splashStart = Date.now();
+      setTimeout(dismissSplash, 1400);
+      const applyTheme = (dark) => {
+        document.documentElement.classList.toggle('dark', dark);
+        const iconEl = document.getElementById('theme-toggle-icon');
+        if (iconEl) {
+          iconEl.innerHTML = dark
+            ? '<svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>'
+            : '<svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-slate-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
+        }
+        if (window.Chart) {
+          Chart.defaults.color = dark ? '#94a3b8' : '#64748b';
+          Chart.defaults.borderColor = dark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.08)';
+        }
+      };
+      applyTheme(localStorage.getItem('tw_v4_theme') === 'dark');
+      const themeBtn = document.getElementById('theme-toggle-btn');
+      if (themeBtn) {
+        themeBtn.addEventListener('click', () => {
+          const nextDark = !document.documentElement.classList.contains('dark');
+          localStorage.setItem('tw_v4_theme', nextDark ? 'dark' : 'light');
+          applyTheme(nextDark);
+          switchTab(state.activeTab);
+        });
+      }
+
       loadStorage();
       document.getElementById('gs-url-input').value = state.gsUrl || '';
 
@@ -3321,6 +4071,8 @@ function doPost(e) {
       } else {
         runFullEodSync(false, false);
       }
+      const elapsed = Date.now() - __splashStart;
+      setTimeout(dismissSplash, Math.max(0, 480 - elapsed));
     }
 
     // Instant cross-tab sync within the same browser
