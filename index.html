@@ -1038,6 +1038,7 @@
         {
           id: 'crosshairLine',
           afterDatasetsDraw(chart) {
+            if (chart.config.type === 'doughnut' || chart.config.type === 'pie') return;
             if (!chart.tooltip || !chart.tooltip._active || !chart.tooltip._active.length) return;
             const ctx = chart.ctx;
             const x = chart.tooltip._active[0].element.x;
@@ -1259,8 +1260,8 @@ function doPost(e) {
           if (item && item.isDaily) {
             trimmedDb[code] = {
               ...item,
-              labels: item.labels.slice(-250),
-              prices: item.prices.slice(-250)
+              labels: item.labels.slice(-360),
+              prices: item.prices.slice(-360)
             };
           }
         });
@@ -1469,7 +1470,7 @@ function doPost(e) {
       } catch (e) {}
     }
 
-    async function fetchFinMindPrice(ticker, daysBack = 400) {
+    async function fetchFinMindPrice(ticker, daysBack = 550) {
       const end = new Date();
       const start = new Date();
       start.setDate(end.getDate() - daysBack);
@@ -2878,8 +2879,8 @@ function doPost(e) {
           labels: s.labels.slice(-sliceN),
           datasets: [
             { label: '收盤價', data: s.prices.slice(-sliceN), borderColor: t.isDark ? '#e2e8f0' : '#0f172a', backgroundColor: ipGrad, fill: true, borderWidth: 2, pointRadius: 0, pointHoverRadius: 4, tension: 0.25 },
-            { label: s.isDaily ? '20MA' : 'MA3', data: a.maShortArr.slice(-sliceN), borderColor: 'rgba(244, 63, 94, 0.85)', borderWidth: 1.4, pointRadius: 0, tension: 0.25 },
-            { label: s.isDaily ? '60MA' : 'MA6', data: a.maMidArr.slice(-sliceN), borderColor: 'rgba(56, 189, 248, 0.85)', borderWidth: 1.4, pointRadius: 0, tension: 0.25 },
+            { label: s.isDaily ? '20MA(月線)' : 'MA3', data: a.maShortArr.slice(-sliceN), borderColor: 'rgba(244, 63, 94, 0.85)', borderWidth: 1.4, pointRadius: 0, tension: 0.25 },
+            { label: s.isDaily ? '60MA(季線)' : 'MA6', data: a.maMidArr.slice(-sliceN), borderColor: 'rgba(56, 189, 248, 0.85)', borderWidth: 1.4, pointRadius: 0, tension: 0.25 },
             { label: s.isDaily ? '240MA(年線)' : 'MA12', data: a.maLongArr.slice(-sliceN), borderColor: 'rgba(245, 158, 11, 0.85)', borderWidth: 1.4, borderDash: [4, 3], pointRadius: 0, tension: 0.25 }
           ]
         },
@@ -3425,7 +3426,7 @@ function doPost(e) {
       statusEl.textContent = `正在查詢 ${code} 1 年期盤後日線...`;
 
       try {
-        await fetchFinMindPrice(code, 400);
+        await fetchFinMindPrice(code, 550);
         statusEl.textContent = `已載入 ${code} ${STOCK_DB[code].name} 最新日線（資料日：${STOCK_DB[code].lastDate}）。`;
       } catch (e) {
         const msg = String(e && e.message ? e.message : '');
@@ -3572,7 +3573,7 @@ function doPost(e) {
       let okCount = 0;
       for (const code of targetCodes) {
         try {
-          await fetchFinMindPrice(code, 400);
+          await fetchFinMindPrice(code, 550);
           okCount++;
         } catch (e) {}
       }
@@ -3731,7 +3732,7 @@ function doPost(e) {
         const avgCost = Number(document.getElementById('pf-avg-cost').value);
         if (!code || shares <= 0 || avgCost <= 0) return;
 
-        try { await fetchFinMindPrice(code, 400); } catch (err) {}
+        try { await fetchFinMindPrice(code, 550); } catch (err) {}
         const existing = state.portfolio.find(p => p.code === code);
         if (existing) {
           const totalShares = existing.shares + shares;
@@ -3763,7 +3764,7 @@ function doPost(e) {
             skipped++;
             continue;
           }
-          try { await fetchFinMindPrice(h.code, 400); ok++; } catch (e) { fail++; }
+          try { await fetchFinMindPrice(h.code, 550); ok++; } catch (e) { fail++; }
         }
         if (ok > 0) saveMarketCache();
         renderPortfolio();
@@ -3882,7 +3883,7 @@ function doPost(e) {
           return;
         }
         try {
-          await fetchFinMindPrice(code, 400);
+          await fetchFinMindPrice(code, 550);
         } catch (err) {
           showToast(`找不到 ${code} 資料，無法加入自選`);
           return;
@@ -3905,7 +3906,7 @@ function doPost(e) {
             skipped++;
             continue;
           }
-          try { await fetchFinMindPrice(c, 400); ok++; } catch (e) {}
+          try { await fetchFinMindPrice(c, 550); ok++; } catch (e) {}
         }
         if (ok > 0) saveMarketCache();
         renderWatchlist();
@@ -4009,7 +4010,7 @@ function doPost(e) {
       document.getElementById('ind-stock-select').addEventListener('change', async (e) => {
         const c = e.target.value;
         if (!STOCK_DB[c] || !STOCK_DB[c].isDaily) {
-          try { await fetchFinMindPrice(c, 400); } catch (err) {}
+          try { await fetchFinMindPrice(c, 550); } catch (err) {}
         }
         state.activeCode = c;
         renderIndicators();
@@ -4019,7 +4020,7 @@ function doPost(e) {
         if (!c) return;
         showToast(`正在載入 ${c} 日線與指標...`);
         try {
-          await fetchFinMindPrice(c, 400);
+          await fetchFinMindPrice(c, 550);
           state.activeCode = c;
           renderIndicators();
         } catch (err) {
