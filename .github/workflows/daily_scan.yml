@@ -2,8 +2,8 @@ name: Daily TWSE Top 100 Scan
 
 on:
   schedule:
-    # 台北時間週一至週五 15:30 (UTC 07:30)
-    - cron: '30 7 * * 1-5'
+    # 台北時間週一至週五 16:17 (UTC 08:17，避開整點/半點排程塞車並等 FinMind 入庫)
+    - cron: '17 8 * * 1-5'
   workflow_dispatch:
 
 permissions:
