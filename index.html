@@ -147,6 +147,16 @@
       color: #e2e8f0;
     }
     html.dark .nav-ghost-btn:hover { background: rgba(255, 255, 255, 0.14); }
+    .nav-ghost-btn.privacy-active {
+      background: rgba(99, 102, 241, 0.12);
+      border-color: rgba(99, 102, 241, 0.45);
+      color: #4f46e5;
+    }
+    html.dark .nav-ghost-btn.privacy-active {
+      background: rgba(99, 102, 241, 0.22);
+      border-color: rgba(129, 140, 248, 0.55);
+      color: #a5b4fc;
+    }
     html.dark #mobile-tabs {
       background-color: rgba(15, 23, 42, 0.92) !important;
       border-color: rgba(255, 255, 255, 0.08) !important;
@@ -319,7 +329,7 @@
         <label for="gs-url-input" class="block text-xs font-semibold text-slate-700">Apps Script 網頁應用程式網址</label>
         <div class="relative flex items-center gap-1.5">
           <input id="gs-url-input" type="password" placeholder="https://script.google.com/macros/s/....../exec" class="w-full rounded-xl border border-slate-300 px-3 py-2 pr-9 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" />
-          <button id="gs-url-toggle-btn" type="button" title="顯示／隱藏網址" class="shrink-0 px-2.5 py-2 rounded-xl border border-slate-300 text-xs text-slate-600 hover:bg-slate-100">👁️</button>
+          <button id="gs-url-toggle-btn" type="button" title="顯示／隱藏網址" class="shrink-0 inline-flex items-center justify-center w-9 h-9 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"><svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg></button>
         </div>
         <div class="flex flex-wrap gap-2 pt-1">
           <button id="gs-save-btn" type="button" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">儲存網址</button>
@@ -447,6 +457,7 @@
 
       <!-- Action Buttons -->
       <div class="flex items-center gap-1.5">
+        <button id="privacy-toggle-btn" type="button" class="nav-ghost-btn inline-flex items-center justify-center w-8 h-8 rounded-xl text-[11px] font-medium transition-colors focus:outline-none" title="隱私模式：隱藏持股金額與股數"></button>
         <button id="theme-toggle-btn" type="button" class="nav-ghost-btn inline-flex items-center justify-center w-8 h-8 rounded-xl text-[11px] font-medium transition-colors focus:outline-none" title="切換淺色 / 暗黑看盤模式">
           <span id="theme-toggle-icon" class="inline-flex items-center justify-center"></span>
         </button>
@@ -1060,6 +1071,7 @@
       ],
       activeGroupId: 'g1',
       includeFees: false,
+      privacyMode: false,
       feeDiscount: 1.0,
       portfolio: [],
       chipsByCode: {},
@@ -1146,7 +1158,7 @@
             ctx.fillText('總市值', x, y - 10);
             ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
             ctx.font = '700 15px Inter, "Noto Sans TC", sans-serif';
-            const wan = total >= 10000 ? `${(total / 10000).toFixed(1)} 萬` : `${Math.round(total).toLocaleString('zh-TW')} 元`;
+            const wan = state.privacyMode ? '****' : (total >= 10000 ? `${(total / 10000).toFixed(1)} 萬` : `${Math.round(total).toLocaleString('zh-TW')} 元`);
             ctx.fillText(wan, x, y + 10);
             ctx.restore();
           }
@@ -2437,7 +2449,7 @@ function doPost(e) {
                 <div>
                   <div class="flex items-center gap-2 flex-wrap">
                     <span class="font-bold text-slate-900">${h.code} ${stock ? stock.name : (meta.name || '')}</span>
-                    <span class="text-xs text-slate-500">${h.shares.toLocaleString('zh-TW')} 股</span>
+                    <span class="text-xs text-slate-500">${state.privacyMode ? '**** 股' : `${h.shares.toLocaleString('zh-TW')} 股`}</span>
                     <span class="nav-ghost-btn px-1.5 py-0.5 rounded-md text-[10px] font-semibold">佔比 ${weightPct}%</span>
                   </div>
                   <p class="text-xs text-slate-500 mt-0.5 tabular-nums">均價 ${h.avgCost.toLocaleString('zh-TW')} · 現價 ${currPrice.toLocaleString('zh-TW')} <span class="text-[11px] text-slate-400">(${stock && stock.lastDate ? stock.lastDate : '基準價'})</span></p>
@@ -2445,7 +2457,7 @@ function doPost(e) {
               </div>
               <div class="flex items-center gap-2 sm:gap-3">
                 <div class="text-right mr-1">
-                  <p class="text-sm font-bold tabular-nums ${pnlCls}">${sign}${Math.round(pnl).toLocaleString('zh-TW')} 元</p>
+                  <p class="text-sm font-bold tabular-nums ${pnlCls}">${state.privacyMode ? '*** 元' : `${sign}${Math.round(pnl).toLocaleString('zh-TW')} 元`}</p>
                   <p class="text-xs font-semibold tabular-nums ${pnlCls}">${sign}${roi.toFixed(2)}%</p>
                 </div>
                 <div class="flex items-center gap-1 opacity-80 hover:opacity-100 transition-opacity">
@@ -2642,10 +2654,10 @@ function doPost(e) {
       const sign = totalPnl > 0 ? '+' : '';
       const cls = totalPnl > 0 ? 'text-red-600' : (totalPnl < 0 ? 'text-emerald-600' : 'text-slate-900');
 
-      document.getElementById('pf-total-cost').textContent = `${Math.round(totalCost).toLocaleString('zh-TW')} 元`;
-      document.getElementById('pf-total-value').textContent = `${Math.round(totalVal).toLocaleString('zh-TW')} 元`;
+      document.getElementById('pf-total-cost').textContent = state.privacyMode ? '***,*** 元' : `${Math.round(totalCost).toLocaleString('zh-TW')} 元`;
+      document.getElementById('pf-total-value').textContent = state.privacyMode ? '***,*** 元' : `${Math.round(totalVal).toLocaleString('zh-TW')} 元`;
       const pnlEl = document.getElementById('pf-total-pnl');
-      pnlEl.textContent = `${sign}${Math.round(totalPnl).toLocaleString('zh-TW')} 元`;
+      pnlEl.textContent = state.privacyMode ? '*** 元' : `${sign}${Math.round(totalPnl).toLocaleString('zh-TW')} 元`;
       pnlEl.className = `text-xl sm:text-2xl font-extrabold tracking-tight mt-1.5 tabular-nums ${cls}`;
       const roiEl = document.getElementById('pf-total-roi');
       roiEl.textContent = `${sign}${totalRoi.toFixed(2)}%`;
@@ -2716,7 +2728,9 @@ function doPost(e) {
                   label: (ctx) => {
                     const v = Number(ctx.parsed || 0);
                     const pct = totalVal > 0 ? ((v / totalVal) * 100).toFixed(1) : '0.0';
-                    return ` ${v.toLocaleString('zh-TW')} 元 (${pct}%)`;
+                    return state.privacyMode
+                      ? ` 佔比 ${pct}%`
+                      : ` ${v.toLocaleString('zh-TW')} 元 (${pct}%)`;
                   }
                 }
               }
@@ -3709,6 +3723,14 @@ function doPost(e) {
       }
     }
 
+    function cleanAiText(str) {
+      return String(str || '')
+        .replace(/\*\*([^*]+)\*\*/g, '$1')
+        .replace(/\*\*/g, '')
+        .replace(/^#{1,6}\s+/gm, '')
+        .trim();
+    }
+
     async function callGeminiOnce(model, apiKey, promptText) {
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
       const ctrl = new AbortController();
@@ -3744,7 +3766,7 @@ function doPost(e) {
         ? data.candidates[0].content.parts.map(pt => pt.text || '').join('').trim()
         : '';
       if (!text) throw new Error('AI 未回傳文字內容');
-      return text;
+      return cleanAiText(text);
     }
 
     async function callGeminiAI(promptText) {
@@ -3804,7 +3826,7 @@ function doPost(e) {
       const box = document.getElementById('ind-ai-box');
       if (!box) return;
       if (cached) {
-        box.textContent = cached;
+        box.textContent = cleanAiText(cached);
         box.classList.remove('hidden');
       } else if (!aiInFlight.stock[cacheKey]) {
         box.textContent = '';
@@ -3827,7 +3849,11 @@ function doPost(e) {
         const el = document.getElementById(id);
         if (!el) return;
         if (cached) {
-          el.textContent = cached;
+          let txt = cleanAiText(cached);
+          if (state.privacyMode) {
+            txt = txt.replace(/[\d,.]+\s*(?:萬元|萬|元|億)/g, '****元');
+          }
+          el.textContent = txt;
           el.classList.remove('hidden');
         } else if (!aiInFlight.pf) {
           el.textContent = '';
@@ -3845,7 +3871,7 @@ function doPost(e) {
       }
       const refDate = marketState.latestMarketDate || getTodayStr();
       if (!force && marketState.aiCoachByDate && marketState.aiCoachByDate[refDate]) {
-        boxText.textContent = marketState.aiCoachByDate[refDate];
+        boxText.textContent = cleanAiText(marketState.aiCoachByDate[refDate]);
         return;
       }
       if (aiInFlight.coach) return;
@@ -3868,7 +3894,7 @@ function doPost(e) {
         const top3 = state.top100 && state.top100.items
           ? state.top100.items.slice(0, 3).map(x => `${x.code}${x.name}(${x.score}分)`).join('、')
           : '';
-        const prompt = `你是資深台股盤後總教練，請用繁體中文（台灣慣用語、禁止簡體或錯字）寫給投資新手看，共約180~210字，分3點條列（每點1~2句）。嚴格禁止只把數據重唸一遍，務必講出因果意義：\n1. 盤勢與資金解讀：結合外資近3日動向、台幣匯率與市場寬度，說明目前是內外資同向還是土洋對作、大盤強但個股弱的結構意義。\n2. 明日開盤觀察：依據夜盤表現，提醒開盤先看哪個止跌或撐盤訊號（夜盤若跌多，提醒勿急著開盤追價或接刀）。\n3. 資金水位節奏：依目前寬度給出具體部位節奏建議（如偏保守保留現金／分批低接／維持水位，非投資建議）。\n數據(${refDate})：加權${marketState.taiexClose}(${marketState.taiexSpread})、夜盤${marketState.txNightClose || '--'}(${marketState.txNightSpread || '--'})、USD/TWD ${marketState.usdTwd}、${mcLatest}、${br}、系統高分焦點${top3}`;
+        const prompt = `你是資深台股盤後總教練，請用繁體中文（台灣慣用語、禁止簡體、錯字或 Markdown 星號(**)）寫給投資新手看，共約180~210字，分3點條列（每點1~2句）。嚴格禁止只把數據重唸一遍，務必講出因果意義：\n1. 盤勢與資金解讀：結合外資近3日動向、台幣匯率與市場寬度，說明目前是內外資同向還是土洋對作、大盤強但個股弱的結構意義。\n2. 明日開盤觀察：依據夜盤表現，提醒開盤先看哪個止跌或撐盤訊號（夜盤若跌多，提醒勿急著開盤追價或接刀）。\n3. 資金水位節奏：依目前寬度給出具體部位節奏建議（如偏保守保留現金／分批低接／維持水位，非投資建議）。\n數據(${refDate})：加權${marketState.taiexClose}(${marketState.taiexSpread})、夜盤${marketState.txNightClose || '--'}(${marketState.txNightSpread || '--'})、USD/TWD ${marketState.usdTwd}、${mcLatest}、${br}、系統高分焦點${top3}`;
         const reply = await callGeminiAI(prompt);
         if (!marketState.aiCoachByDate) marketState.aiCoachByDate = {};
         marketState.aiCoachByDate[refDate] = reply;
@@ -3919,7 +3945,7 @@ function doPost(e) {
         const techSummary = s.isTop100Fallback && s.fallbackAnalysis
           ? `單日漲跌${s.chgPct || 0}%、系統評分${a.score ?? '--'}分、${a.reason || ''}`
           : `位階「${a.trendLabel || ''}」、均線(月${a.maShort || '--'}/季${a.maMid || '--'}/年${a.maLong || '--'})、${a.maSummary || ''}、KD(${a.latestK || '--'}/${a.latestD || '--'})、RSI ${a.latestRsi || '--'}、距52週高點回檔${a.drawdownPct ?? '--'}%、${volStr}`;
-        const prompt = `你是專業台股分析師，請用繁體中文（台灣慣用語、禁止簡體或錯字）為投資新手解讀這檔標的，約180~220字、分3點條列。嚴格禁止只重複報出系統已寫的買點與防守價，請解釋指標背後的意義：\n1. 型態與籌碼解讀：說明目前的均線排列＋KD/RSI動能（有法人籌碼則一併分析近1日與5日趨勢）代表多空誰佔上風、是健康回測還是轉弱。\n2. 轉強／轉弱關鍵條件：接下來要看到什麼具體訊號才算止跌轉強（如站回哪條均線、KD續向上或法人轉買），跌破什麼狀況要提高警覺。\n3. 新手操作心法：針對${a.etfMode ? 'ETF長期配置' : '個股波段'}特性，提醒分批節奏或風險（非投資建議）。\n標的：${s.code} ${s.name} 現價${s.price}、${techSummary}、參考區間${a.safeBuyLow}-${a.safeBuyHigh}${a.etfMode ? '' : `、停利${a.targetSell}、防守${a.stopLoss}`}；${chipSummary}`;
+        const prompt = `你是專業台股分析師，請用繁體中文（台灣慣用語、禁止簡體、錯字或 Markdown 星號(**)）為投資新手解讀這檔標的，約180~220字、分3點條列。嚴格禁止只重複報出系統已寫的買點與防守價，請解釋指標背後的意義：\n1. 型態與籌碼解讀：說明目前的均線排列＋KD/RSI動能（有法人籌碼則一併分析近1日與5日趨勢）代表多空誰佔上風、是健康回測還是轉弱。\n2. 轉強／轉弱關鍵條件：接下來要看到什麼具體訊號才算止跌轉強（如站回哪條均線、KD續向上或法人轉買），跌破什麼狀況要提高警覺。\n3. 新手操作心法：針對${a.etfMode ? 'ETF長期配置' : '個股波段'}特性，提醒分批節奏或風險（非投資建議）。\n標的：${s.code} ${s.name} 現價${s.price}、${techSummary}、參考區間${a.safeBuyLow}-${a.safeBuyHigh}${a.etfMode ? '' : `、停利${a.targetSell}、防守${a.stopLoss}`}；${chipSummary}`;
         const reply = await callGeminiAI(prompt);
         state.aiStockByKey[cacheKey] = reply;
         saveMarketCache();
@@ -3981,7 +4007,7 @@ function doPost(e) {
         const totPnl = Math.round(totVal - totCost);
         const totRoi = totCost > 0 ? (((totVal - totCost) / totCost) * 100).toFixed(1) : '0.0';
         const summary = rows.map(r => `${r.code}${r.name}(佔${totVal > 0 ? ((r.val / totVal) * 100).toFixed(1) : 0}%,損益${r.roi}%)`).join('、');
-        const prompt = `你是資深台股理財教練，請用繁體中文（台灣慣用語、禁止簡體或錯字）為這位投資新手做整包持股體檢，約180~210字、分3點條列（非投資建議）：\n1. 配置結構診斷：點評目前市值型 vs 高股息／個股的比例與整體績效表現。\n2. 潛在風險提醒：檢查單一標的或同質性高股息是否過度重疊，以及極小零股的管理問題。\n3. 具體調整方向：給出後續加碼或再平衡的實際思路。\n總市值約${Math.round(totVal)}元（總投入約${Math.round(totCost)}元，未實現損益${totPnl >= 0 ? '+' : ''}${totPnl}元 / ${totRoi}%），明細：${summary}`;
+        const prompt = `你是資深台股理財教練，請用繁體中文（台灣慣用語、禁止簡體、錯字或 Markdown 星號(**)）為這位投資新手做整包持股體檢，約180~210字、分3點條列（非投資建議）：\n1. 配置結構診斷：點評目前市值型 vs 高股息／個股的比例與整體績效表現。\n2. 潛在風險提醒：檢查單一標的或同質性高股息是否過度重疊，以及極小零股的管理問題。\n3. 具體調整方向：給出後續加碼或再平衡的實際思路。\n總市值約${Math.round(totVal)}元（總投入約${Math.round(totCost)}元，未實現損益${totPnl >= 0 ? '+' : ''}${totPnl}元 / ${totRoi}%），明細：${summary}`;
         const reply = await callGeminiAI(prompt);
         marketState.aiPortfolioCheck = { sig, text: reply };
         saveMarketCache();
@@ -4001,6 +4027,27 @@ function doPost(e) {
     async function init() {
       const __splashStart = Date.now();
       setTimeout(dismissSplash, 1400);
+      const applyPrivacyBtn = () => {
+        const pBtn = document.getElementById('privacy-toggle-btn');
+        if (!pBtn) return;
+        const eyeOpenSvg = '<svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg>';
+        const eyeOffSvg = '<svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/></svg>';
+        pBtn.innerHTML = state.privacyMode ? eyeOffSvg : eyeOpenSvg;
+        pBtn.title = state.privacyMode ? '隱私模式開啟中（點擊恢復顯示金額）' : '隱私模式：隱藏持股金額與股數';
+        pBtn.classList.toggle('privacy-active', state.privacyMode);
+      };
+      try {
+        state.privacyMode = localStorage.getItem('tw_v4_privacy_mode') === '1';
+      } catch (e) {}
+      applyPrivacyBtn();
+      document.getElementById('privacy-toggle-btn').addEventListener('click', () => {
+        state.privacyMode = !state.privacyMode;
+        try { localStorage.setItem('tw_v4_privacy_mode', state.privacyMode ? '1' : '0'); } catch (e) {}
+        applyPrivacyBtn();
+        renderPortfolio();
+        showToast(state.privacyMode ? '已開啟隱私模式（隱藏金額與股數）' : '已關閉隱私模式（顯示完整金額）');
+      });
+
       const applyTheme = (dark) => {
         document.documentElement.classList.toggle('dark', dark);
         const iconEl = document.getElementById('theme-toggle-icon');
@@ -4061,7 +4108,9 @@ function doPost(e) {
         if (!inp || !btn) return;
         const show = inp.type === 'password';
         inp.type = show ? 'text' : 'password';
-        btn.textContent = show ? '🙈' : '👁️';
+        btn.innerHTML = show
+          ? '<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/></svg>'
+          : '<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg>';
       });
 
       document.querySelectorAll('.nav-tab, .m-nav-tab').forEach(btn => {

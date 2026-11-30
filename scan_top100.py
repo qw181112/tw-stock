@@ -476,6 +476,9 @@ def main():
 
     results.sort(key=lambda x: x["score"], reverse=True)
     total = len(results)
+    if total == 0:
+        print("Warning: 0 stocks analyzed; preserving existing top100.json without overwriting.")
+        return
     breadth = {
         "total": total,
         "upCount": sum(1 for x in results if x["chg"] > 0),
