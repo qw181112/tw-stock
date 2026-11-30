@@ -318,6 +318,67 @@
   </div>
 
   <!-- Google Sheets Sync Settings Modal -->
+  <div id="help-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 max-w-2xl w-full shadow-2xl max-h-[86vh] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100">
+        <div class="flex items-center gap-2.5">
+          <div class="w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg>
+          </div>
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-slate-900">台股盤後復盤 &amp; 明日策略助手 · 使用指南</h3>
+            <p class="text-[11px] text-slate-500">100% 免費零主機架構 · 專為投資新手設計的盤後復盤工具</p>
+          </div>
+        </div>
+        <button id="close-help-btn" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500 transition-colors">✕</button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-4 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3">
+            <div class="font-bold text-slate-900">💸 零月租全自動</div>
+            <p class="text-[11px] text-slate-600 mt-1 leading-relaxed">GitHub 每日自動掃描＋Google Sheets 跨裝置同步＋下午自動寄送彩色日報。</p>
+          </div>
+          <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3">
+            <div class="font-bold text-slate-900">📊 免限流籌碼＋年線</div>
+            <p class="text-[11px] text-slate-600 mt-1 leading-relaxed">內建證交所 T86 近 5 日全市場三大法人買賣超，搭配 240MA 年線與 KD/RSI。</p>
+          </div>
+          <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3">
+            <div class="font-bold text-slate-900">✨ 省 Token AI 教練</div>
+            <p class="text-[11px] text-slate-600 mt-1 leading-relaxed">同日快取不重複扣額度，內建模型自動偵測與 15 秒逾時切換備援。</p>
+          </div>
+        </div>
+        <div class="space-y-2">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">五大分頁功能一覽</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div class="rounded-xl border border-slate-200 p-3 space-y-1">
+              <div class="font-bold text-indigo-600">1. 明日策略總表</div>
+              <p class="text-[11px] text-slate-600 leading-relaxed">看大盤溫度計、AI 盤後總教練 3 點總結、Top 100 評分觀察清單與持股集中度警示。</p>
+            </div>
+            <div class="rounded-xl border border-slate-200 p-3 space-y-1">
+              <div class="font-bold text-indigo-600">2. 我的持股</div>
+              <p class="text-[11px] text-slate-600 leading-relaxed">管理持股成本與圓餅圖佔比，支援 AI 整包組合體檢；展示時可點右上角眼睛圖示遮蔽金額。</p>
+            </div>
+            <div class="rounded-xl border border-slate-200 p-3 space-y-1">
+              <div class="font-bold text-indigo-600">3. 個股搜尋</div>
+              <p class="text-[11px] text-slate-600 leading-relaxed">支援中文股名搜尋，快速查看建議買點區間、停利／防守價位與零股分批試算。</p>
+            </div>
+            <div class="rounded-xl border border-slate-200 p-3 space-y-1">
+              <div class="font-bold text-indigo-600">4. 大盤・匯率・指標</div>
+              <p class="text-[11px] text-slate-600 leading-relaxed">15 日全市場法人＆融資走勢、個股年線／KD／RSI 圖表、近 5 日 T86 籌碼與 AI 白話解讀。</p>
+            </div>
+          </div>
+          <div class="rounded-xl border border-slate-200 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
+            <span class="font-bold text-indigo-600">5. 自選追蹤</span>
+            <span class="text-[11px] text-slate-600">支援多群組分類＋15 日迷你走勢圖（Sparkline），一眼掌握自選股強弱節奏。</span>
+          </div>
+        </div>
+        <div class="rounded-xl bg-indigo-50/70 border border-indigo-200/80 p-3 text-[11px] text-slate-700 leading-relaxed">
+          <span class="font-bold">🔒 資料安全與免責提醒：</span>Google AI Studio Key 僅儲存於本機瀏覽器，絕不上傳雲端或試算表；本工具所有指標與 AI 解讀僅供盤後復盤學習參考，不構成任何投資買賣建議。
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="settings-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -457,6 +518,7 @@
 
       <!-- Action Buttons -->
       <div class="flex items-center gap-1.5">
+        <button id="open-help-btn" type="button" class="nav-ghost-btn inline-flex items-center justify-center w-8 h-8 rounded-xl text-[11px] font-medium transition-colors focus:outline-none" title="工具使用說明與功能指南"><svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg></button>
         <button id="privacy-toggle-btn" type="button" class="nav-ghost-btn inline-flex items-center justify-center w-8 h-8 rounded-xl text-[11px] font-medium transition-colors focus:outline-none" title="隱私模式：隱藏持股金額與股數"></button>
         <button id="theme-toggle-btn" type="button" class="nav-ghost-btn inline-flex items-center justify-center w-8 h-8 rounded-xl text-[11px] font-medium transition-colors focus:outline-none" title="切換淺色 / 暗黑看盤模式">
           <span id="theme-toggle-icon" class="inline-flex items-center justify-center"></span>
@@ -4134,6 +4196,10 @@ function doPost(e) {
       document.getElementById('open-settings-btn').addEventListener('click', () => {
         document.getElementById('settings-modal').classList.remove('hidden');
       });
+      const helpModal = document.getElementById('help-modal');
+      document.getElementById('open-help-btn').addEventListener('click', () => helpModal.classList.remove('hidden'));
+      document.getElementById('close-help-btn').addEventListener('click', () => helpModal.classList.add('hidden'));
+      helpModal.addEventListener('click', (e) => { if (e.target === helpModal) helpModal.classList.add('hidden'); });
       document.getElementById('close-settings-btn').addEventListener('click', () => {
         document.getElementById('settings-modal').classList.add('hidden');
       });
