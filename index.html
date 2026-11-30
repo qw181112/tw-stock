@@ -303,7 +303,7 @@
       <div class="space-y-1">
         <div class="flex items-center justify-center gap-2">
           <h2 class="text-lg sm:text-xl font-bold tracking-tight">台股盤後復盤 &amp; 明日策略助手</h2>
-          <span class="px-2 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-bold">v3.8</span>
+          <span class="px-2 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-bold">v3.9</span>
         </div>
         <p class="text-xs opacity-60">正在同步雲端持股與今日盤後數據...</p>
       </div>
@@ -530,7 +530,7 @@
         <div>
           <div class="flex items-center gap-1.5">
             <h1 class="text-sm sm:text-base font-bold text-slate-900 tracking-tight leading-tight">台股盤後復盤 &amp; 明日策略助手</h1>
-            <span class="px-2 py-0.5 rounded-full bg-slate-900 text-white text-[10px] font-bold tracking-wide">v3.8</span>
+            <span class="px-2 py-0.5 rounded-full bg-slate-900 text-white text-[10px] font-bold tracking-wide">v3.9</span>
           </div>
           <p id="sync-status-line" class="text-[11px] text-slate-500 mt-0.5">正在同步最新 1 年期日線與大盤數據...</p>
         </div>
@@ -4202,7 +4202,26 @@ function doPost(e) {
         const thermoRange = (ma20RatioNow !== null && ma20RatioNow < 0.2) ? '20%–30%（低水位觀望）'
           : (marketState.usdTwd >= 32.9 ? '50%–65%（適中控管）'
           : (isTxSpreadSynced() && marketState.txSpread > 30 ? '70%–85%（偏多配置）' : '60%–70%（區間操作）'));
-        const prompt = `你是親切務實的台股盤後總教練，請用繁體中文（台灣慣用語、禁止簡體、錯字或 Markdown 星號(**)）寫給投資新手看，共約200~240字，必須分成「1. 」「2. 」「3. 」三段換行條列（每段2句，言之有物不要講空話）。嚴格遵守：\n- 數字一律用阿拉伯數字與%（如4.61%、32.955、50%–65%），禁止寫成國字「百分之四」。\n- 禁止艱澀術語，用白話講清楚因果；漲跌強弱一律依「%」判斷（±0.8%內算小幅震盪，±1.5%以上才算大漲／大跌）。\n- 若夜盤顯示「交易時段波動中」，不可拿上一盤結算價當今晚結果，改提醒明早05:00夜盤收盤後再看最終方向。\n- 部位統一講「持股比例維持 X%」（嚴禁寫「現金水位」），且須對齊溫度計建議區間「${thermoRange}」。\n1. 盤勢與資金解讀：必須具體點出今日外資買賣＋近3日累計動向、台幣匯率(${marketState.usdTwd})代表資金有沒有真的回流，並結合站上月線比例說明是大盤強還是全面走強。\n2. 明日觀察與焦點族群：除說明夜盤狀態外，點出今日高分焦點集中在哪些族群／代表標的(${top3})，並提醒明天看中小型股是否補漲、站上月線家數能否過半。\n3. 持股比例與操作節奏：依建議持股區間「${thermoRange}」，說明想買的人如何等回測月線／買點區間分批、手上有持股的人怎麼守停利與防守價（文末註明僅供盤後復盤參考，非投資建議）。\n數據(${refDate})：加權${marketState.taiexClose}(${marketState.taiexSpread >= 0 ? '+' : ''}${marketState.taiexSpread}/${taiexPct}%)、${nightPromptStr}、USD/TWD ${marketState.usdTwd}、${mcLatest}、${br}、高分焦點${top3}`;
+        let breakoutCoachStr = '強勢突破名單尚未載入';
+        if (state.top100 && Array.isArray(state.top100.items) && state.top100.items.length > 0) {
+          const brSorted = state.top100.items
+            .filter(it => it.isBreakout)
+            .slice()
+            .sort((a, b) => {
+              const wa = a.breakoutReasons && String(a.breakoutReasons).includes('⚠️') ? 1 : 0;
+              const wb = b.breakoutReasons && String(b.breakoutReasons).includes('⚠️') ? 1 : 0;
+              const ta = a.breakoutTier === 'CANDIDATE' ? 1 : 0;
+              const tb = b.breakoutTier === 'CANDIDATE' ? 1 : 0;
+              return wa - wb || ta - tb || Number(b.momentumScore || 0) - Number(a.momentumScore || 0);
+            });
+          const mainCnt = brSorted.filter(it => it.breakoutTier !== 'CANDIDATE').length;
+          const candCnt = brSorted.filter(it => it.breakoutTier === 'CANDIDATE').length;
+          const top2Br = brSorted.slice(0, 2).map(it => `${it.code}${it.name}[${it.breakoutTier === 'CANDIDATE' ? '候補' : '突破'}/${it.momentumScore || 0}分/量比${it.volRatio || '--'}x]`).join('、');
+          breakoutCoachStr = brSorted.length > 0
+            ? `今日強勢突破共${brSorted.length}檔（正統突破${mainCnt}檔、轉強候補${candCnt}檔），代表股${top2Br}`
+            : '今日強勢突破共0檔（無符合量價與籌碼條件之突破標的）';
+        }
+        const prompt = `你是親切務實的台股盤後總教練，請用繁體中文（台灣慣用語、禁止簡體、錯字或 Markdown 星號(**)）寫給投資新手看，共約220~260字，必須分成「1. 」「2. 」「3. 」三段換行條列（每段2句，言之有物不要講空話）。嚴格遵守：\n- 數字一律用阿拉伯數字與%（如4.61%、32.955、50%–65%），禁止寫成國字「百分之四」。\n- 禁止艱澀術語，用白話講清楚因果；漲跌強弱一律依「%」判斷（±0.8%內算小幅震盪，±1.5%以上才算大漲／大跌）。\n- 若夜盤顯示「交易時段波動中」，不可拿上一盤結算價當今晚結果，改提醒明早05:00夜盤收盤後再看最終方向。\n- 部位統一講「持股比例維持 X%」（嚴禁寫「現金水位」），且須對齊溫度計建議區間「${thermoRange}」。\n1. 盤勢與資金解讀：必須具體點出今日外資買賣＋近3日累計動向、台幣匯率(${marketState.usdTwd})代表資金有沒有真的回流，並結合站上月線比例說明是大盤強還是全面走強。\n2. 明日觀察與雙策略焦點：除說明夜盤狀態外，點出穩健低接焦點(${top3})與強勢突破力道(${breakoutCoachStr})，並提醒明天看中小型股是否補漲、站上月線家數能否過半。\n3. 持股比例與雙路線操作節奏：依建議持股區間「${thermoRange}」，同時給「穩健低接（回測支撐分批）」、「強勢追強（僅針對正統突破／轉強候補嚴守10日線停損，若無突破或漲多不硬追）」與「手上有持股（守停利與防守價）」的明確做法（文末註明僅供盤後復盤參考，非投資建議）。\n數據(${refDate})：加權${marketState.taiexClose}(${marketState.taiexSpread >= 0 ? '+' : ''}${marketState.taiexSpread}/${taiexPct}%)、${nightPromptStr}、USD/TWD ${marketState.usdTwd}、${mcLatest}、${br}、穩健高分焦點${top3}、${breakoutCoachStr}`;
         const reply = await callGeminiAI(prompt);
         if (!marketState.aiCoachByDate) marketState.aiCoachByDate = {};
         marketState.aiCoachByDate[refDate] = reply;
