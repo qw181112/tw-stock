@@ -303,7 +303,7 @@
       <div class="space-y-1">
         <div class="flex items-center justify-center gap-2">
           <h2 class="text-lg sm:text-xl font-bold tracking-tight">台股盤後復盤 &amp; 明日策略助手</h2>
-          <span class="px-2 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-bold">v3.4</span>
+          <span class="px-2 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-bold">v3.5</span>
         </div>
         <p class="text-xs opacity-60">正在同步雲端持股與今日盤後數據...</p>
       </div>
@@ -530,7 +530,7 @@
         <div>
           <div class="flex items-center gap-1.5">
             <h1 class="text-sm sm:text-base font-bold text-slate-900 tracking-tight leading-tight">台股盤後復盤 &amp; 明日策略助手</h1>
-            <span class="px-2 py-0.5 rounded-full bg-slate-900 text-white text-[10px] font-bold tracking-wide">v3.4</span>
+            <span class="px-2 py-0.5 rounded-full bg-slate-900 text-white text-[10px] font-bold tracking-wide">v3.5</span>
           </div>
           <p id="sync-status-line" class="text-[11px] text-slate-500 mt-0.5">正在同步最新 1 年期日線與大盤數據...</p>
         </div>
@@ -3117,8 +3117,9 @@ function doPost(e) {
       });
 
       const a = generateStockAnalysis(s);
-      document.getElementById('ind-ma-badge').textContent = a.trendLabel;
-      document.getElementById('ind-kd-badge').textContent = a.reasonText;
+      const isSinglePt = s.isTop100Fallback || !s.prices || s.prices.length < 2;
+      document.getElementById('ind-ma-badge').textContent = isSinglePt ? '單日備援（待補日線）' : a.trendLabel;
+      document.getElementById('ind-kd-badge').textContent = isSinglePt ? 'FinMind 限流暫無歷史走勢' : a.reasonText;
 
       const sliceN = Math.min(90, s.prices.length);
       if (charts.indPrice) charts.indPrice.destroy();
@@ -3706,7 +3707,10 @@ function doPost(e) {
           ? state.top100.items.find(it => String(it.code).toUpperCase() === code)
           : null;
 
-        if (topItem) {
+        const hasExistingHistory = Boolean(STOCK_DB[code] && Array.isArray(STOCK_DB[code].prices) && STOCK_DB[code].prices.length >= 2);
+        if (hasExistingHistory) {
+          statusEl.textContent = `${isRateLimit ? 'FinMind 暫時限流，' : '無法連線即時 API，'}保留 ${code} 既有歷史線圖（資料日：${STOCK_DB[code].lastDate || '基準'}）。`;
+        } else if (topItem) {
           const chgPct = Number(topItem.chgPct || 0);
           const sign = chgPct > 0 ? '+' : '';
           STOCK_DB[code] = {
