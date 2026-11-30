@@ -19,6 +19,14 @@ def map_industry(industry_str, code):
     return "TRAD", "傳產其他"
 
 
+def is_leveraged_or_inverse_etf(code, name):
+    c = str(code or "").upper()
+    n = str(name or "").upper()
+    if c.startswith("00") and (c.endswith("L") or c.endswith("R")):
+        return True
+    return any(k in n for k in ["正2", "反1", "2X", "-1X", "槓桿", "反向"])
+
+
 def calc_ma(arr, period):
     if len(arr) < period:
         return None
@@ -107,18 +115,41 @@ def analyze_stock(code, fallback_name, meta, start_date):
     chg_pct = round((chg / prev) * 100, 2) if prev else 0.0
     vol_lots = round(vols[-1] / 1000)
 
-    # Volume-price signal (today vs prior 5-day avg volume)
+    info = meta.get(code)
+    if info:
+        name, cat, sector = info["name"], info["cat"], info["sector"]
+    else:
+        cat, sector = map_industry("", code)
+        name = fallback_name
+
+    # Volume-price & liquidity signal (today vs prior 5-day avg volume + hard 1,000-lot liquidity floor)
     vol_signal = ""
+    low_liquidity = vol_lots < 1000
+    vol_drought = False
     if len(vols) >= 6:
         avg5_vol = sum(vols[-6:-1]) / 5.0
         if avg5_vol > 0:
             ratio = vols[-1] / avg5_vol
-            if ratio >= 1.5 and chg_pct <= 0.5:
+            if ratio <= 0.3:
+                vol_drought = True
+                vol_signal = f"⚠️ 量縮窒息 ({ratio:.1f}x)"
+            elif low_liquidity:
+                vol_signal = f"⚠️ 低量 ({vol_lots}張)"
+            elif ratio >= 1.5 and chg_pct <= 0.5:
                 vol_signal = f"⚠️ 放量滯漲 ({ratio:.1f}x)"
             elif ratio >= 1.5 and chg_pct > 0.5:
                 vol_signal = f"放量上攻 ({ratio:.1f}x)"
             elif ratio <= 0.7:
                 vol_signal = f"縮量整理 ({ratio:.1f}x)"
+    elif low_liquidity:
+        vol_signal = f"⚠️ 低量 ({vol_lots}張)"
+
+    # Guard against leveraged/inverse ETFs and limit-up chasing
+    lev_inv = is_leveraged_or_inverse_etf(code, name)
+    if lev_inv:
+        vol_signal = "⚠️ 槓桿/反向ETF"
+    elif chg_pct >= 8.5 and "⚠️" not in vol_signal:
+        vol_signal = f"⚠️ 短線急漲 (+{chg_pct:.1f}%)"
 
     ma20 = calc_ma(closes, 20)
     ma60 = calc_ma(closes, 60)
@@ -158,14 +189,16 @@ def analyze_stock(code, fallback_name, meta, start_date):
         score += 15
     if rsi is not None and rsi <= 60:
         score += 15
-    score = min(100, max(10, round(score)))
 
-    info = meta.get(code)
-    if info:
-        name, cat, sector = info["name"], info["cat"], info["sector"]
-    else:
-        cat, sector = map_industry("", code)
-        name = fallback_name
+    # Penalties: below 60MA (-10), low liquidity/volume drought (-20), leveraged/inverse ETF (-15)
+    if ma60 and curr < ma60:
+        score -= 10
+    if low_liquidity or vol_drought:
+        score -= 20
+    if lev_inv:
+        score -= 15
+
+    score = min(100, max(10, round(score)))
 
     etf_mode = code.startswith("00") or sector == "ETF"
     reasons = []
@@ -215,6 +248,24 @@ def analyze_stock(code, fallback_name, meta, start_date):
         "reasonText": " · ".join(reasons[:3]),
     }
 
+
+def apply_t86_chip_filter(results, chips_by_code):
+    """將證交所 T86 近 5 日外資＋投信合計賣超納入評分扣分與警示，避免推薦法人倒貨標的"""
+    if not chips_by_code:
+        return
+    for item in results:
+        ch = chips_by_code.get(item["code"])
+        if not ch:
+            continue
+        net5 = sum(ch.get("f", [])) + sum(ch.get("t", []))
+        vol_lots = max(1, int(item.get("volumeLots", 0)))
+        # 若近 5 日外資＋投信合計賣超超過 1,000 張且達當日成交量 50% 以上，標記調節並扣 10 分
+        if net5 <= -1000 and abs(net5) >= vol_lots * 0.5:
+            item["score"] = max(10, int(item["score"]) - 10)
+            if "⚠️" not in str(item.get("volSignal", "")):
+                item["volSignal"] = f"⚠️ 法人近5日賣超 ({net5}張)"
+            if "法人近5日賣超" not in item.get("reasonText", ""):
+                item["reasonText"] = (item.get("reasonText", "") + f" · ⚠️ 法人近5日賣超 ({net5}張)").strip(" ·")
 
 
 def fetch_macro_snapshot(now_tw):
@@ -474,19 +525,22 @@ def main():
             pass
         time.sleep(0.35)
 
-    results.sort(key=lambda x: x["score"], reverse=True)
     total = len(results)
     if total == 0:
         print("Warning: 0 stocks analyzed; preserving existing top100.json without overwriting.")
         return
+
+    macro = fetch_macro_snapshot(now_tw)
+    chips_dates, chips_by_code = fetch_twse_t86_5days(now_tw)
+    apply_t86_chip_filter(results, chips_by_code)
+    results.sort(key=lambda x: x["score"], reverse=True)
+
     breadth = {
         "total": total,
         "upCount": sum(1 for x in results if x["chg"] > 0),
         "aboveMa20Count": sum(1 for x in results if x.get("aboveMa20")),
         "avgChgPct": round(sum(x["chgPct"] for x in results) / total, 2) if total else 0.0,
     }
-    macro = fetch_macro_snapshot(now_tw)
-    chips_dates, chips_by_code = fetch_twse_t86_5days(now_tw)
     payload = {
         "updatedAt": now_tw.strftime("%Y-%m-%d %H:%M"),
         "count": total,

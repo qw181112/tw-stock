@@ -1639,6 +1639,18 @@ function doPost(e) {
         ? `【ETF 長期持有客觀分析】目前位階屬於「${trendLabel}」（${maSummary}），距區間高點 (${high52w}) 回檔 ${drawdownPct}%。${reasons.join('、')}。若採長期定期定額或逢低加碼，可參考 ${safeBuyLow}–${safeBuyHigh} 元區間分批配置。`
         : `目前位階屬於「${trendLabel}」（${maSummary}），距區間高點 (${high52w}) 回檔 ${drawdownPct}%。依據：${reasons.join('、')}。若回測 ${safeBuyLow}–${safeBuyHigh} 元支撐不破可留意，波段停利目標看 ${targetSell} 元，跌破 ${stopLoss} 元建議防守減碼。`;
 
+      // Liquidity & single-day surge checks
+      const prevClose = prices.length >= 2 ? prices[prices.length - 2] : curr;
+      const dayChgPct = prevClose > 0 ? Number((((curr - prevClose) / prevClose) * 100).toFixed(2)) : 0;
+      const volLots = Number(stock.latestVolLots || 0);
+      const riskNotes = [];
+      if (volLots > 0 && volLots < 1000) {
+        riskNotes.push(`⚠️ 成交量僅 ${volLots.toLocaleString('zh-TW')} 張（<1,000張），流動性偏低，建議掛限價單分批，避免市價追殺造成滑價`);
+      }
+      if (dayChgPct >= 8.5) {
+        riskNotes.push(`⚠️ 今日急漲 +${dayChgPct}%（接近或鎖住漲停），隔日震盪風險高，切勿盲目追價`);
+      }
+
       // 0-100 Buy Suitability Score
       let score = 20;
       if (maLong && curr >= maLong) score += 25;
@@ -1648,13 +1660,16 @@ function doPost(e) {
       else if (distPct <= 0.06) score += 15;
       if (latestK !== null && latestD !== null && latestK > latestD) score += 15;
       if (latestRsi !== null && latestRsi <= 60) score += 15;
+      if (maMid && curr < maMid) score -= 10;
+      if (volLots > 0 && volLots < 1000) score -= 20;
       score = Math.min(100, Math.max(10, Math.round(score)));
 
       return {
         etfMode, maShort, maMid, maLong, maShortArr, maMidArr, maLongArr,
         latestRsi, latestK, latestD,
         safeBuyLow, safeBuyHigh, targetSell, stopLoss,
-        trendLabel, maSummary, reasonText, advice, score, high52w, drawdownPct
+        trendLabel, maSummary, reasonText, advice, score, high52w, drawdownPct,
+        riskNotes
       };
     }
 
@@ -2982,6 +2997,7 @@ function doPost(e) {
           </div>
         </div>
         ${gaugeHtml ? `<div class="rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 md:col-span-2">${gaugeHtml}</div>` : ''}
+        ${a.riskNotes && a.riskNotes.length > 0 ? `<div class="rounded-xl bg-amber-50 border border-amber-200 p-3 md:col-span-2 space-y-1 text-xs text-amber-900 font-medium">${a.riskNotes.map(n => `<p>${n}</p>`).join('')}</div>` : ''}
         <div class="rounded-xl bg-blue-50 border border-blue-100 p-3.5 md:col-span-2">
           <p class="text-xs font-bold text-blue-900">盤後綜合診斷</p>
           <p class="text-xs text-slate-700 mt-1 leading-relaxed">${a.advice}</p>
@@ -3564,7 +3580,7 @@ function doPost(e) {
           : renderPriceGaugeHtml(active.price, a.stopLoss, a.targetSell, '防守', '停利', false);
         gaugeEl.innerHTML = gHtml ? `<div class="rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5">${gHtml}</div>` : '';
       }
-      document.getElementById('wl-detail-advice').textContent = a.advice;
+      document.getElementById('wl-detail-advice').textContent = a.riskNotes && a.riskNotes.length > 0 ? `${a.riskNotes.join('；')}。\n${a.advice}` : a.advice;
       const wlInput = document.querySelector('#wl-odd-lot-box .odd-budget-input');
       if (wlInput) wlInput.value = state.oddLotBudget;
       bindOddLotBox('wl-odd-lot-box', a.safeBuyLow, a.safeBuyHigh);
@@ -4111,11 +4127,12 @@ function doPost(e) {
           const sum5 = (arr) => arr.slice(-5).reduce((acc, v) => acc + (Number(v) || 0), 0);
           chipSummary = `三大法人(張)：近1日 外資${ch.foreign[ch.foreign.length - 1]}/投信${ch.trust[ch.trust.length - 1]}/自營${ch.dealer[ch.dealer.length - 1]}；近5日累計 外資${sum5(ch.foreign)}/投信${sum5(ch.trust)}/自營${sum5(ch.dealer)}`;
         }
-        const volStr = s.latestVolLots ? `當日量${s.latestVolLots.toLocaleString('zh-TW')}張` : '';
+        const turnoverMillion = s.latestVolLots && s.price ? Math.round((s.latestVolLots * 1000 * s.price) / 1e6) : 0;
+        const volStr = s.latestVolLots ? `當日量${s.latestVolLots.toLocaleString('zh-TW')}張(約${turnoverMillion}百萬元)` : '';
         const techSummary = s.isTop100Fallback && s.fallbackAnalysis
           ? `單日漲跌${s.chgPct || 0}%、系統評分${a.score ?? '--'}分、${a.reason || ''}`
           : `位階「${a.trendLabel || ''}」、均線(月${a.maShort || '--'}/季${a.maMid || '--'}/年${a.maLong || '--'})、${a.maSummary || ''}、KD(${a.latestK || '--'}/${a.latestD || '--'})、RSI ${a.latestRsi || '--'}、距52週高點回檔${a.drawdownPct ?? '--'}%、${volStr}`;
-        const prompt = `你是親切務實的台股老師，請用繁體中文（台灣慣用語、禁止簡體、錯字或 Markdown 星號(**)）用大白話為投資新手解讀這檔標的，約180~220字、分3點條列。嚴格禁止堆砌艱澀術語，也不要只重唸系統買點與防守價，請白話解釋背後的意義：\n1. 目前走勢與籌碼白話解讀：用白話說明均線位置＋KD/RSI（若有法人籌碼則說明近1日與5日買賣力道）代表目前是買盤較強、回檔休息還是偏弱整理。\n2. 轉強／轉弱觀察條件：接下來看到什麼明確訊號才算轉強（例如站回哪條均線、法人轉買），或出現什麼訊號要提高警覺。\n3. 新手操作節奏：針對${a.etfMode ? 'ETF長期分批配置' : '個股波段控管'}特性給出清楚做法（嚴禁混用現金水位一詞，一律講持股比例，文末註明僅供盤後復盤參考，非投資建議）。\n標的：${s.code} ${s.name} 現價${s.price}、${techSummary}、參考區間${a.safeBuyLow}-${a.safeBuyHigh}${a.etfMode ? '' : `、停利${a.targetSell}、防守${a.stopLoss}`}；${chipSummary}`;
+        const prompt = `你是親切務實的台股老師，請用繁體中文（台灣慣用語、禁止簡體、錯字或 Markdown 星號(**)）用大白話為投資新手解讀這檔標的，約180~220字、分3點條列。嚴格禁止堆砌艱澀術語，也不要只重唸系統買點與防守價，請白話解釋背後的意義：\n1. 目前走勢、流動性與籌碼白話解讀：用白話說明均線位置＋KD/RSI（若有法人籌碼則說明近1日與5日買賣力道）；若當日量低於1,000張或成交額低於50百萬元，務必提醒流動性風險並建議用限價單；若當日急漲>=8.5%，務必提醒切勿追高。\n2. 轉強／轉弱觀察條件：接下來看到什麼明確訊號才算轉強（例如站回哪條均線、法人轉買），或出現什麼訊號要提高警覺。\n3. 新手操作節奏：針對${a.etfMode ? 'ETF長期分批配置' : '個股波段控管'}特性給出清楚做法（嚴禁混用現金水位一詞，一律講持股比例，文末註明僅供盤後復盤參考，非投資建議）。\n標的：${s.code} ${s.name} 現價${s.price}、${techSummary}、參考區間${a.safeBuyLow}-${a.safeBuyHigh}${a.etfMode ? '' : `、停利${a.targetSell}、防守${a.stopLoss}`}；${chipSummary}`;
         const reply = await callGeminiAI(prompt);
         state.aiStockByKey[cacheKey] = reply;
         saveMarketCache();
