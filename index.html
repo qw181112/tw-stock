@@ -303,7 +303,7 @@
       <div class="space-y-1">
         <div class="flex items-center justify-center gap-2">
           <h2 class="text-lg sm:text-xl font-bold tracking-tight">台股盤後復盤 &amp; 明日策略助手</h2>
-          <span class="px-2 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-bold">v4.0</span>
+          <span class="px-2 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-bold">v4.1</span>
         </div>
         <p class="text-xs opacity-60">正在同步雲端持股與今日盤後數據...</p>
       </div>
@@ -530,7 +530,7 @@
         <div>
           <div class="flex items-center gap-1.5">
             <h1 class="text-sm sm:text-base font-bold text-slate-900 tracking-tight leading-tight">台股盤後復盤 &amp; 明日策略助手</h1>
-            <span class="px-2 py-0.5 rounded-full bg-slate-900 text-white text-[10px] font-bold tracking-wide">v4.0</span>
+            <span class="px-2 py-0.5 rounded-full bg-slate-900 text-white text-[10px] font-bold tracking-wide">v4.1</span>
           </div>
           <p id="sync-status-line" class="text-[11px] text-slate-500 mt-0.5">正在同步最新 1 年期日線與大盤數據...</p>
         </div>
@@ -4055,7 +4055,7 @@ function doPost(e) {
           signal: ctrl.signal,
           body: JSON.stringify({
             contents: [{ parts: [{ text: promptText }] }],
-            generationConfig: { maxOutputTokens: 2048 }
+            generationConfig: { maxOutputTokens: 4096 }
           })
         });
       } catch (e) {
@@ -4074,10 +4074,16 @@ function doPost(e) {
         throw err;
       }
       const data = await res.json();
-      const text = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts
-        ? data.candidates[0].content.parts.map(pt => pt.text || '').join('').trim()
+      const cand = data && data.candidates && data.candidates[0];
+      const parts = cand && cand.content && cand.content.parts;
+      const text = parts
+        ? parts.filter(pt => !pt.thought).map(pt => pt.text || '').join('').trim()
         : '';
-      if (!text) throw new Error('AI 未回傳文字內容');
+      if (!text || (cand && cand.finishReason === 'MAX_TOKENS')) {
+        const err = new Error('AI 回應達上限截斷，自動切換備援模型');
+        err.status = 503;
+        throw err;
+      }
       return cleanAiText(text);
     }
 
