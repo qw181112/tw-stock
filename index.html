@@ -303,7 +303,7 @@
       <div class="space-y-1">
         <div class="flex items-center justify-center gap-2">
           <h2 class="text-lg sm:text-xl font-bold tracking-tight">台股盤後復盤 &amp; 明日策略助手</h2>
-          <span class="px-2 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-bold">v3.7</span>
+          <span class="px-2 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-bold">v3.8</span>
         </div>
         <p class="text-xs opacity-60">正在同步雲端持股與今日盤後數據...</p>
       </div>
@@ -530,7 +530,7 @@
         <div>
           <div class="flex items-center gap-1.5">
             <h1 class="text-sm sm:text-base font-bold text-slate-900 tracking-tight leading-tight">台股盤後復盤 &amp; 明日策略助手</h1>
-            <span class="px-2 py-0.5 rounded-full bg-slate-900 text-white text-[10px] font-bold tracking-wide">v3.7</span>
+            <span class="px-2 py-0.5 rounded-full bg-slate-900 text-white text-[10px] font-bold tracking-wide">v3.8</span>
           </div>
           <p id="sync-status-line" class="text-[11px] text-slate-500 mt-0.5">正在同步最新 1 年期日線與大盤數據...</p>
         </div>
@@ -4253,13 +4253,22 @@ function doPost(e) {
         const volStr = s.latestVolLots ? `當日量${s.latestVolLots.toLocaleString('zh-TW')}張(約${turnoverMillion}百萬元)` : '';
         const ma10Arr = s.isDaily && s.prices.length >= 10 ? calcMA(s.prices, 10) : null;
         const ma10Val = ma10Arr ? ma10Arr[ma10Arr.length - 1] : null;
+        const topIt = (state.top100 && Array.isArray(state.top100.items))
+          ? state.top100.items.find(it => String(it.code || '').toUpperCase() === s.code)
+          : null;
+        let breakoutSummary = '系統突破掃描：未列入或非突破標的';
+        if (topIt && topIt.isBreakout) {
+          const tierLabel = topIt.breakoutTier === 'CANDIDATE' ? '轉強候補（站穩月線＋放量＋法人實質買超，尚未完全多頭排列）' : '正統突破（月季線多頭排列＋帶量創高）';
+          breakoutSummary = `系統突破分級「${tierLabel}」、突破強度${topIt.momentumScore || 0}分、量比${topIt.volRatio || '--'}x、短線突破防守價${topIt.breakoutStop || ma10Val || '--'}、理由：${topIt.breakoutReasons || ''}`;
+        }
         const techSummary = s.isTop100Fallback && s.fallbackAnalysis
           ? `單日漲跌${s.chgPct || 0}%、系統評分${a.score ?? '--'}分、${a.reason || ''}`
           : `位階「${a.trendLabel || ''}」、均線(10日${ma10Val || '--'}/月${a.maShort || '--'}/季${a.maMid || '--'}/年${a.maLong || '--'})、${a.maSummary || ''}、KD(${a.latestK || '--'}/${a.latestD || '--'})、RSI ${a.latestRsi || '--'}、距52週高點回檔${a.drawdownPct ?? '--'}%、${volStr}`;
+        const brStopRef = (topIt && topIt.breakoutStop) ? topIt.breakoutStop : (ma10Val || '短線防守價');
         const step3Rule = a.etfMode
           ? `3. ETF操作節奏：以長期定期定額或逢低分批配置為主，說明怎麼運用參考區間加碼與控管單檔持股比例（文末註明僅供盤後復盤參考，非投資建議）。`
-          : `3. 雙路線操作節奏（分成「穩健低接派」與「強勢追強派」兩小點，嚴禁使用「現金水位」一詞，一律講持股比例）：\n- 穩健低接派：等回測哪個支撐／買點區間再分批，跌破防守價減碼。\n- 強勢追強派：若目前符合多頭且有量，說明帶量站穩哪個位置可短打、跌破10日線(${ma10Val || '短線防守價'})立刻停損；若目前還在季線下、量縮(<1,000張)或已漲停急漲(>=8.5%)，務必老實提醒「目前不符追強條件，不建議硬追」。（文末註明僅供盤後復盤參考，非投資建議）`;
-        const prompt = `你是親切務實的台股老師，請用繁體中文（台灣慣用語、禁止簡體、錯字或 Markdown 星號(**)）用大白話為投資新手解讀這檔標的，約220~260字、分「1. 」「2. 」「3. 」三點條列（數字一律用阿拉伯數字與%）。嚴格禁止堆砌艱澀術語，請白話解釋背後的意義：\n1. 目前走勢、流動性與籌碼白話解讀：用白話說明均線位置＋KD/RSI（若有法人籌碼則說明近1日與5日買賣力道）；若當日量低於1,000張或成交額低於50百萬元，務必提醒流動性風險並建議用限價單；若當日急漲>=8.5%，務必提醒切勿追高。\n2. 轉強／轉弱觀察條件：接下來看到什麼明確訊號才算轉強（例如站回哪條均線、法人轉買），或出現什麼訊號要提高警覺。\n${step3Rule}\n標的：${s.code} ${s.name} 現價${s.price}、${techSummary}、參考區間${a.safeBuyLow}-${a.safeBuyHigh}${a.etfMode ? '' : `、停利${a.targetSell}、防守${a.stopLoss}`}；${chipSummary}`;
+          : `3. 雙路線操作節奏（分成「穩健低接派」與「強勢追強派」兩小點，嚴禁使用「現金水位」一詞，一律講持股比例）：\n- 穩健低接派：等回測哪個支撐／買點區間再分批，跌破防守價減碼。\n- 強勢追強派：請嚴格依「系統突破分級」給建議：(a)若為「正統突破」，說明帶量突破後的短打策略並嚴守防守價(${brStopRef})停損；(b)若為「轉強候補」，說明目前雖尚未完全多頭排列但已具備月線支撐、放量與法人實質買盤，可小倉位試單或等站穩挑戰季線，跌破防守價(${brStopRef})即撤退；(c)若未入選突破且量縮(<1,000張)或跌破月線，才老實提醒「目前不符追強條件，不建議硬追」；若當日已急漲>=8.5%接近漲停，提醒隔日勿盲目市價追高，可觀察開盤換手或回測不破再進。（文末註明僅供盤後復盤參考，非投資建議）`;
+        const prompt = `你是親切務實的台股老師，請用繁體中文（台灣慣用語、禁止簡體、錯字或 Markdown 星號(**)）用大白話為投資新手解讀這檔標的，約220~260字、分「1. 」「2. 」「3. 」三點條列（數字一律用阿拉伯數字與%）。嚴格禁止堆砌艱澀術語，請白話解釋背後的意義：\n1. 目前走勢、流動性與籌碼白話解讀：用白話說明均線位置＋KD/RSI（若有法人籌碼則說明近1日與5日買賣力道）；若當日量低於1,000張或成交額低於50百萬元，務必提醒流動性風險並建議用限價單；若當日急漲>=8.5%接近漲停，提醒短線漲幅已大、隔日勿盲目市價追價。\n2. 轉強／轉弱觀察條件：接下來看到什麼明確訊號才算轉強（例如站回哪條均線、法人轉買），或出現什麼訊號要提高警覺。\n${step3Rule}\n標的：${s.code} ${s.name} 現價${s.price}、${techSummary}、${breakoutSummary}、參考區間${a.safeBuyLow}-${a.safeBuyHigh}${a.etfMode ? '' : `、停利${a.targetSell}、防守${a.stopLoss}`}；${chipSummary}`;
         const reply = await callGeminiAI(prompt);
         state.aiStockByKey[cacheKey] = reply;
         saveMarketCache();
