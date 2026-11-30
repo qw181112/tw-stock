@@ -126,10 +126,12 @@ def analyze_stock(code, fallback_name, meta, start_date):
     vol_signal = ""
     low_liquidity = vol_lots < 1000
     vol_drought = False
+    vol_ratio = 1.0
     if len(vols) >= 6:
         avg5_vol = sum(vols[-6:-1]) / 5.0
         if avg5_vol > 0:
             ratio = vols[-1] / avg5_vol
+            vol_ratio = round(ratio, 2)
             if ratio <= 0.3:
                 vol_drought = True
                 vol_signal = f"⚠️ 量縮窒息 ({ratio:.1f}x)"
@@ -151,6 +153,7 @@ def analyze_stock(code, fallback_name, meta, start_date):
     elif chg_pct >= 8.5 and "⚠️" not in vol_signal:
         vol_signal = f"⚠️ 短線急漲 (+{chg_pct:.1f}%)"
 
+    ma10 = calc_ma(closes, 10)
     ma20 = calc_ma(closes, 20)
     ma60 = calc_ma(closes, 60)
     ma240 = calc_ma(closes, 240)
@@ -222,6 +225,50 @@ def analyze_stock(code, fallback_name, meta, start_date):
     elif curr <= safe_high * 1.02:
         trend_label = "接近支撐區"
 
+    # Momentum / Breakout pre-score (chip bonus/filter added after T86 fetch)
+    day_range = highs[-1] - lows[-1]
+    close_pos = ((curr - lows[-1]) / day_range) if day_range > 0 else 1.0
+    breakout_stop = min(round(curr * 0.96, 1), round(max(ma10 or (curr * 0.94), curr * 0.94), 1))
+    is_breakout = (
+        (not etf_mode)
+        and (not lev_inv)
+        and (not low_liquidity)
+        and bool(ma20 and ma60 and curr > ma20 and ma20 > ma60)
+        and (chg_pct > 0)
+        and (vol_ratio >= 1.3)
+        and (recent_high > 0 and curr >= recent_high * 0.96)
+    )
+    mom_score = 0
+    mom_reasons = []
+    if is_breakout:
+        if ma240 and curr >= ma240:
+            mom_score += 25
+            mom_reasons.append("站穩月/季/年線多頭排列")
+        else:
+            mom_score += 15
+            mom_reasons.append("月季線多頭排列")
+
+        if vol_ratio >= 2.0:
+            mom_score += 25
+        elif vol_ratio >= 1.5:
+            mom_score += 20
+        else:
+            mom_score += 12
+
+        if chg_pct >= 8.5:
+            mom_score += 10
+            mom_reasons.append(f"⚠️ 接近漲停 (+{chg_pct:.1f}%)")
+        elif curr >= recent_high * 0.995 and 2.0 <= chg_pct <= 7.5:
+            mom_score += 25
+            mom_reasons.append("帶量創 20 日新高")
+        else:
+            mom_score += 18
+            mom_reasons.append("接近 20 日高點強勢區")
+
+        if close_pos < 0.4:
+            mom_score -= 15
+            mom_reasons.append("⚠️ 留長上影線")
+
     return {
         "code": code,
         "name": name,
@@ -232,9 +279,11 @@ def analyze_stock(code, fallback_name, meta, start_date):
         "chg": chg,
         "chgPct": chg_pct,
         "volumeLots": vol_lots,
+        "volRatio": vol_ratio,
         "volSignal": vol_signal,
         "aboveMa20": bool(ma20 and curr >= ma20),
         "lastDate": rows[-1]["date"],
+        "ma10": ma10,
         "ma20": ma20,
         "ma60": ma60,
         "ma240": ma240,
@@ -245,6 +294,11 @@ def analyze_stock(code, fallback_name, meta, start_date):
         "safeBuyHigh": safe_high,
         "targetSell": target_sell,
         "stopLoss": stop_loss,
+        "breakoutStop": breakout_stop,
+        "isBreakout": is_breakout,
+        "momentumScore": mom_score,
+        "chipNet5": 0,
+        "breakoutReasons": " · ".join(mom_reasons[:3]),
         "score": score,
         "trendLabel": trend_label,
         "reasonText": " · ".join(reasons[:3]),
@@ -252,22 +306,47 @@ def analyze_stock(code, fallback_name, meta, start_date):
 
 
 def apply_t86_chip_filter(results, chips_by_code):
-    """將證交所 T86 近 5 日外資＋投信合計賣超納入評分扣分與警示，避免推薦法人倒貨標的"""
+    """將證交所 T86 近 5 日外資＋投信合計買賣超納入低接扣分與突破順風加分"""
     if not chips_by_code:
         return
     for item in results:
         ch = chips_by_code.get(item["code"])
         if not ch:
             continue
-        net5 = sum(ch.get("f", [])) + sum(ch.get("t", []))
+        f5 = sum(ch.get("f", []))
+        t5 = sum(ch.get("t", []))
+        net5 = f5 + t5
+        item["chipNet5"] = net5
         vol_lots = max(1, int(item.get("volumeLots", 0)))
-        # 若近 5 日外資＋投信合計賣超超過 1,000 張且達當日成交量 50% 以上，標記調節並扣 10 分
-        if net5 <= -1000 and abs(net5) >= vol_lots * 0.5:
+        heavy_sell = net5 <= -1000 and abs(net5) >= vol_lots * 0.5
+
+        # 1) 穩健低接扣分與警示
+        if heavy_sell:
             item["score"] = max(10, int(item["score"]) - 10)
             if "⚠️" not in str(item.get("volSignal", "")):
                 item["volSignal"] = f"⚠️ 法人近5日賣超 ({net5}張)"
             if "法人近5日賣超" not in item.get("reasonText", ""):
                 item["reasonText"] = (item.get("reasonText", "") + f" · ⚠️ 法人近5日賣超 ({net5}張)").strip(" ·")
+
+        # 2) 強勢突破法人順風評分（重賣超直接取消突破資格）
+        if item.get("isBreakout"):
+            if heavy_sell:
+                item["isBreakout"] = False
+                item["momentumScore"] = 0
+            else:
+                ms = int(item.get("momentumScore", 0))
+                if f5 > 0 and t5 > 0:
+                    ms += 25
+                    chip_note = "外資投信近 5 日同步買超"
+                elif net5 > 0:
+                    ms += 18
+                    chip_note = f"法人近 5 日淨買超 (+{net5}張)"
+                else:
+                    ms += 10
+                    chip_note = "法人近 5 日籌碼中性"
+                item["momentumScore"] = min(100, max(10, ms))
+                br_txt = item.get("breakoutReasons", "")
+                item["breakoutReasons"] = (br_txt + " · " + chip_note).strip(" ·")
 
 
 def fetch_macro_snapshot(now_tw):

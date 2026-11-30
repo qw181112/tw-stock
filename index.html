@@ -303,7 +303,7 @@
       <div class="space-y-1">
         <div class="flex items-center justify-center gap-2">
           <h2 class="text-lg sm:text-xl font-bold tracking-tight">台股盤後復盤 &amp; 明日策略助手</h2>
-          <span class="px-2 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-bold">v3.5</span>
+          <span class="px-2 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-bold">v3.6</span>
         </div>
         <p class="text-xs opacity-60">正在同步雲端持股與今日盤後數據...</p>
       </div>
@@ -530,7 +530,7 @@
         <div>
           <div class="flex items-center gap-1.5">
             <h1 class="text-sm sm:text-base font-bold text-slate-900 tracking-tight leading-tight">台股盤後復盤 &amp; 明日策略助手</h1>
-            <span class="px-2 py-0.5 rounded-full bg-slate-900 text-white text-[10px] font-bold tracking-wide">v3.5</span>
+            <span class="px-2 py-0.5 rounded-full bg-slate-900 text-white text-[10px] font-bold tracking-wide">v3.6</span>
           </div>
           <p id="sync-status-line" class="text-[11px] text-slate-500 mt-0.5">正在同步最新 1 年期日線與大盤數據...</p>
         </div>
@@ -651,12 +651,12 @@
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <!-- 明日推薦買進 / 觀察清單 (含分類篩選與推薦理由) -->
+        <!-- 明日推薦買進 / 觀察清單 (雙策略切換 + 分類篩選) -->
         <div class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-[0_4px_20px_rgba(15,23,42,0.05)] space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 class="text-sm sm:text-base font-bold text-slate-900">明日買進 / 加碼觀察清單（評分排序）</h3>
-              <p class="text-xs text-slate-500">
+              <h3 id="strat-panel-title" class="text-sm sm:text-base font-bold text-slate-900">明日買進 / 加碼觀察清單（評分排序）</h3>
+              <p id="strat-panel-sub" class="text-xs text-slate-500">
                 依年線 / 支撐 / KD / RSI 自動評分，當日結果自動快取省流量 ·
                 <a href="https://www.wantgoo.com/stock/ranking/volume" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline">玩股網排行</a>
               </p>
@@ -669,6 +669,21 @@
                 備用：掃描 28 檔
               </button>
             </div>
+          </div>
+
+          <!-- 樣式二：極簡 SVG 策略模式切換開關 -->
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="inline-flex items-center gap-1 p-1 rounded-xl bg-slate-100 border border-slate-200/80" id="strategy-mode-bar">
+              <button type="button" data-mode="STEADY" class="strat-mode-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-blue-600 shadow-xs transition-all whitespace-nowrap">
+                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg>
+                <span>穩健低接</span>
+              </button>
+              <button type="button" data-mode="BREAKOUT" class="strat-mode-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition-all whitespace-nowrap">
+                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+                <span>強勢突破</span>
+              </button>
+            </div>
+            <span id="strat-mode-hint" class="text-[11px] text-slate-500">目前篩選：回測支撐分批・買黑不買紅</span>
           </div>
 
           <!-- 分類篩選標籤 -->
@@ -1172,6 +1187,7 @@
     const state = {
       activeTab: 'strategy',
       activeCode: '2330',
+      strategyMode: 'STEADY',
       strategyCat: 'ALL',
       watchlist: ['2330', '2317', '2454', '2881', '0050'],
       watchlistGroups: [
@@ -2308,8 +2324,97 @@ function doPost(e) {
 
       const buyList = document.getElementById('strategy-buy-list');
       buyList.innerHTML = '';
+      const isBreakoutMode = state.strategyMode === 'BREAKOUT';
+      const etfCatBtn = document.querySelector('#strategy-cat-bar [data-cat="ETF"]');
+      if (etfCatBtn) etfCatBtn.classList.toggle('hidden', isBreakoutMode);
+      if (isBreakoutMode && state.strategyCat === 'ETF') {
+        state.strategyCat = 'ALL';
+        document.querySelectorAll('.strat-cat-btn').forEach(b => {
+          const active = b.dataset.cat === 'ALL';
+          b.className = `strat-cat-btn px-2.5 py-1 rounded-full text-xs ${
+            active ? 'font-semibold bg-slate-900 text-white' : 'font-medium bg-slate-100 text-slate-700 hover:bg-slate-200'
+          }`;
+        });
+      }
+      const titleNode = document.getElementById('strat-panel-title');
+      const subNode = document.getElementById('strat-panel-sub');
+      const hintNode = document.getElementById('strat-mode-hint');
+      if (titleNode && subNode && hintNode) {
+        if (isBreakoutMode) {
+          titleNode.textContent = '明日強勢突破觀察清單（突破強度排序）';
+          subNode.innerHTML = '高流動性 (&gt;=1,000張) · 月季線多頭排列 · 帶量創高 · T86 法人順風';
+          hintNode.textContent = '目前篩選：帶量突破 20 日高點區・嚴守 10 日線防守';
+        } else {
+          titleNode.textContent = '明日買進 / 加碼觀察清單（評分排序）';
+          subNode.innerHTML = '依年線 / 支撐 / KD / RSI 自動評分，當日結果自動快取省流量 · <a href="https://www.wantgoo.com/stock/ranking/volume" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline">玩股網排行</a>';
+          hintNode.textContent = '目前篩選：回測支撐分批・買黑不買紅';
+        }
+      }
 
-      if (state.top100 && Array.isArray(state.top100.items) && state.top100.items.length > 0) {
+      if (isBreakoutMode) {
+        if (!state.top100 || !Array.isArray(state.top100.items) || state.top100.items.length === 0) {
+          buyList.innerHTML = '<p class="text-xs text-slate-400 py-4 text-center">尚未載入雲端 top100.json，無法計算強勢突破清單。</p>';
+        } else if (!state.top100.items.some(it => 'isBreakout' in it)) {
+          buyList.innerHTML = '<p class="text-xs text-slate-500 py-5 text-center">目前雲端 top100.json 尚未包含強勢突破欄位，請至 GitHub Actions 手動執行一次掃描（或待 16:17 自動更新）後即可使用。</p>';
+        } else {
+          const breakoutItems = state.top100.items
+            .filter(item => item.isBreakout && (state.strategyCat === 'ALL' || item.cat === state.strategyCat))
+            .slice()
+            .sort((a, b) => {
+              const wa = a.breakoutReasons && String(a.breakoutReasons).includes('⚠️') ? 1 : 0;
+              const wb = b.breakoutReasons && String(b.breakoutReasons).includes('⚠️') ? 1 : 0;
+              return wa - wb || Number(b.momentumScore || 0) - Number(a.momentumScore || 0);
+            });
+          if (breakoutItems.length === 0) {
+            buyList.innerHTML = '<p class="text-xs text-slate-500 py-5 text-center">此分類今日無符合高流動性強勢突破條件之個股（代表盤面追強風險偏高，建議切回穩健低接或觀望）。</p>';
+          } else {
+            breakoutItems.slice(0, 10).forEach(item => {
+              const ms = Number(item.momentumScore || 0);
+              const scoreCls = ms >= 80 ? 'bg-rose-100 text-rose-700' : (ms >= 65 ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600');
+              const chgPct = Number(item.chgPct || 0);
+              const chgSign = chgPct > 0 ? '+' : '';
+              const chgCls = chgPct >= 0 ? 'text-red-500' : 'text-emerald-600';
+              const chipN5 = Number(item.chipNet5 || 0);
+              const chipBadge = chipN5 !== 0
+                ? `<span class="px-2 py-0.5 rounded-full font-semibold ${chipN5 > 0 ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-600'}">法人5日 ${chipN5 > 0 ? '+' : ''}${chipN5.toLocaleString('zh-TW')}張</span>`
+                : '';
+              const el = document.createElement('div');
+              el.className = 'rounded-xl bg-slate-50 border border-slate-200 p-3.5 hover:bg-slate-100/70 transition-colors space-y-2';
+              el.innerHTML = `
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="font-bold text-sm text-slate-900">${item.code} ${item.name}</span>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${scoreCls}">突破強度 ${ms} 分</span>
+                  </div>
+                  <span class="text-base font-extrabold text-slate-900 tabular-nums shrink-0 whitespace-nowrap">${Number(item.price).toLocaleString('zh-TW')} 元 <span class="text-xs font-bold ${chgCls}">(${chgSign}${chgPct.toFixed(2)}%)</span></span>
+                </div>
+                <div class="flex items-center gap-1.5 flex-wrap text-[10px]">
+                  <span class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-semibold">${item.sector}</span>
+                  <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold">🔥 量比 ${Number(item.volRatio || 1).toFixed(1)}x</span>
+                  ${chipBadge}
+                  <span class="text-slate-400">${item.lastDate} · 量 ${Number(item.volumeLots || 0).toLocaleString('zh-TW')}張</span>
+                </div>
+                <div class="text-xs text-rose-700 font-bold">
+                  短線防守價（10日線支撐）：${item.breakoutStop} 元（跌破代表假突破）
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                  <p class="text-[11px] text-slate-600 flex-1 min-w-0">突破理由：${item.breakoutReasons || item.reasonText}</p>
+                  <button type="button" data-jump-code="${item.code}" class="strat-jump-btn text-[11px] font-semibold text-blue-600 hover:underline whitespace-nowrap shrink-0">看線圖 / 試算 →</button>
+                </div>
+              `;
+              buyList.appendChild(el);
+            });
+            buyList.querySelectorAll('.strat-jump-btn').forEach(btn => {
+              btn.addEventListener('click', () => {
+                const code = btn.dataset.jumpCode;
+                switchTab('search');
+                document.getElementById('search-ticker-input').value = code;
+                handleSearch(code);
+              });
+            });
+          }
+        }
+      } else if (state.top100 && Array.isArray(state.top100.items) && state.top100.items.length > 0) {
         const filteredTop = state.top100.items
           .filter(item => state.strategyCat === 'ALL' || item.cat === state.strategyCat)
           .slice()
@@ -4140,10 +4245,15 @@ function doPost(e) {
         }
         const turnoverMillion = s.latestVolLots && s.price ? Math.round((s.latestVolLots * 1000 * s.price) / 1e6) : 0;
         const volStr = s.latestVolLots ? `當日量${s.latestVolLots.toLocaleString('zh-TW')}張(約${turnoverMillion}百萬元)` : '';
+        const ma10Arr = s.isDaily && s.prices.length >= 10 ? calcMA(s.prices, 10) : null;
+        const ma10Val = ma10Arr ? ma10Arr[ma10Arr.length - 1] : null;
         const techSummary = s.isTop100Fallback && s.fallbackAnalysis
           ? `單日漲跌${s.chgPct || 0}%、系統評分${a.score ?? '--'}分、${a.reason || ''}`
-          : `位階「${a.trendLabel || ''}」、均線(月${a.maShort || '--'}/季${a.maMid || '--'}/年${a.maLong || '--'})、${a.maSummary || ''}、KD(${a.latestK || '--'}/${a.latestD || '--'})、RSI ${a.latestRsi || '--'}、距52週高點回檔${a.drawdownPct ?? '--'}%、${volStr}`;
-        const prompt = `你是親切務實的台股老師，請用繁體中文（台灣慣用語、禁止簡體、錯字或 Markdown 星號(**)）用大白話為投資新手解讀這檔標的，約180~220字、分3點條列。嚴格禁止堆砌艱澀術語，也不要只重唸系統買點與防守價，請白話解釋背後的意義：\n1. 目前走勢、流動性與籌碼白話解讀：用白話說明均線位置＋KD/RSI（若有法人籌碼則說明近1日與5日買賣力道）；若當日量低於1,000張或成交額低於50百萬元，務必提醒流動性風險並建議用限價單；若當日急漲>=8.5%，務必提醒切勿追高。\n2. 轉強／轉弱觀察條件：接下來看到什麼明確訊號才算轉強（例如站回哪條均線、法人轉買），或出現什麼訊號要提高警覺。\n3. 新手操作節奏：針對${a.etfMode ? 'ETF長期分批配置' : '個股波段控管'}特性給出清楚做法（嚴禁混用現金水位一詞，一律講持股比例，文末註明僅供盤後復盤參考，非投資建議）。\n標的：${s.code} ${s.name} 現價${s.price}、${techSummary}、參考區間${a.safeBuyLow}-${a.safeBuyHigh}${a.etfMode ? '' : `、停利${a.targetSell}、防守${a.stopLoss}`}；${chipSummary}`;
+          : `位階「${a.trendLabel || ''}」、均線(10日${ma10Val || '--'}/月${a.maShort || '--'}/季${a.maMid || '--'}/年${a.maLong || '--'})、${a.maSummary || ''}、KD(${a.latestK || '--'}/${a.latestD || '--'})、RSI ${a.latestRsi || '--'}、距52週高點回檔${a.drawdownPct ?? '--'}%、${volStr}`;
+        const step3Rule = a.etfMode
+          ? `3. ETF操作節奏：以長期定期定額或逢低分批配置為主，說明怎麼運用參考區間加碼與控管單檔持股比例（文末註明僅供盤後復盤參考，非投資建議）。`
+          : `3. 雙路線操作節奏（分成「穩健低接派」與「強勢追強派」兩小點，嚴禁使用「現金水位」一詞，一律講持股比例）：\n- 穩健低接派：等回測哪個支撐／買點區間再分批，跌破防守價減碼。\n- 強勢追強派：若目前符合多頭且有量，說明帶量站穩哪個位置可短打、跌破10日線(${ma10Val || '短線防守價'})立刻停損；若目前還在季線下、量縮(<1,000張)或已漲停急漲(>=8.5%)，務必老實提醒「目前不符追強條件，不建議硬追」。（文末註明僅供盤後復盤參考，非投資建議）`;
+        const prompt = `你是親切務實的台股老師，請用繁體中文（台灣慣用語、禁止簡體、錯字或 Markdown 星號(**)）用大白話為投資新手解讀這檔標的，約220~260字、分「1. 」「2. 」「3. 」三點條列（數字一律用阿拉伯數字與%）。嚴格禁止堆砌艱澀術語，請白話解釋背後的意義：\n1. 目前走勢、流動性與籌碼白話解讀：用白話說明均線位置＋KD/RSI（若有法人籌碼則說明近1日與5日買賣力道）；若當日量低於1,000張或成交額低於50百萬元，務必提醒流動性風險並建議用限價單；若當日急漲>=8.5%，務必提醒切勿追高。\n2. 轉強／轉弱觀察條件：接下來看到什麼明確訊號才算轉強（例如站回哪條均線、法人轉買），或出現什麼訊號要提高警覺。\n${step3Rule}\n標的：${s.code} ${s.name} 現價${s.price}、${techSummary}、參考區間${a.safeBuyLow}-${a.safeBuyHigh}${a.etfMode ? '' : `、停利${a.targetSell}、防守${a.stopLoss}`}；${chipSummary}`;
         const reply = await callGeminiAI(prompt);
         state.aiStockByKey[cacheKey] = reply;
         saveMarketCache();
@@ -4313,6 +4423,23 @@ function doPost(e) {
 
       document.querySelectorAll('.nav-tab, .m-nav-tab').forEach(btn => {
         btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      document.querySelectorAll('.strat-mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.strategyMode = btn.dataset.mode;
+          document.querySelectorAll('.strat-mode-btn').forEach(b => {
+            const act = b.dataset.mode === state.strategyMode;
+            if (!act) {
+              b.className = 'strat-mode-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition-all whitespace-nowrap';
+            } else if (state.strategyMode === 'BREAKOUT') {
+              b.className = 'strat-mode-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-rose-600 shadow-xs transition-all whitespace-nowrap';
+            } else {
+              b.className = 'strat-mode-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-blue-600 shadow-xs transition-all whitespace-nowrap';
+            }
+          });
+          renderStrategy();
+        });
       });
 
       document.querySelectorAll('.strat-cat-btn').forEach(btn => {
