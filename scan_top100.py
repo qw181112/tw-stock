@@ -162,7 +162,7 @@ def analyze_stock(code, fallback_name, meta, start_date):
 
     recent_slice = closes[-20:]
     short_slice = closes[-10:]
-    recent_low, short_low, recent_high = min(recent_slice), min(short_slice), max(recent_slice)
+    recent_low, short_low, recent_high, short_high = min(recent_slice), min(short_slice), max(recent_slice), max(short_slice)
     vol_pct = min(0.08, max(0.015, ((recent_high - recent_low) / recent_low) * 0.25)) if recent_low > 0 else 0.025
 
     if ma20 and curr > ma20:
@@ -245,8 +245,10 @@ def analyze_stock(code, fallback_name, meta, start_date):
         and (not low_liquidity)
         and bool(ma20 and curr >= ma20 * 0.99)
         and (chg_pct > 0)
-        and (vol_ratio >= 1.2)
-        and (recent_high > 0 and curr >= recent_high * 0.94)
+        and (
+            (recent_high > 0 and curr >= recent_high * 0.94 and vol_ratio >= 1.2)
+            or (short_high > 0 and curr >= short_high * 0.995 and curr >= ma20 and vol_ratio >= 1.3)
+        )
     )
     is_breakout = is_main_breakout or is_candidate_breakout
     breakout_tier = "MAIN" if is_main_breakout else ("CANDIDATE" if is_candidate_breakout else "")
@@ -261,8 +263,12 @@ def analyze_stock(code, fallback_name, meta, start_date):
                 mom_score += 15
                 mom_reasons.append("月季線多頭排列")
         else:
-            mom_score += 8
-            mom_reasons.append("站穩月線轉強候補（尚未多頭排列）")
+            if ma60 and curr >= ma60:
+                mom_score += 14
+                mom_reasons.append("站上月/季線轉強候補（尚未多頭排列）")
+            else:
+                mom_score += 10
+                mom_reasons.append("站穩月線轉強候補（尚未多頭排列）")
 
         if vol_ratio >= 2.0:
             mom_score += 25
@@ -345,18 +351,19 @@ def apply_t86_chip_filter(results, chips_by_code):
             if "法人近5日賣超" not in item.get("reasonText", ""):
                 item["reasonText"] = (item.get("reasonText", "") + f" · ⚠️ 法人近5日賣超 ({net5}張)").strip(" ·")
 
-        # 2) 強勢突破法人順風評分（重賣超直接取消；轉強候補強制要求近 5 日法人淨買超）
+        # 2) 強勢突破法人順風評分（重賣超直接取消；轉強候補強制要求達實質買超門檻）
+        meaningful_buy = net5 >= max(200, int(vol_lots * 0.015))
         if item.get("isBreakout"):
-            if heavy_sell or (item.get("breakoutTier") == "CANDIDATE" and net5 <= 0):
+            if heavy_sell or (item.get("breakoutTier") == "CANDIDATE" and not meaningful_buy):
                 item["isBreakout"] = False
                 item["breakoutTier"] = ""
                 item["momentumScore"] = 0
             else:
                 ms = int(item.get("momentumScore", 0))
-                if f5 > 0 and t5 > 0:
+                if f5 > 0 and t5 > 0 and meaningful_buy:
                     ms += 25
                     chip_note = "外資投信近 5 日同步買超"
-                elif net5 > 0:
+                elif meaningful_buy:
                     ms += 18
                     chip_note = f"法人近 5 日淨買超 (+{net5}張)"
                 else:
