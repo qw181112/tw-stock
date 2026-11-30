@@ -175,6 +175,11 @@
     html.dark [class*="bg-emerald-50"] {
       background-color: rgba(16, 185, 129, 0.12) !important;
     }
+    html.dark [class*="bg-indigo-50"] {
+      background-color: rgba(99, 102, 241, 0.14) !important;
+      border-color: rgba(129, 140, 248, 0.25) !important;
+    }
+    html.dark .text-indigo-900 { color: #c7d2fe !important; }
     html.dark [class*="bg-amber-50"] {
       background-color: rgba(245, 158, 11, 0.14) !important;
     }
@@ -286,7 +291,7 @@
       <div class="space-y-1">
         <div class="flex items-center justify-center gap-2">
           <h2 class="text-lg sm:text-xl font-bold tracking-tight">台股盤後復盤 &amp; 明日策略助手</h2>
-          <span class="px-2 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-bold">v3.0</span>
+          <span class="px-2 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-bold">v3.1</span>
         </div>
         <p class="text-xs opacity-60">正在同步雲端持股與今日盤後數據...</p>
       </div>
@@ -324,6 +329,19 @@
           </button>
         </div>
         <p id="gs-status" class="text-xs text-slate-500 hidden"></p>
+      </div>
+
+      <div class="border-t border-slate-200/80 pt-3.5 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <label for="gemini-key-input" class="block text-xs font-bold text-slate-800">✨ Google AI Studio API Key（本機安全儲存）</label>
+          <span class="text-[10px] text-emerald-600 font-semibold">絕不上傳雲端</span>
+        </div>
+        <input id="gemini-key-input" type="password" placeholder="AIzaSy...（貼上後僅存於此瀏覽器本機）" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        <input id="gemini-model-input" type="text" placeholder="選填指定模型（留空則自動依序：gemini-4-hydrogen → 3.8-flash → 3.5-flash-lite）" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        <div class="flex items-center gap-2">
+          <button id="gemini-save-btn" type="button" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold">儲存 AI Key</button>
+          <button id="gemini-clear-btn" type="button" class="px-3 py-1.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-xs font-medium text-slate-600">清除 Key</button>
+        </div>
       </div>
 
       <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 space-y-2 text-xs text-slate-600">
@@ -409,7 +427,7 @@
         <div>
           <div class="flex items-center gap-1.5">
             <h1 class="text-sm sm:text-base font-bold text-slate-900 tracking-tight leading-tight">台股盤後復盤 &amp; 明日策略助手</h1>
-            <span class="px-2 py-0.5 rounded-full bg-slate-900 text-white text-[10px] font-bold tracking-wide">v3.0</span>
+            <span class="px-2 py-0.5 rounded-full bg-slate-900 text-white text-[10px] font-bold tracking-wide">v3.1</span>
           </div>
           <p id="sync-status-line" class="text-[11px] text-slate-500 mt-0.5">正在同步最新 1 年期日線與大盤數據...</p>
         </div>
@@ -518,6 +536,13 @@
           </div>
         </div>
         <div id="strategy-brief-body" class="space-y-3"></div>
+        <div id="ai-coach-box" class="rounded-xl bg-indigo-50/70 border border-indigo-200/80 p-3.5 text-xs space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-indigo-900">✨ AI 盤後總教練</span>
+            <button id="ai-coach-btn" type="button" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-semibold">重新生成</button>
+          </div>
+          <p id="ai-coach-text" class="text-slate-700 leading-relaxed">尚未設定 Google AI Studio Key（點右上角「雲端同步」設定即可每天自動生成白話總結）。</p>
+        </div>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -561,6 +586,13 @@
               <p id="strategy-sell-subtitle" class="text-xs text-slate-500">個股提供停利／防守價位；ETF 採長期持有客觀位階分析</p>
             </div>
             <span class="px-2 py-0.5 rounded-lg bg-red-50 text-red-700 text-xs font-bold">持股策略</span>
+          </div>
+          <div id="strat-pf-ai-box" class="rounded-xl bg-indigo-50/70 border border-indigo-200/80 p-3 text-xs space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-indigo-900">✨ AI 持股組合健檢</span>
+              <button id="strat-pf-ai-btn" type="button" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-semibold">一鍵 AI 體檢</button>
+            </div>
+            <p id="strat-pf-ai-text" class="text-slate-700 leading-relaxed hidden"></p>
           </div>
           <div id="strategy-sell-list" class="space-y-2.5"></div>
         </div>
@@ -630,6 +662,13 @@
             </div>
           </form>
 
+          <div id="pf-ai-box" class="rounded-xl bg-indigo-50/70 border border-indigo-200/80 p-3.5 text-xs space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-indigo-900">✨ AI 持股組合體檢師（整包配置分析）</span>
+              <button id="pf-ai-btn" type="button" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-semibold">分析整包持股</button>
+            </div>
+            <p id="pf-ai-text" class="text-slate-700 leading-relaxed hidden"></p>
+          </div>
           <div id="pf-list-container" class="pt-2 space-y-2.5"></div>
         </div>
 
@@ -688,7 +727,11 @@
             <button id="sr-to-indicators-btn" type="button" class="px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold shadow-sm transition-colors">
               查看籌碼與年線技術圖 →
             </button>
+            <button id="sr-ai-btn" type="button" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shadow-sm transition-colors">
+              ✨ AI 白話解讀
+            </button>
           </div>
+          <div id="sr-ai-box" class="hidden rounded-xl bg-indigo-50/70 border border-indigo-200/80 p-3 text-xs text-slate-700 leading-relaxed"></div>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3" id="sr-analysis-grid"></div>
@@ -772,8 +815,12 @@
             <button id="ind-fetch-chips-btn" type="button" class="px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">
               抓取三大法人買賣超
             </button>
+            <button id="ind-ai-btn" type="button" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold">
+              ✨ AI 白話解讀
+            </button>
           </div>
         </div>
+        <div id="ind-ai-box" class="hidden rounded-xl bg-indigo-50/70 border border-indigo-200/80 p-3.5 text-xs text-slate-700 leading-relaxed"></div>
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <div class="border border-slate-100 rounded-xl p-3">
@@ -1005,7 +1052,9 @@
       usdTwd: 32.963,
       latestMarketDate: '2026-11-27',
       marketChips: null,
-      taiexSeries: null
+      taiexSeries: null,
+      aiCoachByDate: {},
+      aiPortfolioCheck: null
     };
 
     const state = {
@@ -1022,6 +1071,10 @@
       feeDiscount: 1.0,
       portfolio: [],
       chipsByCode: {},
+      aiStockByKey: {},
+      geminiKey: '',
+      geminiModel: '',
+      geminiDetectedModel: '',
       top100: null,
       editingPfIdx: null,
       oddLotBudget: 30000,
@@ -1223,6 +1276,9 @@ function doPost(e) {
           state.includeFees = !!fc.includeFees;
           if (fc.feeDiscount > 0) state.feeDiscount = Number(fc.feeDiscount);
         }
+        state.geminiKey = localStorage.getItem('tw_v4_gemini_key') || '';
+        state.geminiModel = localStorage.getItem('tw_v4_gemini_model') || '';
+        state.geminiDetectedModel = localStorage.getItem('tw_v4_gemini_detected_model') || '';
         const ts = Number(localStorage.getItem('tw_v4_updated_at') || 0);
         if (ts > 0) state.updatedAt = ts;
       } catch (e) {}
@@ -1276,7 +1332,8 @@ function doPost(e) {
           marketState,
           stocks: trimmedDb,
           meta: STOCK_META,
-          chipsByCode: state.chipsByCode
+          chipsByCode: state.chipsByCode,
+          aiStockByKey: state.aiStockByKey
         }));
       } catch (e) {}
     }
@@ -1290,6 +1347,7 @@ function doPost(e) {
         Object.assign(marketState, parsed.marketState || {});
         if (parsed.meta) Object.assign(STOCK_META, parsed.meta);
         if (parsed.chipsByCode) Object.assign(state.chipsByCode, parsed.chipsByCode);
+        if (parsed.aiStockByKey) Object.assign(state.aiStockByKey, parsed.aiStockByKey);
         Object.keys(parsed.stocks).forEach(code => {
           STOCK_DB[code] = parsed.stocks[code];
         });
@@ -2030,6 +2088,7 @@ function doPost(e) {
 
     // ==================== RENDER TAB 1: 明日策略總表 ====================
     function renderStrategy() {
+      if (typeof syncPortfolioAiBoxes === 'function') syncPortfolioAiBoxes();
       const titleEl = document.getElementById('thermo-title');
       const badgeEl = document.getElementById('thermo-badge');
       const barEl = document.getElementById('thermo-bar');
@@ -2309,6 +2368,7 @@ function doPost(e) {
 
     // ==================== RENDER PORTFOLIO ====================
     function renderPortfolio() {
+      if (typeof syncPortfolioAiBoxes === 'function') syncPortfolioAiBoxes();
       let totalCost = 0;
       let totalVal = 0;
       let totalPnlSum = 0;
@@ -2712,6 +2772,7 @@ function doPost(e) {
     function renderSearch() {
       const s = STOCK_DB[state.activeCode];
       if (!s) return;
+      if (typeof syncStockAiBoxes === 'function') syncStockAiBoxes();
       document.getElementById('sr-code').textContent = s.code;
       document.getElementById('sr-name').textContent = s.name;
       document.getElementById('sr-sector').textContent = s.sector;
@@ -2828,6 +2889,7 @@ function doPost(e) {
     function renderIndicators() {
       const s = STOCK_DB[state.activeCode];
       if (!s) return;
+      if (typeof syncStockAiBoxes === 'function') syncStockAiBoxes();
       document.getElementById('ind-stock-title').textContent = `${s.code} ${s.name}`;
       document.getElementById('ind-stock-vol').textContent = s.latestVolLots ? `（當日量 ${s.latestVolLots.toLocaleString('zh-TW')} 張）` : '';
 
@@ -3600,6 +3662,295 @@ function doPost(e) {
       setTimeout(() => ov.classList.add('hidden'), 500);
     }
 
+    const GEMINI_DEFAULT_MODELS = ['gemini-4-hydrogen', 'gemini-3.8-flash', 'gemini-3.5-flash-lite'];
+
+    async function detectLatestGeminiModel(apiKey) {
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
+        if (!res.ok) return null;
+        const json = await res.json();
+        const excluded = ['embedding', 'imagen', 'veo', 'tts', 'audio', 'image', 'live'];
+        const candidates = (json.models || []).filter(m => {
+          const id = String(m.name || '').replace(/^models\//, '');
+          const lower = id.toLowerCase();
+          const methods = m.supportedGenerationMethods || [];
+          return methods.includes('generateContent') && lower.startsWith('gemini') && !excluded.some(ex => lower.includes(ex));
+        }).map(m => String(m.name || '').replace(/^models\//, ''));
+
+        if (candidates.length === 0) return null;
+        const rank = (id) => {
+          const l = id.toLowerCase();
+          if (l.includes('hydrogen')) return 0;
+          if (l.includes('flash') && !l.includes('lite')) return 1;
+          if (l.includes('lite')) return 2;
+          return 3;
+        };
+        candidates.sort((a, b) => rank(a) - rank(b) || b.localeCompare(a));
+        state.geminiDetectedModel = candidates[0];
+        try { localStorage.setItem('tw_v4_gemini_detected_model', candidates[0]); } catch (e) {}
+        return candidates[0];
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function callGeminiOnce(model, apiKey, promptText) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: promptText }] }],
+          generationConfig: { maxOutputTokens: 2048 }
+        })
+      });
+      if (!res.ok) {
+        const err = new Error(`HTTP ${res.status}`);
+        err.status = res.status;
+        throw err;
+      }
+      const data = await res.json();
+      const text = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts
+        ? data.candidates[0].content.parts.map(pt => pt.text || '').join('').trim()
+        : '';
+      if (!text) throw new Error('AI 未回傳文字內容');
+      return text;
+    }
+
+    async function callGeminiAI(promptText) {
+      if (!state.geminiKey) throw new Error('請先於右上角「雲端同步」設定 Google AI Studio API Key');
+      const queue = [];
+      if (state.geminiModel) queue.push(state.geminiModel.trim());
+      if (state.geminiDetectedModel) queue.push(state.geminiDetectedModel);
+      GEMINI_DEFAULT_MODELS.forEach(m => { if (!queue.includes(m)) queue.push(m); });
+
+      let saw404 = false;
+      for (const model of queue) {
+        try {
+          return await callGeminiOnce(model, state.geminiKey, promptText);
+        } catch (err) {
+          const st = err.status || 0;
+          if (st === 400 || st === 403) {
+            throw new Error('API Key 無效或權限不足，請檢查後重試（不重複嘗試）');
+          }
+          if (st === 404) {
+            saw404 = true;
+            continue;
+          }
+          if (st === 429 || st === 503) {
+            continue;
+          }
+          throw err;
+        }
+      }
+      if (saw404) {
+        const detected = await detectLatestGeminiModel(state.geminiKey);
+        if (detected) {
+          try {
+            return await callGeminiOnce(detected, state.geminiKey, promptText);
+          } catch (err2) {
+            if (err2.status === 400 || err2.status === 403) {
+              throw new Error('API Key 無效或權限不足');
+            }
+          }
+        }
+      }
+      throw new Error('目前 AI 額度忙碌中或無可用模型，請稍候再試');
+    }
+
+    const aiInFlight = { coach: false, stock: {}, pf: false };
+
+    function getStockAiCacheKey(s) {
+      return s ? `${s.code}_${s.lastDate || getTodayStr()}` : '';
+    }
+
+    function syncStockAiBoxes() {
+      const s = STOCK_DB[state.activeCode];
+      const cacheKey = getStockAiCacheKey(s);
+      const cached = cacheKey && state.aiStockByKey ? state.aiStockByKey[cacheKey] : '';
+      ['sr-ai-box', 'ind-ai-box'].forEach(id => {
+        const box = document.getElementById(id);
+        if (!box) return;
+        if (cached) {
+          box.textContent = cached;
+          box.classList.remove('hidden');
+        } else if (!aiInFlight.stock[cacheKey]) {
+          box.textContent = '';
+          box.classList.add('hidden');
+        }
+      });
+    }
+
+    function getPortfolioAiSig() {
+      const refDate = marketState.latestMarketDate || getTodayStr();
+      const pfSig = state.portfolio.map(h => `${h.code}:${h.shares}:${h.avgCost}`).join('|');
+      return `${refDate}_${pfSig}`;
+    }
+
+    function syncPortfolioAiBoxes() {
+      const sig = getPortfolioAiSig();
+      const cached = state.portfolio.length > 0 && marketState.aiPortfolioCheck && marketState.aiPortfolioCheck.sig === sig
+        ? marketState.aiPortfolioCheck.text
+        : '';
+      ['strat-pf-ai-text', 'pf-ai-text'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (cached) {
+          el.textContent = cached;
+          el.classList.remove('hidden');
+        } else if (!aiInFlight.pf) {
+          el.textContent = '';
+          el.classList.add('hidden');
+        }
+      });
+    }
+
+    async function runAiCoach(force = false) {
+      const boxText = document.getElementById('ai-coach-text');
+      if (!boxText) return;
+      if (!state.geminiKey) {
+        boxText.textContent = '尚未設定 Google AI Studio Key（點右上角「雲端同步」設定即可每天自動生成白話總結）。';
+        return;
+      }
+      const refDate = marketState.latestMarketDate || getTodayStr();
+      if (!force && marketState.aiCoachByDate && marketState.aiCoachByDate[refDate]) {
+        boxText.textContent = marketState.aiCoachByDate[refDate];
+        return;
+      }
+      if (aiInFlight.coach) return;
+      aiInFlight.coach = true;
+      boxText.textContent = '✨ AI 盤後總教練正在統整今日行情...';
+      try {
+        const mc = marketState.marketChips;
+        const mcLatest = mc && mc.dates && mc.dates.length
+          ? `外資${mc.foreign[mc.foreign.length - 1]}億/投信${mc.trust[mc.trust.length - 1]}億/自營${mc.dealer[mc.dealer.length - 1]}億(合計${mc.total[mc.total.length - 1]}億)`
+          : '無資料';
+        const br = state.top100 && state.top100.breadth ? `站上月線${state.top100.breadth.aboveMa20Count}/${state.top100.breadth.total}檔,均漲${state.top100.breadth.avgChgPct}%` : '';
+        const top3 = state.top100 && state.top100.items
+          ? state.top100.items.slice(0, 3).map(x => `${x.code}${x.name}(${x.score}分)`).join('、')
+          : '';
+        const prompt = `你是親切專業的台股盤後總教練，請用繁體中文（台灣慣用語）寫3~4句話給投資新手：說明今日盤勢重點與明日開盤觀察方向（不構成投資建議，精簡不超過140字）。\n數據(${refDate})：加權${marketState.taiexClose}(${marketState.taiexSpread})、夜盤${marketState.txNightClose || '--'}(${marketState.txNightSpread || '--'})、USD/TWD ${marketState.usdTwd}、三大法人${mcLatest}、${br}、焦點${top3}`;
+        const reply = await callGeminiAI(prompt);
+        if (!marketState.aiCoachByDate) marketState.aiCoachByDate = {};
+        marketState.aiCoachByDate[refDate] = reply;
+        saveMarketCache();
+        boxText.textContent = reply;
+      } catch (e) {
+        boxText.textContent = `無法生成 AI 總結：${e.message}`;
+      } finally {
+        aiInFlight.coach = false;
+      }
+    }
+
+    async function runAiStockExplain(targetBoxId) {
+      const box = document.getElementById(targetBoxId);
+      if (!box) return;
+      const s = STOCK_DB[state.activeCode];
+      if (!s) return;
+      const allBoxes = ['sr-ai-box', 'ind-ai-box'].map(id => document.getElementById(id)).filter(Boolean);
+      if (!state.geminiKey) {
+        box.classList.remove('hidden');
+        box.textContent = '請先至右上角「雲端同步」設定 Google AI Studio API Key 才能使用 AI 解讀。';
+        return;
+      }
+      const cacheKey = getStockAiCacheKey(s);
+      if (state.aiStockByKey[cacheKey]) {
+        syncStockAiBoxes();
+        return;
+      }
+      if (aiInFlight.stock[cacheKey]) {
+        box.classList.remove('hidden');
+        box.textContent = `✨ 正在為 ${s.code} ${s.name} 生成白話解讀...`;
+        return;
+      }
+      aiInFlight.stock[cacheKey] = true;
+      allBoxes.forEach(el => {
+        el.classList.remove('hidden');
+        el.textContent = `✨ 正在為 ${s.code} ${s.name} 生成白話解讀...`;
+      });
+      try {
+        const a = s.isTop100Fallback && s.fallbackAnalysis ? s.fallbackAnalysis : generateStockAnalysis(s);
+        const ch = state.chipsByCode[s.code];
+        const chipSummary = ch && ch.labels.length
+          ? `近1日三大法人(張)：外資${ch.foreign[ch.foreign.length - 1]}/投信${ch.trust[ch.trust.length - 1]}/自營${ch.dealer[ch.dealer.length - 1]}`
+          : '法人籌碼未載入';
+        const techSummary = s.isTop100Fallback && s.fallbackAnalysis
+          ? `單日漲跌${s.chgPct || 0}%、系統評分${a.score ?? '--'}分、${a.reason || ''}`
+          : `${a.maSummary || ''}、KD(${a.latestK || '--'}/${a.latestD || '--'})、RSI ${a.latestRsi || '--'}`;
+        const prompt = `你是親切的台股分析助手，請用繁體中文白話文為投資新手解讀這檔標的（3~4句、不超過140字，不構成投資建議）：\n${s.code} ${s.name} (${a.etfMode ? 'ETF長期配置' : '個股'}) 現價${s.price}、${techSummary}、建議區間${a.safeBuyLow}-${a.safeBuyHigh}${a.etfMode ? '' : `、停利${a.targetSell}、防守${a.stopLoss}`}、${chipSummary}`;
+        const reply = await callGeminiAI(prompt);
+        state.aiStockByKey[cacheKey] = reply;
+        saveMarketCache();
+        if (getStockAiCacheKey(STOCK_DB[state.activeCode]) === cacheKey) {
+          syncStockAiBoxes();
+        }
+      } catch (e) {
+        allBoxes.forEach(el => {
+          el.classList.remove('hidden');
+          el.textContent = `AI 解讀失敗：${e.message}`;
+        });
+      } finally {
+        delete aiInFlight.stock[cacheKey];
+      }
+    }
+
+    async function runAiPortfolioCheck(targetTextId) {
+      const txtEl = document.getElementById(targetTextId);
+      if (!txtEl) return;
+      const allEls = ['strat-pf-ai-text', 'pf-ai-text'].map(id => document.getElementById(id)).filter(Boolean);
+      if (!state.geminiKey) {
+        txtEl.classList.remove('hidden');
+        txtEl.textContent = '請先至右上角「雲端同步」設定 Google AI Studio API Key 才能使用 AI 組合健檢。';
+        return;
+      }
+      if (state.portfolio.length === 0) {
+        txtEl.classList.remove('hidden');
+        txtEl.textContent = '目前尚未建立持股，請先新增持股後再進行組合健檢。';
+        return;
+      }
+      const sig = getPortfolioAiSig();
+      if (marketState.aiPortfolioCheck && marketState.aiPortfolioCheck.sig === sig) {
+        syncPortfolioAiBoxes();
+        return;
+      }
+      if (aiInFlight.pf) {
+        txtEl.classList.remove('hidden');
+        txtEl.textContent = '✨ 正在分析你的整包持股配置與風險集中度...';
+        return;
+      }
+      aiInFlight.pf = true;
+      allEls.forEach(el => {
+        el.classList.remove('hidden');
+        el.textContent = '✨ 正在分析你的整包持股配置與風險集中度...';
+      });
+      try {
+        let totVal = 0;
+        const rows = state.portfolio.map(h => {
+          const st = STOCK_DB[h.code];
+          const cp = st ? st.price : h.avgCost;
+          const val = h.shares * cp;
+          totVal += val;
+          const roi = h.avgCost > 0 ? (((cp - h.avgCost) / h.avgCost) * 100).toFixed(1) : '0.0';
+          return { code: h.code, name: st ? st.name : h.code, val, roi };
+        });
+        const summary = rows.map(r => `${r.code}${r.name}(佔${totVal > 0 ? ((r.val / totVal) * 100).toFixed(1) : 0}%,損益${r.roi}%)`).join('、');
+        const prompt = `你是親切的台股理財教練，請用繁體中文給這位投資新手 3~4 句整包持股體檢建議（分析集中度、高股息vs市值型搭配與潛在風險，不超過150字，非投資建議）：\n總市值約${Math.round(totVal)}元，明細：${summary}`;
+        const reply = await callGeminiAI(prompt);
+        marketState.aiPortfolioCheck = { sig, text: reply };
+        saveMarketCache();
+        if (getPortfolioAiSig() === sig) {
+          syncPortfolioAiBoxes();
+        }
+      } catch (e) {
+        allEls.forEach(el => {
+          el.classList.remove('hidden');
+          el.textContent = `AI 組合健檢失敗：${e.message}`;
+        });
+      } finally {
+        aiInFlight.pf = false;
+      }
+    }
+
     async function init() {
       const __splashStart = Date.now();
       setTimeout(dismissSplash, 1400);
@@ -3629,6 +3980,36 @@ function doPost(e) {
 
       loadStorage();
       document.getElementById('gs-url-input').value = state.gsUrl || '';
+      document.getElementById('gemini-key-input').value = state.geminiKey || '';
+      document.getElementById('gemini-model-input').value = state.geminiModel || '';
+      document.getElementById('gemini-save-btn').addEventListener('click', () => {
+        state.geminiKey = document.getElementById('gemini-key-input').value.trim();
+        state.geminiModel = document.getElementById('gemini-model-input').value.trim();
+        try {
+          localStorage.setItem('tw_v4_gemini_key', state.geminiKey);
+          localStorage.setItem('tw_v4_gemini_model', state.geminiModel);
+        } catch (e) {}
+        showToast('已安全儲存 Gemini API Key 於本機');
+        runAiCoach(false);
+      });
+      document.getElementById('gemini-clear-btn').addEventListener('click', () => {
+        state.geminiKey = '';
+        state.geminiModel = '';
+        state.geminiDetectedModel = '';
+        document.getElementById('gemini-key-input').value = '';
+        document.getElementById('gemini-model-input').value = '';
+        try {
+          localStorage.removeItem('tw_v4_gemini_key');
+          localStorage.removeItem('tw_v4_gemini_model');
+          localStorage.removeItem('tw_v4_gemini_detected_model');
+        } catch (e) {}
+        showToast('已清除本機 Gemini API Key');
+      });
+      document.getElementById('ai-coach-btn').addEventListener('click', () => runAiCoach(true));
+      document.getElementById('strat-pf-ai-btn').addEventListener('click', () => runAiPortfolioCheck('strat-pf-ai-text'));
+      document.getElementById('pf-ai-btn').addEventListener('click', () => runAiPortfolioCheck('pf-ai-text'));
+      document.getElementById('sr-ai-btn').addEventListener('click', () => runAiStockExplain('sr-ai-box'));
+      document.getElementById('ind-ai-btn').addEventListener('click', () => runAiStockExplain('ind-ai-box'));
 
       document.querySelectorAll('.nav-tab, .m-nav-tab').forEach(btn => {
         btn.addEventListener('click', () => switchTab(btn.dataset.tab));
@@ -4078,6 +4459,7 @@ function doPost(e) {
       } else {
         runFullEodSync(false, false);
       }
+      if (state.geminiKey) runAiCoach(false);
       const elapsed = Date.now() - __splashStart;
       setTimeout(dismissSplash, Math.max(0, 480 - elapsed));
     }
