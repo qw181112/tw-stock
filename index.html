@@ -1429,6 +1429,8 @@ function doPost(e) {
         });
         localStorage.setItem('tw_v4_market_cache', JSON.stringify({
           cacheDate: getTodayStr(),
+          cacheFetchedAt: Date.now(),
+          top100UpdatedAt: (state.top100 && state.top100.updatedAt) || '',
           marketState,
           stocks: trimmedDb,
           meta: STOCK_META,
@@ -1443,8 +1445,35 @@ function doPost(e) {
         const raw = localStorage.getItem('tw_v4_market_cache');
         if (!raw) return false;
         const parsed = JSON.parse(raw);
-        if (parsed.cacheDate !== getTodayStr() || !parsed.stocks) return false;
-        Object.assign(marketState, parsed.marketState || {});
+        const todayStr = getTodayStr();
+        if (parsed.cacheDate !== todayStr || !parsed.stocks) return false;
+
+        // If top100.json updated after this cache was saved, invalidate cache so stocks refresh
+        const liveTop100At = (state.top100 && state.top100.updatedAt) || '';
+        if (liveTop100At) {
+          if (parsed.top100UpdatedAt && liveTop100At > parsed.top100UpdatedAt) return false;
+          if (!parsed.top100UpdatedAt && liveTop100At.slice(0, 10) === todayStr) return false;
+        }
+
+        // If cached data is still from a prior trading day, apply a 15-min cooldown before auto-retrying
+        const cachedRefDate = (parsed.marketState && parsed.marketState.latestMarketDate) || '';
+        if (cachedRefDate !== todayStr) {
+          const ageMs = Date.now() - Number(parsed.cacheFetchedAt || 0);
+          if (ageMs > 15 * 60 * 1000) return false;
+        }
+
+        const cachedMs = parsed.marketState || {};
+        if (cachedMs.aiCoachByDate) {
+          marketState.aiCoachByDate = { ...(marketState.aiCoachByDate || {}), ...cachedMs.aiCoachByDate };
+        }
+        if (cachedMs.aiPortfolioCheck) {
+          marketState.aiPortfolioCheck = cachedMs.aiPortfolioCheck;
+        }
+        // Only overwrite macro fields if cache is at least as fresh as already-loaded top100 macro
+        if (!marketState.latestMarketDate || (cachedMs.latestMarketDate || '') >= marketState.latestMarketDate) {
+          Object.assign(marketState, cachedMs);
+        }
+
         if (parsed.meta) Object.assign(STOCK_META, parsed.meta);
         if (parsed.chipsByCode) Object.assign(state.chipsByCode, parsed.chipsByCode);
         if (parsed.aiStockByKey) Object.assign(state.aiStockByKey, parsed.aiStockByKey);
@@ -3745,9 +3774,11 @@ function doPost(e) {
         await fetchTaiwanStockInfo();
       }
       const hasTopMacro = state.top100 && state.top100.macro && state.top100.macro.taiexSeries && state.top100.macro.marketChips;
-      if (hasTopMacro) {
+      const topMacroIsToday = hasTopMacro && state.top100.macro.latestMarketDate === getTodayStr();
+      if (topMacroIsToday) {
         applyMacroFromTop100(state.top100.macro);
       } else {
+        if (hasTopMacro) applyMacroFromTop100(state.top100.macro);
         await fetchMarketAndFutures();
       }
 
@@ -4361,10 +4392,10 @@ function doPost(e) {
         }
         showToast('正在更新持股最新收盤價...');
         let ok = 0, fail = 0, skipped = 0;
-        const refDate = marketState.latestMarketDate;
+        const todayStr = getTodayStr();
         for (const h of state.portfolio) {
           const cur = STOCK_DB[h.code];
-          if (cur && cur.isDaily && refDate && cur.lastDate === refDate) {
+          if (cur && cur.isDaily && cur.lastDate === todayStr) {
             skipped++;
             continue;
           }
@@ -4373,7 +4404,7 @@ function doPost(e) {
         if (ok > 0) saveMarketCache();
         renderPortfolio();
         if (ok === 0 && fail === 0 && skipped > 0) {
-          showToast(`持股皆已是最新收盤價（${refDate}，0 次額度消耗）`);
+          showToast(`持股皆已是今日最新收盤價（${todayStr}，0 次額度消耗）`);
         } else {
           showToast(fail === 0 ? `已更新 ${ok} 檔持股收盤價` : `更新 ${ok} 檔成功，${fail} 檔失敗`);
         }
@@ -4503,10 +4534,10 @@ function doPost(e) {
       document.getElementById('wl-fetch-all-btn').addEventListener('click', async () => {
         showToast('正在檢查並更新自選股最新收盤價...');
         let ok = 0, skipped = 0;
-        const refDate = marketState.latestMarketDate;
+        const todayStr = getTodayStr();
         for (const c of state.watchlist) {
           const cur = STOCK_DB[c];
-          if (cur && cur.isDaily && refDate && cur.lastDate === refDate) {
+          if (cur && cur.isDaily && cur.lastDate === todayStr) {
             skipped++;
             continue;
           }
@@ -4514,7 +4545,7 @@ function doPost(e) {
         }
         if (ok > 0) saveMarketCache();
         renderWatchlist();
-        showToast(ok === 0 && skipped > 0 ? `自選股皆已是最新收盤價（${refDate}，0 次額度消耗）` : `已更新 ${ok} 檔自選股收盤價`);
+        showToast(ok === 0 && skipped > 0 ? `自選股皆已是今日最新收盤價（${todayStr}，0 次額度消耗）` : `已更新 ${ok} 檔自選股收盤價`);
       });
 
       if (window.lucide && typeof window.lucide.createIcons === 'function') {
