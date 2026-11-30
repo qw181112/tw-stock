@@ -305,6 +305,8 @@ def analyze_stock(code, fallback_name, meta, start_date):
         "volSignal": vol_signal,
         "aboveMa20": bool(ma20 and curr >= ma20),
         "lastDate": rows[-1]["date"],
+        "historyDates": [r["date"] for r in rows[-90:]],
+        "historyCloses": [round(float(r["close"]), 2) for r in rows[-90:]],
         "ma10": ma10,
         "ma20": ma20,
         "ma60": ma60,

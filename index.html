@@ -303,7 +303,7 @@
       <div class="space-y-1">
         <div class="flex items-center justify-center gap-2">
           <h2 class="text-lg sm:text-xl font-bold tracking-tight">台股盤後復盤 &amp; 明日策略助手</h2>
-          <span class="px-2 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-bold">v3.9</span>
+          <span class="px-2 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-bold">v4.0</span>
         </div>
         <p class="text-xs opacity-60">正在同步雲端持股與今日盤後數據...</p>
       </div>
@@ -530,7 +530,7 @@
         <div>
           <div class="flex items-center gap-1.5">
             <h1 class="text-sm sm:text-base font-bold text-slate-900 tracking-tight leading-tight">台股盤後復盤 &amp; 明日策略助手</h1>
-            <span class="px-2 py-0.5 rounded-full bg-slate-900 text-white text-[10px] font-bold tracking-wide">v3.9</span>
+            <span class="px-2 py-0.5 rounded-full bg-slate-900 text-white text-[10px] font-bold tracking-wide">v4.0</span>
           </div>
           <p id="sync-status-line" class="text-[11px] text-slate-500 mt-0.5">正在同步最新 1 年期日線與大盤數據...</p>
         </div>
@@ -3073,7 +3073,9 @@ function doPost(e) {
       document.getElementById('sr-sector').textContent = s.sector;
       document.getElementById('sr-meta').textContent = s.isTop100Fallback
         ? `Top 100 備援資料（資料日：${s.lastDate} · 暫無歷史走勢圖）`
-        : `資料日期：${s.lastDate || '基準'} · ${s.isDaily ? '1 年期日線' : '月線基準'}`;
+        : (s.isTop100HistoryFallback
+          ? `Top 100 近 ${s.prices.length} 日線備援（資料日：${s.lastDate}）`
+          : `資料日期：${s.lastDate || '基準'} · ${s.isDaily ? '1 年期日線' : '月線基準'}`);
       document.getElementById('sr-price').textContent = `${s.price.toLocaleString('zh-TW')} 元`;
       const chg = s.isTop100Fallback && s.fallbackChgText
         ? { text: s.fallbackChgText, cls: s.fallbackChgCls || 'text-slate-600' }
@@ -3822,6 +3824,24 @@ function doPost(e) {
         if (hasExistingHistory) {
           statusEl.textContent = `${isRateLimit ? 'FinMind 暫時限流，' : '無法連線即時 API，'}保留 ${code} 既有歷史線圖（資料日：${STOCK_DB[code].lastDate || '基準'}）。`;
         } else if (topItem) {
+          const hasHist90 = Array.isArray(topItem.historyDates) && Array.isArray(topItem.historyCloses) && topItem.historyCloses.length >= 20 && topItem.historyDates.length === topItem.historyCloses.length;
+          if (hasHist90) {
+            STOCK_DB[code] = {
+              code,
+              name: topItem.name || code,
+              cat: topItem.cat || 'TRAD',
+              sector: topItem.sector || '台股',
+              price: Number(topItem.price || topItem.historyCloses[topItem.historyCloses.length - 1] || 0),
+              isDaily: true,
+              isTop100HistoryFallback: true,
+              latestVolLots: Number(topItem.volumeLots || 0),
+              fallbackMa240: topItem.ma240 || null,
+              lastDate: topItem.lastDate || topItem.historyDates[topItem.historyDates.length - 1],
+              labels: topItem.historyDates.slice(),
+              prices: topItem.historyCloses.map(Number)
+            };
+            statusEl.textContent = `${isRateLimit ? 'FinMind 限流，' : ''}已改用雲端 Top 100 近 ${topItem.historyCloses.length} 日線圖備援顯示 ${code} ${topItem.name || ''}。`;
+          } else {
           const chgPct = Number(topItem.chgPct || 0);
           const sign = chgPct > 0 ? '+' : '';
           STOCK_DB[code] = {
@@ -3851,6 +3871,7 @@ function doPost(e) {
             }
           };
           statusEl.textContent = `${isRateLimit ? 'FinMind 暫時限流，' : '即時 API 連線異常，'}改顯示 Top 100 備援資料（資料日：${STOCK_DB[code].lastDate}，暫無歷史走勢圖）。`;
+          }
         } else if (STOCK_DB[code]) {
           statusEl.textContent = `${isRateLimit ? 'FinMind 暫時限流，' : '無法連線即時 API，'}顯示 ${code} 基準資料。`;
         } else {
@@ -4282,7 +4303,7 @@ function doPost(e) {
         }
         const techSummary = s.isTop100Fallback && s.fallbackAnalysis
           ? `單日漲跌${s.chgPct || 0}%、系統評分${a.score ?? '--'}分、${a.reason || ''}`
-          : `位階「${a.trendLabel || ''}」、均線(10日${ma10Val || '--'}/月${a.maShort || '--'}/季${a.maMid || '--'}/年${a.maLong || '--'})、${a.maSummary || ''}、KD(${a.latestK || '--'}/${a.latestD || '--'})、RSI ${a.latestRsi || '--'}、距52週高點回檔${a.drawdownPct ?? '--'}%、${volStr}`;
+          : `位階「${a.trendLabel || ''}」、均線(10日${ma10Val || '--'}/月${a.maShort || '--'}/季${a.maMid || '--'}/年${a.maLong || s.fallbackMa240 || '--'})、${a.maSummary || ''}、KD(${a.latestK || '--'}/${a.latestD || '--'})、RSI ${a.latestRsi || '--'}、距52週高點回檔${a.drawdownPct ?? '--'}%、${volStr}`;
         const brStopRef = (topIt && topIt.breakoutStop) ? topIt.breakoutStop : (ma10Val || '短線防守價');
         const step3Rule = a.etfMode
           ? `3. ETF操作節奏：以長期定期定額或逢低分批配置為主，說明怎麼運用參考區間加碼與控管單檔持股比例（文末註明僅供盤後復盤參考，非投資建議）。`
