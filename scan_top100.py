@@ -370,6 +370,93 @@ def fetch_macro_snapshot(now_tw):
     return macro
 
 
+def _parse_tw_int(val):
+    try:
+        return int(str(val).replace(",", "").strip())
+    except Exception:
+        return 0
+
+
+def _is_stock_or_etf_code(code):
+    if not code:
+        return False
+    if len(code) <= 5:
+        return True
+    return len(code) == 6 and code.startswith("00")
+
+
+def fetch_twse_t86_5days(now_tw):
+    """抓取證交所 T86 近 5 個交易日全市場個股三大法人買賣超（單位：張，0 FinMind 額度）"""
+    headers = {"User-Agent": "Mozilla/5.0"}
+    dates_asc = []
+    day_maps = {}
+
+    for offset in range(0, 15):
+        if len(dates_asc) >= 5:
+            break
+        d = now_tw - timedelta(days=offset)
+        if d.weekday() >= 5:
+            continue
+        ymd = d.strftime("%Y%m%d")
+        mmdd = d.strftime("%m-%d")
+        try:
+            url = f"https://www.twse.com.tw/rwd/zh/fund/T86?date={ymd}&selectType=ALL&response=json"
+            r = requests.get(url, headers=headers, timeout=20)
+            if not r.ok:
+                continue
+            payload = r.json()
+            if payload.get("stat") != "OK" or not payload.get("data") or not payload.get("fields"):
+                continue
+            fields = payload["fields"]
+            idx_code = next((i for i, h in enumerate(fields) if "代號" in h), 0)
+            idx_f1 = next((i for i, h in enumerate(fields) if "外陸資買賣超股數" in h), None)
+            idx_f2 = next((i for i, h in enumerate(fields) if "外資自營商買賣超股數" in h), None)
+            idx_t = next((i for i, h in enumerate(fields) if "投信買賣超股數" in h), None)
+            idx_d_sum = next((i for i, h in enumerate(fields) if h.strip() == "自營商買賣超股數"), None)
+            idx_d1 = next((i for i, h in enumerate(fields) if "自營商買賣超股數(自行買賣)" in h), None)
+            idx_d2 = next((i for i, h in enumerate(fields) if "自營商買賣超股數(避險)" in h), None)
+
+            day_dict = {}
+            for row in payload["data"]:
+                if not row or len(row) <= idx_code:
+                    continue
+                code = str(row[idx_code]).strip().upper()
+                if not _is_stock_or_etf_code(code):
+                    continue
+                f_shares = (_parse_tw_int(row[idx_f1]) if idx_f1 is not None else 0) + (_parse_tw_int(row[idx_f2]) if idx_f2 is not None else 0)
+                t_shares = _parse_tw_int(row[idx_t]) if idx_t is not None else 0
+                if idx_d_sum is not None:
+                    d_shares = _parse_tw_int(row[idx_d_sum])
+                else:
+                    d_shares = (_parse_tw_int(row[idx_d1]) if idx_d1 is not None else 0) + (_parse_tw_int(row[idx_d2]) if idx_d2 is not None else 0)
+                day_dict[code] = (round(f_shares / 1000), round(t_shares / 1000), round(d_shares / 1000))
+
+            if day_dict:
+                dates_asc.append(mmdd)
+                day_maps[mmdd] = day_dict
+        except Exception:
+            pass
+        time.sleep(0.3)
+
+    if not dates_asc:
+        return [], {}
+
+    dates_asc.reverse()
+    all_codes = set()
+    for dm in day_maps.values():
+        all_codes.update(dm.keys())
+
+    chips_by_code = {}
+    for code in sorted(all_codes):
+        f_arr = [day_maps[dt].get(code, (0, 0, 0))[0] for dt in dates_asc]
+        t_arr = [day_maps[dt].get(code, (0, 0, 0))[1] for dt in dates_asc]
+        d_arr = [day_maps[dt].get(code, (0, 0, 0))[2] for dt in dates_asc]
+        if any(f_arr) or any(t_arr) or any(d_arr):
+            chips_by_code[code] = {"f": f_arr, "t": t_arr, "d": d_arr}
+
+    return dates_asc, chips_by_code
+
+
 def main():
     now_tw = datetime.now(TW_TZ)
     start_date = (now_tw - timedelta(days=400)).strftime("%Y-%m-%d")
@@ -396,11 +483,14 @@ def main():
         "avgChgPct": round(sum(x["chgPct"] for x in results) / total, 2) if total else 0.0,
     }
     macro = fetch_macro_snapshot(now_tw)
+    chips_dates, chips_by_code = fetch_twse_t86_5days(now_tw)
     payload = {
         "updatedAt": now_tw.strftime("%Y-%m-%d %H:%M"),
         "count": total,
         "breadth": breadth,
         "macro": macro,
+        "chipsDates": chips_dates,
+        "chipsByCode": chips_by_code,
         "items": results,
     }
     with open("top100.json", "w", encoding="utf-8") as f:
