@@ -152,6 +152,8 @@
       border-color: rgba(99, 102, 241, 0.45);
       color: #4f46e5;
     }
+    html.dark #smart-time-pill { color: #fcd34d; }
+    html.dark .text-emerald-700 { color: #34d399; }
     html.dark .nav-ghost-btn.privacy-active {
       background: rgba(99, 102, 241, 0.22);
       border-color: rgba(129, 140, 248, 0.55);
@@ -301,7 +303,7 @@
       <div class="space-y-1">
         <div class="flex items-center justify-center gap-2">
           <h2 class="text-lg sm:text-xl font-bold tracking-tight">台股盤後復盤 &amp; 明日策略助手</h2>
-          <span class="px-2 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-bold">v3.1</span>
+          <span class="px-2 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-bold">v3.3</span>
         </div>
         <p class="text-xs opacity-60">正在同步雲端持股與今日盤後數據...</p>
       </div>
@@ -370,6 +372,27 @@
           <div class="rounded-xl border border-slate-200 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
             <span class="font-bold text-indigo-600">5. 自選追蹤</span>
             <span class="text-[11px] text-slate-600">支援多群組分類＋15 日迷你走勢圖（Sparkline），一眼掌握自選股強弱節奏。</span>
+          </div>
+        </div>
+        <div class="space-y-2">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">盤後資料更新時間表（台灣時間）</div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
+            <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-2.5">
+              <div class="font-bold text-slate-900">14:00～14:30</div>
+              <div class="text-slate-600 mt-0.5">指數與個股今日收盤價更新</div>
+            </div>
+            <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-2.5">
+              <div class="font-bold text-slate-900">15:00～15:30</div>
+              <div class="text-slate-600 mt-0.5">三大法人買賣超陸續公布</div>
+            </div>
+            <div class="rounded-xl bg-emerald-500/10 border border-emerald-500/30 p-2.5">
+              <div class="font-bold text-emerald-700">16:30～17:00 後</div>
+              <div class="text-slate-700 mt-0.5">全套齊全（免按更新直接秒看）</div>
+            </div>
+            <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-2.5">
+              <div class="font-bold text-slate-900">夜間 / 08:30 前</div>
+              <div class="text-slate-600 mt-0.5">含台指期夜盤，AI 總教練最準</div>
+            </div>
           </div>
         </div>
         <div class="rounded-xl bg-indigo-50/70 border border-indigo-200/80 p-3 text-[11px] text-slate-700 leading-relaxed">
@@ -456,30 +479,36 @@
   <header class="bg-white/90 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-30 shadow-[0_1px_12px_rgba(15,23,42,0.04)]">
     <!-- Slim Dark Ticker Strip -->
     <div class="bg-[#060911] text-slate-300 px-3 sm:px-4 py-1.5 border-b border-white/10 text-[11px]">
-      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-center sm:justify-start gap-x-5 gap-y-1">
-        <span class="inline-flex items-center gap-1.5">
-          <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
-          <span class="text-slate-400">市加權</span>
-          <b id="ticker-taiex-price" class="text-white tabular-nums">39,308.08</b>
-          <span id="ticker-taiex-chg" class="text-red-400 font-semibold tabular-nums">+156.27</span>
-        </span>
-        <span class="inline-flex items-center gap-1.5">
-          <span class="w-1.5 h-1.5 rounded-full bg-blue-400"></span>
-          <span class="text-slate-400">台指近(日)</span>
-          <b id="ticker-tx-price" class="text-white tabular-nums">39,363</b>
-          <span id="ticker-tx-chg" class="text-emerald-400 font-semibold tabular-nums">-129</span>
-        </span>
-        <span class="inline-flex items-center gap-1.5">
-          <span class="w-1.5 h-1.5 rounded-full bg-purple-400"></span>
-          <span class="text-slate-400">台指近全(夜)</span>
-          <b id="ticker-tx-night-price" class="text-white tabular-nums">--</b>
-          <span id="ticker-tx-night-chg" class="text-slate-400 font-semibold tabular-nums">更新中</span>
-        </span>
-        <span class="inline-flex items-center gap-1.5">
-          <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
-          <span class="text-slate-400">USD/TWD</span>
-          <b id="ticker-fx-rate" class="text-white tabular-nums">32.963</b>
-        </span>
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-center sm:justify-between gap-x-4 gap-y-1.5">
+        <div class="flex flex-wrap items-center justify-center sm:justify-start gap-x-5 gap-y-1">
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+            <span class="text-slate-400">市加權</span>
+            <b id="ticker-taiex-price" class="text-white tabular-nums">39,308.08</b>
+            <span id="ticker-taiex-chg" class="text-red-400 font-semibold tabular-nums">+156.27</span>
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-blue-400"></span>
+            <span class="text-slate-400">台指近(日)</span>
+            <b id="ticker-tx-price" class="text-white tabular-nums">39,363</b>
+            <span id="ticker-tx-chg" class="text-emerald-400 font-semibold tabular-nums">-129</span>
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-purple-400"></span>
+            <span class="text-slate-400">台指近全(夜)</span>
+            <b id="ticker-tx-night-price" class="text-white tabular-nums">--</b>
+            <span id="ticker-tx-night-chg" class="text-slate-400 font-semibold tabular-nums">更新中</span>
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+            <span class="text-slate-400">USD/TWD</span>
+            <b id="ticker-fx-rate" class="text-white tabular-nums">32.963</b>
+          </span>
+        </div>
+        <button id="smart-time-pill" type="button" class="hidden inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-400/35 hover:bg-amber-500/25 transition-colors cursor-pointer whitespace-nowrap" title="點擊查看完整盤後資料更新時間表">
+          <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+          <span id="smart-time-text"></span>
+        </button>
       </div>
     </div>
 
@@ -501,7 +530,7 @@
         <div>
           <div class="flex items-center gap-1.5">
             <h1 class="text-sm sm:text-base font-bold text-slate-900 tracking-tight leading-tight">台股盤後復盤 &amp; 明日策略助手</h1>
-            <span class="px-2 py-0.5 rounded-full bg-slate-900 text-white text-[10px] font-bold tracking-wide">v3.1</span>
+            <span class="px-2 py-0.5 rounded-full bg-slate-900 text-white text-[10px] font-bold tracking-wide">v3.3</span>
           </div>
           <p id="sync-status-line" class="text-[11px] text-slate-500 mt-0.5">正在同步最新 1 年期日線與大盤數據...</p>
         </div>
@@ -4197,6 +4226,26 @@ function doPost(e) {
         document.getElementById('settings-modal').classList.remove('hidden');
       });
       const helpModal = document.getElementById('help-modal');
+      const updateSmartTimeHint = () => {
+        const pill = document.getElementById('smart-time-pill');
+        const txt = document.getElementById('smart-time-text');
+        if (!pill || !txt) return;
+        const tw = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Taipei' }));
+        const day = tw.getDay();
+        const mins = tw.getHours() * 60 + tw.getMinutes();
+        if (day >= 1 && day <= 5 && mins >= 540 && mins < 810) {
+          txt.textContent = '盤中交易時段 · 17:00 後盤後資料最齊全';
+          pill.classList.remove('hidden');
+        } else if (day >= 1 && day <= 5 && mins >= 810 && mins < 990) {
+          txt.textContent = '盤後資料陸續結算中 · 17:00 後最齊全';
+          pill.classList.remove('hidden');
+        } else {
+          pill.classList.add('hidden');
+        }
+      };
+      updateSmartTimeHint();
+      setInterval(updateSmartTimeHint, 60000);
+      document.getElementById('smart-time-pill').addEventListener('click', () => helpModal.classList.remove('hidden'));
       document.getElementById('open-help-btn').addEventListener('click', () => helpModal.classList.remove('hidden'));
       document.getElementById('close-help-btn').addEventListener('click', () => helpModal.classList.add('hidden'));
       helpModal.addEventListener('click', (e) => { if (e.target === helpModal) helpModal.classList.add('hidden'); });
