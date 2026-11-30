@@ -199,6 +199,8 @@ def analyze_stock(code, fallback_name, meta, start_date):
         score -= 15
 
     score = min(100, max(10, round(score)))
+    if low_liquidity or vol_drought:
+        score = min(score, 59)
 
     etf_mode = code.startswith("00") or sector == "ETF"
     reasons = []
@@ -533,7 +535,7 @@ def main():
     macro = fetch_macro_snapshot(now_tw)
     chips_dates, chips_by_code = fetch_twse_t86_5days(now_tw)
     apply_t86_chip_filter(results, chips_by_code)
-    results.sort(key=lambda x: x["score"], reverse=True)
+    results.sort(key=lambda x: (1 if "⚠️" in str(x.get("volSignal", "")) else 0, -x["score"]))
 
     breadth = {
         "total": total,
