@@ -303,7 +303,7 @@
       <div class="space-y-1">
         <div class="flex items-center justify-center gap-2">
           <h2 class="text-lg sm:text-xl font-bold tracking-tight">台股盤後復盤 &amp; 明日策略助手</h2>
-          <span class="px-2 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-bold">v3.6</span>
+          <span class="px-2 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-bold">v3.7</span>
         </div>
         <p class="text-xs opacity-60">正在同步雲端持股與今日盤後數據...</p>
       </div>
@@ -530,7 +530,7 @@
         <div>
           <div class="flex items-center gap-1.5">
             <h1 class="text-sm sm:text-base font-bold text-slate-900 tracking-tight leading-tight">台股盤後復盤 &amp; 明日策略助手</h1>
-            <span class="px-2 py-0.5 rounded-full bg-slate-900 text-white text-[10px] font-bold tracking-wide">v3.6</span>
+            <span class="px-2 py-0.5 rounded-full bg-slate-900 text-white text-[10px] font-bold tracking-wide">v3.7</span>
           </div>
           <p id="sync-status-line" class="text-[11px] text-slate-500 mt-0.5">正在同步最新 1 年期日線與大盤數據...</p>
         </div>
@@ -2342,7 +2342,7 @@ function doPost(e) {
       if (titleNode && subNode && hintNode) {
         if (isBreakoutMode) {
           titleNode.textContent = '明日強勢突破觀察清單（突破強度排序）';
-          subNode.innerHTML = '高流動性 (&gt;=1,000張) · 月季線多頭排列 · 帶量創高 · T86 法人順風';
+          subNode.innerHTML = '高流動性 (&gt;=1,000張) · 正統突破 / 轉強候補分級 · T86 法人順風';
           hintNode.textContent = '目前篩選：帶量突破 20 日高點區・嚴守 10 日線防守';
         } else {
           titleNode.textContent = '明日買進 / 加碼觀察清單（評分排序）';
@@ -2363,7 +2363,9 @@ function doPost(e) {
             .sort((a, b) => {
               const wa = a.breakoutReasons && String(a.breakoutReasons).includes('⚠️') ? 1 : 0;
               const wb = b.breakoutReasons && String(b.breakoutReasons).includes('⚠️') ? 1 : 0;
-              return wa - wb || Number(b.momentumScore || 0) - Number(a.momentumScore || 0);
+              const ta = a.breakoutTier === 'CANDIDATE' ? 1 : 0;
+              const tb = b.breakoutTier === 'CANDIDATE' ? 1 : 0;
+              return wa - wb || ta - tb || Number(b.momentumScore || 0) - Number(a.momentumScore || 0);
             });
           if (breakoutItems.length === 0) {
             buyList.innerHTML = '<p class="text-xs text-slate-500 py-5 text-center">此分類今日無符合高流動性強勢突破條件之個股（代表盤面追強風險偏高，建議切回穩健低接或觀望）。</p>';
@@ -2371,6 +2373,10 @@ function doPost(e) {
             breakoutItems.slice(0, 10).forEach(item => {
               const ms = Number(item.momentumScore || 0);
               const scoreCls = ms >= 80 ? 'bg-rose-100 text-rose-700' : (ms >= 65 ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600');
+              const isCand = item.breakoutTier === 'CANDIDATE';
+              const tierBadge = isCand
+                ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-700">轉強候補</span>'
+                : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-600 text-white">正統突破</span>';
               const chgPct = Number(item.chgPct || 0);
               const chgSign = chgPct > 0 ? '+' : '';
               const chgCls = chgPct >= 0 ? 'text-red-500' : 'text-emerald-600';
@@ -2384,7 +2390,7 @@ function doPost(e) {
                 <div class="flex items-center justify-between gap-2">
                   <div class="flex items-center gap-1.5 flex-wrap">
                     <span class="font-bold text-sm text-slate-900">${item.code} ${item.name}</span>
-                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${scoreCls}">突破強度 ${ms} 分</span>
+                    ${tierBadge}<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${scoreCls}">突破強度 ${ms} 分</span>
                   </div>
                   <span class="text-base font-extrabold text-slate-900 tabular-nums shrink-0 whitespace-nowrap">${Number(item.price).toLocaleString('zh-TW')} 元 <span class="text-xs font-bold ${chgCls}">(${chgSign}${chgPct.toFixed(2)}%)</span></span>
                 </div>
