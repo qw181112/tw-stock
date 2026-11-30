@@ -303,7 +303,7 @@
       <div class="space-y-1">
         <div class="flex items-center justify-center gap-2">
           <h2 class="text-lg sm:text-xl font-bold tracking-tight">台股盤後復盤 &amp; 明日策略助手</h2>
-          <span class="px-2 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-bold">v3.3</span>
+          <span class="px-2 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-bold">v3.4</span>
         </div>
         <p class="text-xs opacity-60">正在同步雲端持股與今日盤後數據...</p>
       </div>
@@ -530,7 +530,7 @@
         <div>
           <div class="flex items-center gap-1.5">
             <h1 class="text-sm sm:text-base font-bold text-slate-900 tracking-tight leading-tight">台股盤後復盤 &amp; 明日策略助手</h1>
-            <span class="px-2 py-0.5 rounded-full bg-slate-900 text-white text-[10px] font-bold tracking-wide">v3.3</span>
+            <span class="px-2 py-0.5 rounded-full bg-slate-900 text-white text-[10px] font-bold tracking-wide">v3.4</span>
           </div>
           <p id="sync-status-line" class="text-[11px] text-slate-500 mt-0.5">正在同步最新 1 年期日線與大盤數據...</p>
         </div>
@@ -1143,6 +1143,7 @@
       taiexClose: 39308.08,
       taiexSpread: 156.27,
       txSpread: 54.92,
+      txDayDate: '2026-11-27',
       usdTwd: 32.963,
       latestMarketDate: '2026-11-27',
       marketChips: null,
@@ -1150,6 +1151,23 @@
       aiCoachByDate: {},
       aiPortfolioCheck: null
     };
+
+    function isNightSessionLive() {
+      try {
+        const parts = new Intl.DateTimeFormat('en-US', {
+          timeZone: 'Asia/Taipei', hour12: false, hour: '2-digit', minute: '2-digit'
+        }).formatToParts(new Date());
+        const hr = Number((parts.find(p => p.type === 'hour') || {}).value || 0);
+        return hr >= 15 || hr < 5;
+      } catch (e) {
+        const h = new Date().getHours();
+        return h >= 15 || h < 5;
+      }
+    }
+
+    function isTxSpreadSynced() {
+      return Boolean(marketState.txDayDate && marketState.latestMarketDate && marketState.txDayDate === marketState.latestMarketDate);
+    }
 
     const state = {
       activeTab: 'strategy',
@@ -1771,6 +1789,7 @@ function doPost(e) {
       if (typeof macro.txClose === 'number') {
         const sp = Number(macro.txDaySpread || 0);
         const sign = sp > 0 ? '+' : '';
+        marketState.txDayDate = macro.txDayDate || marketState.latestMarketDate;
         marketState.txSpread = typeof macro.txSpread === 'number' ? macro.txSpread : Number((macro.txClose - marketState.taiexClose).toFixed(2));
         document.getElementById('ticker-tx-price').textContent = macro.txClose.toLocaleString('zh-TW');
         document.getElementById('ticker-tx-chg').textContent = `${sign}${sp}`;
@@ -1848,6 +1867,7 @@ function doPost(e) {
           if (lastDay) {
             const close = Number(lastDay.close);
             const spread = Number(lastDay.spread || 0);
+            marketState.txDayDate = lastDay.date || '';
             marketState.txSpread = Number((close - marketState.taiexClose).toFixed(2));
             const sign = spread > 0 ? '+' : '';
             document.getElementById('ticker-tx-price').textContent = close.toLocaleString('zh-TW');
@@ -2019,20 +2039,30 @@ function doPost(e) {
       let nightFilterIcon = '⚪';
       let nightText = '夜盤尚未載入（可點右上角盤後更新）';
       let nightPct = null;
+      const nightLive = isNightSessionLive();
       if (typeof marketState.txNightClose === 'number' && marketState.txNightClose > 0) {
         const sp = Number(marketState.txNightSpread || 0);
         const prev = marketState.txNightClose - sp;
         nightPct = prev > 0 ? Number(((sp / prev) * 100).toFixed(2)) : 0;
         const nSign = sp >= 0 ? '+' : '';
-        if (nightPct <= -1.0) nightFilterIcon = '🔴';
-        else if (nightPct >= 0.5) nightFilterIcon = '🟢';
-        else nightFilterIcon = '🟡';
-        const mood = nightPct <= -1.0 ? '偏空・逆風' : (nightPct >= 0.5 ? '偏多・順風' : '平盤震盪');
-        nightText = `夜盤 ${marketState.txNightClose.toLocaleString('zh-TW')}（${nSign}${sp} / ${nSign}${nightPct}%，${mood}）`;
-      } else {
+        if (nightLive) {
+          nightFilterIcon = '🟡';
+          nightText = `夜盤交易中（15:00–05:00）· 前盤結算 ${marketState.txNightClose.toLocaleString('zh-TW')}（${nSign}${sp} / ${nSign}${nightPct}%）`;
+          nightPct = null; // Do not let prior settled night session override today's brief mood while live session is open
+        } else {
+          if (nightPct <= -1.0) nightFilterIcon = '🔴';
+          else if (nightPct >= 0.5) nightFilterIcon = '🟢';
+          else nightFilterIcon = '🟡';
+          const mood = nightPct <= -1.0 ? '偏空・逆風' : (nightPct >= 0.5 ? '偏多・順風' : '平盤震盪');
+          nightText = `夜盤收盤 ${marketState.txNightClose.toLocaleString('zh-TW')}（${nSign}${sp} / ${nSign}${nightPct}%，${mood}）`;
+        }
+      } else if (isTxSpreadSynced()) {
         const sSign = marketState.txSpread >= 0 ? '+' : '';
         nightFilterIcon = marketState.txSpread >= 0 ? '🟢' : '🟡';
         nightText = `台指日盤價差 ${sSign}${marketState.txSpread} 點`;
+      } else {
+        nightFilterIcon = '⚪';
+        nightText = '台指日盤與大盤日期尚未同步';
       }
 
       const moodIcon = ma20Ratio < 0.25 ? '🔴 偏空' : (ma20Ratio < 0.5 ? '🟡 震盪' : '🟢 偏多');
@@ -2237,7 +2267,7 @@ function doPost(e) {
         badgeEl.className = 'px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200';
         barEl.style.left = '52%';
         barEl.className = 'absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-white ring-4 ring-amber-400/60 border border-slate-300 shadow-lg transition-all duration-300';
-      } else if (marketState.txSpread > 30) {
+      } else if (isTxSpreadSynced() && marketState.txSpread > 30) {
         titleEl.textContent = '偏多穩健 · 可維持積極配置 (70%–85%)';
         badgeEl.textContent = '正價差偏多';
         badgeEl.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200';
@@ -2251,7 +2281,8 @@ function doPost(e) {
         barEl.className = 'absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-white ring-4 ring-blue-400/60 border border-slate-300 shadow-lg transition-all duration-300';
       }
 
-      document.getElementById('thermo-taiex-note').textContent = `市加權 ${marketState.taiexClose.toLocaleString('zh-TW')} · 台指價差 ${marketState.txSpread >= 0 ? '+' : ''}${marketState.txSpread}`;
+      const spreadLabel = isTxSpreadSynced() ? `${marketState.txSpread >= 0 ? '+' : ''}${marketState.txSpread}` : '待大盤同步';
+      document.getElementById('thermo-taiex-note').textContent = `市加權 ${marketState.taiexClose.toLocaleString('zh-TW')} · 台指價差 ${spreadLabel}`;
       document.getElementById('thermo-fx-note').textContent = `USD/TWD ${marketState.usdTwd.toFixed(3)}（${marketState.usdTwd >= 32.9 ? '接近 33 元外資匯出警戒區' : '匯率尚屬穩定'}）`;
       if (br && br.total > 0) {
         const signBr = br.avgChgPct >= 0 ? '+' : '';
@@ -4016,7 +4047,24 @@ function doPost(e) {
         const top3 = state.top100 && state.top100.items
           ? state.top100.items.slice(0, 3).map(x => `${x.code}${x.name}(${x.score}分)`).join('、')
           : '';
-        const prompt = `你是資深台股盤後總教練，請用繁體中文（台灣慣用語、禁止簡體、錯字或 Markdown 星號(**)）寫給投資新手看，共約180~210字，分3點條列（每點1~2句）。嚴格禁止只把數據重唸一遍，務必講出因果意義：\n1. 盤勢與資金解讀：結合外資近3日動向、台幣匯率與市場寬度，說明目前是內外資同向還是土洋對作、大盤強但個股弱的結構意義。\n2. 明日開盤觀察：依據夜盤表現，提醒開盤先看哪個止跌或撐盤訊號（夜盤若跌多，提醒勿急著開盤追價或接刀）。\n3. 資金水位節奏：依目前寬度給出具體部位節奏建議（如偏保守保留現金／分批低接／維持水位，非投資建議）。\n數據(${refDate})：加權${marketState.taiexClose}(${marketState.taiexSpread})、夜盤${marketState.txNightClose || '--'}(${marketState.txNightSpread || '--'})、USD/TWD ${marketState.usdTwd}、${mcLatest}、${br}、系統高分焦點${top3}`;
+        const taiexPrev = marketState.taiexClose - marketState.taiexSpread;
+        const taiexPct = taiexPrev > 0 ? ((marketState.taiexSpread / taiexPrev) * 100).toFixed(2) : '0.00';
+        const nightLiveNow = isNightSessionLive();
+        let nightPromptStr = '夜盤：尚無資料';
+        if (typeof marketState.txNightClose === 'number' && marketState.txNightClose > 0) {
+          const nSp = Number(marketState.txNightSpread || 0);
+          const nPrev = marketState.txNightClose - nSp;
+          const nPct = nPrev > 0 ? ((nSp / nPrev) * 100).toFixed(2) : '0.00';
+          nightPromptStr = nightLiveNow
+            ? `夜盤：目前交易時段波動中（15:00–05:00尚未收盤），上一盤結算參考 ${marketState.txNightClose}(${nSp >= 0 ? '+' : ''}${nSp}/${nPct}%)`
+            : `夜盤已收盤：${marketState.txNightClose}(${nSp >= 0 ? '+' : ''}${nSp}/${nPct}%)`;
+        }
+        const ma20RatioNow = (state.top100 && state.top100.breadth && state.top100.breadth.total > 0)
+          ? (state.top100.breadth.aboveMa20Count / state.top100.breadth.total) : null;
+        const thermoRange = (ma20RatioNow !== null && ma20RatioNow < 0.2) ? '20%–30%（低水位觀望）'
+          : (marketState.usdTwd >= 32.9 ? '50%–65%（適中控管）'
+          : (isTxSpreadSynced() && marketState.txSpread > 30 ? '70%–85%（偏多配置）' : '60%–70%（區間操作）'));
+        const prompt = `你是親切務實的台股盤後總教練，請用繁體中文（台灣慣用語、禁止簡體、錯字或 Markdown 星號(**)）寫給投資新手看，共約180~220字、分3點條列（每點1~2句）。嚴格遵守以下邏輯與白話規則：\n- 禁止艱澀術語（如結構性分化、動能冷卻、贏者全拿、籌碼沉澱），改用白話說明「權值股在撐盤、多數股票還沒跟上」等實際意義。\n- 漲跌強弱一律看「%」：±0.8%內只能說小幅震盪或平盤，±1.5%以上才可說大漲或大跌，不可只看點數就說大跌。\n- 若夜盤顯示「交易時段波動中」，禁止拿上一盤結算價當今晚結果，改提醒明早05:00夜盤收盤後再看最終方向。\n- 部位建議一律統一講「持股比例維持幾成」（嚴禁寫「現金水位」，避免持股與現金講反），且須對齊溫度計建議持股區間「${thermoRange}」。\n1. 盤勢與資金白話解讀：結合外資近3日動向、台幣匯率與站上月線比例，說明今天大盤與多數個股的真實強弱。\n2. 明日開盤觀察重點：依夜盤狀態（是否已收盤）提醒明早開盤先看什麼訊號、不要急著追高或接刀。\n3. 持股比例與操作節奏：依建議持股區間「${thermoRange}」給出具體節奏建議（文末註明僅供盤後復盤學習參考，不構成投資建議）。\n數據(${refDate})：加權${marketState.taiexClose}(${marketState.taiexSpread >= 0 ? '+' : ''}${marketState.taiexSpread}/${taiexPct}%)、${nightPromptStr}、USD/TWD ${marketState.usdTwd}、${mcLatest}、${br}、高分焦點${top3}`;
         const reply = await callGeminiAI(prompt);
         if (!marketState.aiCoachByDate) marketState.aiCoachByDate = {};
         marketState.aiCoachByDate[refDate] = reply;
@@ -4067,7 +4115,7 @@ function doPost(e) {
         const techSummary = s.isTop100Fallback && s.fallbackAnalysis
           ? `單日漲跌${s.chgPct || 0}%、系統評分${a.score ?? '--'}分、${a.reason || ''}`
           : `位階「${a.trendLabel || ''}」、均線(月${a.maShort || '--'}/季${a.maMid || '--'}/年${a.maLong || '--'})、${a.maSummary || ''}、KD(${a.latestK || '--'}/${a.latestD || '--'})、RSI ${a.latestRsi || '--'}、距52週高點回檔${a.drawdownPct ?? '--'}%、${volStr}`;
-        const prompt = `你是專業台股分析師，請用繁體中文（台灣慣用語、禁止簡體、錯字或 Markdown 星號(**)）為投資新手解讀這檔標的，約180~220字、分3點條列。嚴格禁止只重複報出系統已寫的買點與防守價，請解釋指標背後的意義：\n1. 型態與籌碼解讀：說明目前的均線排列＋KD/RSI動能（有法人籌碼則一併分析近1日與5日趨勢）代表多空誰佔上風、是健康回測還是轉弱。\n2. 轉強／轉弱關鍵條件：接下來要看到什麼具體訊號才算止跌轉強（如站回哪條均線、KD續向上或法人轉買），跌破什麼狀況要提高警覺。\n3. 新手操作心法：針對${a.etfMode ? 'ETF長期配置' : '個股波段'}特性，提醒分批節奏或風險（非投資建議）。\n標的：${s.code} ${s.name} 現價${s.price}、${techSummary}、參考區間${a.safeBuyLow}-${a.safeBuyHigh}${a.etfMode ? '' : `、停利${a.targetSell}、防守${a.stopLoss}`}；${chipSummary}`;
+        const prompt = `你是親切務實的台股老師，請用繁體中文（台灣慣用語、禁止簡體、錯字或 Markdown 星號(**)）用大白話為投資新手解讀這檔標的，約180~220字、分3點條列。嚴格禁止堆砌艱澀術語，也不要只重唸系統買點與防守價，請白話解釋背後的意義：\n1. 目前走勢與籌碼白話解讀：用白話說明均線位置＋KD/RSI（若有法人籌碼則說明近1日與5日買賣力道）代表目前是買盤較強、回檔休息還是偏弱整理。\n2. 轉強／轉弱觀察條件：接下來看到什麼明確訊號才算轉強（例如站回哪條均線、法人轉買），或出現什麼訊號要提高警覺。\n3. 新手操作節奏：針對${a.etfMode ? 'ETF長期分批配置' : '個股波段控管'}特性給出清楚做法（嚴禁混用現金水位一詞，一律講持股比例，文末註明僅供盤後復盤參考，非投資建議）。\n標的：${s.code} ${s.name} 現價${s.price}、${techSummary}、參考區間${a.safeBuyLow}-${a.safeBuyHigh}${a.etfMode ? '' : `、停利${a.targetSell}、防守${a.stopLoss}`}；${chipSummary}`;
         const reply = await callGeminiAI(prompt);
         state.aiStockByKey[cacheKey] = reply;
         saveMarketCache();
@@ -4129,7 +4177,7 @@ function doPost(e) {
         const totPnl = Math.round(totVal - totCost);
         const totRoi = totCost > 0 ? (((totVal - totCost) / totCost) * 100).toFixed(1) : '0.0';
         const summary = rows.map(r => `${r.code}${r.name}(佔${totVal > 0 ? ((r.val / totVal) * 100).toFixed(1) : 0}%,損益${r.roi}%)`).join('、');
-        const prompt = `你是資深台股理財教練，請用繁體中文（台灣慣用語、禁止簡體、錯字或 Markdown 星號(**)）為這位投資新手做整包持股體檢，約180~210字、分3點條列（非投資建議）：\n1. 配置結構診斷：點評目前市值型 vs 高股息／個股的比例與整體績效表現。\n2. 潛在風險提醒：檢查單一標的或同質性高股息是否過度重疊，以及極小零股的管理問題。\n3. 具體調整方向：給出後續加碼或再平衡的實際思路。\n總市值約${Math.round(totVal)}元（總投入約${Math.round(totCost)}元，未實現損益${totPnl >= 0 ? '+' : ''}${totPnl}元 / ${totRoi}%），明細：${summary}`;
+        const prompt = `你是親切務實的台股理財教練，請用繁體中文（台灣慣用語、禁止簡體、錯字或 Markdown 星號(**)）用大白話為投資新手做整包持股體檢，約180~210字、分3點條列。請根據每檔的實際佔比%與損益%精準點評（賺錢的與虧錢的要分開講，極小零股佔比<1%要如實指出，嚴禁使用「現金水位」一詞以免與持股比例混淆，文末註明僅供盤後復盤參考，非投資建議）：\n1. 配置比例與盈虧診斷：白話點評目前市值型 vs 高股息／個股的佔比是否太集中，以及實際賺賠來源。\n2. 潛在風險提醒：檢查單一標的佔比過高、同質性高股息重疊，或佔比極低零股的管理問題。\n3. 後續調整方向：給出後續加碼或平衡配置的白話做法。\n總市值約${Math.round(totVal)}元（總投入約${Math.round(totCost)}元，未實現損益${totPnl >= 0 ? '+' : ''}${totPnl}元 / ${totRoi}%），明細：${summary}`;
         const reply = await callGeminiAI(prompt);
         marketState.aiPortfolioCheck = { sig, text: reply };
         saveMarketCache();
