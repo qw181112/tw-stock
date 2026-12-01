@@ -1368,14 +1368,22 @@ function fetchIntradayQuotesGs_(codes) {
     var n = Number(String(v).replace(/,/g, "").trim());
     return isNaN(n) ? null : n;
   };
+  var tz = "Asia/Taipei";
 
+  // 1) 先嘗試證交所 MIS（附加瀏覽器標頭；若 Google 雲端 IP 被擋則不中斷，自動交給 Yahoo 並行備援）
   var chunkSize = 20;
   for (var i = 0; i < codes.length; i += chunkSize) {
     var chunk = codes.slice(i, i + chunkSize);
     var exCh = chunk.map(function (c) { return "tse_" + c + ".tw|otc_" + c + ".tw"; }).join("|");
     var url = "https://mis.twse.com.tw/stock/api/getStockInfo.jsp?ex_ch=" + encodeURIComponent(exCh) + "&json=1&delay=0";
     try {
-      var res = UrlFetchApp.fetch(url, { muteHttpExceptions: true });
+      var res = UrlFetchApp.fetch(url, {
+        muteHttpExceptions: true,
+        headers: {
+          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+          "Referer": "https://mis.twse.com.tw/stock/fibest.jsp"
+        }
+      });
       if (res.getResponseCode() !== 200) continue;
       var data = JSON.parse(res.getContentText());
       var arr = data.msgArray || [];
@@ -1411,9 +1419,58 @@ function fetchIntradayQuotesGs_(codes) {
         }
       }
     } catch (e) {
-      Logger.log("TWSE MIS 批次抓價異常：" + e);
+      Logger.log("TWSE MIS 暫無法連線，自動改走 Yahoo 並行即時報價備援");
+      break;
     }
   }
+
+  // 2) Yahoo Finance fetchAll 並行批次補抓（先查上市 .TW，未命中再查上櫃 .TWO）
+  var fetchYahooBatch = function (targetCodes, suffix) {
+    if (!targetCodes || targetCodes.length === 0) return;
+    var reqs = targetCodes.map(function (c) {
+      return {
+        url: "https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(c + suffix) + "?interval=5m&range=1d",
+        muteHttpExceptions: true,
+        headers: { "User-Agent": "Mozilla/5.0" }
+      };
+    });
+    try {
+      var resps = UrlFetchApp.fetchAll(reqs);
+      for (var k = 0; k < resps.length; k++) {
+        var code = targetCodes[k];
+        if (quotes[code]) continue;
+        if (resps[k].getResponseCode() !== 200) continue;
+        try {
+          var j = JSON.parse(resps[k].getContentText());
+          var meta = j && j.chart && j.chart.result && j.chart.result[0] && j.chart.result[0].meta;
+          if (!meta) continue;
+          var price = parseNum(meta.regularMarketPrice);
+          var prev = parseNum(meta.chartPreviousClose != null ? meta.chartPreviousClose : meta.previousClose);
+          if (price === null) continue;
+          var chgPct = (prev && prev > 0) ? ((price - prev) / prev) * 100 : 0;
+          var ts = meta.regularMarketTime ? Number(meta.regularMarketTime) * 1000 : 0;
+          var dateFmt = ts > 0 ? Utilities.formatDate(new Date(ts), tz, "yyyy-MM-dd") : "";
+          quotes[code] = {
+            code: code,
+            name: String(meta.shortName || code),
+            price: price,
+            prevClose: prev,
+            chgPct: chgPct,
+            volLots: Math.round((parseNum(meta.regularMarketVolume) || 0) / 1000),
+            date: dateFmt
+          };
+        } catch (parseErr) {}
+      }
+    } catch (batchErr) {
+      Logger.log("Yahoo 批次抓價異常 (" + suffix + ")：" + batchErr);
+    }
+  };
+
+  var missingTw = codes.filter(function (c) { return !quotes[c]; });
+  if (missingTw.length > 0) fetchYahooBatch(missingTw, ".TW");
+  var missingOtc = codes.filter(function (c) { return !quotes[c]; });
+  if (missingOtc.length > 0) fetchYahooBatch(missingOtc, ".TWO");
+
   return quotes;
 }
 
