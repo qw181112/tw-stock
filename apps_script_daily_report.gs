@@ -869,8 +869,8 @@ function fetchGeminiDailySummary_(ctx) {
   var saw404 = false;
   var aiStartMs = Date.now();
   for (var i = 0; i < queue.length; i++) {
-    if (Date.now() - aiStartMs > 150000) {
-      Logger.log("Gemini 總耗時超過 150 秒，略過剩餘備援模型以優先寄信");
+    if (Date.now() - aiStartMs > 240000) {
+      Logger.log("Gemini 總耗時超過 240 秒，略過剩餘備援模型以優先寄信");
       return "";
     }
     var r = callGeminiGsOnce_(queue[i], apiKey, prompt);
@@ -1329,8 +1329,9 @@ function sendIntradayStockAlert_(forceSend) {
     var props = PropertiesService.getScriptProperties();
     var apiKey = String(props.getProperty("GEMINI_API_KEY") || "").trim();
     if (apiKey) {
-      var detected = props.getProperty("GEMINI_DETECTED_MODEL") || "";
-      var queue = [detected, "gemini-4-hydrogen", "gemini-3.8-flash", "gemini-3.5-flash-lite"].filter(function (m, idx, arr) {
+      var customModel = String(props.getProperty("GEMINI_MODEL") || "").trim();
+      var detected = String(props.getProperty("GEMINI_DETECTED_MODEL") || "").trim();
+      var queue = [customModel, detected, "gemini-4-hydrogen", "gemini-3.8-flash", "gemini-3.5-flash-lite"].filter(function (m, idx, arr) {
         return Boolean(m) && arr.indexOf(m) === idx;
       });
       var prompt = "你是親切務實的台股盤中教練，請用繁體中文（台灣慣用語、阿拉伯數字與%、禁止 Markdown 星號、禁止使用「現金水位」一詞）寫 4 句話大白話盤中操作節奏（約140~180字，文末附「僅供盤中觀察參考，非投資建議」）。" +
