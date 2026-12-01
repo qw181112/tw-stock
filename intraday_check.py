@@ -229,13 +229,23 @@ def classify_steady(price, chg_pct, item):
 
 def classify_breakout(price, chg_pct, item):
     stop = safe_float(item.get("breakoutStop"))
+    chg5 = safe_float(item.get("chg5Pct"), 0.0) or 0.0
     if stop and price < stop:
         return "⚠️ 跌破10日線防守（提防假突破）"
     if chg_pct >= 7.5:
         return "⚠️ 盤中過熱急拉（勿盲目市價追高）"
+    if chg5 > 15.0:
+        return f"⚠️ 5日累計已漲+{chg5:.1f}%（乖離大勿追）"
     if chg_pct >= 0:
         return "🔴 守穩防守價・多頭續強"
     return "🟡 盤中回測未破防守（觀察量縮守穩）"
+
+
+def fmt_rev(item):
+    if item.get("etfMode") or item.get("revYoY") is None:
+        return ""
+    val = float(item["revYoY"])
+    return f"｜營收{val:+.1f}%{'✅' if val > 0 else ''}"
 
 
 def fmt_chips(item):
@@ -377,15 +387,16 @@ def main():
             chg = q["chgPct"] if q else safe_float(it.get("chgPct"), 0.0)
             vol = q["volLots"] if q else int(it.get("volumeLots") or 0)
             tier = "🟣 轉強候補" if it.get("breakoutTier") == "CANDIDATE" else "🔴 正統突破"
+            mkt = "[上櫃]" if it.get("market") == "TPEX" else ""
             status = classify_breakout(price, chg, it)
-            print(f"| {c} {it.get('name', c)} | {tier} | {price:.2f} ({chg:+.2f}%) | {vol:,}張 | {it.get('breakoutStop', '--')} | {fmt_chips(it)} | {status} |")
+            print(f"| {c} {it.get('name', c)}{mkt} | {tier} | {price:.2f} ({chg:+.2f}%) | {vol:,}張 | {it.get('breakoutStop', '--')} | {fmt_chips(it)}{fmt_rev(it)} | {status} |")
     else:
         print("- 今日無符合條件之強勢突破個股。")
     print()
 
     # 3. 穩健低接前 10
     print("## 3. 穩健低接（前 10 檔盤中比對）")
-    print("| 代號/名稱 | 評分 | 盤中現價 (漲跌%) | 買點區間 | 防守價 | 近5日法人 | 盤中判讀 |")
+    print("| 代號/名稱 | 評分 | 盤中現價 (漲跌%) | 買點區間 | 防守價 | 近5日法人 / 營收 | 盤中判讀 |")
     print("| --- | ---: | ---: | --- | ---: | ---: | --- |")
     for it in steady_list:
         c = str(it.get("code", "")).upper()
@@ -393,9 +404,10 @@ def main():
         price = q["price"] if q else safe_float(it.get("price"), 0.0)
         chg = q["chgPct"] if q else safe_float(it.get("chgPct"), 0.0)
         is_etf = bool(it.get("etfMode")) or c.startswith("00")
+        mkt = "[上櫃]" if it.get("market") == "TPEX" else ""
         stop_str = "ETF不設停損" if is_etf else str(it.get("stopLoss", "--"))
         status = classify_steady(price, chg, it)
-        print(f"| {c} {it.get('name', c)} | {it.get('score', '--')} | {price:.2f} ({chg:+.2f}%) | {it.get('safeBuyLow')}–{it.get('safeBuyHigh')} | {stop_str} | {fmt_chips(it)} | {status} |")
+        print(f"| {c} {it.get('name', c)}{mkt} | {it.get('score', '--')} | {price:.2f} ({chg:+.2f}%) | {it.get('safeBuyLow')}–{it.get('safeBuyHigh')} | {stop_str} | {fmt_chips(it)}{fmt_rev(it)} | {status} |")
     print()
 
     # 4. 我的投資組合 1

@@ -92,12 +92,82 @@ def fetch_twse_top100():
         except ValueError:
             continue
         if cp > 0 and tv > 0:
-            valid.append({"code": code, "name": row.get("Name", code), "trade_value": tv, "close": cp, "volume_lots": round(vol / 1000)})
+            valid.append({
+                "code": code,
+                "name": row.get("Name", code),
+                "trade_value": tv,
+                "close": cp,
+                "volume_lots": round(vol / 1000),
+                "market": "TWSE",
+            })
     valid.sort(key=lambda x: x["trade_value"], reverse=True)
     return valid[:100]
 
 
-def analyze_stock(code, fallback_name, meta, start_date):
+def fetch_tpex_top20():
+    """抓取櫃買中心（上櫃 TPEx）當日成交值前 20 名熱門股／ETF（0 FinMind 額度）"""
+    url = "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_quotes"
+    try:
+        r = requests.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=25)
+        r.raise_for_status()
+        rows = r.json()
+    except Exception:
+        return []
+    valid = []
+    for row in rows:
+        code = str(row.get("SecuritiesCompanyCode", "")).strip().upper()
+        if not _is_stock_or_etf_code(code) or (len(code) == 4 and not code.isdigit()):
+            continue
+        try:
+            tv = float(str(row.get("TransactionAmount", "0")).replace(",", ""))
+            cp = float(str(row.get("Close", "0")).replace(",", ""))
+            vol = float(str(row.get("TradingShares", "0")).replace(",", ""))
+        except ValueError:
+            continue
+        if cp > 0 and tv > 0:
+            valid.append({
+                "code": code,
+                "name": str(row.get("CompanyName", code)).strip(),
+                "trade_value": tv,
+                "close": cp,
+                "volume_lots": round(vol / 1000),
+                "market": "TPEX",
+            })
+    valid.sort(key=lambda x: x["trade_value"], reverse=True)
+    return valid[:20]
+
+
+def fetch_monthly_revenue_yoy():
+    """透過證交所＋櫃買官方 OpenAPI 一次抓齊全台股最新月營收年增率 YoY%（0 FinMind 額度）"""
+    rev_map = {}
+    endpoints = [
+        "https://openapi.twse.com.tw/v1/opendata/t187ap05_L",
+        "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O",
+    ]
+    for url in endpoints:
+        try:
+            r = requests.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=20)
+            if not r.ok:
+                continue
+            for row in r.json():
+                code = str(row.get("公司代號", "")).strip().upper()
+                raw_yoy = str(row.get("營業收入-去年同月增減(%)", "")).replace(",", "").strip()
+                if not code or not raw_yoy or raw_yoy in ("-", "N/A", "NaN"):
+                    continue
+                try:
+                    yoy_val = round(float(raw_yoy), 1)
+                except ValueError:
+                    continue
+                rev_map[code] = {
+                    "revYoY": yoy_val,
+                    "revMonth": str(row.get("資料年月", "")).strip(),
+                }
+        except Exception:
+            continue
+    return rev_map
+
+
+def analyze_stock(code, fallback_name, meta, start_date, market="TWSE", rev_map=None):
     url = f"https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockPrice&data_id={code}&start_date={start_date}"
     r = requests.get(url, timeout=15)
     rows = [x for x in r.json().get("data", []) if float(x.get("close", 0)) > 0 and x.get("date")]
@@ -113,6 +183,8 @@ def analyze_stock(code, fallback_name, meta, start_date):
     prev = closes[-2]
     chg = round(curr - prev, 2)
     chg_pct = round((chg / prev) * 100, 2) if prev else 0.0
+    chg5_base = closes[-6] if len(closes) >= 6 else closes[0]
+    chg5_pct = round(((curr - chg5_base) / chg5_base) * 100, 2) if chg5_base else chg_pct
     vol_lots = round(vols[-1] / 1000)
 
     info = meta.get(code)
@@ -146,12 +218,14 @@ def analyze_stock(code, fallback_name, meta, start_date):
     elif low_liquidity:
         vol_signal = f"⚠️ 低量 ({vol_lots}張)"
 
-    # Guard against leveraged/inverse ETFs and limit-up chasing
+    # Guard against leveraged/inverse ETFs, limit-up chasing, and 5-day overheated surge (> +15%)
     lev_inv = is_leveraged_or_inverse_etf(code, name)
     if lev_inv:
         vol_signal = "⚠️ 槓桿/反向ETF"
     elif chg_pct >= 8.5 and "⚠️" not in vol_signal:
         vol_signal = f"⚠️ 短線急漲 (+{chg_pct:.1f}%)"
+    elif chg5_pct > 15.0 and "⚠️" not in vol_signal:
+        vol_signal = f"⚠️ 5日已大漲 (+{chg5_pct:.1f}%)"
 
     ma10 = calc_ma(closes, 10)
     ma20 = calc_ma(closes, 20)
@@ -178,6 +252,11 @@ def analyze_stock(code, fallback_name, meta, start_date):
     target_sell = round(max(recent_high * 1.02, curr * 1.07), 1)
     stop_loss = round(safe_low * 0.95, 1)
 
+    etf_mode = code.startswith("00") or sector == "ETF"
+    rev_entry = None if etf_mode else (rev_map or {}).get(code)
+    rev_yoy = rev_entry["revYoY"] if rev_entry else None
+    rev_month = rev_entry["revMonth"] if rev_entry else ""
+
     score = 20
     if ma240 and curr >= ma240:
         score += 25
@@ -193,19 +272,23 @@ def analyze_stock(code, fallback_name, meta, start_date):
     if rsi is not None and rsi <= 60:
         score += 15
 
-    # Penalties: below 60MA (-10), low liquidity/volume drought (-20), leveraged/inverse ETF (-15)
+    # Penalties & fundamental check: below 60MA (-15), low liquidity (-20), leveraged/inverse ETF (-15), revYoY (+/-5)
     if ma60 and curr < ma60:
-        score -= 10
+        score -= 15
     if low_liquidity or vol_drought:
         score -= 20
     if lev_inv:
         score -= 15
+    if rev_yoy is not None:
+        if rev_yoy >= 10.0:
+            score += 5
+        elif rev_yoy <= -20.0:
+            score -= 5
 
     score = min(100, max(10, round(score)))
     if low_liquidity or vol_drought:
         score = min(score, 59)
 
-    etf_mode = code.startswith("00") or sector == "ETF"
     reasons = []
     if ma240:
         reasons.append(f"站穩年線 ({ma240}) 之上" if curr >= ma240 else f"位於年線 ({ma240}) 下方築底")
@@ -225,7 +308,7 @@ def analyze_stock(code, fallback_name, meta, start_date):
     elif curr <= safe_high * 1.02:
         trend_label = "接近支撐區"
 
-    # Momentum / Breakout pre-score (chip bonus/filter added after T86 fetch)
+    # Momentum / Breakout pre-score (chip bonus/filter added after T86/TPEx chip fetch)
     day_range = highs[-1] - lows[-1]
     close_pos = ((curr - lows[-1]) / day_range) if day_range > 0 else 1.0
     breakout_stop = min(round(curr * 0.96, 1), round(max(ma10 or (curr * 0.94), curr * 0.94), 1))
@@ -280,6 +363,9 @@ def analyze_stock(code, fallback_name, meta, start_date):
         if chg_pct >= 8.5:
             mom_score += 10
             mom_reasons.append(f"⚠️ 接近漲停 (+{chg_pct:.1f}%)")
+        elif chg5_pct > 15.0:
+            mom_score += 8
+            mom_reasons.append(f"⚠️ 5日已大漲 (+{chg5_pct:.1f}%)")
         elif curr >= recent_high * 0.995 and 2.0 <= chg_pct <= 7.5:
             mom_score += 25
             mom_reasons.append("帶量創 20 日新高")
@@ -291,15 +377,25 @@ def analyze_stock(code, fallback_name, meta, start_date):
             mom_score -= 15
             mom_reasons.append("⚠️ 留長上影線")
 
+        if rev_yoy is not None:
+            if rev_yoy >= 10.0:
+                mom_score += 5
+            elif rev_yoy <= -20.0:
+                mom_score -= 5
+
     return {
         "code": code,
         "name": name,
+        "market": market,
         "cat": cat,
         "sector": sector,
         "etfMode": etf_mode,
         "price": curr,
         "chg": chg,
         "chgPct": chg_pct,
+        "chg5Pct": chg5_pct,
+        "revYoY": rev_yoy,
+        "revMonth": rev_month,
         "volumeLots": vol_lots,
         "volRatio": vol_ratio,
         "volSignal": vol_signal,
@@ -613,16 +709,66 @@ def fetch_twse_t86_5days(now_tw):
     return dates_asc, chips_by_code
 
 
+def fetch_tpex_chips_5days(tpex_codes, chips_dates, now_tw):
+    """補抓上櫃前 20 檔的近 5 個交易日三大法人買賣超（單位：張，對齊 TWSE chips_dates）"""
+    if not tpex_codes or not chips_dates:
+        return {}
+    start_14 = (now_tw - timedelta(days=16)).strftime("%Y-%m-%d")
+    out = {}
+    for code in tpex_codes:
+        try:
+            url = f"https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockInstitutionalInvestorsBuySell&data_id={code}&start_date={start_14}"
+            r = requests.get(url, timeout=12)
+            if not r.ok:
+                continue
+            by_mmdd = {}
+            for row in r.json().get("data", []):
+                d = str(row.get("date", ""))
+                if len(d) < 10:
+                    continue
+                mmdd = d[5:10]
+                if mmdd not in by_mmdd:
+                    by_mmdd[mmdd] = [0.0, 0.0, 0.0]
+                net_shares = float(row.get("buy", 0) or 0) - float(row.get("sell", 0) or 0)
+                nm = str(row.get("name", ""))
+                if "Foreign" in nm:
+                    by_mmdd[mmdd][0] += net_shares
+                elif "Investment_Trust" in nm:
+                    by_mmdd[mmdd][1] += net_shares
+                elif "Dealer" in nm:
+                    by_mmdd[mmdd][2] += net_shares
+            f_arr = [round(by_mmdd.get(dt, [0.0, 0.0, 0.0])[0] / 1000) for dt in chips_dates]
+            t_arr = [round(by_mmdd.get(dt, [0.0, 0.0, 0.0])[1] / 1000) for dt in chips_dates]
+            d_arr = [round(by_mmdd.get(dt, [0.0, 0.0, 0.0])[2] / 1000) for dt in chips_dates]
+            if any(f_arr) or any(t_arr) or any(d_arr):
+                out[code] = {"f": f_arr, "t": t_arr, "d": d_arr}
+        except Exception:
+            pass
+        time.sleep(0.2)
+    return out
+
+
 def main():
     now_tw = datetime.now(TW_TZ)
     start_date = (now_tw - timedelta(days=400)).strftime("%Y-%m-%d")
     meta = fetch_stock_info()
+    rev_map = fetch_monthly_revenue_yoy()
     top100_raw = fetch_twse_top100()
+    tpex_top20 = fetch_tpex_top20()
+    seen_codes = {x["code"] for x in top100_raw}
+    pool_raw = list(top100_raw) + [x for x in tpex_top20 if x["code"] not in seen_codes]
 
     results = []
-    for idx, item in enumerate(top100_raw, 1):
+    for idx, item in enumerate(pool_raw, 1):
         try:
-            analyzed = analyze_stock(item["code"], item["name"], meta, start_date)
+            analyzed = analyze_stock(
+                item["code"],
+                item["name"],
+                meta,
+                start_date,
+                market=item.get("market", "TWSE"),
+                rev_map=rev_map,
+            )
             if analyzed:
                 analyzed["volumeRank"] = idx
                 results.append(analyzed)
@@ -637,6 +783,10 @@ def main():
 
     macro = fetch_macro_snapshot(now_tw)
     chips_dates, chips_by_code = fetch_twse_t86_5days(now_tw)
+    tpex_codes = [x["code"] for x in results if x.get("market") == "TPEX"]
+    tpex_chips = fetch_tpex_chips_5days(tpex_codes, chips_dates, now_tw)
+    chips_by_code.update(tpex_chips)
+
     apply_t86_chip_filter(results, chips_by_code)
     results.sort(key=lambda x: (1 if "⚠️" in str(x.get("volSignal", "")) else 0, -x["score"]))
 
@@ -649,6 +799,8 @@ def main():
     payload = {
         "updatedAt": now_tw.strftime("%Y-%m-%d %H:%M"),
         "count": total,
+        "twseCount": sum(1 for x in results if x.get("market", "TWSE") == "TWSE"),
+        "tpexCount": sum(1 for x in results if x.get("market") == "TPEX"),
         "breadth": breadth,
         "macro": macro,
         "chipsDates": chips_dates,
@@ -657,7 +809,7 @@ def main():
     }
     with open("top100.json", "w", encoding="utf-8") as f:
         json.dump(payload, f, ensure_ascii=False, indent=2)
-    print(f"Generated top100.json with {total} stocks, breadth={breadth}")
+    print(f"Generated top100.json with {total} stocks (TWSE {payload['twseCount']} + TPEX {payload['tpexCount']}), breadth={breadth}")
 
 
 if __name__ == "__main__":

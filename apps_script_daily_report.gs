@@ -583,8 +583,10 @@ function buildHtmlReport_(ctx) {
       var tagCol = isBuy ? "#b91c1c" : "#92400e";
       var tagTxt = isBuy ? "BUY" : "WATCH";
       var plan = it.etfMode ? ("加碼區 " + it.safeBuyLow + "~" + it.safeBuyHigh) : ("損 " + it.stopLoss + " / 標 " + it.targetSell);
+      var mktTag = it.market === "TPEX" ? ' <span style="background:#f3e8ff;color:#7e22ce;padding:1px 5px;border-radius:4px;font-size:10px;font-weight:700;">上櫃</span>' : '';
+      var revTag = (!it.etfMode && typeof it.revYoY === "number") ? (' · 營收 ' + (it.revYoY >= 0 ? '+' : '') + it.revYoY.toFixed(1) + '%' + (it.revYoY > 0 ? '✅' : '')) : '';
       h.push('<tr style="border-bottom:1px solid #f1f5f9;">');
-      h.push('<td style="padding:7px 4px;"><span style="background:' + tagBg + ';color:' + tagCol + ';padding:2px 6px;border-radius:6px;font-size:10px;font-weight:700;">' + tagTxt + '</span> <b>' + esc_(it.code + " " + it.name) + '</b> <span style="color:#64748b;">(' + it.score + '分)</span></td>');
+      h.push('<td style="padding:7px 4px;"><span style="background:' + tagBg + ';color:' + tagCol + ';padding:2px 6px;border-radius:6px;font-size:10px;font-weight:700;">' + tagTxt + '</span>' + mktTag + ' <b>' + esc_(it.code + " " + it.name) + '</b> <span style="color:#64748b;">(' + it.score + '分' + esc_(revTag) + ')</span></td>');
       h.push('<td style="padding:7px 4px;text-align:right;white-space:nowrap;"><b>' + it.price + '</b> <span style="color:#64748b;font-size:11px;">' + esc_(plan) + '</span></td>');
       h.push('</tr>');
     });
@@ -608,7 +610,9 @@ function buildHtmlReport_(ctx) {
         var bBg = isCand ? "#e0e7ff" : "#ffe4e6";
         var bCol = isCand ? "#3730a3" : "#be123c";
         var bTxt = isCand ? "候補" : "突破";
-        h.push('<td style="padding:7px 4px;"><span style="background:' + bBg + ';color:' + bCol + ';padding:2px 6px;border-radius:6px;font-size:10px;font-weight:700;">' + bTxt + '</span> <b>' + esc_(it.code + " " + it.name) + '</b> <span style="color:#64748b;">(' + Number(it.momentumScore || 0) + '分)</span><br><span style="color:#64748b;font-size:11px;">' + esc_(vrTxt + chipTxt) + '</span></td>');
+        var mktTag = it.market === "TPEX" ? ' <span style="background:#f3e8ff;color:#7e22ce;padding:1px 5px;border-radius:4px;font-size:10px;font-weight:700;">上櫃</span>' : '';
+        var revTxt = (!it.etfMode && typeof it.revYoY === "number") ? (' · 營收 ' + (it.revYoY >= 0 ? '+' : '') + it.revYoY.toFixed(1) + '%' + (it.revYoY > 0 ? '✅' : '')) : '';
+        h.push('<td style="padding:7px 4px;"><span style="background:' + bBg + ';color:' + bCol + ';padding:2px 6px;border-radius:6px;font-size:10px;font-weight:700;">' + bTxt + '</span>' + mktTag + ' <b>' + esc_(it.code + " " + it.name) + '</b> <span style="color:#64748b;">(' + Number(it.momentumScore || 0) + '分)</span><br><span style="color:#64748b;font-size:11px;">' + esc_(vrTxt + chipTxt + revTxt) + '</span></td>');
         h.push('<td style="padding:7px 4px;text-align:right;white-space:nowrap;"><b>' + it.price + '</b><br><span style="color:#64748b;font-size:11px;">' + esc_(stopTxt) + '</span></td>');
         h.push('</tr>');
       });
@@ -1220,10 +1224,19 @@ function sendIntradayStockAlert_(forceSend) {
   };
   var classifyBreakout = function (price, chg, it) {
     var stop = Number(it.breakoutStop || 0);
+    var chg5 = Number(it.chg5Pct || 0);
     if (stop > 0 && price < stop) return { label: "⚠️ 跌破10日防守", bg: "#fef2f2", fg: "#b91c1c" };
     if (chg >= 7.5) return { label: "⚠️ 盤中過熱勿追", bg: "#fffbeb", fg: "#b45309" };
+    if (chg5 > 15) return { label: "⚠️ 5日已大漲勿追", bg: "#fffbeb", fg: "#b45309" };
     if (chg >= 0) return { label: "🔴 守穩多頭續強", bg: "#fff1f2", fg: "#be123c" };
     return { label: "🟡 回測未破防守", bg: "#fefce8", fg: "#a16207" };
+  };
+  var fmtRevShort = function (it) {
+    if (!it || it.etfMode || typeof it.revYoY !== "number") return "";
+    return "｜營收" + (it.revYoY >= 0 ? "+" : "") + it.revYoY.toFixed(1) + "%" + (it.revYoY > 0 ? "✅" : "");
+  };
+  var fmtMktBadge = function (it) {
+    return (it && it.market === "TPEX") ? " <span style=\"background:#f3e8ff;color:#7e22ce;padding:1px 4px;border-radius:4px;font-size:10px;font-weight:700;\">上櫃</span>" : "";
   };
   var badgeHtml = function (st) {
     return "<span style=\"display:inline-block;padding:2px 6px;border-radius:6px;font-size:11px;font-weight:700;background:" + st.bg + ";color:" + st.fg + ";\">" + esc(st.label) + "</span>";
@@ -1244,7 +1257,7 @@ function sendIntradayStockAlert_(forceSend) {
     if (st.label.indexOf("跌破") !== -1) alerts.push(c + (it.name || "") + "跌破防守價" + it.breakoutStop);
     else if (st.label.indexOf("續強") !== -1) breakoutStrong.push(c + (it.name || "") + "(" + (chg > 0 ? "+" : "") + chg.toFixed(1) + "%)");
     return "<tr>" +
-      "<td style=\"padding:7px 6px;border-bottom:1px solid #e2e8f0;font-weight:700;\">" + esc(c + " " + (it.name || "")) + "<br><span style=\"font-size:10px;color:#64748b;\">" + tierLbl + "｜法人5日 " + esc(fmtChips(it)) + "</span></td>" +
+      "<td style=\"padding:7px 6px;border-bottom:1px solid #e2e8f0;font-weight:700;\">" + esc(c + " " + (it.name || "")) + fmtMktBadge(it) + "<br><span style=\"font-size:10px;color:#64748b;\">" + tierLbl + "｜法人5日 " + esc(fmtChips(it) + fmtRevShort(it)) + "</span></td>" +
       "<td style=\"padding:7px 6px;border-bottom:1px solid #e2e8f0;text-align:right;\">" + price.toFixed(2) + "<br>" + fmtChgHtml(chg) + "</td>" +
       "<td style=\"padding:7px 6px;border-bottom:1px solid #e2e8f0;text-align:right;font-size:12px;\">" + esc(it.breakoutStop || "--") + "</td>" +
       "<td style=\"padding:7px 6px;border-bottom:1px solid #e2e8f0;text-align:right;\">" + badgeHtml(st) + "</td>" +
@@ -1263,7 +1276,7 @@ function sendIntradayStockAlert_(forceSend) {
       alerts.push(c + (it.name || "") + "跌破防守價" + it.stopLoss);
     }
     return "<tr>" +
-      "<td style=\"padding:7px 6px;border-bottom:1px solid #e2e8f0;font-weight:700;\">" + esc(c + " " + (it.name || "")) + "<br><span style=\"font-size:10px;color:#64748b;\">" + esc(it.score || "--") + "分｜法人5日 " + esc(fmtChips(it)) + "</span></td>" +
+      "<td style=\"padding:7px 6px;border-bottom:1px solid #e2e8f0;font-weight:700;\">" + esc(c + " " + (it.name || "")) + fmtMktBadge(it) + "<br><span style=\"font-size:10px;color:#64748b;\">" + esc(it.score || "--") + "分｜法人5日 " + esc(fmtChips(it) + fmtRevShort(it)) + "</span></td>" +
       "<td style=\"padding:7px 6px;border-bottom:1px solid #e2e8f0;text-align:right;\">" + price.toFixed(2) + "<br>" + fmtChgHtml(chg) + "</td>" +
       "<td style=\"padding:7px 6px;border-bottom:1px solid #e2e8f0;text-align:right;font-size:11px;\">" + esc(it.safeBuyLow + "–" + it.safeBuyHigh) + "</td>" +
       "<td style=\"padding:7px 6px;border-bottom:1px solid #e2e8f0;text-align:right;\">" + badgeHtml(st) + "</td>" +
