@@ -232,37 +232,47 @@ def main():
     global_quotes = fetch_global_quotes()
     sbl_date, sbl_rows = fetch_twse_twt93u(sbl_codes)
 
-    print(f"# 每日財經快訊與總經籌碼原始數據（{now_tw.strftime('%Y-%m-%d %H:%M')} 台北時間）\n")
+    lines = []
+    lines.append(f"# 每日財經快訊與總經籌碼原始數據（{now_tw.strftime('%Y-%m-%d %H:%M')} 台北時間）\n")
 
-    print("## 1. 美股、期指、半導體、美債與匯率")
+    lines.append("## 1. 美股、期指、半導體、美債與匯率")
     if global_quotes:
-        print("| 指標 | 最新價 | 漲跌 | 漲跌幅 |")
-        print("| --- | ---: | ---: | ---: |")
+        lines.append("| 指標 | 最新價 | 漲跌 | 漲跌幅 |")
+        lines.append("| --- | ---: | ---: | ---: |")
         for r in global_quotes:
             fmt_p = f"{r['price']:.3f}" if r["sym"] in ("TWD=X", "^TNX") else f"{r['price']:,.2f}"
-            print(f"| {r['label']} | {fmt_p} | {r['diff']:+.2f} | {r['chgPct']:+.2f}% |")
+            lines.append(f"| {r['label']} | {fmt_p} | {r['diff']:+.2f} | {r['chgPct']:+.2f}% |")
     else:
-        print("- 暫無法取得美股即時報價。")
-    print()
+        lines.append("- 暫無法取得美股即時報價。")
+    lines.append("")
 
-    print("## 2. 國際與台股重大財經快訊（🔴 表示高衝擊總經／關稅／科技關鍵字）")
+    lines.append("## 2. 國際與台股重大財經快訊（🔴 表示高衝擊總經／關稅／科技關鍵字）")
     if news_items:
         for idx, it in enumerate(news_items[:18], 1):
             flag = "🔴" if it["isRed"] else "⚪"
-            print(f"{idx}. {flag} [{it['source']}] {it['title']} ({it['pubDate']})")
+            lines.append(f"{idx}. {flag} [{it['source']}] {it['title']} ({it['pubDate']})")
     else:
-        print("- 暫無法取得財經快訊 RSS。")
-    print()
+        lines.append("- 暫無法取得財經快訊 RSS。")
+    lines.append("")
 
-    print(f"## 3. 證交所 TWT93U 外資借券賣出餘額追蹤（基準日：{sbl_date or '未取得'}）")
+    lines.append(f"## 3. 證交所 TWT93U 外資借券賣出餘額追蹤（基準日：{sbl_date or '未取得'}）")
     if sbl_rows:
-        print("| 代號/名稱 | 當日借券賣出(張) | 當日還券(張) | 單日淨增減(張) | 借券賣出餘額(張) |")
-        print("| --- | ---: | ---: | ---: | ---: |")
+        lines.append("| 代號/名稱 | 當日借券賣出(張) | 當日還券(張) | 單日淨增減(張) | 借券賣出餘額(張) |")
+        lines.append("| --- | ---: | ---: | ---: | ---: |")
         for r in sbl_rows[:15]:
-            print(f"| {r['code']} {r['name']} | {r['sellLots']:,.1f} | {r['retLots']:,.1f} | {r['netChg']:+,.1f} | {r['currBal']:,.1f} |")
+            lines.append(f"| {r['code']} {r['name']} | {r['sellLots']:,.1f} | {r['retLots']:,.1f} | {r['netChg']:+,.1f} | {r['currBal']:,.1f} |")
     else:
-        print("- 暫無法取得 TWT93U 借券資料。")
-    print()
+        lines.append("- 暫無法取得 TWT93U 借券資料。")
+    lines.append("")
+
+    report = "\n".join(lines)
+    print(report)
+    try:
+        out_path = os.path.join(script_dir, "latest_macro_brief.md")
+        with open(out_path, "w", encoding="utf-8") as f:
+            f.write(report)
+    except Exception:
+        pass
 
 
 if __name__ == "__main__":
