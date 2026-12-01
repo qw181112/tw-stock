@@ -1228,27 +1228,36 @@ function sendIntradayStockAlert_(forceSend) {
   }).join("");
 
   var totalMv = 0;
+  var totalCost = 0;
+  var totalNetPnl = 0;
   var pfPrepared = portfolio.map(function (h) {
     var c = String(h.code || "").trim().toUpperCase();
-    var qty = Number(h.qty || 0);
-    var cost = Number(h.cost || 0);
+    var shares = Number(h.shares != null ? h.shares : (h.qty || 0));
+    var avgCost = Number(h.avgCost != null ? h.avgCost : (h.cost || 0));
     var q = quotes[c];
     var it = topMap[c];
-    var price = q ? q.price : (it ? Number(it.price || cost) : cost);
+    var price = q ? q.price : (it ? Number(it.price || avgCost) : avgCost);
     var chg = q ? q.chgPct : 0;
-    var mv = price * qty;
+    var isEtf = c.indexOf("00") === 0;
+    var cost = shares * avgCost;
+    var mv = price * shares;
+    var taxRate = isEtf ? 0.001 : 0.003;
+    var netPnl = Math.round(mv - cost - Math.floor(mv * 0.001425) - Math.floor(mv * taxRate));
+    var roi = cost > 0 ? (netPnl / cost) * 100 : 0;
+    totalCost += cost;
     totalMv += mv;
-    return { code: c, name: (it && it.name) || (q && q.name) || h.name || c, qty: qty, cost: cost, price: price, chg: chg, mv: mv, it: it };
+    totalNetPnl += netPnl;
+    return { code: c, name: (it && it.name) || (q && q.name) || h.name || c, shares: shares, avgCost: avgCost, price: price, chg: chg, mv: mv, netPnl: netPnl, roi: roi, isEtf: isEtf, it: it };
   });
 
   var pfRowsHtml = pfPrepared.map(function (p) {
     var wPct = totalMv > 0 ? (p.mv / totalMv) * 100 : 0;
-    var roi = p.cost > 0 ? ((p.price - p.cost) / p.cost) * 100 : 0;
-    var isEtf = p.code.indexOf("00") === 0;
-    var isTiny = p.qty < 100 && wPct < 1.0;
-    var st = { label: isTiny ? "極小零股" : "續抱觀察", bg: "#f1f5f9", fg: "#475569" };
+    var isTiny = p.shares < 100 && wPct < 1.0;
+    var st = p.isEtf
+      ? { label: isTiny ? "極小零股" : "ETF 長期續抱", bg: isTiny ? "#f1f5f9" : "#ecfdf5", fg: isTiny ? "#475569" : "#047857" }
+      : { label: isTiny ? "極小零股" : "續抱觀察", bg: "#f1f5f9", fg: "#475569" };
     if (!isTiny && p.it) {
-      if (isEtf) {
+      if (p.isEtf) {
         if (Number(p.it.safeBuyHigh || 0) > 0 && p.price <= Number(p.it.safeBuyHigh)) {
           st = { label: "🟢 ETF加碼區", bg: "#ecfdf5", fg: "#047857" };
         }
@@ -1260,13 +1269,21 @@ function sendIntradayStockAlert_(forceSend) {
           st = { label: "🎯 達停利區", bg: "#fff1f2", fg: "#be123c" };
         }
       }
+    } else if (!isTiny && wPct > 40) {
+      st = { label: "⚠️ 佔比>40%", bg: "#fffbeb", fg: "#b45309" };
     }
+    var pnlColor = p.netPnl >= 0 ? "#dc2626" : "#059669";
     return "<tr>" +
-      "<td style=\"padding:7px 6px;border-bottom:1px solid #e2e8f0;font-weight:700;\">" + esc(p.code + " " + p.name) + "<br><span style=\"font-size:10px;color:#64748b;\">" + p.qty + "股(" + wPct.toFixed(1) + "%)｜損益 " + (roi >= 0 ? "+" : "") + roi.toFixed(1) + "%</span></td>" +
+      "<td style=\"padding:7px 6px;border-bottom:1px solid #e2e8f0;font-weight:700;\">" + esc(p.code + " " + p.name) + "<br><span style=\"font-size:10px;color:#64748b;\">" + p.shares.toLocaleString() + "股(" + wPct.toFixed(1) + "%)｜均價 " + p.avgCost + "｜<span style=\"color:" + pnlColor + ";font-weight:700;\">" + (p.netPnl >= 0 ? "+" : "") + p.netPnl.toLocaleString() + "元 (" + (p.roi >= 0 ? "+" : "") + p.roi.toFixed(1) + "%)</span></span></td>" +
       "<td style=\"padding:7px 6px;border-bottom:1px solid #e2e8f0;text-align:right;\">" + p.price.toFixed(2) + "<br>" + fmtChgHtml(p.chg) + "</td>" +
       "<td style=\"padding:7px 6px;border-bottom:1px solid #e2e8f0;text-align:right;\">" + badgeHtml(st) + "</td>" +
       "</tr>";
   }).join("");
+  if (pfRowsHtml && totalMv > 0) {
+    var totRoi = totalCost > 0 ? (totalNetPnl / totalCost) * 100 : 0;
+    var totColor = totalNetPnl >= 0 ? "#dc2626" : "#059669";
+    pfRowsHtml += "<tr><td colspan=\"3\" style=\"padding:8px 6px 2px;font-size:11px;color:#334155;\">總市值約 <b>" + Math.round(totalMv).toLocaleString() + "</b> 元｜淨損益 <b style=\"color:" + totColor + ";\">" + (totalNetPnl >= 0 ? "+" : "") + Math.round(totalNetPnl).toLocaleString() + " 元 (" + (totRoi >= 0 ? "+" : "") + totRoi.toFixed(1) + "%)</b></td></tr>";
+  }
 
   var g1RowsHtml = group1Codes.slice(0, 15).map(function (rawCode) {
     var c = String(rawCode || "").trim().toUpperCase();

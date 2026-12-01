@@ -316,8 +316,8 @@ def main():
         rows = []
         for h in portfolio:
             c = str(h.get("code", "")).strip().upper()
-            qty = safe_float(h.get("qty"), 0.0) or 0.0
-            cost = safe_float(h.get("cost"), 0.0) or 0.0
+            qty = safe_float(h.get("shares") if h.get("shares") is not None else h.get("qty"), 0.0) or 0.0
+            cost = safe_float(h.get("avgCost") if h.get("avgCost") is not None else h.get("cost"), 0.0) or 0.0
             q = quotes.get(c)
             it = top_map.get(c)
             price = q["price"] if q else (safe_float(it.get("price")) if it else cost)
