@@ -2,10 +2,11 @@
 # -*- coding: utf-8 -*-
 """
 台股 20 萬實測「盤中投資助理」工具（100% Python 標準庫、0 付費 API）
-提供三大核心功能：
-1. 下單前檢查哨：python trade_assistant.py check <代號> <預算金額> [--strategy AUTO|穩健|強勢|ETF]
-2. 20 萬實測記帳：python trade_assistant.py init / buy / sell
-3. 盤中摘要與週五實測週報：python trade_assistant.py summary / weekly
+提供四大核心功能：
+1. 今日帶我走：python trade_assistant.py guide（自動抓雲端最新選股＋財經快訊＋批量即時報價＋20 萬水位）
+2. 下單前檢查哨：python trade_assistant.py check <代號> <預算金額> [--strategy AUTO|穩健|強勢|ETF]
+3. 20 萬實測記帳：python trade_assistant.py init / buy / sell
+4. 盤中摘要與週五實測週報：python trade_assistant.py summary / weekly
 """
 
 import argparse
@@ -16,6 +17,8 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 
 TZ_TW = timezone(timedelta(hours=8))
+TOP100_URL = "https://qw181112.github.io/tw-stock/top100.json"
+GLOBAL_BRIEF_URL = "https://qw181112.github.io/tw-stock/global_brief.json"
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
     "Accept": "application/json, */*",
@@ -23,6 +26,7 @@ HEADERS = {
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 JOURNAL_PATH = os.path.join(SCRIPT_DIR, "trade_journal.json")
 TOP100_PATH = os.path.join(SCRIPT_DIR, "top100.json")
+GLOBAL_BRIEF_PATH = os.path.join(SCRIPT_DIR, "global_brief.json")
 
 
 def safe_float(val, default=None):
@@ -42,16 +46,37 @@ def http_get_json(url, timeout=10):
         return json.loads(resp.read().decode("utf-8", errors="replace"))
 
 
-def load_top100():
-    if not os.path.exists(TOP100_PATH):
-        return {}, {}, {}
+def load_json_cloud_or_local(cloud_url, local_path, required_key):
+    """優先從 GitHub Pages 抓最新雲端 JSON（若比本機新），離線或失敗自動退回本機快取"""
+    local_data = None
+    if os.path.exists(local_path):
+        try:
+            with open(local_path, "r", encoding="utf-8") as f:
+                local_data = json.load(f)
+        except Exception:
+            local_data = None
     try:
-        with open(TOP100_PATH, "r", encoding="utf-8") as f:
-            data = json.load(f) or {}
-        by_code = {str(it.get("code", "")).upper(): it for it in (data.get("items") or []) if it.get("code")}
-        return data, by_code, (data.get("macro") or {})
+        ts = int(datetime.now().timestamp())
+        cloud_data = http_get_json(f"{cloud_url}?t={ts}", timeout=12)
+        if isinstance(cloud_data, dict) and cloud_data.get(required_key) is not None:
+            cloud_ts = str(cloud_data.get("updatedAt") or "")
+            local_ts = str((local_data or {}).get("updatedAt") or "")
+            if not local_data or cloud_ts >= local_ts:
+                return cloud_data, "雲端最新"
     except Exception:
-        return {}, {}, {}
+        pass
+    return (local_data or {}), "本機快取"
+
+
+def load_top100():
+    data, src = load_json_cloud_or_local(TOP100_URL, TOP100_PATH, "items")
+    by_code = {str(it.get("code", "")).upper(): it for it in (data.get("items") or []) if it.get("code")}
+    return data, by_code, (data.get("macro") or {}), src
+
+
+def load_global_brief():
+    data, src = load_json_cloud_or_local(GLOBAL_BRIEF_URL, GLOBAL_BRIEF_PATH, "globalQuotes")
+    return data, src
 
 
 def load_journal():
@@ -79,6 +104,22 @@ def calc_tax(amount, code):
     return int(amount * rate)
 
 
+def get_market_session_info(now_tw):
+    """判讀目前台北時間所處的台股交易時段，提醒試撮或開盤高波動風險"""
+    if now_tw.weekday() >= 5:
+        return "休市（週末）", "目前為週末休市，價格為最近交易日收盤參考價。"
+    hm = now_tw.hour * 100 + now_tw.minute
+    if 830 <= hm < 900:
+        return "盤前試撮（08:30–09:00）", "⚠️ 目前為盤前集合競價試撮，價格易受假單干擾，切勿依試撮價追單。"
+    if 900 <= hm < 915:
+        return "開盤高波動區（09:00–09:15）", "⚠️ 開盤前 15 分鐘隔日沖與假突破最多，建議先觀察不市價追高。"
+    if 915 <= hm < 1325:
+        return "盤中即時交易（09:15–13:25）", "盤中零股每 5 秒撮合一次，下單請對照券商 App「盤中零股五檔」掛限價單，勿市價追高。"
+    if 1325 <= hm <= 1330:
+        return "尾盤試撮（13:25–13:30）", "⚠️ 最後 5 分鐘集合競價試撮，僅供收盤參考。"
+    return "盤後時段", "目前非盤中交易時段，報價為最近收盤價（若遇個股除權息日請以券商除息參考價為準）。"
+
+
 def get_thermometer_info(top100_data, macro):
     breadth = (top100_data or {}).get("breadth") or {}
     total = breadth.get("total") or 0
@@ -97,46 +138,8 @@ def get_thermometer_info(top100_data, macro):
     return "60%–70%（區間操作）", 0.70, ratio
 
 
-def fetch_live_quote(code, market_hint=None):
-    """優先抓取證交所 MIS 即時報價，失敗或盤外則改抓 Yahoo Finance（支援 .TW / .TWO）"""
+def fetch_yahoo_quote(code, market_hint=None):
     c = str(code).strip().upper()
-    # 1. Try TWSE / TPEx MIS
-    ex_order = ["otc", "tse"] if market_hint == "TPEX" else ["tse", "otc"]
-    ex_ch = "|".join(f"{ex}_{c}.tw" for ex in ex_order)
-    try:
-        url = f"https://mis.twse.com.tw/stock/api/getStockInfo.jsp?ex_ch={urllib.parse.quote(ex_ch)}&json=1&delay=0"
-        j = http_get_json(url, timeout=8)
-        for row in (j or {}).get("msgArray") or []:
-            if str(row.get("c", "")).upper() != c:
-                continue
-            price = safe_float(row.get("z"))
-            prev = safe_float(row.get("y"))
-            o = safe_float(row.get("o"))
-            h = safe_float(row.get("h"))
-            l = safe_float(row.get("l"))
-            if price is None:
-                # 試撮或無成交時用買賣一檔或昨收
-                bids = [safe_float(x) for x in str(row.get("b", "")).split("_") if safe_float(x)]
-                price = bids[0] if bids else prev
-            if price and price > 0:
-                diff = (price - prev) if prev else 0.0
-                chg_pct = (diff / prev * 100.0) if (prev and prev > 0) else 0.0
-                return {
-                    "code": c,
-                    "name": str(row.get("n") or c).strip(),
-                    "price": round(price, 2),
-                    "prevClose": round(prev, 2) if prev else None,
-                    "open": round(o, 2) if o else None,
-                    "high": round(h, 2) if h else None,
-                    "low": round(l, 2) if l else None,
-                    "diff": round(diff, 2),
-                    "chgPct": round(chg_pct, 2),
-                    "source": "TWSE MIS",
-                }
-    except Exception:
-        pass
-
-    # 2. Fallback: Yahoo Finance
     suffixes = [".TWO", ".TW"] if market_hint == "TPEX" else [".TW", ".TWO"]
     for suf in suffixes:
         try:
@@ -161,6 +164,8 @@ def fetch_live_quote(code, market_hint=None):
                 prev = safe_float(meta.get("previousClose") or meta.get("chartPreviousClose"))
             diff = (price - prev) if prev else 0.0
             chg_pct = (diff / prev * 100.0) if (prev and prev > 0) else 0.0
+            mkt_ts = meta.get("regularMarketTime")
+            q_time = datetime.fromtimestamp(mkt_ts, TZ_TW).strftime("%m/%d %H:%M") if mkt_ts else ""
             return {
                 "code": c,
                 "name": str(meta.get("shortName") or c),
@@ -171,18 +176,105 @@ def fetch_live_quote(code, market_hint=None):
                 "low": round(lows[-1], 2) if lows else None,
                 "diff": round(diff, 2),
                 "chgPct": round(chg_pct, 2),
-                "source": f"Yahoo ({suf})",
+                "quoteTime": q_time,
+                "isTrial": False,
+                "source": f"Yahoo 備援({suf}, 可能延遲5–15分)",
             }
         except Exception:
             continue
     return None
 
 
+def fetch_live_quotes_batch(codes, market_map=None):
+    """批量向證交所 TWSE/TPEx MIS 抓取即時報價（1 次請求抓多檔防限流），缺漏再以 Yahoo 補齊"""
+    market_map = market_map or {}
+    uniq_codes = list(dict.fromkeys(str(c).strip().upper() for c in codes if c))
+    results = {}
+    if not uniq_codes:
+        return results
+
+    # 每批最多 15 檔（每檔同時查 tse/otc 或依已知市場）
+    batch_size = 15
+    for i in range(0, len(uniq_codes), batch_size):
+        chunk = uniq_codes[i:i + batch_size]
+        ch_list = []
+        for c in chunk:
+            mkt = market_map.get(c)
+            if mkt == "TPEX":
+                ch_list.append(f"otc_{c}.tw")
+            elif mkt == "TWSE":
+                ch_list.append(f"tse_{c}.tw")
+            else:
+                ch_list.append(f"tse_{c}.tw")
+                ch_list.append(f"otc_{c}.tw")
+        try:
+            url = f"https://mis.twse.com.tw/stock/api/getStockInfo.jsp?ex_ch={urllib.parse.quote('|'.join(ch_list))}&json=1&delay=0"
+            j = http_get_json(url, timeout=9)
+            for row in (j or {}).get("msgArray") or []:
+                c = str(row.get("c", "")).strip().upper()
+                if not c or c in results:
+                    continue
+                z_price = safe_float(row.get("z"))
+                prev = safe_float(row.get("y"))
+                o = safe_float(row.get("o"))
+                h = safe_float(row.get("h"))
+                l = safe_float(row.get("l"))
+                is_trial = False
+                price = z_price
+                if price is None:
+                    bids = [safe_float(x) for x in str(row.get("b", "")).split("_") if safe_float(x)]
+                    asks = [safe_float(x) for x in str(row.get("a", "")).split("_") if safe_float(x)]
+                    if bids:
+                        price = bids[0]
+                        is_trial = True
+                    elif asks:
+                        price = asks[0]
+                        is_trial = True
+                    else:
+                        price = prev
+                if price and price > 0:
+                    diff = (price - prev) if prev else 0.0
+                    chg_pct = (diff / prev * 100.0) if (prev and prev > 0) else 0.0
+                    d_str = str(row.get("d") or "")
+                    t_str = str(row.get("t") or "")
+                    q_time = f"{d_str[4:6]}/{d_str[6:8]} {t_str}" if len(d_str) == 8 and t_str else t_str
+                    results[c] = {
+                        "code": c,
+                        "name": str(row.get("n") or c).strip(),
+                        "price": round(price, 2),
+                        "prevClose": round(prev, 2) if prev else None,
+                        "open": round(o, 2) if o else None,
+                        "high": round(h, 2) if h else None,
+                        "low": round(l, 2) if l else None,
+                        "diff": round(diff, 2),
+                        "chgPct": round(chg_pct, 2),
+                        "quoteTime": q_time,
+                        "isTrial": is_trial,
+                        "source": "TWSE MIS 試撮" if is_trial else "TWSE MIS 即時",
+                    }
+        except Exception:
+            pass
+
+    # Fallback: Yahoo Finance for missing codes
+    for c in uniq_codes:
+        if c not in results:
+            yq = fetch_yahoo_quote(c, market_map.get(c))
+            if yq:
+                results[c] = yq
+    return results
+
+
+def fetch_live_quote(code, market_hint=None):
+    c = str(code).strip().upper()
+    res = fetch_live_quotes_batch([c], {c: market_hint} if market_hint else None)
+    return res.get(c)
+
+
 def cmd_init(args):
     if os.path.exists(JOURNAL_PATH) and not args.force:
         print(f"已存在實測帳本：{JOURNAL_PATH}（若要重設請加 --force）")
         return
-    _, by_code, _ = load_top100()
+    _, by_code, _, _ = load_top100()
     now_tw = datetime.now(TZ_TW).strftime("%Y-%m-%d")
     bm_price = None
     if "0050" in by_code:
@@ -207,13 +299,148 @@ def cmd_init(args):
     print(f"- 起始日：{now_tw}｜同期大盤對照 0050 基準價：{bm_price or '待補'} 元")
 
 
+def cmd_guide(args):
+    """今日帶我走：自動整合雲端最新選股名單、國際財經快訊、20 萬帳本與批量即時報價"""
+    now_tw = datetime.now(TZ_TW)
+    sess_name, sess_tip = get_market_session_info(now_tw)
+    top100_data, by_code, macro, top_src = load_top100()
+    gb_data, gb_src = load_global_brief()
+    journal = load_journal()
+    items = top100_data.get("items") or []
+
+    # 選出三大族群最乾淨的候選股
+    etf_top = sorted(
+        [x for x in items if x.get("etfMode") and "⚠️" not in str(x.get("volSignal") or "")],
+        key=lambda x: -float(x.get("score") or 0),
+    )[:3]
+    steady_top = sorted(
+        [x for x in items if not x.get("etfMode") and "⚠️" not in str(x.get("volSignal") or "")],
+        key=lambda x: (-float(x.get("score") or 0), -float(x.get("chipNet5") or 0)),
+    )[:4]
+    breakout_top = sorted(
+        [x for x in items if x.get("isBreakout") and "⚠️" not in str(x.get("breakoutReasons") or "")],
+        key=lambda x: (1 if x.get("breakoutTier") == "CANDIDATE" else 0, -float(x.get("momentumScore") or 0)),
+    )[:4]
+
+    positions = (journal or {}).get("positions") or {}
+    all_codes = list(positions.keys()) + [x["code"] for x in (etf_top + steady_top + breakout_top)]
+    mkt_map = {c: (by_code.get(c) or {}).get("market") for c in all_codes}
+    quotes = fetch_live_quotes_batch(all_codes, mkt_map)
+
+    thermo_label, thermo_max, ma20_ratio = get_thermometer_info(top100_data, macro)
+    breadth = top100_data.get("breadth") or {}
+
+    print(f"# 🧭 今日盤中帶我走總覽（{now_tw.strftime('%Y-%m-%d %H:%M')} 台北時間）\n")
+    print(f"- **目前時段**：{sess_name}")
+    print(f"- **報價與操作提醒**：{sess_tip}")
+    print(f"- **資料同步狀態**：選股名單 {top100_data.get('updatedAt') or '--'}（{top_src}）｜國際快訊 {gb_data.get('updatedAt') or '--'}（{gb_src}）\n")
+
+    print("## 1. 大盤溫度計與國際風向")
+    pct20 = f"{ma20_ratio * 100:.1f}%" if ma20_ratio is not None else "--"
+    print(f"- **大盤溫度計建議持股比例**：**{thermo_label}**（Top 120 站上 20MA：{breadth.get('aboveMa20Count', '--')}/{breadth.get('total', '--')} 檔 / {pct20}｜USD/TWD：{macro.get('usdTwd', '--')}）")
+    g_map = {q.get("sym"): q for q in (gb_data.get("globalQuotes") or [])}
+    g_parts = []
+    for sym, label in [("^SOX", "費半"), ("TSM", "台積電ADR"), ("NVDA", "輝達"), ("NQ=F", "那指期"), ("^TNX", "美10年債")]:
+        if sym in g_map:
+            q = g_map[sym]
+            g_parts.append(f"{label} {float(q.get('chgPct') or 0):+.2f}%")
+    if g_parts:
+        print(f"- **美股關鍵風向**：{' ｜ '.join(g_parts)}")
+    red_news = [n for n in (gb_data.get("news") or []) if n.get("isRed")][:3]
+    if red_news:
+        print("- **最新紅燈財經快訊**：")
+        for n in red_news:
+            print(f"  - 🔴 [{n.get('source', '')}] {n.get('title', '')}")
+
+    print("\n## 2. 你的 20 萬實測帳戶水位")
+    if journal:
+        init_cap = journal.get("initialCapital", 200000.0)
+        cash_bal = journal.get("cashBalance", init_cap)
+        mv_total = 0.0
+        pos_alerts = []
+        for c, pos in positions.items():
+            q = quotes.get(c)
+            curr = (q["price"] if q else None) or safe_float((by_code.get(c) or {}).get("price")) or pos["avgCost"]
+            mv_total += pos["shares"] * curr
+            stop_p = pos.get("stopLoss")
+            target_p = pos.get("targetSell")
+            if not c.startswith("00") and stop_p and curr <= stop_p:
+                pos_alerts.append(f"🔴 {c} {pos.get('name', c)} 現價 {curr} 已破防守價 {stop_p}")
+            elif not c.startswith("00") and target_p and curr >= target_p:
+                pos_alerts.append(f"🎯 {c} {pos.get('name', c)} 現價 {curr} 已達停利目標 {target_p}")
+        eq = cash_bal + mv_total
+        hr = (mv_total / eq * 100.0) if eq > 0 else 0.0
+        target_invest_max = eq * thermo_max
+        room = max(0.0, target_invest_max - mv_total)
+        print(f"- **總資產**：{eq:,.0f} 元｜**目前持股比例**：**{hr:.1f}%**（持股 {mv_total:,.0f} 元／可動用資金 {cash_bal:,.0f} 元）")
+        print(f"- **依溫度計尚可投入空間**：約 **{min(cash_bal, room):,.0f} 元**（單檔上限建議 40,000–50,000 元）")
+        for al in pos_alerts:
+            print(f"- {al}")
+    else:
+        print("- 尚未建立帳本（預設基準 200,000 元）。")
+
+    def get_px_info(it):
+        c = it["code"]
+        q = quotes.get(c)
+        if q:
+            return q["price"], q["chgPct"], q.get("high"), q.get("low"), f"{q['source']}{' ' + q['quoteTime'] if q.get('quoteTime') else ''}"
+        return safe_float(it.get("price"), 0.0), safe_float(it.get("chgPct"), 0.0) or 0.0, None, None, "top100 盤後價"
+
+    print("\n## 3. 今日精選候選即時追蹤（來自 index.html Top 120）")
+    print("### 🏛️ 核心 ETF（長抱不設短線停損）")
+    for it in etf_top:
+        px, pct, _, _, src_lbl = get_px_info(it)
+        bl, bh = safe_float(it.get("safeBuyLow")), safe_float(it.get("safeBuyHigh"))
+        tag = "✅ 落入加碼區" if (bl and bh and px <= bh) else (f"高於加碼上緣 +{((px / bh) - 1) * 100:.1f}%" if bh else "--")
+        print(f"- **{it['code']} {it['name']}**（{it['score']}分）｜現價 **{px}**（{pct:+.2f}%）｜加碼區 {bl}–{bh}｜{tag}｜*{src_lbl}*")
+
+    print("\n### 🛡️ 穩健低接前 4 名（買黑不買紅，掛限價等回測）")
+    for it in steady_top:
+        px, pct, _, _, src_lbl = get_px_info(it)
+        bl, bh = safe_float(it.get("safeBuyLow")), safe_float(it.get("safeBuyHigh"))
+        if bl and bh:
+            if bl <= px <= bh:
+                tag = "✅ 剛好進入買點區"
+            elif px < bl:
+                tag = "🟡 低於下緣留意轉弱"
+            elif px <= bh * 1.02:
+                tag = "🟡 接近買點可掛限價"
+            else:
+                tag = f"⏳ 高於買點 +{((px / bh) - 1) * 100:.1f}%"
+        else:
+            tag = "--"
+        rev = f"營收{it['revYoY']:+.1f}%" if isinstance(it.get("revYoY"), (int, float)) else ""
+        print(f"- **{it['code']} {it['name']}**（{it['score']}分）｜現價 **{px}**（{pct:+.2f}%）｜買點 {bl}–{bh}｜防守 {it.get('stopLoss')}｜{rev}｜法人5日 {int(it.get('chipNet5') or 0):+,}張｜{tag}")
+
+    print("\n### 🔥 強勢突破前 4 名（嚴守 10 日線防守，12:30 後確認站穩更佳）")
+    if breakout_top:
+        for it in breakout_top:
+            px, pct, h, l, src_lbl = get_px_info(it)
+            stop10 = safe_float(it.get("breakoutStop"))
+            tier = "正統突破" if it.get("breakoutTier") != "CANDIDATE" else "轉強候補"
+            pos_note = ""
+            if h and l and h > l:
+                cpos = (px - l) / (h - l)
+                pos_note = "｜🟡 留長上影線" if (cpos < 0.35 and pct > 0) else "｜✅ 收盤位強勢" if cpos >= 0.65 else ""
+            if stop10 and px < stop10:
+                pos_note = "｜🔴 跌破10日線防守"
+            rev = f"營收{it['revYoY']:+.1f}%" if isinstance(it.get("revYoY"), (int, float)) else ""
+            print(f"- **{it['code']} {it['name']}**（{tier} {it.get('momentumScore')}分 · 量比{it.get('volRatio')}x）｜現價 **{px}**（{pct:+.2f}%）｜10日防守 **{stop10}**｜{rev}｜法人5日 {int(it.get('chipNet5') or 0):+,}張{pos_note}")
+    else:
+        print("- 今日無符合條件且未過熱的強勢突破標的，建議專注穩健低接或 ETF。")
+
+    print("\n> 下一步：對上面任何一檔有興趣，直接輸入 `python trade_assistant.py check <代號> <預算>` 即可試算精確零股股數與最大停損金額。")
+    print("> 僅供盤中觀察與投資學習參考，非投資建議。")
+
+
 def cmd_check(args):
     code = str(args.code).strip().upper()
     budget = float(args.budget)
-    top100_data, by_code, macro = load_top100()
+    top100_data, by_code, macro, _ = load_top100()
     item = by_code.get(code)
     journal = load_journal()
     now_tw = datetime.now(TZ_TW)
+    sess_name, sess_tip = get_market_session_info(now_tw)
 
     quote = fetch_live_quote(code, item.get("market") if item else None)
     if not quote and item:
@@ -227,6 +454,8 @@ def cmd_check(args):
             "low": None,
             "diff": 0.0,
             "chgPct": safe_float(item.get("chgPct"), 0.0) or 0.0,
+            "quoteTime": item.get("lastDate") or "",
+            "isTrial": False,
             "source": "top100 盤後備援",
         }
     if not quote or not quote.get("price"):
@@ -251,7 +480,6 @@ def cmd_check(args):
     cash_bal = (journal or {}).get("cashBalance", init_cap)
     positions = (journal or {}).get("positions") or {}
 
-    # 計算目前持股總市值（用帳面成本近似，若查的是該股用即時價）
     existing_mv = 0.0
     existing_this = 0.0
     for pc, p in positions.items():
@@ -268,13 +496,16 @@ def cmd_check(args):
     new_holding_ratio = ((existing_mv + est_cost) / total_equity) if total_equity > 0 else 0.0
     new_single_ratio = ((existing_this + est_cost) / total_equity) if total_equity > 0 else 0.0
 
-    thermo_label, thermo_max, ma20_ratio = get_thermometer_info(top100_data, macro)
+    thermo_label, thermo_max, _ = get_thermometer_info(top100_data, macro)
 
-    # 風險與紀律檢核
     red_flags = []
     yellow_flags = []
     green_notes = []
 
+    if quote.get("isTrial"):
+        yellow_flags.append("目前報價為證交所試撮價（尚未真實成交），請待 09:15 後依真實成交價與零股五檔確認")
+    if 900 <= (now_tw.hour * 100 + now_tw.minute) < 915 and now_tw.weekday() < 5:
+        yellow_flags.append("目前為開盤前 15 分鐘高波動時段，建議先觀察不急著市價下單")
     if shares <= 0:
         red_flags.append(f"預算 {budget:,.0f} 元不足以買進 1 股（現價 {price:,.2f} 元）")
     if est_cost + est_fee > cash_bal and journal is not None:
@@ -288,7 +519,6 @@ def cmd_check(args):
     if est_cost > 0 and (est_fee / est_cost) > 0.003:
         yellow_flags.append(f"預估手續費 {est_fee} 元佔成交額 {(est_fee / est_cost) * 100:.2f}%，偏高（留意券商低消）")
 
-    # 盤中位置與防追高檢核
     chg_pct = quote.get("chgPct") or 0.0
     if chg_pct >= 8.0 and not is_etf:
         red_flags.append(f"當日已急漲 {chg_pct:+.2f}%，接近漲停區切勿市價追高")
@@ -343,7 +573,6 @@ def cmd_check(args):
     else:
         yellow_flags.append("此標的目前不在 Top 120 熱門池內，請自行確認日均量是否達 1,000 張以上")
 
-    # 綜合燈號
     if red_flags:
         verdict = "🔴 不建議現在進場（觸發高風險紅燈）"
     elif len(yellow_flags) >= 2:
@@ -353,13 +582,14 @@ def cmd_check(args):
     else:
         verdict = "🟢 符合系統紀律，可依試算股數分批進場"
 
-    print(f"# 🚦 盤中下單前檢查哨｜{code} {name}（{now_tw.strftime('%Y-%m-%d %H:%M')}）\n")
+    qt_str = f" · 時間 {quote['quoteTime']}" if quote.get("quoteTime") else ""
+    print(f"# 🚦 盤中下單前檢查哨｜{code} {name}（{now_tw.strftime('%Y-%m-%d %H:%M')} · {sess_name}）\n")
     print(f"**綜合判定：{verdict}**\n")
     print(f"## 1. 即時報價與零股試算（策略：{strat}）")
-    print(f"- **即時現價**：{price:,.2f} 元（{quote['diff']:+.2f} / {chg_pct:+.2f}% · 來源：{quote['source']}）")
+    print(f"- **整股參考價**：{price:,.2f} 元（{quote['diff']:+.2f} / {chg_pct:+.2f}% · {quote['source']}{qt_str}）")
     if h and l:
         print(f"- **今日區間**：開 {quote.get('open') or '--'} ／ 高 {h} ／ 低 {l}")
-    print(f"- **預計買進**：預算 {budget:,.0f} 元 → 可買 **{shares:,} 股**（成交額約 {est_cost:,.0f} 元 ＋ 預估手續費 {est_fee} 元）")
+    print(f"- **零股試算**：預算 {budget:,.0f} 元 → 可買 **{shares:,} 股**（成交額約 {est_cost:,.0f} 元 ＋ 預估手續費 {est_fee} 元；下單請看券商 App「盤中零股五檔」掛限價單）")
     print(f"- **20 萬實測水位檢核**：買進後單檔佔比 **{new_single_ratio * 100:.1f}%**｜總持股比例 **{new_holding_ratio * 100:.1f}%**（大盤溫度計建議：{thermo_label}）")
 
     if is_etf:
@@ -379,6 +609,7 @@ def cmd_check(args):
         print(f"- 🟡 {y}")
     for g in green_notes:
         print(f"- 🟢 {g}")
+    print(f"- ℹ️ {sess_tip}")
 
     print("\n> 若確認成交，可直接記帳：`python trade_assistant.py buy " + f"{code} {shares} {price} --strategy {strat}`")
     print("> 僅供盤中紀律檢核與學習參考，非投資建議。")
@@ -396,7 +627,7 @@ def cmd_buy(args):
         print("❌ 股數與價格必須大於 0")
         return
 
-    _, by_code, _ = load_top100()
+    _, by_code, _, _ = load_top100()
     item = by_code.get(code) or {}
     name = item.get("name") or code
     is_etf = code.startswith("00")
@@ -452,7 +683,7 @@ def cmd_buy(args):
     save_journal(journal)
     print(f"✅ 已記帳買進：{code} {name}｜{shares:,} 股 @ {price:,.2f} 元（手續費 {fee} 元，策略：{strat}）")
     print(f"- 防守價：{stop_p if stop_p else 'ETF 長期配置不設停損'}｜參考目標價：{target_p or '--'}")
-    print(f"- 實測帳本剩餘可動用資金：{journal['cashBalance']:,.0f} 元")
+    print(f"- 實測帳本剩餘可動用資金：{journal['cashBalance']:,.0f} 元（提醒：台股為 T+2 交割）")
 
 
 def cmd_sell(args):
@@ -510,7 +741,7 @@ def print_report(weekly_mode=False):
     if not journal:
         print("尚無 20 萬實測帳本（執行 `python trade_assistant.py init --capital 200000` 即可開始追蹤）。")
         return
-    top100_data, by_code, macro = load_top100()
+    top100_data, by_code, macro, _ = load_top100()
     thermo_label, _, _ = get_thermometer_info(top100_data, macro)
 
     init_cap = journal.get("initialCapital", 200000.0)
@@ -519,12 +750,16 @@ def print_report(weekly_mode=False):
     min_fee = journal.get("minFee", 1)
     positions = journal.get("positions") or {}
 
+    all_codes = list(positions.keys()) + (["0050"] if weekly_mode else [])
+    mkt_map = {c: (by_code.get(c) or {}).get("market") for c in all_codes}
+    quotes = fetch_live_quotes_batch(all_codes, mkt_map)
+
     pos_rows = []
     total_mv = 0.0
     total_unrealized = 0.0
     for code, pos in positions.items():
         item = by_code.get(code) or {}
-        q = fetch_live_quote(code, item.get("market"))
+        q = quotes.get(code)
         curr = (q["price"] if q else None) or safe_float(item.get("price")) or pos["avgCost"]
         sh = pos["shares"]
         mv = sh * curr
@@ -579,7 +814,7 @@ def print_report(weekly_mode=False):
 
     if weekly_mode:
         bm_start = safe_float(journal.get("benchmarkStartPrice"))
-        bm_q = fetch_live_quote("0050", "TWSE")
+        bm_q = quotes.get("0050")
         bm_curr = (bm_q["price"] if bm_q else None) or safe_float((by_code.get("0050") or {}).get("price"))
         if bm_start and bm_curr:
             bm_roi = ((bm_curr - bm_start) / bm_start) * 100.0
@@ -624,6 +859,8 @@ def main():
     p_init.add_argument("--min-fee", type=int, default=1)
     p_init.add_argument("--force", action="store_true")
 
+    sub.add_parser("guide", help="今日盤中帶我走（整合雲端選股＋財經快訊＋即時報價＋20萬水位）")
+
     p_chk = sub.add_parser("check", help="盤中下單前檢查哨")
     p_chk.add_argument("code", help="股票或 ETF 代號")
     p_chk.add_argument("budget", type=float, help="預計投入預算（新台幣）")
@@ -650,6 +887,8 @@ def main():
     args = parser.parse_args()
     if args.cmd == "init":
         cmd_init(args)
+    elif args.cmd == "guide":
+        cmd_guide(args)
     elif args.cmd == "check":
         cmd_check(args)
     elif args.cmd == "buy":
