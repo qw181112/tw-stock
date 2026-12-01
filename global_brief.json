@@ -1,19 +1,19 @@
 {
-  "updatedAt": "2026-12-01 21:54",
+  "updatedAt": "2026-12-01 22:13",
   "globalQuotes": [
     {
       "sym": "NQ=F",
       "label": "那斯達克期指 (NQ=F)",
-      "price": 27209.75,
-      "diff": 109.25,
-      "chgPct": 0.4
+      "price": 27233.75,
+      "diff": 133.25,
+      "chgPct": 0.49
     },
     {
       "sym": "ES=F",
       "label": "標普500期指 (ES=F)",
-      "price": 7380.25,
-      "diff": 29.25,
-      "chgPct": 0.4
+      "price": 7387.25,
+      "diff": 36.25,
+      "chgPct": 0.49
     },
     {
       "sym": "^SOX",
@@ -46,117 +46,229 @@
     {
       "sym": "^TNX",
       "label": "美10年債殖利率 (^TNX)",
-      "price": 5.004,
-      "diff": 0.081,
-      "chgPct": 1.65
+      "price": 5.006,
+      "diff": 0.083,
+      "chgPct": 1.69
     },
     {
       "sym": "DX-Y.NYB",
       "label": "美元指數 (DXY)",
-      "price": 104.38,
-      "diff": -0.01,
-      "chgPct": -0.01
+      "price": 104.41,
+      "diff": 0.02,
+      "chgPct": 0.01
     },
     {
       "sym": "TWD=X",
       "label": "美元兌台幣 (USD/TWD)",
-      "price": 32.902,
-      "diff": -0.085,
-      "chgPct": -0.26
+      "price": 32.896,
+      "diff": -0.091,
+      "chgPct": -0.28
     }
   ],
   "news": [
     {
-      "source": "FinancialJuice",
-      "title": "FinancialJuice: Nvidia's Huang: We cannot cede AI infrastructure leadership to China $NVDA",
-      "pubDate": "Tue, 01 Dec 2026 13:50:55 GMT",
+      "source": "商傳媒",
+      "title": "美國關稅重塑貿易流 歐洲擴大採購中國家具逾12億美元",
+      "pubDate": "Tue, 01 Dec 2026 13:55:28 GMT",
+      "link": "https://news.google.com/rss/articles/CBMiiwNBVV95cUxQUUFCcVdmUlFiUUlVdjJvWE9pOXpRNzFiMElQVjB0TzNIM3NPSjJac0lzWDhEaFNLUjRmZnFOV2drWUpicjk0ZEIyb1FCb2VJOTFWNi1ya2kxZlozemo3a21YRl9UY0dOWmVjcnJUdjZadE5Ua1FobXJBUXRwREJZMHJtNm1neGQtRFhza1NjRkJnc0otczNpMjdibUV5U21lUVlSdnA3NW13NjZsMng1d3VtXzRtdl9wMS1hOHpwbDJNWHVMaGpheThyT0FmMVRoSDNYanBoaGtwZFhpb3AxR3NuTWR2d3R3Q2N5RGN1SlFBRUMtQjFMYWxhRUNyMllYYVNOY3I1T1NYRlRzWVFGLW9IMHlOU2J5UDJrWFo3VVRwQjF1TXltZjVKZ3BNZ0VYZW56SnM4THRKcm5RRVNQcTVidVFtV1N1Tkw3RlBzU0ZZdjNCaUdNMkxsU0FsZi0yQUtXR2gyVUt3RThDd0diVWF3Z2NVYkhsaG0tdURmbTZYMmttb1h2SHRGYw?oc=5",
       "isRed": true
     },
     {
-      "source": "FinancialJuice",
-      "title": "FinancialJuice: Nvidia's Huang: Restricting US suppliers to China can give companies such as Huawei a protected home market to build scale $NVDA",
-      "pubDate": "Tue, 01 Dec 2026 13:50:05 GMT",
+      "source": "Yahoo 國際財經",
+      "title": "歐元區11月通膨降至3.7% 仍高於央行目標",
+      "pubDate": "Tue, 01 Dec 2026 13:24:15 GMT",
+      "link": "https://tw.news.yahoo.com/%E6%AD%90%E5%85%83%E5%8D%8011%E6%9C%88%E9%80%9A%E8%86%A8%E9%99%8D%E8%87%B33-7-%E4%BB%8D%E9%AB%98%E6%96%BC%E5%A4%AE%E8%A1%8C%E7%9B%AE%E6%A8%99-132415768.html",
       "isRed": true
     },
     {
-      "source": "FinancialJuice",
-      "title": "FinancialJuice: NVIDIA's Huang: There are earnest policy debates on how America can win the AI race, including its approach to China and open models.",
-      "pubDate": "Tue, 01 Dec 2026 13:49:35 GMT",
+      "source": "Yahoo 國際財經",
+      "title": "〈社論〉美國關稅攻勢不斷，台灣能保自主性？",
+      "pubDate": "Tue, 01 Dec 2026 13:09:17 GMT",
+      "link": "https://tw.news.yahoo.com/%E7%A4%BE%E8%AB%96-%E7%BE%8E%E5%9C%8B%E9%97%9C%E7%A8%85%E6%94%BB%E5%8B%A2%E4%B8%8D%E6%96%B7-%E5%8F%B0%E7%81%A3%E8%83%BD%E4%BF%9D%E8%87%AA%E4%B8%BB%E6%80%A7-130917004.html",
       "isRed": true
     },
     {
-      "source": "FinancialJuice",
-      "title": "FinancialJuice: Huang: Nvidia has not sold restricted chips to China $NVDA",
-      "pubDate": "Tue, 01 Dec 2026 13:49:25 GMT",
+      "source": "Yahoo 台股新聞",
+      "title": "台股爆量上漲！外資空單回補在即 陳龍逆勢抄底大賺：這幾檔強攻漲停",
+      "pubDate": "Tue, 01 Dec 2026 11:55:00 GMT",
+      "link": "https://tw.news.yahoo.com/%E5%8F%B0%E8%82%A1%E7%88%86%E9%87%8F%E4%B8%8A%E6%BC%B2-%E5%A4%96%E8%B3%87%E7%A9%BA%E5%96%AE%E5%9B%9E%E8%A3%9C%E5%9C%A8%E5%8D%B3-%E9%99%B3%E9%BE%8D%E9%80%86%E5%8B%A2%E6%8A%84%E5%BA%95%E5%A4%A7%E8%B3%BA-%E9%80%99%E5%B9%BE%E6%AA%94%E5%BC%B7%E6%94%BB%E6%BC%B2%E5%81%9C-115500617.html",
       "isRed": true
     },
     {
-      "source": "FinancialJuice",
-      "title": "FinancialJuice: Nvidia's CEO Huang: I believe America is stronger when uUs companies compete $NVDA",
-      "pubDate": "Tue, 01 Dec 2026 13:49:10 GMT",
+      "source": "Yahoo 台股新聞",
+      "title": "台股10月重挫 勞動基金單月虧損2297億",
+      "pubDate": "Tue, 01 Dec 2026 11:47:28 GMT",
+      "link": "https://tw.news.yahoo.com/%E5%8F%B0%E8%82%A110%E6%9C%88%E9%87%8D%E6%8C%AB-%E5%8B%9E%E5%8B%95%E5%9F%BA%E9%87%91%E5%96%AE%E6%9C%88%E8%99%A7%E6%90%8D2297%E5%84%84-114728554.html",
       "isRed": true
     },
     {
-      "source": "FinancialJuice",
-      "title": "FinancialJuice: JPMorgan: Oil Risks Persist While Tech Rebound Looks Mostly Technical - FJElite",
-      "pubDate": "Tue, 01 Dec 2026 13:48:55 GMT",
-      "isRed": true
-    },
-    {
-      "source": "FinancialJuice",
-      "title": "FinancialJuice: Huang: Access to advanced technology carries risks $NVDA",
-      "pubDate": "Tue, 01 Dec 2026 13:48:50 GMT",
-      "isRed": true
-    },
-    {
-      "source": "CNBC Markets",
-      "title": "China restricts exports of humanoid robots — and underlying tech",
-      "pubDate": "Tue, 01 Dec 2026 02:56:04 GMT",
-      "isRed": true
-    },
-    {
-      "source": "CNBC Markets",
-      "title": "Buyer beware? Nvidia's volatile swings expose risks of single-stock ETFs",
-      "pubDate": "Thu, 26 Nov 2026 16:00:01 GMT",
-      "isRed": true
-    },
-    {
-      "source": "CNBC Markets",
-      "title": "Semiconductor chips are the new oil. Here's why",
-      "pubDate": "Thu, 26 Nov 2026 17:52:15 GMT",
-      "isRed": true
-    },
-    {
-      "source": "CNBC Markets",
-      "title": "Beware higher correlation but nab high U.S. credit yields, fund managers say",
-      "pubDate": "Thu, 26 Nov 2026 05:36:01 GMT",
-      "isRed": true
-    },
-    {
-      "source": "CNBC Markets",
-      "title": "Liesman: Nvidia whiplash tests Kevin Warsh’s push to read market signals",
-      "pubDate": "Fri, 27 Nov 2026 13:29:43 GMT",
-      "isRed": true
-    },
-    {
-      "source": "台美股重點新聞",
-      "title": "台積電尾盤爆172億元賣單！急殺10元無緣2300元關卡 分析師：外資逢高先落跑 - Yahoo股市",
-      "pubDate": "Tue, 01 Dec 2026 08:58:31 GMT",
-      "isRed": true
-    },
-    {
-      "source": "台美股重點新聞",
-      "title": "美股盤前／AI股續彈、博通漲2.2%市場等非農檢驗升息預期 - 鉅亨網",
+      "source": "鉅亨網",
+      "title": "美股盤前／AI股續彈、博通漲2.2%市場等非農檢驗升息預期",
       "pubDate": "Tue, 01 Dec 2026 11:30:04 GMT",
+      "link": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE51QkFuV1ZDcFdYeTZwUG5zMDFMd3hyeVdxWnBzc2NobjM5cVdIR2NsaVdTT1FVQmR3Wi1jOXdMYjloLTBOLXRiTWprOExhUVE?oc=5",
       "isRed": true
     },
     {
-      "source": "台美股重點新聞",
-      "title": "當初挺身阻止川普對等關稅的律師事務所 正在考慮對新一波關稅提起訴訟 - 財訊",
-      "pubDate": "Tue, 01 Dec 2026 10:25:27 GMT",
-      "isRed": true
+      "source": "Yahoo 國際財經",
+      "title": "傳川普政府擬入股！輝達攜手SpaceX攻太空AI 盤前股價漲逾4%",
+      "pubDate": "Tue, 01 Dec 2026 14:05:26 GMT",
+      "link": "https://tw.news.yahoo.com/%E5%82%B3%E5%B7%9D%E6%99%AE%E6%94%BF%E5%BA%9C%E6%93%AC%E5%85%A5%E8%82%A1-%E8%BC%9D%E9%81%94%E6%94%9C%E6%89%8Bspacex%E6%94%BB%E5%A4%AA%E7%A9%BAai-%E7%9B%A4%E5%89%8D%E8%82%A1%E5%83%B9%E6%BC%B2%E9%80%BE4-140526485.html",
+      "isRed": false
+    },
+    {
+      "source": "Yahoo 國際財經",
+      "title": "中油：12月桶裝瓦斯及車用液化石油氣 不調價",
+      "pubDate": "Tue, 01 Dec 2026 14:00:04 GMT",
+      "link": "https://tw.news.yahoo.com/%E4%B8%AD%E6%B2%B9-12%E6%9C%88%E6%A1%B6%E8%A3%9D%E7%93%A6%E6%96%AF%E5%8F%8A%E8%BB%8A%E7%94%A8%E6%B6%B2%E5%8C%96%E7%9F%B3%E6%B2%B9%E6%B0%A3-%E4%B8%8D%E8%AA%BF%E5%83%B9-140004486.html",
+      "isRed": false
+    },
+    {
+      "source": "Yahoo 國際財經",
+      "title": "傳川普考慮美政府入股輝達 盤前股價大漲逾4%",
+      "pubDate": "Tue, 01 Dec 2026 13:40:24 GMT",
+      "link": "https://tw.news.yahoo.com/%E5%82%B3%E5%B7%9D%E6%99%AE%E8%80%83%E6%85%AE%E7%BE%8E%E6%94%BF%E5%BA%9C%E5%85%A5%E8%82%A1%E8%BC%9D%E9%81%94-%E7%9B%A4%E5%89%8D%E8%82%A1%E5%83%B9%E5%A4%A7%E6%BC%B2%E9%80%BE4-134024092.html",
+      "isRed": false
+    },
+    {
+      "source": "Yahoo股市",
+      "title": "遭MSCI踢出成分股！「這檔」遭外資、投信、自營商聯手賣超1.3萬張 投信殺出11.8億元最兇",
+      "pubDate": "Tue, 01 Dec 2026 13:36:00 GMT",
+      "link": "https://news.google.com/rss/articles/CBMi1wJBVV95cUxPa2psSXlKTFVBWnJtbzUwU3Z0Z2xveWlYTUNKMC1NMVlzOHpURkFqLUN2aXpaV1NIUGNqYnQ4aGRFNXVpb2JOSDNvT0dqbE9NZjgtTXJLWjFsQ3NmNXcyNGNLekp5am5lX1Yyb2tneUZTdEdnaGxWREI3dk15VndvV2JISWltbHYzay1paDZLUkpuVTFtb2R5ekdNTzhWMmVMMDJ4QnYteklSQ2hYVlBGbWlOWHc3MGt0V1dWX1VmbFpPLWpBbEY1OEcxckNpb21VNUJwSEJCYU01NWRab3UydGw5elpwdVBfYlRhNEY3LXF0QmJYcU9adFRLZ05DeFY1LWdqUUVBQ3BRTTNuZDVoaUZzU1JDR1pFcUE1X0FNOGk4aVpuQ0FMeDR5NlZyZmtxU2VfZ2JTN3pvV2ROMFNtc0JhSGwwYWZCWXM2cldUYXY4bXJXa2dN?oc=5",
+      "isRed": false
+    },
+    {
+      "source": "Yahoo 國際財經",
+      "title": "輝達聯手台積電、鴻海！投注5千億美元擴大美國AI製造，創造30萬工作機會",
+      "pubDate": "Tue, 01 Dec 2026 13:30:00 GMT",
+      "link": "https://tw.news.yahoo.com/%E8%BC%9D%E9%81%94%E8%81%AF%E6%89%8B%E5%8F%B0%E7%A9%8D%E9%9B%BB-%E9%B4%BB%E6%B5%B7-%E6%8A%95%E6%B3%A85%E5%8D%83%E5%84%84%E7%BE%8E%E5%85%83%E6%93%B4%E5%A4%A7%E7%BE%8E%E5%9C%8Bai%E8%A3%BD%E9%80%A0-%E5%89%B5%E9%80%A030%E8%90%AC%E5%B7%A5%E4%BD%9C%E6%A9%9F%E6%9C%83-133000575.html",
+      "isRed": false
+    },
+    {
+      "source": "Yahoo 台股新聞",
+      "title": "台股站上41000還能進場？杜金龍曝95％持股布局 《鋒燦晶算師》解析12月選股策略",
+      "pubDate": "Tue, 01 Dec 2026 13:28:00 GMT",
+      "link": "https://tw.stock.yahoo.com/news/%E5%8F%B0%E8%82%A1%E7%AB%99%E4%B8%8A41000%E9%82%84%E8%83%BD%E9%80%B2%E5%A0%B4-%E6%9D%9C%E9%87%91%E9%BE%8D%E6%9B%9D95-%E6%8C%81%E8%82%A1%E5%B8%83%E5%B1%80-%E9%8B%92%E7%87%A6%E6%99%B6%E7%AE%97%E5%B8%AB-%E8%A7%A3%E6%9E%9012%E6%9C%88%E9%81%B8%E8%82%A1%E7%AD%96%E7%95%A5-132800386.html",
+      "isRed": false
+    },
+    {
+      "source": "Yahoo股市",
+      "title": "大四生存30萬想買ETF！006208、00919該選誰？網一面倒推這檔",
+      "pubDate": "Tue, 01 Dec 2026 13:24:00 GMT",
+      "link": "https://news.google.com/rss/articles/CBMitgJBVV95cUxPTDNNbFpxRk9kOWFia0hCOU1sWExFV3ZxZ3RrR2c3Rmt4NVVxZG1EdzlfVnVXTUw3OFRzcmUxbXdZTTRuSEJVYXBzZWVIeWdTSzc1ZjVFNUhrdkV5QW1oZ2F5dFlwc2hyQ19mb002T2g4dEszN2p6UFFXa21RaXlXWl91RlhvSDJSaFhfNlZ5YmJQSWpMT3ZRamZjbnlwcjEtS3cwT3FVSFZpb1hLcXo2RldXbmtGS005c2RCT1pfaVF5N0MtaEg4Vnp0YnNUanFCazI1ZnJlNjFXNzNBdk1qX051eHlJR3Zjd1E1MkFTM2I2aXBBQWhhdlBVcWpqbDNSVks0V0NCVUNfZFJUTmdaSHJtbFlFS2x5U1dhaXFqczFaVlRqenFXUGgwTDhhUHJaa0l5US1n?oc=5",
+      "isRed": false
+    },
+    {
+      "source": "Yahoo 國際財經",
+      "title": "【美股盤前】黃仁勳今22點接受閉門問話 2巨頭再喊放慢AI開發！真相曝",
+      "pubDate": "Tue, 01 Dec 2026 13:15:00 GMT",
+      "link": "https://tw.news.yahoo.com/%E7%BE%8E%E8%82%A1%E7%9B%A4%E5%89%8D-%E9%BB%83%E4%BB%81%E5%8B%B3%E4%BB%8A22%E9%BB%9E%E6%8E%A5%E5%8F%97%E9%96%89%E9%96%80%E5%95%8F%E8%A9%B1-2%E5%B7%A8%E9%A0%AD%E5%86%8D%E5%96%8A%E6%94%BE%E6%85%A2ai%E9%96%8B%E7%99%BC-%E7%9C%9F%E7%9B%B8%E6%9B%9D-131500465.html",
+      "isRed": false
+    },
+    {
+      "source": "Yahoo 國際財經",
+      "title": "輝達明年「發射太空AI」 聯手SpaceX打造軌道資料中心",
+      "pubDate": "Tue, 01 Dec 2026 13:04:00 GMT",
+      "link": "https://tw.news.yahoo.com/%E8%BC%9D%E9%81%94%E6%98%8E%E5%B9%B4-%E7%99%BC%E5%B0%84%E5%A4%AA%E7%A9%BAai-%E8%81%AF%E6%89%8Bspacex%E6%89%93%E9%80%A0%E8%BB%8C%E9%81%93%E8%B3%87%E6%96%99%E4%B8%AD%E5%BF%83-130400933.html",
+      "isRed": false
     }
   ],
-  "sblDate": "",
-  "sblRows": []
+  "sblDate": "2026-12-01",
+  "sblRows": [
+    {
+      "code": "00878",
+      "name": "國泰永續高股息",
+      "sellLots": 1298.0,
+      "retLots": 13797.0,
+      "currBal": 251974.0,
+      "netChg": -12499.0
+    },
+    {
+      "code": "00403A",
+      "name": "主動統一升級50",
+      "sellLots": 695.0,
+      "retLots": 12279.0,
+      "currBal": 364753.0,
+      "netChg": -11584.0
+    },
+    {
+      "code": "00919",
+      "name": "群益台灣精選高息",
+      "sellLots": 6587.0,
+      "retLots": 0.0,
+      "currBal": 251595.0,
+      "netChg": 6587.0
+    },
+    {
+      "code": "00981A",
+      "name": "主動統一台股增長",
+      "sellLots": 0.0,
+      "retLots": 4482.0,
+      "currBal": 244956.0,
+      "netChg": -4482.0
+    },
+    {
+      "code": "00991A",
+      "name": "主動復華未來50",
+      "sellLots": 153.0,
+      "retLots": 3162.0,
+      "currBal": 100583.0,
+      "netChg": -3009.0
+    },
+    {
+      "code": "0056",
+      "name": "元大高股息",
+      "sellLots": 51.0,
+      "retLots": 1021.0,
+      "currBal": 142400.0,
+      "netChg": -970.0
+    },
+    {
+      "code": "2327",
+      "name": "國巨*",
+      "sellLots": 410.0,
+      "retLots": 145.0,
+      "currBal": 53215.4,
+      "netChg": 265.0
+    },
+    {
+      "code": "2317",
+      "name": "鴻海",
+      "sellLots": 5.0,
+      "retLots": 196.0,
+      "currBal": 98881.8,
+      "netChg": -191.0
+    },
+    {
+      "code": "2382",
+      "name": "廣達",
+      "sellLots": 151.0,
+      "retLots": 0.0,
+      "currBal": 74387.4,
+      "netChg": 151.0
+    },
+    {
+      "code": "2308",
+      "name": "台達電",
+      "sellLots": 186.0,
+      "retLots": 302.2,
+      "currBal": 11423.7,
+      "netChg": -116.2
+    },
+    {
+      "code": "2330",
+      "name": "台積電",
+      "sellLots": 102.0,
+      "retLots": 0.0,
+      "currBal": 17597.5,
+      "netChg": 102.0
+    },
+    {
+      "code": "2454",
+      "name": "聯發科",
+      "sellLots": 119.0,
+      "retLots": 22.0,
+      "currBal": 8070.9,
+      "netChg": 97.0
+    }
+  ]
 }

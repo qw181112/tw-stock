@@ -192,11 +192,58 @@
       border-color: rgba(129, 140, 248, 0.25) !important;
     }
     html.dark .text-indigo-900 { color: #c7d2fe !important; }
+    html.dark .text-indigo-700,
+    html.dark .text-indigo-600 { color: #a5b4fc !important; }
     html.dark [class*="bg-amber-50"] {
       background-color: rgba(245, 158, 11, 0.14) !important;
     }
     html.dark [class*="bg-red-50"] {
       background-color: rgba(239, 68, 68, 0.14) !important;
+    }
+    html.dark .bg-rose-50 {
+      background-color: rgba(244, 63, 94, 0.16) !important;
+      border-color: rgba(244, 63, 94, 0.35) !important;
+    }
+    html.dark .bg-rose-100 {
+      background-color: rgba(244, 63, 94, 0.24) !important;
+    }
+    html.dark .bg-indigo-100 {
+      background-color: rgba(99, 102, 241, 0.24) !important;
+    }
+    html.dark .bg-purple-50 {
+      background-color: rgba(168, 85, 247, 0.16) !important;
+      border-color: rgba(168, 85, 247, 0.32) !important;
+    }
+    html.dark .bg-purple-100 {
+      background-color: rgba(168, 85, 247, 0.24) !important;
+    }
+    html.dark .bg-slate-200 {
+      background-color: #334155 !important;
+    }
+    html.dark .border-rose-200,
+    html.dark .border-red-200 {
+      border-color: rgba(244, 63, 94, 0.35) !important;
+    }
+    html.dark .border-blue-200 {
+      border-color: rgba(59, 130, 246, 0.35) !important;
+    }
+    html.dark .border-emerald-200 {
+      border-color: rgba(16, 185, 129, 0.35) !important;
+    }
+    html.dark .border-indigo-200 {
+      border-color: rgba(129, 140, 248, 0.35) !important;
+    }
+    html.dark .hover\:bg-rose-100:hover {
+      background-color: rgba(244, 63, 94, 0.32) !important;
+    }
+    html.dark .hover\:bg-indigo-100:hover {
+      background-color: rgba(99, 102, 241, 0.32) !important;
+    }
+    html.dark .hover\:bg-blue-100:hover {
+      background-color: rgba(37, 99, 235, 0.32) !important;
+    }
+    html.dark .hover\:bg-emerald-100:hover {
+      background-color: rgba(16, 185, 129, 0.32) !important;
     }
     html.dark .hover\:bg-slate-50:hover,
     html.dark .hover\:bg-slate-100:hover,
@@ -232,7 +279,8 @@
     html.dark .text-red-600,
     html.dark .text-rose-900,
     html.dark .text-rose-800,
-    html.dark .text-rose-700 {
+    html.dark .text-rose-700,
+    html.dark .text-rose-600 {
       color: #fecaca !important;
     }
     html.dark .text-purple-700 {
@@ -303,7 +351,7 @@
       <div class="space-y-1">
         <div class="flex items-center justify-center gap-2">
           <h2 class="text-lg sm:text-xl font-bold tracking-tight">台股盤後復盤 &amp; 明日策略助手</h2>
-          <span class="px-2 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-bold">v4.5</span>
+          <span class="px-2 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-bold">v4.5.1</span>
         </div>
         <p class="text-xs opacity-60">正在同步雲端持股與今日盤後數據...</p>
       </div>
@@ -530,7 +578,7 @@
         <div>
           <div class="flex items-center gap-1.5">
             <h1 class="text-sm sm:text-base font-bold text-slate-900 tracking-tight leading-tight">台股盤後復盤 &amp; 明日策略助手</h1>
-            <span class="px-2 py-0.5 rounded-full bg-slate-900 text-white text-[10px] font-bold tracking-wide">v4.5</span>
+            <span class="px-2 py-0.5 rounded-full bg-slate-900 text-white text-[10px] font-bold tracking-wide">v4.5.1</span>
           </div>
           <p id="sync-status-line" class="text-[11px] text-slate-500 mt-0.5">正在同步最新 1 年期日線與大盤數據...</p>
         </div>
@@ -4527,31 +4575,31 @@ function doPost(e) {
         const rowsHtml = items.map(it => {
           const badge = it.isRed
             ? '<span class="shrink-0 px-1.5 py-0.5 rounded-md bg-red-100 text-red-700 text-[10px] font-bold">🔴 重大</span>'
-            : '<span class="shrink-0 px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-semibold">⚪ 快訊</span>';
+            : '<span class="shrink-0 px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-semibold">📰 焦點</span>';
           const cleanTitle = String(it.title || '').replace(/^FinancialJuice:\s*/i, '');
           const safeTitle = escapeHtmlGlobal(cleanTitle);
           const safeSource = escapeHtmlGlobal(it.source || '');
           const timeStr = formatGlobalPubTime(it.pubDate);
           const hasLink = typeof it.link === 'string' && /^https?:\/\//i.test(it.link);
-          const titleNode = hasLink
-            ? `<a href="${escapeHtmlGlobal(it.link)}" target="_blank" rel="noopener noreferrer" class="text-xs font-medium text-slate-800 hover:text-blue-600 hover:underline leading-snug">${safeTitle}</a>`
-            : `<span class="text-xs font-medium text-slate-800 leading-snug">${safeTitle}</span>`;
-          return `
-            <div class="px-3 py-2.5 flex items-start justify-between gap-2 hover:bg-slate-50 transition-colors">
-              <div class="flex items-start gap-2 min-w-0">
-                ${badge}
-                <div class="min-w-0">
-                  <div>${titleNode}</div>
-                  <div class="text-[10px] text-slate-400 mt-0.5">${safeSource}${timeStr ? ` · ${timeStr}` : ''}</div>
-                </div>
+          const innerHtml = `
+            <div class="flex items-start gap-2 min-w-0">
+              ${badge}
+              <div class="min-w-0">
+                <div class="text-xs font-medium text-slate-800 ${hasLink ? 'group-hover:text-blue-600 group-hover:underline' : ''} leading-snug">${safeTitle}</div>
+                <div class="text-[10px] text-slate-400 mt-0.5">${safeSource}${timeStr ? ` · ${timeStr}` : ''}</div>
               </div>
             </div>
+            ${hasLink ? '<span class="shrink-0 text-xs font-bold text-slate-400 group-hover:text-blue-600 transition-colors" aria-hidden="true">↗</span>' : ''}
           `;
+          if (hasLink) {
+            return `<a href="${escapeHtmlGlobal(it.link)}" target="_blank" rel="noopener noreferrer" class="group px-3 py-2.5 flex items-center justify-between gap-2 hover:bg-slate-50 transition-colors cursor-pointer">${innerHtml}</a>`;
+          }
+          return `<div class="px-3 py-2.5 flex items-center justify-between gap-2">${innerHtml}</div>`;
         }).join('');
         contentEl.innerHTML = `
           <div class="flex items-center justify-between text-[11px] text-slate-500">
-            <span>🔴 紅燈高衝擊 <strong class="text-red-600">${redCnt}</strong> 則 · 共 ${items.length} 則最新快訊</span>
-            <span class="hidden sm:inline">點擊標題可閱讀原文</span>
+            <span>🔴 重大財經 <strong class="text-red-600">${redCnt}</strong> 則 · 共 ${items.length} 則最新繁中快訊</span>
+            <span class="hidden sm:inline">點任一列可開新分頁閱讀原文 ↗</span>
           </div>
           <div class="max-h-72 overflow-y-auto divide-y divide-slate-100 rounded-xl border border-slate-200/80">
             ${rowsHtml}

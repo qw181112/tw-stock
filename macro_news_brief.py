@@ -9,6 +9,7 @@
 """
 
 import argparse
+import email.utils
 import json
 import os
 import re
@@ -24,21 +25,26 @@ HEADERS = {
 }
 
 RSS_SOURCES = [
-    ("FinancialJuice", "https://www.financialjuice.com/feed.ashx?xy=rss"),
-    ("CNBC Markets", "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=10000664"),
+    ("Yahoo 國際財經", "https://tw.stock.yahoo.com/rss?category=intl-markets"),
+    ("Yahoo 台股新聞", "https://tw.stock.yahoo.com/rss?category=tw-market"),
     (
-        "台美股重點新聞",
+        "美股與總經快訊",
         "https://news.google.com/rss/search?q="
-        + urllib.parse.quote("台股 OR 美股 OR 台積電 OR 聯準會 OR 關稅 when:1d")
+        + urllib.parse.quote("美股 OR 費半 OR 聯準會 OR 關稅 OR 美債 OR 輝達 when:1d")
+        + "&hl=zh-TW&gl=TW&ceid=TW:zh-Hant",
+    ),
+    (
+        "台股與權值焦點",
+        "https://news.google.com/rss/search?q="
+        + urllib.parse.quote("台股 OR 台積電 OR 外資 OR ETF OR 半導體 when:1d")
         + "&hl=zh-TW&gl=TW&ceid=TW:zh-Hant",
     ),
 ]
 
 RED_ALERT_KEYWORDS = [
-    "tariff", "fed", "fomc", "powell", "cpi", "ppi", "pce", "payroll", "nfp",
-    "rate cut", "rate hike", "treasury", "yield", "sanction", "china", "taiwan",
-    "tsmc", "nvidia", "nvda", "semiconductor", "chip", "trump", "iran", "oil",
-    "關稅", "聯準會", "降息", "升息", "通膨", "非農", "台積電", "輝達", "晶片", "制裁", "美債",
+    "關稅", "聯準會", "fed", "fomc", "降息", "升息", "通膨", "非農", "cpi", "pce",
+    "美債", "殖利率", "制裁", "禁令", "重挫", "暴跌", "急殺", "跳水", "崩",
+    "暴漲", "飆漲", "創新高", "爆量", "賣單", "原油", "油價", "戰爭", "央行",
 ]
 
 GLOBAL_TICKERS = [
@@ -102,9 +108,24 @@ def load_user_codes(script_dir):
         return []
 
 
-def fetch_rss_news(limit_per_source=10):
+def parse_pub_timestamp(pub_str):
+    if not pub_str:
+        return 0.0
+    try:
+        dt = email.utils.parsedate_to_datetime(pub_str)
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        return dt.timestamp()
+    except Exception:
+        return 0.0
+
+
+def fetch_rss_news(limit_per_source=10, max_age_hours=48):
     all_items = []
-    seen_titles = set()
+    seen_norm = set()
+    now_ts = datetime.now(timezone.utc).timestamp()
+    cutoff_ts = now_ts - max_age_hours * 3600
+
     for src_name, url in RSS_SOURCES:
         try:
             xml_text = http_get_text(url, timeout=12)
@@ -113,32 +134,58 @@ def fetch_rss_news(limit_per_source=10):
             root = ET.fromstring(xml_text)
             count = 0
             for item in root.findall(".//item"):
-                title = (item.findtext("title") or "").strip()
-                title = re.sub(r"\s+", " ", title)
-                if not title or title in seen_titles:
+                raw_title = (item.findtext("title") or "").strip()
+                raw_title = re.sub(r"\s+", " ", raw_title)
+                if not raw_title or not re.search(r"[\u4e00-\u9fff]", raw_title):
                     continue
-                seen_titles.add(title)
                 pub = (item.findtext("pubDate") or "").strip()
+                ts = parse_pub_timestamp(pub)
+                if ts > 0 and ts < cutoff_ts:
+                    continue
                 link = (item.findtext("link") or "").strip()
                 if link and not (link.startswith("https://") or link.startswith("http://")):
                     link = ""
+                if not link:
+                    continue
+
+                display_source = src_name
+                title = raw_title
+                # Google News 標題常附帶「 - 媒體名稱」，抽出來顯示更清爽
+                if " - " in title and src_name in ("美股與總經快訊", "台股與權值焦點"):
+                    parts = title.rsplit(" - ", 1)
+                    if len(parts[0]) >= 8 and 2 <= len(parts[1]) <= 18:
+                        title = parts[0].strip()
+                        display_source = parts[1].strip()
+
+                norm_key = re.sub(r"[\s\W_]+", "", title)[:24]
+                if not norm_key or norm_key in seen_norm:
+                    continue
+                seen_norm.add(norm_key)
+
                 low = title.lower()
                 is_red = any(kw in low for kw in RED_ALERT_KEYWORDS)
                 all_items.append({
-                    "source": src_name,
+                    "source": display_source,
                     "title": title,
                     "pubDate": pub,
                     "link": link,
                     "isRed": is_red,
+                    "_ts": ts,
                 })
                 count += 1
                 if count >= limit_per_source:
                     break
         except Exception:
             continue
-    # 紅燈快訊排最前面
-    all_items.sort(key=lambda x: (0 if x["isRed"] else 1))
-    return all_items
+
+    # 依時間由新到舊排序，最多讓前 6 則紅燈置頂，保持版面層次清晰
+    all_items.sort(key=lambda x: -x["_ts"])
+    reds = [x for x in all_items if x["isRed"]]
+    normals = [x for x in all_items if not x["isRed"]]
+    ordered = reds[:6] + normals[:12] + reds[6:]
+    for x in ordered:
+        x.pop("_ts", None)
+    return ordered
 
 
 def fetch_global_quotes():
