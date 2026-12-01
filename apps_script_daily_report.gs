@@ -68,7 +68,8 @@ function sendDailyStockReport() {
   var stockStatsMap = batchFetchStockCloses_(neededCodes, startDate, top100Map, top100, todayStr);
   var taiex = stockStatsMap["TAIEX"] || null;
   var marketChips = extractMarketChipsFromTop100_(top100, todayStr) || fetchLatestMarketChips_(startDate);
-  var nameMap = fetchStockNameMap_(top100Map, neededCodes);
+  var nameMap = fetchStockNameMap_(top100Map, neededCodes, portfolio);
+  Logger.log("1/3 股價、籌碼與股名載入完成（耗時 " + ((Date.now() - runStartMs) / 1000).toFixed(1) + " 秒）");
 
   var textLines = [];
   textLines.push("【台股盤後戰報與持股日報】日期：" + todayStr);
@@ -291,6 +292,7 @@ function sendDailyStockReport() {
     textLines.push("■ ✨ AI 盤後總教練與持股點評：");
     textLines.push("  " + aiSummary.replace(/\n/g, "\n  "));
   }
+  Logger.log("2/3 AI 摘要處理完成，準備寄出信件（耗時 " + ((Date.now() - runStartMs) / 1000).toFixed(1) + " 秒）");
 
   // 7. 組裝手機友善彩色 HTML 信件
   var htmlBody = buildHtmlReport_({
@@ -661,11 +663,17 @@ function buildHtmlReport_(ctx) {
   return h.join("");
 }
 
-function fetchStockNameMap_(top100Map, neededCodes) {
+function fetchStockNameMap_(top100Map, neededCodes, portfolio) {
   var map = {};
   if (top100Map) {
     Object.keys(top100Map).forEach(function (c) {
       if (top100Map[c] && top100Map[c].name) map[c] = top100Map[c].name;
+    });
+  }
+  if (Array.isArray(portfolio)) {
+    portfolio.forEach(function (h) {
+      var c = String(h && h.code || "").trim().toUpperCase();
+      if (c && h.name && !map[c]) map[c] = String(h.name).trim();
     });
   }
   var checkMissing = function () {
