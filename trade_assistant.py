@@ -104,6 +104,84 @@ def calc_tax(amount, code):
     return int(amount * rate)
 
 
+def get_circuit_breaker_status(total_equity, initial_capital):
+    """20 萬本金保護熔斷機制：-5% 黃燈降速、-10% 紅燈熔斷暫停開新倉"""
+    if not initial_capital or initial_capital <= 0:
+        return "OK", "✅ 正常運作"
+    warn_line = initial_capital * 0.95
+    halt_line = initial_capital * 0.90
+    if total_equity <= halt_line:
+        return (
+            "HALT",
+            f"🚨【紅燈熔斷已啟動】總資產 {total_equity:,.0f} 元已觸及 -10% 本金保護底線（≤ {halt_line:,.0f} 元），強制暫停開新倉，死守本金！",
+        )
+    if total_equity <= warn_line:
+        return (
+            "WARN",
+            f"⚠️【黃燈降速中】總資產 {total_equity:,.0f} 元回撤達 -5%（≤ {warn_line:,.0f} 元），暫停新開強勢突破單，其餘試單預算建議減半。",
+        )
+    return (
+        "OK",
+        f"✅ 正常運作（警戒線 {warn_line:,.0f} 元 [-5%] ／ 熔斷線 {halt_line:,.0f} 元 [-10%]）",
+    )
+
+
+def rebuild_journal_from_trades(journal):
+    """由初始資金重播所有 trades，確保 undo 回溯後帳目與均價 100% 精準"""
+    cash = float(journal.get("initialCapital", 200000.0))
+    positions = {}
+    for tr in journal.get("trades") or []:
+        act = tr.get("action")
+        code = str(tr.get("code") or "").upper()
+        if act == "BUY":
+            sh = int(tr.get("shares") or 0)
+            px = float(tr.get("price") or 0.0)
+            fee = float(tr.get("fee") or 0.0)
+            gross = sh * px
+            cash -= (gross + fee)
+            pos = positions.get(code)
+            if pos:
+                old_sh = pos["shares"]
+                new_sh = old_sh + sh
+                pos["avgCost"] = round((old_sh * pos["avgCost"] + gross) / new_sh, 2)
+                pos["shares"] = new_sh
+                pos["totalFee"] = round(pos.get("totalFee", 0.0) + fee, 2)
+                if tr.get("stopLoss") is not None:
+                    pos["stopLoss"] = tr.get("stopLoss")
+                if tr.get("targetSell") is not None:
+                    pos["targetSell"] = tr.get("targetSell")
+            else:
+                positions[code] = {
+                    "code": code,
+                    "name": tr.get("name") or code,
+                    "strategy": tr.get("strategy") or "穩健",
+                    "shares": sh,
+                    "avgCost": round(px, 2),
+                    "totalFee": fee,
+                    "stopLoss": tr.get("stopLoss"),
+                    "targetSell": tr.get("targetSell"),
+                    "entryDate": str(tr.get("time") or "")[:10],
+                }
+        elif act == "SELL":
+            sh = int(tr.get("shares") or 0)
+            px = float(tr.get("price") or 0.0)
+            fee = float(tr.get("fee") or 0.0)
+            tax = float(tr.get("tax") or 0.0)
+            cash += (sh * px - fee - tax)
+            pos = positions.get(code)
+            if pos:
+                ratio = min(1.0, sh / max(1, pos["shares"]))
+                pos["shares"] -= sh
+                pos["totalFee"] = round(max(0.0, pos.get("totalFee", 0.0) * (1.0 - ratio)), 2)
+                if pos["shares"] <= 0:
+                    del positions[code]
+        elif act == "DIVIDEND":
+            cash += float(tr.get("amount") or 0.0)
+    journal["cashBalance"] = round(cash, 2)
+    journal["positions"] = positions
+    return journal
+
+
 def get_market_session_info(now_tw):
     """判讀目前台北時間所處的台股交易時段，提醒試撮或開盤高波動風險"""
     if now_tw.weekday() >= 5:
@@ -372,8 +450,11 @@ def cmd_guide(args):
         hr = (mv_total / eq * 100.0) if eq > 0 else 0.0
         target_invest_max = eq * thermo_max
         room = max(0.0, target_invest_max - mv_total)
+        cb_lvl, cb_msg = get_circuit_breaker_status(eq, init_cap)
         print(f"- **總資產**：{eq:,.0f} 元｜**目前持股比例**：**{hr:.1f}%**（持股 {mv_total:,.0f} 元／可動用資金 {cash_bal:,.0f} 元）")
-        print(f"- **依溫度計尚可投入空間**：約 **{min(cash_bal, room):,.0f} 元**（單檔上限建議 40,000–50,000 元）")
+        print(f"- **本金保護狀態**：{cb_msg}")
+        if cb_lvl != "HALT":
+            print(f"- **依溫度計尚可投入空間**：約 **{min(cash_bal, room):,.0f} 元**（單檔上限建議 40,000–50,000 元）")
         for al in pos_alerts:
             print(f"- {al}")
     else:
@@ -482,10 +563,14 @@ def cmd_check(args):
 
     existing_mv = 0.0
     existing_this = 0.0
+    cat_mv = {}
     for pc, p in positions.items():
-        ref_p = price if pc == code else (safe_float((by_code.get(pc) or {}).get("price")) or safe_float(p.get("avgCost"), 0.0))
+        p_item = by_code.get(pc) or {}
+        ref_p = price if pc == code else (safe_float(p_item.get("price")) or safe_float(p.get("avgCost"), 0.0))
         mv = (p.get("shares") or 0) * ref_p
         existing_mv += mv
+        p_cat = "ETF" if pc.startswith("00") else (p_item.get("cat") or "OTHER")
+        cat_mv[p_cat] = cat_mv.get(p_cat, 0.0) + mv
         if pc == code:
             existing_this = mv
     total_equity = cash_bal + existing_mv
@@ -495,12 +580,24 @@ def cmd_check(args):
     est_fee = calc_fee(est_cost, fee_disc, min_fee) if shares > 0 else 0
     new_holding_ratio = ((existing_mv + est_cost) / total_equity) if total_equity > 0 else 0.0
     new_single_ratio = ((existing_this + est_cost) / total_equity) if total_equity > 0 else 0.0
+    target_cat = "ETF" if is_etf else ((item or {}).get("cat") or "OTHER")
+    target_sector = "ETF" if is_etf else ((item or {}).get("sector") or target_cat)
+    new_cat_ratio = ((cat_mv.get(target_cat, 0.0) + est_cost) / total_equity) if total_equity > 0 else 0.0
 
     thermo_label, thermo_max, _ = get_thermometer_info(top100_data, macro)
+    cb_lvl, cb_msg = get_circuit_breaker_status(total_equity, init_cap)
 
     red_flags = []
     yellow_flags = []
     green_notes = []
+
+    if cb_lvl == "HALT":
+        red_flags.append(cb_msg)
+    elif cb_lvl == "WARN":
+        if strat == "強勢":
+            red_flags.append("總帳戶回撤達 -5% 黃燈降速期，暫停新開「強勢突破」追單，先專注檢討與防守")
+        else:
+            yellow_flags.append("總帳戶回撤達 -5% 黃燈降速期，建議將本次試單預算減半控管風險")
 
     if quote.get("isTrial"):
         yellow_flags.append("目前報價為證交所試撮價（尚未真實成交），請待 09:15 後依真實成交價與零股五檔確認")
@@ -514,6 +611,8 @@ def cmd_check(args):
         red_flags.append(f"買進後單檔佔比將達 {new_single_ratio * 100:.1f}%，超過系統 40% 集中度上限")
     elif new_single_ratio > 0.25:
         yellow_flags.append(f"買進後單檔佔比 {new_single_ratio * 100:.1f}%（20 萬新手實測建議單檔控在 20%–25% 內）")
+    if not is_etf and target_cat != "OTHER" and new_cat_ratio > 0.50:
+        yellow_flags.append(f"買進後「{target_sector}」單一族群佔總資金將達 {new_cat_ratio * 100:.1f}%（> 50%），留意同族群齊漲齊跌風險")
     if new_holding_ratio > thermo_max:
         yellow_flags.append(f"買進後總持股比例將達 {new_holding_ratio * 100:.1f}%，高於大盤溫度計建議區間「{thermo_label}」")
     if est_cost > 0 and (est_fee / est_cost) > 0.003:
@@ -591,6 +690,7 @@ def cmd_check(args):
         print(f"- **今日區間**：開 {quote.get('open') or '--'} ／ 高 {h} ／ 低 {l}")
     print(f"- **零股試算**：預算 {budget:,.0f} 元 → 可買 **{shares:,} 股**（成交額約 {est_cost:,.0f} 元 ＋ 預估手續費 {est_fee} 元；下單請看券商 App「盤中零股五檔」掛限價單）")
     print(f"- **20 萬實測水位檢核**：買進後單檔佔比 **{new_single_ratio * 100:.1f}%**｜總持股比例 **{new_holding_ratio * 100:.1f}%**（大盤溫度計建議：{thermo_label}）")
+    print(f"- **本金保護狀態**：{cb_msg}")
 
     if is_etf:
         print("- **防守規則**：`00` 開頭 ETF 採長期配置，**不設短線停損**，依逢低加碼區分批布局。")
@@ -677,6 +777,8 @@ def cmd_buy(args):
         "price": round(price, 2),
         "fee": fee,
         "tax": 0,
+        "stopLoss": stop_p,
+        "targetSell": target_p,
         "realizedPnl": None,
         "note": args.note or "",
     })
@@ -733,6 +835,61 @@ def cmd_sell(args):
     print(f"✅ 已記帳賣出：{code} {pos.get('name', code)}｜{shares:,} 股 @ {price:,.2f} 元（手續費 {fee} 元 ＋ 證交稅 {tax} 元）")
     print(f"- 本筆已實現淨損益：{realized_pnl:+,.0f} 元（{roi_pct:+.2f}%）")
     print(f"- 實測帳本剩餘可動用資金：{journal['cashBalance']:,.0f} 元")
+
+
+def cmd_dividend(args):
+    journal = load_journal()
+    if not journal:
+        print("尚未建立實測帳本，請先執行：python trade_assistant.py init --capital 200000")
+        return
+    code = str(args.code).strip().upper()
+    amt = round(float(args.amount), 2)
+    if amt <= 0:
+        print("❌ 股息入帳金額必須大於 0")
+        return
+    _, by_code, _, _ = load_top100()
+    name = (by_code.get(code) or {}).get("name") or (journal.get("positions", {}).get(code) or {}).get("name") or code
+    journal["cashBalance"] = round(journal.get("cashBalance", 0.0) + amt, 2)
+    journal["trades"].append({
+        "time": datetime.now(TZ_TW).strftime("%Y-%m-%d %H:%M"),
+        "action": "DIVIDEND",
+        "code": code,
+        "name": name,
+        "amount": amt,
+        "note": args.note or "",
+    })
+    save_journal(journal)
+    print(f"✅ 已記帳現金股息：{code} {name}｜實領 +{amt:,.0f} 元")
+    print(f"- 實測帳本剩餘可動用資金：{journal['cashBalance']:,.0f} 元")
+
+
+def cmd_undo(args):
+    journal = load_journal()
+    if not journal:
+        print("尚未建立實測帳本。")
+        return
+    trades = journal.get("trades") or []
+    if not trades:
+        print("目前尚無任何交易紀錄可回溯。")
+        return
+    removed = trades.pop()
+    rebuild_journal_from_trades(journal)
+    save_journal(journal)
+    print(f"↩️ 已撤銷最後一筆紀錄：{removed.get('time', '')} {removed.get('action')} {removed.get('code')} {removed.get('name', '')}")
+    print(f"- 回溯後剩餘可動用資金：{journal['cashBalance']:,.0f} 元｜目前持有檔數：{len(journal['positions'])} 檔")
+
+
+def cmd_config(args):
+    journal = load_journal()
+    if not journal:
+        print("尚未建立實測帳本，請先執行：python trade_assistant.py init --capital 200000")
+        return
+    if args.fee_discount is not None:
+        journal["feeDiscount"] = float(args.fee_discount)
+    if args.min_fee is not None:
+        journal["minFee"] = int(args.min_fee)
+    save_journal(journal)
+    print(f"✅ 已更新帳本券商設定：手續費折數 {journal.get('feeDiscount')} 折｜低消 {journal.get('minFee')} 元")
 
 
 def print_report(weekly_mode=False):
@@ -799,18 +956,23 @@ def print_report(weekly_mode=False):
         })
 
     sells = [t for t in (journal.get("trades") or []) if t.get("action") == "SELL"]
+    divs = [t for t in (journal.get("trades") or []) if t.get("action") == "DIVIDEND"]
     total_realized = sum(safe_float(t.get("realizedPnl"), 0.0) or 0.0 for t in sells)
+    total_div = sum(safe_float(t.get("amount"), 0.0) or 0.0 for t in divs)
     total_equity = cash_bal + total_mv
     total_pnl = total_equity - init_cap
     total_roi = (total_pnl / init_cap * 100.0) if init_cap > 0 else 0.0
     holding_ratio = (total_mv / total_equity * 100.0) if total_equity > 0 else 0.0
+    _, cb_msg = get_circuit_breaker_status(total_equity, init_cap)
 
     title = "📊 20 萬系統實測週報" if weekly_mode else "💼 20 萬實測帳戶即時狀態"
     print(f"# {title}（{now_tw.strftime('%Y-%m-%d %H:%M')}）\n")
     print(f"- **初始資金**：{init_cap:,.0f} 元（起始日：{journal.get('startDate')}）")
     print(f"- **目前總資產**：**{total_equity:,.0f} 元**（累計總損益 **{total_pnl:+,.0f} 元 / {total_roi:+.2f}%**）")
+    print(f"- **本金保護狀態**：{cb_msg}")
     print(f"- **目前持股比例**：**{holding_ratio:.1f}%**（持股總市值約 {total_mv:,.0f} 元｜剩餘可動用資金 {cash_bal:,.0f} 元｜大盤溫度計建議：{thermo_label}）")
-    print(f"- **損益拆分**：未實現淨損益 {total_unrealized:+,.0f} 元｜已實現淨損益 {total_realized:+,.0f} 元")
+    div_str = f"｜累計現金股息 +{total_div:,.0f} 元" if total_div > 0 else ""
+    print(f"- **損益拆分**：未實現淨損益 {total_unrealized:+,.0f} 元｜已實現淨損益 {total_realized:+,.0f} 元{div_str}")
 
     if weekly_mode:
         bm_start = safe_float(journal.get("benchmarkStartPrice"))
@@ -881,6 +1043,17 @@ def main():
     p_sell.add_argument("price", type=float)
     p_sell.add_argument("--note", default="")
 
+    p_div = sub.add_parser("dividend", help="記錄現金股息入帳")
+    p_div.add_argument("code")
+    p_div.add_argument("amount", type=float)
+    p_div.add_argument("--note", default="")
+
+    sub.add_parser("undo", help="撤銷最後一筆誤記交易並重算帳本")
+
+    p_cfg = sub.add_parser("config", help="調整券商手續費折數與最低手續費")
+    p_cfg.add_argument("--fee-discount", type=float, default=None)
+    p_cfg.add_argument("--min-fee", type=int, default=None)
+
     sub.add_parser("summary", help="顯示目前 20 萬實測帳戶即時狀態")
     sub.add_parser("weekly", help="產生每週 20 萬實測週報")
 
@@ -895,6 +1068,12 @@ def main():
         cmd_buy(args)
     elif args.cmd == "sell":
         cmd_sell(args)
+    elif args.cmd == "dividend":
+        cmd_dividend(args)
+    elif args.cmd == "undo":
+        cmd_undo(args)
+    elif args.cmd == "config":
+        cmd_config(args)
     elif args.cmd == "summary":
         print_report(weekly_mode=False)
     elif args.cmd == "weekly":
