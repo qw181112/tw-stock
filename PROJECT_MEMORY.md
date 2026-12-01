@@ -94,7 +94,8 @@
    - `scan_top100.py`：`python3 -m py_compile` ＋ 單元測試。
    - `index.html`：檢查所有 `<script>` 區塊 `node --check`、無重複 DOM ID、AI 模型政策檢查。
    - `apps_script_daily_report.gs`：語法檢查 ＋ 模擬寄信情境測試。
-4. **Git 推送注意**：盡量不要在 GitHub Actions 正在跑 `Daily TWSE Top 100 Scan`（約 2–8 分鐘）中途推送新 commit，以免最後 `git push` 衝突（或可在 `daily_scan.yml` 補上 `git pull --rebase origin main`）。
+4. **Git 推送注意**：盡量不要在 GitHub Actions 正在跑 `Daily TWSE Top 100 Scan`（約 2–8 分鐘）中途推送新 commit，以免最後 `git push` 衝突（已在 `daily_scan.yml` 補上 `git pull --rebase origin main`）。
+5. **指令摘要與說明一律繁體中文**：所有回覆、步驟清單與指令工具摘要（`toolSummary`）一律使用繁體中文（台灣慣用語），執行需使用者按確認的指令前先用一句白話中文說明。
 
 ---
 
