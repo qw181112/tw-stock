@@ -515,10 +515,17 @@ def cmd_guide(args):
 
 
 def cmd_check(args):
-    code = str(args.code).strip().upper()
+    raw_query = str(args.code).strip().upper()
     budget = float(args.budget)
     top100_data, by_code, macro, _ = load_top100()
+    code = raw_query
     item = by_code.get(code)
+    if not item:
+        for c_key, it_val in by_code.items():
+            if raw_query in str(it_val.get("name") or "").upper():
+                code = c_key
+                item = it_val
+                break
     journal = load_journal()
     now_tw = datetime.now(TZ_TW)
     sess_name, sess_tip = get_market_session_info(now_tw)

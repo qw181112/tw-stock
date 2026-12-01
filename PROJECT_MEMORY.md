@@ -14,7 +14,7 @@
 | **核心原則** | **100% 免費、0 伺服器、零維運成本**，專注於「盤後復盤與明日策略規劃」（非盤中即時看盤軟體） |
 
 ### 核心元件與原則
-1. **`index.html`**（目前 **v4.7**，約 6,380 行）：純前端單檔 Web App（Tailwind + Chart.js），BYOK 模式（Gemini API Key 僅存於瀏覽器 `localStorage`，改以 CSS 遮蔽避免瀏覽器誤跳密碼管理員）。Tab 3「盤中助手」內建「🧭 盤中檢查哨 ＆ 今日帶我走」（全市場即時候選搜尋＋自由預算零股風險計算機），Tab 4 頂部內建「🌍 國際總經・美股半導體與財經快訊」面板並支援個股指標區中文股名即時候選搜尋，Tab 1 AI 盤後總教練亦自動引用 `global_brief.json` 國際風向。
+1. **`index.html`**（目前 **v4.7.1**，約 6,410 行）：純前端單檔 Web App（Tailwind + Chart.js），BYOK 模式（Gemini API Key 僅存於瀏覽器 `localStorage`，改以 CSS 遮蔽避免瀏覽器誤跳密碼管理員）。Tab 3「盤中助手」內建「🧭 盤中檢查哨 ＆ 今日帶我走」（全市場即時候選搜尋＋自由預算零股風險計算機），Tab 4 頂部內建「🌍 國際總經・美股半導體與財經快訊」面板並支援個股指標區中文股名即時候選搜尋，Tab 1 AI 盤後總教練亦自動引用 `global_brief.json` 國際風向。
 2. **`scan_top100.py`**（約 820 行）＆ **`macro_news_brief.py`**（約 330 行）：
    - `.github/workflows/daily_scan.yml`（台北時間平日 16:17 / 16:43 雙備援排程＋同日已更新自動跳過＋`git pull --rebase`）：抓取 **TWSE 上市前 100 名 ＋ TPEx 上櫃前 20 名（共 120 檔）**、FinMind 400 日線、證交所 T86 ＋上櫃近 5 日三大法人買賣超、上市櫃官方月營收年增率 `revYoY` 產出 `top100.json`，並同步執行 `macro_news_brief.py --write-json` 更新 `global_brief.json`。
    - `.github/workflows/morning_global_brief.yml`（台北時間平日 08:15 / 08:35 雙備援排程＋同日盤前已更新自動跳過＋`git pull --rebase`）：盤前單獨執行 `macro_news_brief.py --write-json` 更新輕量 `global_brief.json`（約 6 KB，若遇證交所維護自動保留前次 `sblRows`），不碰 850 KB 的 `top100.json`。
@@ -93,7 +93,7 @@
 ## 四、開發協作紀律與注意事項
 
 1. **先討論確認再寫碼**：修改任何策略條件、UI 或邏輯前，先說明方案並確認後再改檔。
-2. **版號遞增與文件同步**：每次修改 `index.html` 必須同步更新頁面上的版號（目前為 `v4.7`，下一版為 `v4.8`），並一併更新 `readme.md` 與 `PROJECT_MEMORY.md`。
+2. **版號遞增與文件同步**：每次修改 `index.html` 必須同步更新頁面上的版號（目前為 `v4.7.1`，下一版為 `v4.8`），並一併更新 `readme.md` 與 `PROJECT_MEMORY.md`。
 3. **改完必驗證**：
    - `scan_top100.py`：`python3 -m py_compile` ＋ 單元測試。
    - `index.html`：檢查所有 `<script>` 區塊 `node --check`、無重複 DOM ID、AI 模型政策檢查。

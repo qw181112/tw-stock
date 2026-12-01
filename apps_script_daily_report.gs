@@ -826,10 +826,10 @@ function fetchGeminiDailySummary_(ctx) {
   var detectedModel = props.getProperty("GEMINI_DETECTED_MODEL");
   var queue = [];
   if (customModel) queue.push(customModel);
-  if (detectedModel) queue.push(detectedModel);
   ["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-4-hydrogen"].forEach(function (m) {
     if (queue.indexOf(m) === -1) queue.push(m);
   });
+  if (detectedModel && queue.indexOf(detectedModel) === -1) queue.push(detectedModel);
 
   var taiexPct = (ctx.taiex && (ctx.taiex.close - ctx.taiex.chg) > 0)
     ? fmtSigned_((ctx.taiex.chg / (ctx.taiex.close - ctx.taiex.chg)) * 100) + "%"
@@ -969,9 +969,9 @@ function detectLatestGeminiModelGs_(apiKey) {
     };
     var rank = function (id) {
       var l = id.toLowerCase();
-      if (l.indexOf("hydrogen") !== -1) return 0;
-      if (l.indexOf("flash") !== -1 && l.indexOf("lite") === -1) return 1;
-      if (l.indexOf("lite") !== -1) return 2;
+      if (l.indexOf("lite") !== -1) return 0;
+      if (l.indexOf("flash") !== -1) return 1;
+      if (l.indexOf("hydrogen") !== -1) return 2;
       return 3;
     };
     list.sort(function (a, b) {
@@ -1366,7 +1366,7 @@ function sendIntradayStockAlert_(forceSend) {
     if (apiKey) {
       var customModel = String(props.getProperty("GEMINI_MODEL") || "").trim();
       var detected = String(props.getProperty("GEMINI_DETECTED_MODEL") || "").trim();
-      var queue = [customModel, detected, "gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-4-hydrogen"].filter(function (m, idx, arr) {
+      var queue = [customModel, "gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-4-hydrogen", detected].filter(function (m, idx, arr) {
         return Boolean(m) && arr.indexOf(m) === idx;
       });
       var prompt = "你是親切務實的台股盤中教練，請用繁體中文（台灣慣用語、阿拉伯數字與%、禁止 Markdown 星號、禁止使用「現金水位」一詞）寫 4 句話大白話盤中操作節奏（約140~180字，文末附「僅供盤中觀察參考，非投資建議」）。" +

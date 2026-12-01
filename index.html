@@ -233,6 +233,18 @@
     html.dark .border-indigo-200 {
       border-color: rgba(129, 140, 248, 0.35) !important;
     }
+    html.dark .border-amber-200 {
+      border-color: rgba(245, 158, 11, 0.35) !important;
+    }
+    html.dark .border-purple-200 {
+      border-color: rgba(168, 85, 247, 0.35) !important;
+    }
+    html.dark .border-blue-100 {
+      border-color: rgba(59, 130, 246, 0.28) !important;
+    }
+    html.dark .border-emerald-300 {
+      border-color: rgba(16, 185, 129, 0.40) !important;
+    }
     html.dark .hover\:bg-rose-100:hover {
       background-color: rgba(244, 63, 94, 0.32) !important;
     }
@@ -355,7 +367,7 @@
       <div class="space-y-1">
         <div class="flex items-center justify-center gap-2">
           <h2 class="text-lg sm:text-xl font-bold tracking-tight">台股智能策略助手</h2>
-          <span class="px-2 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-bold">v4.7</span>
+          <span class="px-2 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-bold">v4.7.1</span>
         </div>
         <p class="text-xs opacity-60">正在同步雲端持股與今日盤後數據...</p>
       </div>
@@ -582,7 +594,7 @@
         <div>
           <div class="flex items-center gap-1.5">
             <h1 class="text-sm sm:text-base font-bold text-slate-900 tracking-tight leading-tight">台股智能策略助手</h1>
-            <span class="px-2 py-0.5 rounded-full bg-slate-900 text-white text-[10px] font-bold tracking-wide">v4.7</span>
+            <span class="px-2 py-0.5 rounded-full bg-slate-900 text-white text-[10px] font-bold tracking-wide">v4.7.1</span>
           </div>
           <p id="sync-status-line" class="text-[11px] text-slate-500 mt-0.5">正在同步最新 1 年期日線與大盤數據...</p>
         </div>
@@ -620,7 +632,7 @@
       <nav class="flex items-center gap-1 bg-slate-100/90 p-1 rounded-xl border border-slate-200/70 w-full justify-center">
         <button type="button" data-tab="strategy" class="nav-tab px-3 py-1 rounded-lg text-xs font-semibold bg-white text-blue-600 shadow-xs transition-all">明日策略總表</button>
         <button type="button" data-tab="portfolio" class="nav-tab px-3 py-1 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition-all">我的持股</button>
-        <button type="button" data-tab="search" class="nav-tab px-3 py-1 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition-all">個股搜尋</button>
+        <button type="button" data-tab="search" class="nav-tab px-3 py-1 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition-all">盤中助手</button>
         <button type="button" data-tab="indicators" class="nav-tab px-3 py-1 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition-all">大盤 · 匯率 · 指標</button>
         <button type="button" data-tab="watchlist" class="nav-tab px-3 py-1 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition-all">自選追蹤</button>
       </nav>
@@ -3299,6 +3311,7 @@ function doPost(e) {
 
     // ==================== RENDER SEARCH ====================
     function renderSearch() {
+      if (typeof renderCopilotPanel === 'function') renderCopilotPanel();
       const s = STOCK_DB[state.activeCode];
       if (!s) return;
       if (typeof syncStockAiBoxes === 'function') syncStockAiBoxes();
@@ -4523,8 +4536,10 @@ function doPost(e) {
       if (!state.geminiKey) throw new Error('請先於右上角「雲端同步」設定 Google AI Studio API Key');
       const queue = [];
       if (state.geminiModel) queue.push(state.geminiModel.trim());
-      if (state.geminiDetectedModel) queue.push(state.geminiDetectedModel);
       GEMINI_DEFAULT_MODELS.forEach(m => { if (!queue.includes(m)) queue.push(m); });
+      if (state.geminiDetectedModel && !queue.includes(state.geminiDetectedModel)) {
+        queue.push(state.geminiDetectedModel);
+      }
 
       let saw404 = false;
       for (const model of queue) {
@@ -4871,6 +4886,7 @@ function doPost(e) {
       return null;
     }
 
+    let __cpAutoFilled = false;
     function renderCopilotPanel() {
       const tabCheck = document.getElementById('cp-tab-check');
       const tabGuide = document.getElementById('cp-tab-guide');
@@ -4915,8 +4931,9 @@ function doPost(e) {
               renderCopilotPanel();
             });
           });
-          if (codeInput && !codeInput.value.trim()) {
+          if (!__cpAutoFilled && codeInput && !codeInput.value.trim()) {
             codeInput.value = chips[0].it.code;
+            __cpAutoFilled = true;
           }
         }
       }
@@ -4999,7 +5016,14 @@ function doPost(e) {
       const verdictText = document.getElementById('cp-verdict-text');
       const checklistEl = document.getElementById('cp-checklist');
       if (!item) {
+        if (verdictBox) verdictBox.className = 'rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs';
         if (verdictText) verdictText.textContent = rawCode ? `按「查詢」或 Enter 即可自動抓取「${rawCode}」近一年日線並進行檢核` : '請輸入任意台股代號／中文股名，或點下方快速帶入開始試算';
+        ['cp-kpi-shares', 'cp-kpi-cost', 'cp-kpi-ratio', 'cp-kpi-stop', 'cp-kpi-loss', 'cp-kpi-strat'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = '--';
+        });
+        const thEl = document.getElementById('cp-kpi-thermo');
+        if (thEl) thEl.textContent = `溫度計：${thermo.label}`;
         if (checklistEl) checklistEl.innerHTML = '<p class="text-slate-400">尚未載入標的數據。</p>';
         return;
       }
@@ -5026,7 +5050,8 @@ function doPost(e) {
       });
       const catRatioPct = cap > 0 ? ((existingCatVal + estCost) / cap) * 100 : 0;
 
-      document.getElementById('cp-kpi-shares').textContent = `${shares.toLocaleString('zh-TW')} 股（手續費 ${estFee} 元）`;
+      const feeDiscLabel = feeDisc === 1 ? '原價' : `${(feeDisc * 10).toFixed(1).replace(/\.0$/, '')}折`;
+      document.getElementById('cp-kpi-shares').textContent = `${shares.toLocaleString('zh-TW')} 股（手續費 ${estFee} 元 · ${feeDiscLabel}）`;
       document.getElementById('cp-kpi-cost').textContent = `成交額約 ${Math.round(estCost).toLocaleString('zh-TW')} 元（參考價 ${px} 元）`;
       document.getElementById('cp-kpi-ratio').textContent = `${ratioPct.toFixed(1)}%`;
       document.getElementById('cp-kpi-strat').textContent = `${item.code} ${item.name} · ${strat}`;
