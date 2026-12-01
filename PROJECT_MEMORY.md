@@ -1,4 +1,4 @@
-# 《台股盤後復盤 & 明日策略助手》完整專案記憶與靈魂規範
+# 《台股智能策略助手》完整專案記憶與靈魂規範
 
 > 本文件位於專案根目錄 `PROJECT_MEMORY.md`，為 Antigravity 與所有新對話的最高指導記憶檔，完整記錄本專案的系統架構、投資選股邏輯、API 規範、開發紀律與待辦需求。
 
@@ -8,13 +8,13 @@
 
 | 項目 | 說明 |
 | --- | --- |
-| **專案名稱** | 台股盤後復盤 & 明日策略助手 |
+| **專案名稱** | 台股智能策略助手 |
 | **GitHub Repository** | `qw181112/tw-stock` |
 | **GitHub Pages** | `https://qw181112.github.io/tw-stock/` |
 | **核心原則** | **100% 免費、0 伺服器、零維運成本**，專注於「盤後復盤與明日策略規劃」（非盤中即時看盤軟體） |
 
 ### 核心元件與原則
-1. **`index.html`**（目前 **v4.6.2**，約 6,280 行）：純前端單檔 Web App（Tailwind + Chart.js），BYOK 模式（Gemini API Key 僅存於瀏覽器 `localStorage`）。Tab 3「盤中助手」內建「🧭 盤中檢查哨 ＆ 今日帶我走」（免 AI Key 即可試算零股、手續費與最大虧損），Tab 4 頂部內建「🌍 國際總經・美股半導體與財經快訊」面板並支援個股指標區中文股名即時候選搜尋，Tab 1 AI 盤後總教練亦自動引用 `global_brief.json` 國際風向。
+1. **`index.html`**（目前 **v4.7**，約 6,380 行）：純前端單檔 Web App（Tailwind + Chart.js），BYOK 模式（Gemini API Key 僅存於瀏覽器 `localStorage`，改以 CSS 遮蔽避免瀏覽器誤跳密碼管理員）。Tab 3「盤中助手」內建「🧭 盤中檢查哨 ＆ 今日帶我走」（全市場即時候選搜尋＋自由預算零股風險計算機），Tab 4 頂部內建「🌍 國際總經・美股半導體與財經快訊」面板並支援個股指標區中文股名即時候選搜尋，Tab 1 AI 盤後總教練亦自動引用 `global_brief.json` 國際風向。
 2. **`scan_top100.py`**（約 820 行）＆ **`macro_news_brief.py`**（約 330 行）：
    - `.github/workflows/daily_scan.yml`（台北時間平日 16:17 / 16:43 雙備援排程＋同日已更新自動跳過＋`git pull --rebase`）：抓取 **TWSE 上市前 100 名 ＋ TPEx 上櫃前 20 名（共 120 檔）**、FinMind 400 日線、證交所 T86 ＋上櫃近 5 日三大法人買賣超、上市櫃官方月營收年增率 `revYoY` 產出 `top100.json`，並同步執行 `macro_news_brief.py --write-json` 更新 `global_brief.json`。
    - `.github/workflows/morning_global_brief.yml`（台北時間平日 08:15 / 08:35 雙備援排程＋同日盤前已更新自動跳過＋`git pull --rebase`）：盤前單獨執行 `macro_news_brief.py --write-json` 更新輕量 `global_brief.json`（約 6 KB，若遇證交所維護自動保留前次 `sblRows`），不碰 850 KB 的 `top100.json`。
@@ -93,7 +93,7 @@
 ## 四、開發協作紀律與注意事項
 
 1. **先討論確認再寫碼**：修改任何策略條件、UI 或邏輯前，先說明方案並確認後再改檔。
-2. **版號遞增與文件同步**：每次修改 `index.html` 必須同步更新頁面上的版號（目前為 `v4.6.2`，下一版為 `v4.7`），並一併更新 `readme.md` 與 `PROJECT_MEMORY.md`。
+2. **版號遞增與文件同步**：每次修改 `index.html` 必須同步更新頁面上的版號（目前為 `v4.7`，下一版為 `v4.8`），並一併更新 `readme.md` 與 `PROJECT_MEMORY.md`。
 3. **改完必驗證**：
    - `scan_top100.py`：`python3 -m py_compile` ＋ 單元測試。
    - `index.html`：檢查所有 `<script>` 區塊 `node --check`、無重複 DOM ID、AI 模型政策檢查。
@@ -111,7 +111,7 @@
 3. **v4.4**：升級為「小白防套牢完全體」——納入上櫃成交值前 20 名（共 120 檔＋近 5 日上櫃三大法人籌碼）、官方月營收年增率 `revYoY`（0 FinMind 額度）、5 日大漲 `> +15%` 防追高濾網與 60MA 季線加重扣分（`-15`）。
 4. **v4.5 / v4.5.1**：將國際總經、美股半導體（`^SOX`、`TSM`、`NVDA`、`NQ=F`、`^TNX`、`DXY`）、100% 繁體中文可點擊財經快訊（Yahoo 國際財經／台股新聞 ＋ Google News 台灣 48 小時內精選、精準紅燈分級）與外資借券 `TWT93U` 透過獨立輕量 `global_brief.json`（平日 08:15 盤前＋16:15 盤後自動更新）整合進 `index.html` Tab 4 頂部，提供「✨ AI 1 分鐘懶人包」並同步餵入 Tab 1 AI 盤後總教練；v4.5.1 亦全面補齊暗黑模式下 `rose`/`indigo`/`purple` 徽章與按鈕對比（修復強勢突破分數、轉強候補、上櫃與同步強勢飆股按鈕看不清楚的問題）。
 5. **20 萬實測盤中投資助理系統（電腦端）**：新增 `trade_assistant.py`（今日帶我走 `guide`、盤中下單前檢查哨 `check`、本機私密記帳 `init/buy/sell` 與週報 `summary/weekly`，自動優先從 GitHub Pages 拉最新 `top100.json`＋`global_brief.json` 並批量抓取 TWSE MIS 即時報價；個人帳本 `trade_journal.json` 已加入 `.gitignore`），並配齊 4 支平日排程（10:00 財經快訊、11:00 盤中速報、13:00 尾盤確認、每週五 17:30 20 萬實測週報）。
-6. **v4.6 / v4.6.1**：將 Tab 3 升級更名為「盤中助手」並置頂「🧭 盤中檢查哨 ＆ 今日帶我走」互動面板（免 AI Key 即可自訂總本金、預算與當下盤中零股現價，即時試算零股股數、手續費、防守最大虧損、單檔／同族群佔比與紅綠燈判定，並支援三路首選一鍵帶入與 AI 白話點評）；同時升級 Tab 4 個股指標區支援中文股名即時候選、Enter 切換與 Top 120 歷史備援，並將網頁與 `.gs` 預設 Gemini 模型優先順序全面調整為 `gemini-3.5-flash-lite`（免費 500 次/天、約 4 秒）第一順位。
+6. **v4.6–v4.7**：正式更名為《台股智能策略助手》；將 Tab 3 升級更名為「盤中助手」並置頂「🧭 盤中檢查哨 ＆ 今日帶我走」（拔除 `<datalist>`，支援全市場 1,800+ 檔中文股名即時候選與任意個股抓日線檢核，回歸自由填寫投入金額＋快填鈕且不覆蓋預算）；升級 Tab 4 個股指標區支援中文股名即時候選與 Enter 切換；移除 `type="password"` 改用 CSS 遮蔽徹底杜絕 Chrome 誤跳密碼管理員；全站與 `.gs` 預設 Gemini 模型優先順序調整為 `gemini-3.5-flash-lite`（免費 500 次/天、約 4 秒）第一順位。
 
 ---
 

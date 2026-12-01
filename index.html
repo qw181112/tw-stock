@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>台股盤後復盤 & 明日策略助手</title>
+  <title>台股智能策略助手</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231e1b4b'/%3E%3Cpath d='M14 20H30M22 20V44' fill='none' stroke='%23ffffff' stroke-width='4.6' stroke-linecap='round'/%3E%3Cpath d='M30 28L36 44L42 30L48 44L53 22' fill='none' stroke='%23f43f5e' stroke-width='4.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='53' cy='22' r='3' fill='%23fbbf24'/%3E%3C/svg%3E" />
   <script>try{if(localStorage.getItem('tw_v4_theme')==='dark')document.documentElement.classList.add('dark');}catch(e){}</script>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
@@ -354,8 +354,8 @@
       </div>
       <div class="space-y-1">
         <div class="flex items-center justify-center gap-2">
-          <h2 class="text-lg sm:text-xl font-bold tracking-tight">台股盤後復盤 &amp; 明日策略助手</h2>
-          <span class="px-2 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-bold">v4.6.2</span>
+          <h2 class="text-lg sm:text-xl font-bold tracking-tight">台股智能策略助手</h2>
+          <span class="px-2 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-bold">v4.7</span>
         </div>
         <p class="text-xs opacity-60">正在同步雲端持股與今日盤後數據...</p>
       </div>
@@ -380,7 +380,7 @@
             <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg>
           </div>
           <div>
-            <h3 class="text-sm sm:text-base font-bold text-slate-900">台股盤後復盤 &amp; 明日策略助手 · 使用指南</h3>
+            <h3 class="text-sm sm:text-base font-bold text-slate-900">台股智能策略助手 · 使用指南</h3>
             <p class="text-[11px] text-slate-500">100% 免費零主機架構 · 專為投資新手設計的盤後復盤工具</p>
           </div>
         </div>
@@ -581,8 +581,8 @@
         </svg>
         <div>
           <div class="flex items-center gap-1.5">
-            <h1 class="text-sm sm:text-base font-bold text-slate-900 tracking-tight leading-tight">台股盤後復盤 &amp; 明日策略助手</h1>
-            <span class="px-2 py-0.5 rounded-full bg-slate-900 text-white text-[10px] font-bold tracking-wide">v4.6.2</span>
+            <h1 class="text-sm sm:text-base font-bold text-slate-900 tracking-tight leading-tight">台股智能策略助手</h1>
+            <span class="px-2 py-0.5 rounded-full bg-slate-900 text-white text-[10px] font-bold tracking-wide">v4.7</span>
           </div>
           <p id="sync-status-line" class="text-[11px] text-slate-500 mt-0.5">正在同步最新 1 年期日線與大盤數據...</p>
         </div>
@@ -877,19 +877,21 @@
           <!-- Panel 1: Pre-trade Checker -->
           <div id="copilot-panel-check" class="space-y-3">
             <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-xs">
-              <label class="col-span-2 sm:col-span-1 space-y-1">
-                <span class="text-[11px] font-semibold text-slate-600">代號 / 股名</span>
-                <input id="cp-code-input" list="cp-stock-datalist" type="text" placeholder="如 3661 或 台積電" class="w-full rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" />
-                <datalist id="cp-stock-datalist"></datalist>
-              </label>
+              <div class="col-span-2 sm:col-span-1 space-y-1">
+                <label for="cp-code-input" class="block text-[11px] font-semibold text-slate-600">代號 / 股名（全市場）</label>
+                <div class="flex gap-1">
+                  <input id="cp-code-input" type="text" autocomplete="off" placeholder="如 2330 或 台積電" class="min-w-0 flex-1 rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                  <button id="cp-lookup-btn" type="button" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold">查詢</button>
+                </div>
+              </div>
               <label class="space-y-1">
                 <span class="text-[11px] font-semibold text-slate-600">總投資本金 (元)</span>
                 <input id="cp-capital-input" type="number" step="10000" value="200000" class="w-full rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs tabular-nums focus:outline-none focus:ring-2 focus:ring-blue-500" />
               </label>
-              <label class="space-y-1">
-                <span class="text-[11px] font-semibold text-slate-600">本次預算 (元)</span>
+              <div class="space-y-1">
+                <label for="cp-budget-input" class="block text-[11px] font-semibold text-slate-600">本次預計投入 (元)</label>
                 <input id="cp-budget-input" type="number" step="5000" value="30000" class="w-full rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs tabular-nums focus:outline-none focus:ring-2 focus:ring-blue-500" />
-              </label>
+              </div>
               <label class="space-y-1">
                 <span class="text-[11px] font-semibold text-slate-600">盤中現價 (選填)</span>
                 <input id="cp-price-input" type="number" step="0.1" placeholder="留空用收盤價" class="w-full rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs tabular-nums focus:outline-none focus:ring-2 focus:ring-blue-500" />
@@ -905,7 +907,18 @@
               </label>
             </div>
 
-            <div id="cp-quick-picks" class="flex flex-wrap items-center gap-1.5 text-[11px]"></div>
+            <div id="cp-code-hint" class="hidden flex flex-wrap items-center gap-1.5 text-xs"></div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+              <div id="cp-quick-picks" class="flex flex-wrap items-center gap-1.5"></div>
+              <div class="flex flex-wrap items-center gap-1">
+                <span class="text-slate-400">投入快填：</span>
+                <button type="button" data-cp-amt="10000" class="cp-amt-btn nav-ghost-btn px-2 py-0.5 rounded-lg font-semibold">1萬</button>
+                <button type="button" data-cp-amt="30000" class="cp-amt-btn nav-ghost-btn px-2 py-0.5 rounded-lg font-semibold">3萬</button>
+                <button type="button" data-cp-amt="50000" class="cp-amt-btn nav-ghost-btn px-2 py-0.5 rounded-lg font-semibold">5萬</button>
+                <button type="button" data-cp-amt="100000" class="cp-amt-btn nav-ghost-btn px-2 py-0.5 rounded-lg font-semibold">10萬</button>
+              </div>
+            </div>
 
             <div id="cp-verdict-box" class="rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
               <span id="cp-verdict-text" class="font-bold text-slate-700">請選擇上方標的或輸入代號開始檢核</span>
@@ -4877,33 +4890,27 @@ function doPost(e) {
           : 'px-2.5 py-1 rounded-lg text-slate-600 font-medium transition-all';
       }
 
-      // Populate datalist once top100 is available
-      const dl = document.getElementById('cp-stock-datalist');
       const items = (state.top100 && Array.isArray(state.top100.items)) ? state.top100.items : [];
-      if (dl && items.length > 0 && dl.options.length < items.length) {
-        dl.innerHTML = items.map(it => `<option value="${escapeHtmlGlobal(it.code)}">${escapeHtmlGlobal(it.code)} ${escapeHtmlGlobal(it.name || '')}</option>`).join('');
-      }
-
       const picks = getCopilotPicks();
       const quickEl = document.getElementById('cp-quick-picks');
       const codeInput = document.getElementById('cp-code-input');
       if (quickEl) {
         const chips = [
-          picks.breakout ? { it: picks.breakout, tag: '🔥 強勢首選', b: 30000, cls: 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100' } : null,
-          picks.steady ? { it: picks.steady, tag: '🛡️ 穩健首選', b: 40000, cls: 'bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100' } : null,
-          picks.etf ? { it: picks.etf, tag: '🏛️ 核心ETF', b: 20000, cls: 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100' } : null
+          picks.breakout ? { it: picks.breakout, tag: '🔥 強勢首選', cls: 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100' } : null,
+          picks.steady ? { it: picks.steady, tag: '🛡️ 穩健首選', cls: 'bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100' } : null,
+          picks.etf ? { it: picks.etf, tag: '🏛️ 核心ETF', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100' } : null
         ].filter(Boolean);
         if (chips.length > 0) {
           quickEl.innerHTML = `<span class="text-slate-400">快速帶入：</span>` + chips.map(ch =>
-            `<button type="button" data-cp-code="${escapeHtmlGlobal(ch.it.code)}" data-cp-budget="${ch.b}" class="cp-quick-btn px-2 py-0.5 rounded-lg border font-semibold transition-colors ${ch.cls}">${ch.tag} ${escapeHtmlGlobal(ch.it.code)} ${escapeHtmlGlobal(ch.it.name || '')}</button>`
+            `<button type="button" data-cp-code="${escapeHtmlGlobal(ch.it.code)}" class="cp-quick-btn px-2 py-0.5 rounded-lg border font-semibold transition-colors ${ch.cls}">${ch.tag} ${escapeHtmlGlobal(ch.it.code)} ${escapeHtmlGlobal(ch.it.name || '')}</button>`
           ).join('');
           quickEl.querySelectorAll('.cp-quick-btn').forEach(btn => {
             btn.addEventListener('click', () => {
               if (codeInput) codeInput.value = btn.dataset.cpCode;
-              const bEl = document.getElementById('cp-budget-input');
-              if (bEl && btn.dataset.cpBudget) bEl.value = btn.dataset.cpBudget;
               const pEl = document.getElementById('cp-price-input');
               if (pEl) pEl.value = '';
+              const hintEl = document.getElementById('cp-code-hint');
+              if (hintEl) hintEl.classList.add('hidden');
               state.copilotTab = 'CHECK';
               renderCopilotPanel();
             });
@@ -4934,9 +4941,9 @@ function doPost(e) {
       const guideCardsEl = document.getElementById('cp-guide-cards');
       if (guideCardsEl) {
         const cardDefs = [
-          { title: '🏛️ 核心 ETF', item: picks.etf, defBudget: 20000, sub: it => `現價 ${it.price}｜加碼區 ${it.safeBuyLow}–${it.safeBuyHigh}｜長抱不設短線停損` },
-          { title: '🛡️ 穩健低接', item: picks.steady, defBudget: 40000, sub: it => `現價 ${it.price}｜買點 ${it.safeBuyLow}–${it.safeBuyHigh}｜防守 ${it.stopLoss}${typeof it.revYoY === 'number' ? `｜營收 ${it.revYoY >= 0 ? '+' : ''}${it.revYoY.toFixed(1)}%` : ''}` },
-          { title: '🔥 強勢試單', item: picks.breakout, defBudget: 30000, sub: it => `現價 ${it.price}｜10日防守 ${it.breakoutStop}｜量比 ${Number(it.volRatio || 1).toFixed(1)}x｜強度 ${it.momentumScore || 0} 分` }
+          { title: '🏛️ 核心 ETF', item: picks.etf, sub: it => `現價 ${it.price}｜加碼區 ${it.safeBuyLow}–${it.safeBuyHigh}｜長抱不設短線停損` },
+          { title: '🛡️ 穩健低接', item: picks.steady, sub: it => `現價 ${it.price}｜買點 ${it.safeBuyLow}–${it.safeBuyHigh}｜防守 ${it.stopLoss}${typeof it.revYoY === 'number' ? `｜營收 ${it.revYoY >= 0 ? '+' : ''}${it.revYoY.toFixed(1)}%` : ''}` },
+          { title: '🔥 強勢試單', item: picks.breakout, sub: it => `現價 ${it.price}｜10日防守 ${it.breakoutStop}｜量比 ${Number(it.volRatio || 1).toFixed(1)}x｜強度 ${it.momentumScore || 0} 分` }
         ];
         guideCardsEl.innerHTML = cardDefs.map(cd => {
           if (!cd.item) {
@@ -4948,17 +4955,17 @@ function doPost(e) {
                 <div class="font-bold text-slate-900">${cd.title}｜${escapeHtmlGlobal(cd.item.code)} ${escapeHtmlGlobal(cd.item.name || '')}</div>
                 <p class="text-[11px] text-slate-500 mt-1 leading-relaxed">${escapeHtmlGlobal(cd.sub(cd.item))}</p>
               </div>
-              <button type="button" data-gp-code="${escapeHtmlGlobal(cd.item.code)}" data-gp-budget="${cd.defBudget}" class="cp-guide-pick w-full py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold transition-colors">🚦 帶入 ${(cd.defBudget / 10000).toFixed(0)} 萬檢查哨</button>
+              <button type="button" data-gp-code="${escapeHtmlGlobal(cd.item.code)}" class="cp-guide-pick w-full py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold transition-colors">🚦 帶入檢查哨</button>
             </div>
           `;
         }).join('');
         guideCardsEl.querySelectorAll('.cp-guide-pick').forEach(btn => {
           btn.addEventListener('click', () => {
             if (codeInput) codeInput.value = btn.dataset.gpCode;
-            const bEl = document.getElementById('cp-budget-input');
-            if (bEl) bEl.value = btn.dataset.gpBudget;
             const pEl = document.getElementById('cp-price-input');
             if (pEl) pEl.value = '';
+            const hintEl = document.getElementById('cp-code-hint');
+            if (hintEl) hintEl.classList.add('hidden');
             state.copilotTab = 'CHECK';
             renderCopilotPanel();
           });
@@ -4992,8 +4999,8 @@ function doPost(e) {
       const verdictText = document.getElementById('cp-verdict-text');
       const checklistEl = document.getElementById('cp-checklist');
       if (!item) {
-        if (verdictText) verdictText.textContent = rawCode ? `Top 120 暫查無「${rawCode}」，請點上方快速帶入或先至個股搜尋查詢` : '請點上方快速帶入或輸入台股代號開始試算';
-        if (checklistEl) checklistEl.innerHTML = '<p class="text-slate-400">尚未選擇標的。</p>';
+        if (verdictText) verdictText.textContent = rawCode ? `按「查詢」或 Enter 即可自動抓取「${rawCode}」近一年日線並進行檢核` : '請輸入任意台股代號／中文股名，或點下方快速帶入開始試算';
+        if (checklistEl) checklistEl.innerHTML = '<p class="text-slate-400">尚未載入標的數據。</p>';
         return;
       }
 
@@ -6121,7 +6128,44 @@ function doPost(e) {
         });
       }
 
-      // Bind v4.6 Copilot (Pre-trade Checker & Daily Guide)
+      // Bind v4.7 Copilot (Pre-trade Checker & Daily Guide)
+      const loadCopilotStock = async (rawVal) => {
+        const resolved = resolveTickerInput(rawVal);
+        if (!resolved) {
+          showToast('請輸入台股代號或中文股名');
+          return;
+        }
+        if (resolved.ambiguous) {
+          showToast(`找到多筆符合「${String(rawVal).trim()}」的標的，請點選下方候選標籤`);
+          return;
+        }
+        if (resolved.notFound) {
+          showToast(`查無符合「${String(rawVal).trim()}」的台股代號或股名`);
+          return;
+        }
+        const c = resolved.code;
+        const cpIn = document.getElementById('cp-code-input');
+        if (cpIn) cpIn.value = c;
+        const pEl = document.getElementById('cp-price-input');
+        if (pEl) pEl.value = '';
+        const hintEl = document.getElementById('cp-code-hint');
+        if (hintEl) hintEl.classList.add('hidden');
+        const aiBox = document.getElementById('cp-ai-box');
+        if (aiBox) aiBox.classList.add('hidden');
+
+        if (!resolveCopilotStock(c)) {
+          showToast(`正在抓取 ${c} 近一年日線以計算檢查哨...`);
+          try {
+            await fetchFinMindPrice(c, 550);
+          } catch (err) {
+            if (!ensureTop100FallbackInDb(c)) {
+              showToast(`無法載入 ${c} 資料（可能為 FinMind 限流或代號有誤）`);
+            }
+          }
+        }
+        renderCopilotPanel();
+      };
+
       const cpCapInput = document.getElementById('cp-capital-input');
       if (cpCapInput) {
         try {
@@ -6131,6 +6175,76 @@ function doPost(e) {
         cpCapInput.addEventListener('input', () => {
           const v = Number(cpCapInput.value);
           if (v >= 10000) { try { localStorage.setItem('tw_v4_copilot_cap', String(v)); } catch (e) {} }
+          renderCopilotPanel();
+        });
+      }
+      const cpBudgetInput = document.getElementById('cp-budget-input');
+      if (cpBudgetInput) {
+        try {
+          const savedB = Number(localStorage.getItem('tw_v4_copilot_budget'));
+          if (savedB >= 1000) cpBudgetInput.value = savedB;
+        } catch (e) {}
+        cpBudgetInput.addEventListener('input', () => {
+          const v = Number(cpBudgetInput.value);
+          if (v >= 1000) { try { localStorage.setItem('tw_v4_copilot_budget', String(v)); } catch (e) {} }
+          const aiBox = document.getElementById('cp-ai-box');
+          if (aiBox) aiBox.classList.add('hidden');
+          renderCopilotPanel();
+        });
+      }
+      document.querySelectorAll('.cp-amt-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (cpBudgetInput) {
+            cpBudgetInput.value = btn.dataset.cpAmt;
+            try { localStorage.setItem('tw_v4_copilot_budget', String(btn.dataset.cpAmt)); } catch (e) {}
+          }
+          renderCopilotPanel();
+        });
+      });
+      const cpLookupBtn = document.getElementById('cp-lookup-btn');
+      if (cpLookupBtn) {
+        cpLookupBtn.addEventListener('click', () => loadCopilotStock((document.getElementById('cp-code-input') || {}).value));
+      }
+      const cpCodeInputEl = document.getElementById('cp-code-input');
+      if (cpCodeInputEl) {
+        cpCodeInputEl.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            loadCopilotStock(cpCodeInputEl.value);
+          }
+        });
+        cpCodeInputEl.addEventListener('input', () => {
+          const aiBox = document.getElementById('cp-ai-box');
+          if (aiBox) aiBox.classList.add('hidden');
+          const hintEl = document.getElementById('cp-code-hint');
+          const q = cpCodeInputEl.value.trim();
+          if (hintEl) {
+            if (!q) {
+              hintEl.classList.add('hidden');
+              hintEl.innerHTML = '';
+            } else {
+              const matches = searchStockCandidates(q, 6);
+              if (matches.length === 0) {
+                hintEl.classList.add('hidden');
+              } else {
+                hintEl.classList.remove('hidden');
+                hintEl.innerHTML = '<span class="text-[11px] text-slate-400">點選帶入：</span>' + matches.map(m =>
+                  `<button type="button" data-cp-cand="${escapeHtmlGlobal(m.code)}" class="cp-cand-btn px-2 py-0.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-[11px] font-semibold transition-colors">${escapeHtmlGlobal(m.code)} ${escapeHtmlGlobal(m.name || '')}</button>`
+                ).join('');
+                hintEl.querySelectorAll('.cp-cand-btn').forEach(btn => {
+                  btn.addEventListener('click', () => loadCopilotStock(btn.dataset.cpCand));
+                });
+              }
+            }
+          }
+          renderCopilotPanel();
+        });
+      }
+      const cpPriceInputEl = document.getElementById('cp-price-input');
+      if (cpPriceInputEl) {
+        cpPriceInputEl.addEventListener('input', () => {
+          const aiBox = document.getElementById('cp-ai-box');
+          if (aiBox) aiBox.classList.add('hidden');
           renderCopilotPanel();
         });
       }
@@ -6157,14 +6271,6 @@ function doPost(e) {
           renderCopilotPanel();
         });
       }
-      ['cp-code-input', 'cp-budget-input', 'cp-price-input'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.addEventListener('input', () => {
-          const aiBox = document.getElementById('cp-ai-box');
-          if (aiBox) aiBox.classList.add('hidden');
-          renderCopilotPanel();
-        });
-      });
       const cpStratSel = document.getElementById('cp-strat-select');
       if (cpStratSel) cpStratSel.addEventListener('change', renderCopilotPanel);
       const cpAiCheckBtn = document.getElementById('cp-ai-check-btn');
