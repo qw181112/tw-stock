@@ -12,8 +12,9 @@ function doPost(e) {
   return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
 }
 
-// 每日 15:30–16:00 設定觸發條件執行此函式，寄送彩色 HTML 盤後戰報與持股健檢日報
+// 每日 17:00–18:00 設定觸發條件執行此函式，寄送彩色 HTML 盤後戰報與持股健檢日報
 function sendDailyStockReport() {
+  var runStartMs = Date.now();
   var tz = "Asia/Taipei";
   var todayStr = Utilities.formatDate(new Date(), tz, "yyyy-MM-dd");
   var startDate = Utilities.formatDate(new Date(Date.now() - 35 * 86400000), tz, "yyyy-MM-dd");
@@ -27,7 +28,7 @@ function sendDailyStockReport() {
     });
   }
 
-  // 1. 檢查今日是否開盤（優先 FinMind，若遇共用 IP 限流 403 則改用 top100.json / Yahoo Finance 備援）
+  // 1. 檢查今日是否開盤（優先 top100.json，其次 FinMind / Yahoo Finance）
   if (!isMarketOpenToday_(todayStr, top100)) {
     Logger.log("今日休市或尚未收盤，略過寄信：" + todayStr);
     return;
@@ -42,10 +43,32 @@ function sendDailyStockReport() {
   var portfolio = sync.portfolio || [];
   var watchlist = sync.watchlist || [];
 
-  // 2. 抓中文股名對照表、加權指數、全市場三大法人
-  var nameMap = fetchStockNameMap_(top100Map);
-  var taiex = fetchLatestClose_("TAIEX", startDate, top100Map);
-  var marketChips = fetchLatestMarketChips_(startDate);
+  // 2. 收集所有需要查詢的代號（去重，避免持股與自選重複抓取）
+  var neededCodes = ["TAIEX"];
+  var seenCode = { TAIEX: true };
+  portfolio.forEach(function (h) {
+    var c = String(h.code || "").trim().toUpperCase();
+    if (c && !seenCode[c]) {
+      seenCode[c] = true;
+      neededCodes.push(c);
+    }
+  });
+  watchlist.slice(0, 12).forEach(function (rawCode) {
+    var c = String(rawCode || "").trim().toUpperCase();
+    if (c && !seenCode[c]) {
+      seenCode[c] = true;
+      neededCodes.push(c);
+    }
+  });
+
+  // 3. 並行批次抓取股價、加權與全市場三大法人（優先吃今日 top100.json，其餘用 fetchAll 並行）
+  var topIsToday = Boolean(
+    top100 && top100.macro && String(top100.macro.latestMarketDate || "").slice(0, 10) === todayStr
+  );
+  var stockStatsMap = batchFetchStockCloses_(neededCodes, startDate, top100Map, top100, todayStr);
+  var taiex = stockStatsMap["TAIEX"] || null;
+  var marketChips = extractMarketChipsFromTop100_(top100, todayStr) || fetchLatestMarketChips_(startDate);
+  var nameMap = fetchStockNameMap_(top100Map, neededCodes);
 
   var textLines = [];
   textLines.push("【台股盤後戰報與持股日報】日期：" + todayStr);
@@ -63,7 +86,7 @@ function sendDailyStockReport() {
   }
   textLines.push("");
 
-  // 3. 計算持股明細與集中度
+  // 4. 計算持股明細與集中度
   var pfRows = [];
   var totalCost = 0;
   var totalVal = 0;
@@ -72,7 +95,7 @@ function sendDailyStockReport() {
   portfolio.forEach(function (h) {
     var code = String(h.code || "").trim().toUpperCase();
     if (!code) return;
-    var info = fetchLatestClose_(code, startDate, top100Map);
+    var info = stockStatsMap[code] || null;
     var curr = info ? info.close : Number(h.avgCost);
     var shares = Number(h.shares || 0);
     var avgCost = Number(h.avgCost || 0);
@@ -161,14 +184,14 @@ function sendDailyStockReport() {
     textLines.push("  ▶ 總市值約 " + fmtNum_(Math.round(totalVal)) + " 元｜總投入 " + fmtNum_(Math.round(totalCost)) + " 元｜總淨損益 " + fmtSignedInt_(Math.round(totalNetPnl)) + " 元 (" + fmtSigned_(totalRoi) + "%)");
   }
 
-  // 4. 自選股重點觀察
+  // 5. 自選股重點觀察
   var wlRows = [];
   textLines.push("");
   textLines.push("■ 自選股重點觀察：");
   watchlist.slice(0, 12).forEach(function (rawCode) {
     var code = String(rawCode || "").trim().toUpperCase();
     if (!code) return;
-    var info = fetchLatestClose_(code, startDate, top100Map);
+    var info = stockStatsMap[code] || null;
     if (info) {
       var nearSupport = info.low10 > 0 && info.close <= info.low10 * 1.02;
       var sName = nameMap[code] || "";
@@ -184,8 +207,11 @@ function sendDailyStockReport() {
     }
   });
 
-  // 5. Top 100 盤後戰報摘要
+  // 6. Top 100 盤後戰報摘要（穩健低接焦點 + 強勢突破精選）
   var focusList = [];
+  var breakoutAll = [];
+  var breakoutList = [];
+  var breakoutCount = 0;
   var buyCount = 0;
   var watchCount = 0;
   var skipCount = 0;
@@ -201,9 +227,24 @@ function sendDailyStockReport() {
       } else {
         skipCount++;
       }
+      if (it.isBreakout === true) {
+        breakoutAll.push(it);
+      }
     });
     focusList.sort(function (a, b) { return b.score - a.score; });
     focusList = focusList.slice(0, 6);
+
+    breakoutAll.sort(function (a, b) {
+      var wa = a.breakoutReasons && String(a.breakoutReasons).indexOf("⚠️") !== -1 ? 1 : 0;
+      var wb = b.breakoutReasons && String(b.breakoutReasons).indexOf("⚠️") !== -1 ? 1 : 0;
+      var ta = a.breakoutTier === "CANDIDATE" ? 1 : 0;
+      var tb = b.breakoutTier === "CANDIDATE" ? 1 : 0;
+      return (wa - wb) || (ta - tb) ||
+             (Number(b.momentumScore || 0) - Number(a.momentumScore || 0)) ||
+             (Number(b.volRatio || 0) - Number(a.volRatio || 0));
+    });
+    breakoutCount = breakoutAll.length;
+    breakoutList = breakoutAll.slice(0, 6);
 
     textLines.push("");
     textLines.push("■ Top 100 盤後戰報焦點（BUY " + buyCount + " / WATCH " + watchCount + " / SKIP " + skipCount + "）：");
@@ -211,25 +252,47 @@ function sendDailyStockReport() {
       var plan = it.etfMode ? ("逢低區 " + it.safeBuyLow + "~" + it.safeBuyHigh) : ("損 " + it.stopLoss + " / 標 " + it.targetSell);
       textLines.push("  • " + it.code + " " + it.name + " (" + it.score + "分)｜" + it.price + " → " + plan + "｜" + (it.reasonText || ""));
     });
+
+    textLines.push("");
+    textLines.push("■ 🚀 強勢突破精選（共 " + breakoutCount + " 檔）：");
+    if (breakoutList.length === 0) {
+      textLines.push("  今日無符合量價條件之突破標的");
+    } else {
+      breakoutList.forEach(function (it) {
+        var vr = it.volRatio ? ("｜量比 " + Number(it.volRatio).toFixed(1) + "x") : "";
+        var ch = typeof it.chipNet5 === "number" ? ("｜法人5日 " + fmtSignedInt_(it.chipNet5) + "張") : "";
+        var bs = it.breakoutStop ? ("｜防守 " + it.breakoutStop) : "";
+        var tLbl = it.breakoutTier === "CANDIDATE" ? "候補" : "突破";
+        textLines.push("  • [" + tLbl + "] " + it.code + " " + it.name + " (" + Number(it.momentumScore || 0) + "分)｜" + it.price + vr + ch + bs);
+      });
+    }
   }
 
-  // 5.5 AI 盤後總教練與持股點評（若指令碼屬性有設定 GEMINI_API_KEY 則每日執行 1 次）
-  var aiSummary = fetchGeminiDailySummary_({
-    todayStr: todayStr,
-    taiex: taiex,
-    marketChips: marketChips,
-    top100: top100,
-    focusList: focusList,
-    pfRows: pfRows,
-    totalVal: totalVal
-  });
+  // 6.5 AI 盤後總教練與持股點評（保留時間預算，避免接近 360 秒上限時影響寄信）
+  var aiSummary = "";
+  if (Date.now() - runStartMs < 240000) {
+    aiSummary = fetchGeminiDailySummary_({
+      todayStr: todayStr,
+      taiex: taiex,
+      marketChips: marketChips,
+      top100: top100,
+      focusList: focusList,
+      breakoutAll: breakoutAll,
+      breakoutCount: breakoutCount,
+      breakoutList: breakoutList,
+      pfRows: pfRows,
+      totalVal: totalVal
+    });
+  } else {
+    Logger.log("接近執行時間預算，略過 AI 總結以確保優先寄出日報");
+  }
   if (aiSummary) {
     textLines.push("");
     textLines.push("■ ✨ AI 盤後總教練與持股點評：");
     textLines.push("  " + aiSummary.replace(/\n/g, "\n  "));
   }
 
-  // 6. 組裝手機友善彩色 HTML 信件
+  // 7. 組裝手機友善彩色 HTML 信件
   var htmlBody = buildHtmlReport_({
     aiSummary: aiSummary,
     todayStr: todayStr,
@@ -240,6 +303,9 @@ function sendDailyStockReport() {
     watchCount: watchCount,
     skipCount: skipCount,
     focusList: focusList,
+    breakoutAll: breakoutAll,
+    breakoutCount: breakoutCount,
+    breakoutList: breakoutList,
     pfRows: pfRows,
     totalCost: totalCost,
     totalVal: totalVal,
@@ -256,30 +322,31 @@ function sendDailyStockReport() {
     body: textLines.join("\n"),
     htmlBody: htmlBody
   });
+  Logger.log("已寄出日報，總耗時：" + ((Date.now() - runStartMs) / 1000).toFixed(2) + " 秒");
 }
 
 function isMarketOpenToday_(todayStr, top100) {
-  // 1) 優先嘗試 FinMind 2330 今日資料
+  // 1) 優先檢查 top100.json 最新交易日是否為今日（0 秒免額度）
+  if (top100 && Array.isArray(top100.items) && top100.items.length > 0) {
+    var lastDate = String(top100.items[0].lastDate || "").slice(0, 10);
+    if (lastDate === todayStr) return true;
+  }
+
+  // 2) 嘗試 FinMind 2330 今日資料（若為空陣列不提早結束，繼續往下走備援）
   try {
     var checkUrl = "https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockPrice&data_id=2330&start_date=" + todayStr;
     var res = UrlFetchApp.fetch(checkUrl, { muteHttpExceptions: true });
     if (res.getResponseCode() === 200) {
       var checkJson = JSON.parse(res.getContentText());
       if (checkJson.data && checkJson.data.length > 0) return true;
-      return false;
+    } else {
+      Logger.log("FinMind 檢查開盤狀態回應非 200 (" + res.getResponseCode() + ")，改用備援來源");
     }
-    Logger.log("FinMind 檢查開盤狀態回應非 200 (" + res.getResponseCode() + ")，改用備援來源");
   } catch (e) {
     Logger.log("FinMind 檢查異常，改用備援來源：" + e);
   }
 
-  // 2) 備援 A：檢查 top100.json 最新交易日是否為今日
-  if (top100 && Array.isArray(top100.items) && top100.items.length > 0) {
-    var lastDate = String(top100.items[0].lastDate || "").slice(0, 10);
-    if (lastDate === todayStr) return true;
-  }
-
-  // 3) 備援 B：Yahoo Finance 2330.TW 最新交易日
+  // 3) 備援：Yahoo Finance 2330.TW 最新交易日
   try {
     var yUrl = "https://query1.finance.yahoo.com/v8/finance/chart/2330.TW?range=5d&interval=1d";
     var yRes = UrlFetchApp.fetch(yUrl, { muteHttpExceptions: true });
@@ -296,6 +363,160 @@ function isMarketOpenToday_(todayStr, top100) {
   } catch (e) {}
 
   return false;
+}
+
+function extractMarketChipsFromTop100_(top100, todayStr) {
+  if (!top100 || !top100.macro || !top100.macro.marketChips) return null;
+  var mc = top100.macro.marketChips;
+  if (!Array.isArray(mc.dates) || mc.dates.length === 0) return null;
+  var idx = mc.dates.length - 1;
+  var lastDate = String(mc.dates[idx] || "");
+  if (lastDate !== todayStr && String(top100.macro.latestMarketDate || "") !== todayStr) return null;
+  return {
+    date: lastDate,
+    foreign: Number(mc.foreign[idx] || 0),
+    trust: Number(mc.trust[idx] || 0),
+    dealer: Number(mc.dealer[idx] || 0),
+    total: Number(mc.total[idx] || 0)
+  };
+}
+
+function batchFetchStockCloses_(codes, startDate, top100Map, top100, todayStr) {
+  var results = {};
+  var missing = [];
+
+  // 0) 優先從今日 top100.json 取得 TAIEX 與個股（0 額度、0 等待）
+  var macroToday = Boolean(
+    top100 && top100.macro && String(top100.macro.latestMarketDate || "").slice(0, 10) === todayStr
+  );
+  if (macroToday && typeof top100.macro.taiexClose === "number") {
+    results["TAIEX"] = {
+      close: Number(top100.macro.taiexClose),
+      chg: Number(top100.macro.taiexSpread || 0),
+      low10: Number(top100.macro.taiexClose),
+      high20: Number(top100.macro.taiexClose),
+      ma20: null
+    };
+  }
+
+  codes.forEach(function (code) {
+    if (results[code]) return;
+    var it = top100Map && top100Map[code];
+    if (it && String(it.lastDate || "").slice(0, 10) === todayStr) {
+      var price = Number(it.price || 0);
+      var chgPct = Number(it.chgPct || 0);
+      var prevPrice = chgPct !== -100 ? price / (1 + chgPct / 100) : price;
+      if (price > 0) {
+        results[code] = {
+          close: price,
+          chg: Number((price - prevPrice).toFixed(2)),
+          low10: Number(it.safeBuyLow || price * 0.95),
+          high20: Number(it.targetSell ? it.targetSell / 1.02 : price * 1.05),
+          ma20: it.aboveMa20 ? price * 0.99 : price * 1.01
+        };
+        return;
+      }
+    }
+    missing.push(code);
+  });
+
+  if (missing.length === 0) return results;
+
+  // 1) FinMind 並行批次請求（UrlFetchApp.fetchAll）
+  var fmRequests = missing.map(function (code) {
+    return {
+      url: "https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockPrice&data_id=" + encodeURIComponent(code) + "&start_date=" + startDate,
+      muteHttpExceptions: true
+    };
+  });
+  var stillMissing = [];
+  try {
+    var fmResponses = UrlFetchApp.fetchAll(fmRequests);
+    for (var i = 0; i < missing.length; i++) {
+      var code = missing[i];
+      var res = fmResponses[i];
+      var parsedOk = false;
+      try {
+        if (res && res.getResponseCode() === 200) {
+          var json = JSON.parse(res.getContentText());
+          var rows = (json.data || []).filter(function (r) { return Number(r.close) > 0; });
+          if (rows.length > 0) {
+            rows.sort(function (a, b) { return a.date.localeCompare(b.date); });
+            var last = rows[rows.length - 1];
+            var prev = rows.length >= 2 ? rows[rows.length - 2] : last;
+            var closes = rows.map(function (r) { return Number(r.close); });
+            results[code] = buildStatsFromCloses_(closes, Number(last.close), Number(prev.close));
+            parsedOk = true;
+          }
+        }
+      } catch (e) {}
+      if (!parsedOk) stillMissing.push(code);
+    }
+  } catch (e) {
+    stillMissing = missing.slice();
+  }
+
+  if (stillMissing.length === 0) return results;
+
+  // 2) Yahoo Finance 並行備援（第一批：^TWII / .TW）
+  var yReqs1 = stillMissing.map(function (code) {
+    var sym = code === "TAIEX" ? "^TWII" : code + ".TW";
+    return {
+      url: "https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(sym) + "?range=2mo&interval=1d",
+      muteHttpExceptions: true
+    };
+  });
+  var otcCandidates = [];
+  try {
+    var yRes1 = UrlFetchApp.fetchAll(yReqs1);
+    for (var j = 0; j < stillMissing.length; j++) {
+      var c1 = stillMissing[j];
+      var stat1 = parseYahooChartResponse_(yRes1[j]);
+      if (stat1) {
+        results[c1] = stat1;
+      } else if (c1 !== "TAIEX") {
+        otcCandidates.push(c1);
+      }
+    }
+  } catch (e) {
+    otcCandidates = stillMissing.filter(function (c) { return c !== "TAIEX"; });
+  }
+
+  // 3) Yahoo Finance 並行備援（第二批：上櫃 .TWO）
+  if (otcCandidates.length > 0) {
+    var yReqs2 = otcCandidates.map(function (code) {
+      return {
+        url: "https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(code + ".TWO") + "?range=2mo&interval=1d",
+        muteHttpExceptions: true
+      };
+    });
+    try {
+      var yRes2 = UrlFetchApp.fetchAll(yReqs2);
+      for (var k = 0; k < otcCandidates.length; k++) {
+        var stat2 = parseYahooChartResponse_(yRes2[k]);
+        if (stat2) results[otcCandidates[k]] = stat2;
+      }
+    } catch (e) {}
+  }
+
+  return results;
+}
+
+function parseYahooChartResponse_(res) {
+  try {
+    if (!res || res.getResponseCode() !== 200) return null;
+    var yJson = JSON.parse(res.getContentText());
+    var result = yJson.chart && yJson.chart.result && yJson.chart.result[0];
+    var quote = result && result.indicators && result.indicators.quote && result.indicators.quote[0];
+    if (!quote || !Array.isArray(quote.close)) return null;
+    var yCloses = quote.close.filter(function (c) { return typeof c === "number" && c > 0; }).map(function (c) { return Number(c.toFixed(2)); });
+    if (yCloses.length === 0) return null;
+    var lastC = yCloses[yCloses.length - 1];
+    var prevC = yCloses.length >= 2 ? yCloses[yCloses.length - 2] : lastC;
+    return buildStatsFromCloses_(yCloses, lastC, prevC);
+  } catch (e) {
+    return null;
+  }
 }
 
 function buildHtmlReport_(ctx) {
@@ -364,6 +585,32 @@ function buildHtmlReport_(ctx) {
     h.push('</table></div>');
   }
 
+  // Top 100 Breakout Brief
+  if (ctx.top100 && Array.isArray(ctx.top100.items) && ctx.top100.items.length > 0) {
+    h.push('<div style="margin-bottom:18px;">');
+    h.push('<div style="font-size:14px;font-weight:700;margin-bottom:6px;">🚀 強勢突破精選（共 ' + Number(ctx.breakoutCount || 0) + ' 檔）</div>');
+    if (!ctx.breakoutList || ctx.breakoutList.length === 0) {
+      h.push('<div style="font-size:12px;color:#64748b;background:#f8fafc;border-radius:8px;padding:8px 10px;">今日無符合量價條件之突破標的</div>');
+    } else {
+      h.push('<table style="width:100%;border-collapse:collapse;font-size:12px;">');
+      ctx.breakoutList.forEach(function (it) {
+        var vrTxt = it.volRatio ? ('量比 ' + Number(it.volRatio).toFixed(1) + 'x') : '';
+        var chipTxt = typeof it.chipNet5 === "number" ? (' · 法人5日 ' + fmtSignedInt_(it.chipNet5) + '張') : '';
+        var stopTxt = it.breakoutStop ? ('防守 ' + it.breakoutStop) : '-';
+        h.push('<tr style="border-bottom:1px solid #f1f5f9;">');
+        var isCand = it.breakoutTier === "CANDIDATE";
+        var bBg = isCand ? "#e0e7ff" : "#ffe4e6";
+        var bCol = isCand ? "#3730a3" : "#be123c";
+        var bTxt = isCand ? "候補" : "突破";
+        h.push('<td style="padding:7px 4px;"><span style="background:' + bBg + ';color:' + bCol + ';padding:2px 6px;border-radius:6px;font-size:10px;font-weight:700;">' + bTxt + '</span> <b>' + esc_(it.code + " " + it.name) + '</b> <span style="color:#64748b;">(' + Number(it.momentumScore || 0) + '分)</span><br><span style="color:#64748b;font-size:11px;">' + esc_(vrTxt + chipTxt) + '</span></td>');
+        h.push('<td style="padding:7px 4px;text-align:right;white-space:nowrap;"><b>' + it.price + '</b><br><span style="color:#64748b;font-size:11px;">' + esc_(stopTxt) + '</span></td>');
+        h.push('</tr>');
+      });
+      h.push('</table>');
+    }
+    h.push('</div>');
+  }
+
   // Portfolio Section
   h.push('<div style="margin-bottom:18px;">');
   h.push('<div style="font-size:14px;font-weight:700;margin-bottom:6px;">💼 我的持股健檢</div>');
@@ -414,24 +661,58 @@ function buildHtmlReport_(ctx) {
   return h.join("");
 }
 
-function fetchStockNameMap_(top100Map) {
+function fetchStockNameMap_(top100Map, neededCodes) {
   var map = {};
   if (top100Map) {
     Object.keys(top100Map).forEach(function (c) {
       if (top100Map[c] && top100Map[c].name) map[c] = top100Map[c].name;
     });
   }
+  var checkMissing = function () {
+    return (neededCodes || []).some(function (c) {
+      return c && c !== "TAIEX" && !map[c];
+    });
+  };
+  if (!checkMissing()) return map;
+
+  // 1) 嘗試 FinMind TaiwanStockInfo
   try {
     var res = UrlFetchApp.fetch("https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockInfo", { muteHttpExceptions: true });
     if (res.getResponseCode() === 200) {
       var json = JSON.parse(res.getContentText());
       (json.data || []).forEach(function (r) {
-        if (r.stock_id && r.stock_name && !map[r.stock_id]) {
-          map[String(r.stock_id).trim()] = String(r.stock_name).trim();
+        var sid = String(r.stock_id || "").trim().toUpperCase();
+        if (sid && r.stock_name && !map[sid]) {
+          map[sid] = String(r.stock_name).trim();
         }
       });
     }
   } catch (e) {}
+
+  if (!checkMissing()) return map;
+
+  // 2) 備援：證交所 + 櫃買中心官方 OpenAPI（0 FinMind 額度、不限流）
+  try {
+    var exRes = UrlFetchApp.fetchAll([
+      { url: "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL", muteHttpExceptions: true },
+      { url: "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_quotes", muteHttpExceptions: true }
+    ]);
+    if (exRes[0] && exRes[0].getResponseCode() === 200) {
+      var twseList = JSON.parse(exRes[0].getContentText());
+      (twseList || []).forEach(function (r) {
+        var c = String(r.Code || "").trim().toUpperCase();
+        if (c && r.Name && !map[c]) map[c] = String(r.Name).trim();
+      });
+    }
+    if (exRes[1] && exRes[1].getResponseCode() === 200) {
+      var tpexList = JSON.parse(exRes[1].getContentText());
+      (tpexList || []).forEach(function (r) {
+        var c = String(r.SecuritiesCompanyCode || "").trim().toUpperCase();
+        if (c && r.CompanyName && !map[c]) map[c] = String(r.CompanyName).trim();
+      });
+    }
+  } catch (e) {}
+
   return map;
 }
 
@@ -480,64 +761,6 @@ function fetchTop100Json_() {
   }
 }
 
-function fetchLatestClose_(code, startDate, top100Map) {
-  // 1) 若 top100.json 已有該檔，可直接使用零額度資料
-  if (top100Map && top100Map[code]) {
-    var it = top100Map[code];
-    var price = Number(it.price || 0);
-    var chgPct = Number(it.chgPct || 0);
-    var prevPrice = chgPct !== -100 ? price / (1 + chgPct / 100) : price;
-    if (price > 0) {
-      return {
-        close: price,
-        chg: Number((price - prevPrice).toFixed(2)),
-        low10: Number(it.safeBuyLow || price * 0.95),
-        high20: Number(it.targetSell ? it.targetSell / 1.02 : price * 1.05),
-        ma20: it.aboveMa20 ? price * 0.99 : price * 1.01
-      };
-    }
-  }
-
-  // 2) 嘗試 FinMind
-  try {
-    var url = "https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockPrice&data_id=" + encodeURIComponent(code) + "&start_date=" + startDate;
-    var res = UrlFetchApp.fetch(url, { muteHttpExceptions: true });
-    if (res.getResponseCode() === 200) {
-      var json = JSON.parse(res.getContentText());
-      var rows = (json.data || []).filter(function (r) { return Number(r.close) > 0; });
-      if (rows.length > 0) {
-        rows.sort(function (a, b) { return a.date.localeCompare(b.date); });
-        var last = rows[rows.length - 1];
-        var prev = rows.length >= 2 ? rows[rows.length - 2] : last;
-        var closes = rows.map(function (r) { return Number(r.close); });
-        return buildStatsFromCloses_(closes, Number(last.close), Number(prev.close));
-      }
-    }
-  } catch (e) {}
-
-  // 3) 備援：Yahoo Finance (^TWII / .TW / .TWO)
-  var symbols = code === "TAIEX" ? ["^TWII"] : [code + ".TW", code + ".TWO"];
-  for (var i = 0; i < symbols.length; i++) {
-    try {
-      var yUrl = "https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(symbols[i]) + "?range=2mo&interval=1d";
-      var yRes = UrlFetchApp.fetch(yUrl, { muteHttpExceptions: true });
-      if (yRes.getResponseCode() !== 200) continue;
-      var yJson = JSON.parse(yRes.getContentText());
-      var result = yJson.chart && yJson.chart.result && yJson.chart.result[0];
-      var quote = result && result.indicators && result.indicators.quote && result.indicators.quote[0];
-      if (!quote || !Array.isArray(quote.close)) continue;
-      var yCloses = quote.close.filter(function (c) { return typeof c === "number" && c > 0; }).map(function (c) { return Number(c.toFixed(2)); });
-      if (yCloses.length > 0) {
-        var lastC = yCloses[yCloses.length - 1];
-        var prevC = yCloses.length >= 2 ? yCloses[yCloses.length - 2] : lastC;
-        return buildStatsFromCloses_(yCloses, lastC, prevC);
-      }
-    } catch (e) {}
-  }
-
-  return null;
-}
-
 function buildStatsFromCloses_(closes, lastClose, prevClose) {
   var lows10 = closes.slice(-10);
   var highs20 = closes.slice(-20);
@@ -578,7 +801,6 @@ function esc_(str) {
     .replace(/"/g, "&quot;");
 }
 
-
 function fetchGeminiDailySummary_(ctx) {
   var props = PropertiesService.getScriptProperties();
   var apiKey = props.getProperty("GEMINI_API_KEY");
@@ -593,14 +815,48 @@ function fetchGeminiDailySummary_(ctx) {
     if (queue.indexOf(m) === -1) queue.push(m);
   });
 
-  var taiexStr = ctx.taiex ? ("加權" + ctx.taiex.close + "(" + fmtSigned_(ctx.taiex.chg) + ")") : "";
+  var taiexPct = (ctx.taiex && (ctx.taiex.close - ctx.taiex.chg) > 0)
+    ? fmtSigned_((ctx.taiex.chg / (ctx.taiex.close - ctx.taiex.chg)) * 100) + "%"
+    : "";
+  var taiexStr = ctx.taiex ? ("加權" + ctx.taiex.close + "(" + fmtSigned_(ctx.taiex.chg) + (taiexPct ? "/" + taiexPct : "") + ")") : "";
   var chipStr = ctx.marketChips ? ("三大法人合計" + fmtSigned_(ctx.marketChips.total) + "億(外資" + fmtSigned_(ctx.marketChips.foreign) + "/投信" + fmtSigned_(ctx.marketChips.trust) + ")") : "";
-  var brStr = (ctx.top100 && ctx.top100.breadth && ctx.top100.breadth.total > 0) ? ("市場寬度僅" + Math.round((ctx.top100.breadth.aboveMa20Count / ctx.top100.breadth.total) * 100) + "%個股(" + ctx.top100.breadth.aboveMa20Count + "/" + ctx.top100.breadth.total + "檔)站上20MA月線") : "";
-  var pfStr = ctx.pfRows.slice(0, 6).map(function (r) {
-    return r.code + r.name + "(" + fmtSigned_(r.roi) + "%)";
+  var brObj = (ctx.top100 && ctx.top100.breadth && ctx.top100.breadth.total > 0) ? ctx.top100.breadth : null;
+  var ma20Ratio = brObj ? (brObj.aboveMa20Count / brObj.total) : null;
+  var brStr = brObj
+    ? ("站上20MA月線比例為" + Math.round(ma20Ratio * 100) + "%(" + brObj.aboveMa20Count + "/" + brObj.total + "檔)")
+    : "";
+  var macro = (ctx.top100 && ctx.top100.macro) ? ctx.top100.macro : {};
+  var usdTwd = Number(macro.usdTwd || 0);
+  var txSpread = Number(macro.txSpread || 0);
+  var fxStr = usdTwd > 0 ? ("USD/TWD " + usdTwd.toFixed(3)) : "";
+  var thermoRange = (ma20Ratio !== null && ma20Ratio < 0.2) ? "20%–30%（低水位觀望）"
+    : (usdTwd >= 32.9 ? "50%–65%（適中控管）"
+    : (txSpread > 30 ? "70%–85%（偏多配置）" : "60%–70%（區間操作）"));
+
+  var breakoutStr = "";
+  if (ctx.top100 && Array.isArray(ctx.top100.items) && ctx.top100.items.length > 0) {
+    var bCount = Number(ctx.breakoutCount || 0);
+    var mainCnt = 0;
+    var candCnt = 0;
+    (ctx.breakoutAll || ctx.breakoutList || []).forEach(function (it) {
+      if (it.breakoutTier === "CANDIDATE") candCnt++;
+      else mainCnt++;
+    });
+    var top2Str = (ctx.breakoutList || []).slice(0, 2).map(function (it) {
+      var lbl = it.breakoutTier === "CANDIDATE" ? "候補" : "突破";
+      return it.code + (it.name || "") + "[" + lbl + "/" + Number(it.momentumScore || 0) + "分/量比" + Number(it.volRatio || 0).toFixed(1) + "x]";
+    }).join("、");
+    breakoutStr = bCount > 0
+      ? ("今日強勢突破共" + bCount + "檔（正統突破" + mainCnt + "檔、轉強候補" + candCnt + "檔），代表股為" + top2Str)
+      : "今日強勢突破共0檔（無符合量價條件之突破標的）";
+  }
+
+  var pfStr = ctx.pfRows.slice(0, 8).map(function (r) {
+    var wPct = ctx.totalVal > 0 ? ((r.val / ctx.totalVal) * 100).toFixed(1) : "0.0";
+    return r.code + r.name + "(" + r.shares + "股/佔" + wPct + "%/損益" + fmtSigned_(r.roi) + "%)";
   }).join("、");
 
-  var prompt = "你是資深台股盤後總教練，請用繁體中文（台灣慣用語、禁止簡體或錯字）寫精簡 4 句話（約160~190字，非投資建議）。禁止只重複報數字，務必點出因果意義：前2句分析今日外資與市場寬度反映的強弱結構及明日開盤觀察重點；後2句點評目前持股的集中度風險與應對節奏。\n數據(" + ctx.todayStr + ")：" + taiexStr + "、" + chipStr + "、" + brStr + "；持股：" + (pfStr || "尚無");
+  var prompt = "你是親切務實的台股盤後總教練，請用繁體中文（台灣慣用語、禁止簡體、錯字或 Markdown 星號）寫精簡 5 句話大白話（約210~250字，文末註明僅供復盤參考、非投資建議）。嚴格遵守：\n- 數字一律用阿拉伯數字與%（如4.61%、48%、50%–65%、32.955），禁止寫成國字「百分之四」「四成八」。\n- 全程用投資新手聽得懂的白話；站上月線低於50%時，不可寫「全面強彈」，應誠實說明主要是權值股在撐盤、多數中小型股還沒跟上。\n- 若持股代號後面沒有提供中文公司名稱，請直接寫代號（例如 1432），嚴禁自行猜測或編造公司名稱。\n- 部位建議統一講「持股比例維持 " + thermoRange + "」（嚴禁寫「現金水位」，也不可自行改寫成別的成數）。\n- 前2句白話說明今日法人買賣、台幣匯率與站上月線比例反映的真實強弱及明日開盤觀察重點；第3句白話點評今日強勢突破股家數與代表股反映的追價力道（若為0檔則說明盤面尚缺乏追價共識，嚴禁編造強勢股）；後2句依各檔實際股數、佔比%與損益%精準點評持股集中度（大部位與僅幾股的極小零股要分開看，賺錢與虧錢標的也不可混為一談）。\n數據(" + ctx.todayStr + ")：" + taiexStr + "、" + chipStr + (fxStr ? "、" + fxStr : "") + "、" + brStr + (breakoutStr ? "、" + breakoutStr : "") + "、建議持股區間" + thermoRange + "；持股(總市值約" + Math.round(ctx.totalVal) + "元)：" + (pfStr || "尚無");
 
   var saw404 = false;
   for (var i = 0; i < queue.length; i++) {
@@ -630,14 +886,21 @@ function callGeminiGsOnce_(model, apiKey, promptText) {
       muteHttpExceptions: true,
       payload: JSON.stringify({
         contents: [{ parts: [{ text: promptText }] }],
-        generationConfig: { maxOutputTokens: 2048 }
+        generationConfig: { maxOutputTokens: 4096 }
       })
     });
     var code = res.getResponseCode();
     if (code !== 200) return { status: code, text: "" };
     var json = JSON.parse(res.getContentText());
-    var parts = json.candidates && json.candidates[0] && json.candidates[0].content && json.candidates[0].content.parts;
-    var txt = parts ? parts.map(function (p) { return p.text || ""; }).join("").trim() : "";
+    var cand = json.candidates && json.candidates[0];
+    var parts = cand && cand.content && cand.content.parts;
+    var txt = parts
+      ? parts.filter(function (p) { return !p.thought; }).map(function (p) { return p.text || ""; }).join("").trim()
+      : "";
+    if (!txt || cand.finishReason === "MAX_TOKENS") {
+      Logger.log("模型 " + model + " 回應不完整 (finishReason=" + (cand && cand.finishReason) + ")，切換備援模型");
+      return { status: 503, text: "" };
+    }
     return { status: 200, text: txt };
   } catch (e) {
     return { status: 0, text: "" };
