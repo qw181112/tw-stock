@@ -867,7 +867,12 @@ function fetchGeminiDailySummary_(ctx) {
   var prompt = "你是親切務實的台股盤後總教練，請用繁體中文（台灣慣用語、禁止簡體、錯字或 Markdown 星號）寫精簡 5 句話大白話（約210~250字，文末註明僅供復盤參考、非投資建議）。嚴格遵守：\n- 數字一律用阿拉伯數字與%（如4.61%、48%、50%–65%、32.955），禁止寫成國字「百分之四」「四成八」。\n- 全程用投資新手聽得懂的白話；站上月線低於50%時，不可寫「全面強彈」，應誠實說明主要是權值股在撐盤、多數中小型股還沒跟上。\n- 若持股代號後面沒有提供中文公司名稱，請直接寫代號（例如 1432），嚴禁自行猜測或編造公司名稱。\n- 部位建議統一講「持股比例維持 " + thermoRange + "」（嚴禁寫「現金水位」，也不可自行改寫成別的成數）。\n- 前2句白話說明今日法人買賣、台幣匯率與站上月線比例反映的真實強弱及明日開盤觀察重點；第3句白話點評今日強勢突破股家數與代表股反映的追價力道（若為0檔則說明盤面尚缺乏追價共識，嚴禁編造強勢股）；後2句依各檔實際股數、佔比%與損益%精準點評持股集中度（大部位與僅幾股的極小零股要分開看，賺錢與虧錢標的也不可混為一談）。\n數據(" + ctx.todayStr + ")：" + taiexStr + "、" + chipStr + (fxStr ? "、" + fxStr : "") + "、" + brStr + (breakoutStr ? "、" + breakoutStr : "") + "、建議持股區間" + thermoRange + "；持股(總市值約" + Math.round(ctx.totalVal) + "元)：" + (pfStr || "尚無");
 
   var saw404 = false;
+  var aiStartMs = Date.now();
   for (var i = 0; i < queue.length; i++) {
+    if (Date.now() - aiStartMs > 150000) {
+      Logger.log("Gemini 總耗時超過 150 秒，略過剩餘備援模型以優先寄信");
+      return "";
+    }
     var r = callGeminiGsOnce_(queue[i], apiKey, prompt);
     if (r.text) return r.text;
     if (r.status === 400 || r.status === 403) return "";
@@ -886,7 +891,9 @@ function fetchGeminiDailySummary_(ctx) {
 }
 
 function callGeminiGsOnce_(model, apiKey, promptText) {
+  var t0 = Date.now();
   try {
+    Logger.log("呼叫 Gemini 模型：" + model);
     var url = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent?key=" + encodeURIComponent(apiKey);
     var res = UrlFetchApp.fetch(url, {
       method: "post",
@@ -898,7 +905,11 @@ function callGeminiGsOnce_(model, apiKey, promptText) {
       })
     });
     var code = res.getResponseCode();
-    if (code !== 200) return { status: code, text: "" };
+    var sec = ((Date.now() - t0) / 1000).toFixed(1);
+    if (code !== 200) {
+      Logger.log("Gemini " + model + " 回應 HTTP " + code + "（耗時 " + sec + " 秒）");
+      return { status: code, text: "" };
+    }
     var json = JSON.parse(res.getContentText());
     var cand = json.candidates && json.candidates[0];
     var parts = cand && cand.content && cand.content.parts;
@@ -906,11 +917,13 @@ function callGeminiGsOnce_(model, apiKey, promptText) {
       ? parts.filter(function (p) { return !p.thought; }).map(function (p) { return p.text || ""; }).join("").trim()
       : "";
     if (!txt || cand.finishReason === "MAX_TOKENS") {
-      Logger.log("模型 " + model + " 回應不完整 (finishReason=" + (cand && cand.finishReason) + ")，切換備援模型");
+      Logger.log("模型 " + model + " 回應不完整 (finishReason=" + (cand && cand.finishReason) + "，耗時 " + sec + " 秒)，切換備援模型");
       return { status: 503, text: "" };
     }
+    Logger.log("Gemini " + model + " 生成成功（耗時 " + sec + " 秒）");
     return { status: 200, text: txt };
   } catch (e) {
+    Logger.log("Gemini " + model + " 連線異常（耗時 " + ((Date.now() - t0) / 1000).toFixed(1) + " 秒）：" + e);
     return { status: 0, text: "" };
   }
 }
