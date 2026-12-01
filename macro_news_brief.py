@@ -8,6 +8,7 @@
 3. 證交所 TWT93U 借券賣出餘額（追蹤 2330、0050、00981A 等主動式 ETF 與個人持股／投資組合 1）
 """
 
+import argparse
 import json
 import os
 import re
@@ -52,7 +53,10 @@ GLOBAL_TICKERS = [
     ("TWD=X", "美元兌台幣 (USD/TWD)"),
 ]
 
-DEFAULT_SBL_CODES = ["2330", "2454", "0050", "00981A", "00991A", "00403A", "2327", "0056", "00878", "00919"]
+DEFAULT_SBL_CODES = [
+    "2330", "2454", "2317", "2382", "2308", "2327", "2881",
+    "0050", "0056", "00878", "00919", "00981A", "00991A", "00403A",
+]
 
 
 def http_get_text(url, timeout=12):
@@ -115,12 +119,16 @@ def fetch_rss_news(limit_per_source=10):
                     continue
                 seen_titles.add(title)
                 pub = (item.findtext("pubDate") or "").strip()
+                link = (item.findtext("link") or "").strip()
+                if link and not (link.startswith("https://") or link.startswith("http://")):
+                    link = ""
                 low = title.lower()
                 is_red = any(kw in low for kw in RED_ALERT_KEYWORDS)
                 all_items.append({
                     "source": src_name,
                     "title": title,
                     "pubDate": pub,
+                    "link": link,
                     "isRed": is_red,
                 })
                 count += 1
@@ -223,6 +231,11 @@ def fetch_twse_twt93u(target_codes):
 
 
 def main():
+    parser = argparse.ArgumentParser(description="台股財經快訊與總經籌碼抓取工具")
+    parser.add_argument("--write-json", action="store_true", help="同步輸出輕量 global_brief.json 供網頁顯示")
+    parser.add_argument("--json-out", default="global_brief.json", help="輸出 JSON 檔名（預設 global_brief.json）")
+    args = parser.parse_args()
+
     script_dir = os.path.dirname(os.path.abspath(__file__))
     now_tw = datetime.now(TZ_TW)
     user_codes = load_user_codes(script_dir)
@@ -273,6 +286,46 @@ def main():
             f.write(report)
     except Exception:
         pass
+
+    if args.write_json:
+        json_path = args.json_out if os.path.isabs(args.json_out) else os.path.join(script_dir, args.json_out)
+        prev_data = {}
+        if os.path.exists(json_path):
+            try:
+                with open(json_path, "r", encoding="utf-8") as prev_f:
+                    prev_data = json.load(prev_f) or {}
+            except Exception:
+                prev_data = {}
+        final_quotes = [
+            {
+                "sym": r["sym"],
+                "label": r["label"],
+                "price": round(r["price"], 3 if r["sym"] in ("TWD=X", "^TNX") else 2),
+                "diff": round(r["diff"], 3 if r["sym"] in ("TWD=X", "^TNX") else 2),
+                "chgPct": round(r["chgPct"], 2),
+            }
+            for r in global_quotes
+        ]
+        if not final_quotes and isinstance(prev_data.get("globalQuotes"), list):
+            final_quotes = prev_data["globalQuotes"]
+        final_news = news_items[:15]
+        if not final_news and isinstance(prev_data.get("news"), list):
+            final_news = prev_data["news"]
+        final_sbl_date = sbl_date
+        final_sbl_rows = sbl_rows[:12]
+        if not final_sbl_rows and isinstance(prev_data.get("sblRows"), list) and prev_data.get("sblRows"):
+            final_sbl_date = prev_data.get("sblDate", "")
+            final_sbl_rows = prev_data["sblRows"]
+        json_payload = {
+            "updatedAt": now_tw.strftime("%Y-%m-%d %H:%M"),
+            "globalQuotes": final_quotes,
+            "news": final_news,
+            "sblDate": final_sbl_date,
+            "sblRows": final_sbl_rows,
+        }
+        with open(json_path, "w", encoding="utf-8") as jf:
+            json.dump(json_payload, jf, ensure_ascii=False, indent=2)
+        print(f"Wrote {json_path} ({len(json_payload['globalQuotes'])} quotes, {len(json_payload['news'])} news, {len(json_payload['sblRows'])} SBL rows)")
 
 
 if __name__ == "__main__":

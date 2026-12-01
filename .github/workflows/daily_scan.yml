@@ -59,18 +59,20 @@ jobs:
         if: steps.check_today.outputs.skip != 'true'
         run: pip install requests
 
-      - name: Run Top 100 Stock Scanner
+      - name: Run Top 120 Stock Scanner & Global Macro Brief
         if: steps.check_today.outputs.skip != 'true'
-        run: python scan_top100.py
+        run: |
+          python scan_top100.py
+          python macro_news_brief.py --write-json
 
-      - name: Commit and push top100.json
+      - name: Commit and push top100.json and global_brief.json
         if: steps.check_today.outputs.skip != 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add top100.json
+          git add top100.json global_brief.json
           if ! git diff --staged --quiet; then
-            git commit -m "chore: update daily top100.json"
+            git commit -m "chore: update daily top100.json and global_brief.json"
             git pull --rebase origin main
             git push origin main
           fi

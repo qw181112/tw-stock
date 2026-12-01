@@ -13,10 +13,12 @@
 | **GitHub Pages** | `https://qw181112.github.io/tw-stock/` |
 | **核心原則** | **100% 免費、0 伺服器、零維運成本**，專注於「盤後復盤與明日策略規劃」（非盤中即時看盤軟體） |
 
-### 四大核心元件與原則
-1. **`index.html`**（目前 **v4.4**，約 5,300 行）：純前端單檔 Web App（Tailwind + Chart.js），BYOK 模式（Gemini API Key 僅存於瀏覽器 `localStorage`）。
-2. **`scan_top100.py`**（約 820 行）：透過 GitHub Actions（`.github/workflows/daily_scan.yml`，台北時間平日 16:17 / 16:43 雙備援排程＋同日已更新自動跳過＋`git pull --rebase`）抓取 **TWSE 上市前 100 名 ＋ TPEx 上櫃前 20 名（共 120 檔）**、FinMind 400 日線、證交所 T86 ＋上櫃近 5 日三大法人買賣超，以及上市櫃官方月營收年增率 `revYoY`，產出 `top100.json`。
-3. **`apps_script_daily_report.gs`**（約 1,013 行）：部署於 Google Sheets 的 Apps Script，負責 `doGet`/`doPost` 跨裝置雲端同步、每日 16:15–16:30 透過 `triggerGithubDailyScan()` 準時叫醒 GitHub Actions，以及每日 17:00–18:00 寄出手機友善彩色 HTML 盤後戰報。
+### 核心元件與原則
+1. **`index.html`**（目前 **v4.5**，約 5,600 行）：純前端單檔 Web App（Tailwind + Chart.js），BYOK 模式（Gemini API Key 僅存於瀏覽器 `localStorage`）。Tab 4 頂部內建「🌍 國際總經・美股半導體與財經快訊」面板（含 6 大指標、紅燈快訊／外資借券切換與 AI 1 分鐘懶人包），Tab 1 AI 盤後總教練亦自動引用 `global_brief.json` 國際風向。
+2. **`scan_top100.py`**（約 820 行）＆ **`macro_news_brief.py`**（約 330 行）：
+   - `.github/workflows/daily_scan.yml`（台北時間平日 16:17 / 16:43 雙備援排程＋同日已更新自動跳過＋`git pull --rebase`）：抓取 **TWSE 上市前 100 名 ＋ TPEx 上櫃前 20 名（共 120 檔）**、FinMind 400 日線、證交所 T86 ＋上櫃近 5 日三大法人買賣超、上市櫃官方月營收年增率 `revYoY` 產出 `top100.json`，並同步執行 `macro_news_brief.py --write-json` 更新 `global_brief.json`。
+   - `.github/workflows/morning_global_brief.yml`（台北時間平日 08:15 / 08:35 雙備援排程＋同日盤前已更新自動跳過＋`git pull --rebase`）：盤前單獨執行 `macro_news_brief.py --write-json` 更新輕量 `global_brief.json`（約 6 KB，若遇證交所維護自動保留前次 `sblRows`），不碰 850 KB 的 `top100.json`。
+3. **`apps_script_daily_report.gs`**（約 1,013 行）：部署於 Google Sheets 的 Apps Script，負責 `doGet`/`doPost` 跨裝置雲端同步、每日 11:00 盤中速報、16:15–16:30 透過 `triggerGithubDailyScan()` 準時叫醒 GitHub Actions，以及每日 17:00–18:00 寄出手機友善彩色 HTML 盤後戰報。
 4. **三端一致原則**：`scan_top100.py`、`index.html`、`.gs` 三端的所有門檻、排序、溫度計與 AI 解讀口徑**必須永遠 100% 對齊**，不可各吹各的調。
 
 ---
@@ -91,7 +93,7 @@
 ## 四、開發協作紀律與注意事項
 
 1. **先討論確認再寫碼**：修改任何策略條件、UI 或邏輯前，先說明方案並確認後再改檔。
-2. **版號遞增與文件同步**：每次修改 `index.html` 必須同步更新頁面上的版號（目前為 `v4.4`，下一版為 `v4.5`），並一併更新 `readme.md` 與 `PROJECT_MEMORY.md`。
+2. **版號遞增與文件同步**：每次修改 `index.html` 必須同步更新頁面上的版號（目前為 `v4.5`，下一版為 `v4.6`），並一併更新 `readme.md` 與 `PROJECT_MEMORY.md`。
 3. **改完必驗證**：
    - `scan_top100.py`：`python3 -m py_compile` ＋ 單元測試。
    - `index.html`：檢查所有 `<script>` 區塊 `node --check`、無重複 DOM ID、AI 模型政策檢查。
@@ -101,8 +103,9 @@
 
 ---
 
-## 五、近期已完成功能（v4.2）
+## 五、近期版本演進（v4.2–v4.5）
 
-1. **自選追蹤一鍵跳轉個股分析（已完成）**：在「自選追蹤」卡片與診斷標題區新增 `📊 個股指標 / AI` 按鈕，點擊自動帶入該股（若尚未抓日線優先吃 90 天靜態備援）、切換至「個股指標分析」並平滑捲動定位，方便立刻按「AI 白話解讀」。
-2. **自選投資組合支援刪除（已完成）**：在目前選中組合標籤旁新增 `✕` 刪除按鈕，點擊展開行內二次確認列，並內建「至少保留 1 個投資組合」防呆。
-3. **一鍵建立並匯入「穩健低接」與「強勢飆股」投資組合（已完成）**：第一頁策略列與自選追蹤頁皆提供一鍵同步按鈕，固定取全分類（ALL）當日前 10 檔並**覆蓋成當日最新名單**（自動建立對應組合、保留既有一年期日線快取不被降級並同步雲端）。
+1. **v4.2**：自選追蹤卡片一鍵跳轉個股指標 / AI、自選組合行內刪除（至少保留 1 組防呆）、一鍵覆蓋同步當日「穩健低接」與「強勢飆股」全分類前 10 檔。
+2. **v4.3**：全專案 9 項排錯強化（修復搜尋頁加入自選回退、404 自動偵測排除舊世代並依版本排序、網頁 Gemini 逾時放寬至 45 秒、三端同日台指價差對齊、T86 缺值防呆、盤後日報穩健清單無 `⚠️` 優先）。
+3. **v4.4**：升級為「小白防套牢完全體」——納入上櫃成交值前 20 名（共 120 檔＋近 5 日上櫃三大法人籌碼）、官方月營收年增率 `revYoY`（0 FinMind 額度）、5 日大漲 `> +15%` 防追高濾網與 60MA 季線加重扣分（`-15`）。
+4. **v4.5**：將國際總經、美股半導體（`^SOX`、`TSM`、`NVDA`、`NQ=F`、`^TNX`、`DXY`）、紅燈財經快訊與外資借券 `TWT93U` 透過獨立輕量 `global_brief.json`（平日 08:15 盤前＋16:15 盤後自動更新）整合進 `index.html` Tab 4 頂部，提供「✨ AI 1 分鐘懶人包」（依 `updatedAt` 本機快取），並同步餵入 Tab 1 AI 盤後總教練。

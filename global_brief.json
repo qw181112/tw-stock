@@ -1,0 +1,162 @@
+{
+  "updatedAt": "2026-12-01 21:54",
+  "globalQuotes": [
+    {
+      "sym": "NQ=F",
+      "label": "那斯達克期指 (NQ=F)",
+      "price": 27209.75,
+      "diff": 109.25,
+      "chgPct": 0.4
+    },
+    {
+      "sym": "ES=F",
+      "label": "標普500期指 (ES=F)",
+      "price": 7380.25,
+      "diff": 29.25,
+      "chgPct": 0.4
+    },
+    {
+      "sym": "^SOX",
+      "label": "費城半導體 (^SOX)",
+      "price": 9438.71,
+      "diff": 252.0,
+      "chgPct": 2.74
+    },
+    {
+      "sym": "TSM",
+      "label": "台積電 ADR (TSM)",
+      "price": 365.37,
+      "diff": 12.03,
+      "chgPct": 3.4
+    },
+    {
+      "sym": "NVDA",
+      "label": "輝達 (NVDA)",
+      "price": 152.55,
+      "diff": 2.06,
+      "chgPct": 1.37
+    },
+    {
+      "sym": "AAPL",
+      "label": "蘋果 (AAPL)",
+      "price": 354.0,
+      "diff": -4.54,
+      "chgPct": -1.27
+    },
+    {
+      "sym": "^TNX",
+      "label": "美10年債殖利率 (^TNX)",
+      "price": 5.004,
+      "diff": 0.081,
+      "chgPct": 1.65
+    },
+    {
+      "sym": "DX-Y.NYB",
+      "label": "美元指數 (DXY)",
+      "price": 104.38,
+      "diff": -0.01,
+      "chgPct": -0.01
+    },
+    {
+      "sym": "TWD=X",
+      "label": "美元兌台幣 (USD/TWD)",
+      "price": 32.902,
+      "diff": -0.085,
+      "chgPct": -0.26
+    }
+  ],
+  "news": [
+    {
+      "source": "FinancialJuice",
+      "title": "FinancialJuice: Nvidia's Huang: We cannot cede AI infrastructure leadership to China $NVDA",
+      "pubDate": "Tue, 01 Dec 2026 13:50:55 GMT",
+      "isRed": true
+    },
+    {
+      "source": "FinancialJuice",
+      "title": "FinancialJuice: Nvidia's Huang: Restricting US suppliers to China can give companies such as Huawei a protected home market to build scale $NVDA",
+      "pubDate": "Tue, 01 Dec 2026 13:50:05 GMT",
+      "isRed": true
+    },
+    {
+      "source": "FinancialJuice",
+      "title": "FinancialJuice: NVIDIA's Huang: There are earnest policy debates on how America can win the AI race, including its approach to China and open models.",
+      "pubDate": "Tue, 01 Dec 2026 13:49:35 GMT",
+      "isRed": true
+    },
+    {
+      "source": "FinancialJuice",
+      "title": "FinancialJuice: Huang: Nvidia has not sold restricted chips to China $NVDA",
+      "pubDate": "Tue, 01 Dec 2026 13:49:25 GMT",
+      "isRed": true
+    },
+    {
+      "source": "FinancialJuice",
+      "title": "FinancialJuice: Nvidia's CEO Huang: I believe America is stronger when uUs companies compete $NVDA",
+      "pubDate": "Tue, 01 Dec 2026 13:49:10 GMT",
+      "isRed": true
+    },
+    {
+      "source": "FinancialJuice",
+      "title": "FinancialJuice: JPMorgan: Oil Risks Persist While Tech Rebound Looks Mostly Technical - FJElite",
+      "pubDate": "Tue, 01 Dec 2026 13:48:55 GMT",
+      "isRed": true
+    },
+    {
+      "source": "FinancialJuice",
+      "title": "FinancialJuice: Huang: Access to advanced technology carries risks $NVDA",
+      "pubDate": "Tue, 01 Dec 2026 13:48:50 GMT",
+      "isRed": true
+    },
+    {
+      "source": "CNBC Markets",
+      "title": "China restricts exports of humanoid robots — and underlying tech",
+      "pubDate": "Tue, 01 Dec 2026 02:56:04 GMT",
+      "isRed": true
+    },
+    {
+      "source": "CNBC Markets",
+      "title": "Buyer beware? Nvidia's volatile swings expose risks of single-stock ETFs",
+      "pubDate": "Thu, 26 Nov 2026 16:00:01 GMT",
+      "isRed": true
+    },
+    {
+      "source": "CNBC Markets",
+      "title": "Semiconductor chips are the new oil. Here's why",
+      "pubDate": "Thu, 26 Nov 2026 17:52:15 GMT",
+      "isRed": true
+    },
+    {
+      "source": "CNBC Markets",
+      "title": "Beware higher correlation but nab high U.S. credit yields, fund managers say",
+      "pubDate": "Thu, 26 Nov 2026 05:36:01 GMT",
+      "isRed": true
+    },
+    {
+      "source": "CNBC Markets",
+      "title": "Liesman: Nvidia whiplash tests Kevin Warsh’s push to read market signals",
+      "pubDate": "Fri, 27 Nov 2026 13:29:43 GMT",
+      "isRed": true
+    },
+    {
+      "source": "台美股重點新聞",
+      "title": "台積電尾盤爆172億元賣單！急殺10元無緣2300元關卡 分析師：外資逢高先落跑 - Yahoo股市",
+      "pubDate": "Tue, 01 Dec 2026 08:58:31 GMT",
+      "isRed": true
+    },
+    {
+      "source": "台美股重點新聞",
+      "title": "美股盤前／AI股續彈、博通漲2.2%市場等非農檢驗升息預期 - 鉅亨網",
+      "pubDate": "Tue, 01 Dec 2026 11:30:04 GMT",
+      "isRed": true
+    },
+    {
+      "source": "台美股重點新聞",
+      "title": "當初挺身阻止川普對等關稅的律師事務所 正在考慮對新一波關稅提起訴訟 - 財訊",
+      "pubDate": "Tue, 01 Dec 2026 10:25:27 GMT",
+      "isRed": true
+    }
+  ],
+  "sblDate": "",
+  "sblRows": []
+}

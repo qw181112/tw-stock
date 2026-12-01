@@ -1,0 +1,69 @@
+name: Morning Global Macro Brief
+
+on:
+  schedule:
+    # 台北時間週一至週五 08:15 (UTC 00:15，抓昨夜美股收盤與最新國際財經快訊)
+    - cron: '15 0 * * 1-5'
+    # 台北時間週一至週五 08:35 (UTC 00:35，備援排程；若當日早盤已更新則跳過)
+    - cron: '35 0 * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: morning-global-macro-brief
+  cancel-in-progress: false
+
+jobs:
+  brief:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check if already updated this morning (schedule only)
+        id: check_morning
+        if: github.event_name == 'schedule'
+        run: |
+          python3 - <<'PY'
+          import json, os
+          from datetime import datetime, timezone, timedelta
+
+          tz_tw = timezone(timedelta(hours=8))
+          today = datetime.now(tz_tw).strftime("%Y-%m-%d")
+          skip = False
+          if os.path.exists("global_brief.json"):
+              try:
+                  with open("global_brief.json", "r", encoding="utf-8") as f:
+                      data = json.load(f)
+                  if str(data.get("updatedAt", ""))[:10] == today:
+                      skip = True
+              except Exception:
+                  pass
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              out.write(f"skip={'true' if skip else 'false'}\n")
+          print(f"today={today}, skip={skip}")
+          PY
+
+      - name: Set up Python
+        if: steps.check_morning.outputs.skip != 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Generate global_brief.json
+        if: steps.check_morning.outputs.skip != 'true'
+        run: python macro_news_brief.py --write-json
+
+      - name: Commit and push global_brief.json
+        if: steps.check_morning.outputs.skip != 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add global_brief.json
+          if ! git diff --staged --quiet; then
+            git commit -m "chore: update morning global_brief.json"
+            git pull --rebase origin main
+            git push origin main
+          fi

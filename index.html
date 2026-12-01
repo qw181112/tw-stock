@@ -303,7 +303,7 @@
       <div class="space-y-1">
         <div class="flex items-center justify-center gap-2">
           <h2 class="text-lg sm:text-xl font-bold tracking-tight">台股盤後復盤 &amp; 明日策略助手</h2>
-          <span class="px-2 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-bold">v4.4</span>
+          <span class="px-2 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-bold">v4.5</span>
         </div>
         <p class="text-xs opacity-60">正在同步雲端持股與今日盤後數據...</p>
       </div>
@@ -346,7 +346,7 @@
           </div>
           <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3">
             <div class="font-bold text-slate-900">✨ 省 Token AI 教練</div>
-            <p class="text-[11px] text-slate-600 mt-1 leading-relaxed">同日快取不重複扣額度，內建模型自動偵測與 15 秒逾時切換備援。</p>
+            <p class="text-[11px] text-slate-600 mt-1 leading-relaxed">同日快取不重複扣額度，內建模型自動偵測與 45 秒逾時切換備援。</p>
           </div>
         </div>
         <div class="space-y-2">
@@ -354,7 +354,7 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <div class="rounded-xl border border-slate-200 p-3 space-y-1">
               <div class="font-bold text-indigo-600">1. 明日策略總表</div>
-              <p class="text-[11px] text-slate-600 leading-relaxed">看大盤溫度計、AI 盤後總教練 3 點總結、Top 100 評分觀察清單與持股集中度警示。</p>
+              <p class="text-[11px] text-slate-600 leading-relaxed">看大盤溫度計、AI 盤後總教練 3 點總結、Top 120（上市100＋上櫃20）雙策略清單與持股集中度警示。</p>
             </div>
             <div class="rounded-xl border border-slate-200 p-3 space-y-1">
               <div class="font-bold text-indigo-600">2. 我的持股</div>
@@ -366,7 +366,7 @@
             </div>
             <div class="rounded-xl border border-slate-200 p-3 space-y-1">
               <div class="font-bold text-indigo-600">4. 大盤・匯率・指標</div>
-              <p class="text-[11px] text-slate-600 leading-relaxed">15 日全市場法人＆融資走勢、個股年線／KD／RSI 圖表、近 5 日 T86 籌碼與 AI 白話解讀。</p>
+              <p class="text-[11px] text-slate-600 leading-relaxed">國際總經與美股半導體快訊（含 AI 1 分鐘懶人包＆外資借券異動）、15 日全市場法人走勢、個股年線／KD／RSI 與 AI 白話解讀。</p>
             </div>
           </div>
           <div class="rounded-xl border border-slate-200 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
@@ -378,16 +378,16 @@
           <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">盤後資料更新時間表（台灣時間）</div>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
             <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-2.5">
-              <div class="font-bold text-slate-900">14:00～14:30</div>
-              <div class="text-slate-600 mt-0.5">指數與個股今日收盤價更新</div>
+              <div class="font-bold text-slate-900">08:15 盤前</div>
+              <div class="text-slate-600 mt-0.5">美股收盤、費半、ADR 與隔夜財經快訊</div>
             </div>
             <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-2.5">
-              <div class="font-bold text-slate-900">15:00～15:30</div>
-              <div class="text-slate-600 mt-0.5">三大法人買賣超陸續公布</div>
+              <div class="font-bold text-slate-900">14:30～15:30</div>
+              <div class="text-slate-600 mt-0.5">個股收盤價與三大法人陸續公布</div>
             </div>
             <div class="rounded-xl bg-emerald-500/10 border border-emerald-500/30 p-2.5">
-              <div class="font-bold text-emerald-700">16:30～17:00 後</div>
-              <div class="text-slate-700 mt-0.5">全套齊全（免按更新直接秒看）</div>
+              <div class="font-bold text-emerald-700">16:15～16:45 後</div>
+              <div class="text-slate-700 mt-0.5">Top 120＋國際總經全套齊全</div>
             </div>
             <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-2.5">
               <div class="font-bold text-slate-900">夜間 / 08:30 前</div>
@@ -530,7 +530,7 @@
         <div>
           <div class="flex items-center gap-1.5">
             <h1 class="text-sm sm:text-base font-bold text-slate-900 tracking-tight leading-tight">台股盤後復盤 &amp; 明日策略助手</h1>
-            <span class="px-2 py-0.5 rounded-full bg-slate-900 text-white text-[10px] font-bold tracking-wide">v4.4</span>
+            <span class="px-2 py-0.5 rounded-full bg-slate-900 text-white text-[10px] font-bold tracking-wide">v4.5</span>
           </div>
           <p id="sync-status-line" class="text-[11px] text-slate-500 mt-0.5">正在同步最新 1 年期日線與大盤數據...</p>
         </div>
@@ -861,6 +861,32 @@
 
     <!-- ==================== TAB 4: 市加權 · 台指近全 · 匯率 · 籌碼技術 ==================== -->
     <section id="panel-indicators" class="tab-panel hidden space-y-4">
+      <div id="global-brief-card" class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-[0_4px_20px_rgba(15,23,42,0.05)] space-y-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-slate-900">🌍 國際總經・美股半導體與財經快訊</h2>
+            <p id="gb-updated-meta" class="text-xs text-slate-500">平日 08:15（盤前美股收盤）／ 16:15（台股盤後）自動更新</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button id="gb-ai-btn" type="button" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition-colors">
+              ✨ AI 1分鐘懶人包
+            </button>
+            <div class="inline-flex items-center rounded-xl bg-slate-100 p-0.5 border border-slate-200/80 text-xs">
+              <button id="gb-tab-news" type="button" class="px-2.5 py-1 rounded-lg bg-white text-slate-900 font-semibold shadow-xs transition-all">🔴 財經快訊</button>
+              <button id="gb-tab-sbl" type="button" class="px-2.5 py-1 rounded-lg text-slate-600 font-medium transition-all">📉 外資借券</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="gb-ai-box" class="hidden rounded-xl bg-indigo-50/80 border border-indigo-200/80 p-3.5 text-xs text-slate-800 leading-relaxed whitespace-pre-line"></div>
+
+        <div id="gb-quotes-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+          <div class="col-span-full text-xs text-slate-400 py-2">正在載入最新國際總經與美股半導體指標...</div>
+        </div>
+
+        <div id="gb-content-area" class="space-y-2"></div>
+      </div>
+
       <div class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-[0_4px_20px_rgba(15,23,42,0.05)] space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -1220,6 +1246,8 @@
       geminiModel: '',
       geminiDetectedModel: '',
       top100: null,
+      globalBrief: null,
+      globalBriefTab: 'NEWS',
       editingPfIdx: null,
       oddLotBudget: 30000,
       updatedAt: 0,
@@ -3226,6 +3254,7 @@ function doPost(e) {
 
     // ==================== RENDER INDICATORS & FUTURES ====================
     function renderIndicators() {
+      if (typeof renderGlobalBriefPanel === 'function') renderGlobalBriefPanel();
       const s = STOCK_DB[state.activeCode];
       if (!s) return;
       if (typeof syncStockAiBoxes === 'function') syncStockAiBoxes();
@@ -4359,7 +4388,270 @@ function doPost(e) {
       throw new Error('目前 AI 額度忙碌中或無可用模型，請稍候再試');
     }
 
-    const aiInFlight = { coach: false, stock: {}, pf: false };
+    const aiInFlight = { coach: false, stock: {}, pf: false, globalBrief: false };
+
+    function escapeHtmlGlobal(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatGlobalPubTime(pubStr) {
+      if (!pubStr) return '';
+      const d = new Date(pubStr);
+      if (isNaN(d.getTime())) return '';
+      try {
+        const parts = new Intl.DateTimeFormat('zh-TW', {
+          timeZone: 'Asia/Taipei',
+          month: '2-digit',
+          day: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false
+        }).formatToParts(d);
+        const m = {};
+        parts.forEach(p => { m[p.type] = p.value; });
+        return `${m.month}/${m.day} ${m.hour}:${m.minute}`;
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function getGlobalBriefAiCache() {
+      try {
+        const raw = localStorage.getItem('tw_v4_ai_global_brief');
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function saveGlobalBriefAiCache(updatedAt, text) {
+      try {
+        localStorage.setItem('tw_v4_ai_global_brief', JSON.stringify({ updatedAt, text }));
+      } catch (e) {}
+    }
+
+    function renderGlobalBriefPanel() {
+      const metaEl = document.getElementById('gb-updated-meta');
+      const quotesEl = document.getElementById('gb-quotes-grid');
+      const contentEl = document.getElementById('gb-content-area');
+      const tabNewsBtn = document.getElementById('gb-tab-news');
+      const tabSblBtn = document.getElementById('gb-tab-sbl');
+      const aiBox = document.getElementById('gb-ai-box');
+      const aiBtn = document.getElementById('gb-ai-btn');
+      if (!quotesEl || !contentEl) return;
+
+      const isNews = state.globalBriefTab !== 'SBL';
+      if (tabNewsBtn && tabSblBtn) {
+        tabNewsBtn.className = isNews
+          ? 'px-2.5 py-1 rounded-lg bg-white text-slate-900 font-semibold shadow-xs transition-all'
+          : 'px-2.5 py-1 rounded-lg text-slate-600 font-medium transition-all';
+        tabSblBtn.className = !isNews
+          ? 'px-2.5 py-1 rounded-lg bg-white text-slate-900 font-semibold shadow-xs transition-all'
+          : 'px-2.5 py-1 rounded-lg text-slate-600 font-medium transition-all';
+      }
+
+      const gb = state.globalBrief;
+      if (!gb) {
+        if (metaEl) metaEl.textContent = '平日 08:15（盤前美股收盤）／ 16:15（台股盤後）自動更新';
+        quotesEl.innerHTML = '<div class="col-span-full text-xs text-slate-400 py-2">尚未載入 global_brief.json（請確認雲端自動更新已完成）</div>';
+        contentEl.innerHTML = '';
+        return;
+      }
+
+      if (metaEl) {
+        metaEl.textContent = `雲端更新：${gb.updatedAt || '--'}（台北時間 · 平日 08:15 盤前／16:15 盤後自動刷新）`;
+      }
+
+      if (aiBox && aiBtn) {
+        const cached = getGlobalBriefAiCache();
+        if (cached && cached.updatedAt === gb.updatedAt && cached.text) {
+          aiBox.textContent = cleanAiText(cached.text);
+          aiBox.classList.remove('hidden');
+          aiBtn.textContent = '✨ 重新生成懶人包';
+        } else if (!aiInFlight.globalBrief) {
+          aiBox.classList.add('hidden');
+          aiBox.textContent = '';
+          aiBtn.textContent = '✨ AI 1分鐘懶人包';
+        }
+      }
+
+      const quoteOrder = [
+        { sym: '^SOX', short: '費城半導體' },
+        { sym: 'TSM', short: '台積電 ADR' },
+        { sym: 'NVDA', short: '輝達 NVDA' },
+        { sym: 'NQ=F', short: '那指期貨' },
+        { sym: '^TNX', short: '美10年債' },
+        { sym: 'DX-Y.NYB', short: '美元指數' }
+      ];
+      const bySym = {};
+      (gb.globalQuotes || []).forEach(q => { bySym[q.sym] = q; });
+      const cardsHtml = quoteOrder.map(def => {
+        const q = bySym[def.sym];
+        if (!q) return '';
+        const pct = Number(q.chgPct || 0);
+        const diff = Number(q.diff || 0);
+        const isUp = pct > 0;
+        const isDown = pct < 0;
+        const pctCls = isUp ? 'text-red-600' : (isDown ? 'text-emerald-600' : 'text-slate-500');
+        const borderCls = isUp ? 'border-t-rose-500' : (isDown ? 'border-t-emerald-500' : 'border-t-slate-300');
+        const priceStr = def.sym === '^TNX'
+          ? `${Number(q.price).toFixed(3)}%`
+          : Number(q.price).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        const diffStr = def.sym === '^TNX'
+          ? `${diff > 0 ? '+' : ''}${diff.toFixed(3)}`
+          : `${diff > 0 ? '+' : ''}${diff.toFixed(2)}`;
+        const pctStr = `${pct > 0 ? '+' : ''}${pct.toFixed(2)}%`;
+        return `
+          <div class="rounded-xl bg-slate-50 border border-slate-200 border-t-2 ${borderCls} p-2.5">
+            <p class="text-[11px] font-semibold text-slate-500 truncate">${escapeHtmlGlobal(def.short)}</p>
+            <p class="text-sm sm:text-base font-extrabold text-slate-900 tabular-nums mt-0.5">${priceStr}</p>
+            <p class="text-[11px] font-semibold tabular-nums mt-0.5 ${pctCls}">${pctStr} <span class="font-normal opacity-75">(${diffStr})</span></p>
+          </div>
+        `;
+      }).filter(Boolean).join('');
+
+      quotesEl.innerHTML = cardsHtml || '<div class="col-span-full text-xs text-slate-400 py-2">暫無國際報價資料</div>';
+
+      if (isNews) {
+        const items = Array.isArray(gb.news) ? gb.news : [];
+        if (items.length === 0) {
+          contentEl.innerHTML = '<div class="rounded-xl border border-slate-200/80 p-4 text-center text-xs text-slate-400">目前暫無國際財經快訊</div>';
+          return;
+        }
+        const redCnt = items.filter(it => it.isRed).length;
+        const rowsHtml = items.map(it => {
+          const badge = it.isRed
+            ? '<span class="shrink-0 px-1.5 py-0.5 rounded-md bg-red-100 text-red-700 text-[10px] font-bold">🔴 重大</span>'
+            : '<span class="shrink-0 px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-semibold">⚪ 快訊</span>';
+          const cleanTitle = String(it.title || '').replace(/^FinancialJuice:\s*/i, '');
+          const safeTitle = escapeHtmlGlobal(cleanTitle);
+          const safeSource = escapeHtmlGlobal(it.source || '');
+          const timeStr = formatGlobalPubTime(it.pubDate);
+          const hasLink = typeof it.link === 'string' && /^https?:\/\//i.test(it.link);
+          const titleNode = hasLink
+            ? `<a href="${escapeHtmlGlobal(it.link)}" target="_blank" rel="noopener noreferrer" class="text-xs font-medium text-slate-800 hover:text-blue-600 hover:underline leading-snug">${safeTitle}</a>`
+            : `<span class="text-xs font-medium text-slate-800 leading-snug">${safeTitle}</span>`;
+          return `
+            <div class="px-3 py-2.5 flex items-start justify-between gap-2 hover:bg-slate-50 transition-colors">
+              <div class="flex items-start gap-2 min-w-0">
+                ${badge}
+                <div class="min-w-0">
+                  <div>${titleNode}</div>
+                  <div class="text-[10px] text-slate-400 mt-0.5">${safeSource}${timeStr ? ` · ${timeStr}` : ''}</div>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+        contentEl.innerHTML = `
+          <div class="flex items-center justify-between text-[11px] text-slate-500">
+            <span>🔴 紅燈高衝擊 <strong class="text-red-600">${redCnt}</strong> 則 · 共 ${items.length} 則最新快訊</span>
+            <span class="hidden sm:inline">點擊標題可閱讀原文</span>
+          </div>
+          <div class="max-h-72 overflow-y-auto divide-y divide-slate-100 rounded-xl border border-slate-200/80">
+            ${rowsHtml}
+          </div>
+        `;
+      } else {
+        const sblRows = Array.isArray(gb.sblRows) ? gb.sblRows : [];
+        const sblDateText = gb.sblDate ? `基準日：${escapeHtmlGlobal(gb.sblDate)}` : '盤後更新';
+        if (sblRows.length === 0) {
+          contentEl.innerHTML = `
+            <div class="rounded-xl border border-slate-200/80 p-4 text-center text-xs text-slate-500 space-y-1">
+              <p class="font-semibold text-slate-700">目前暫無證交所 TWT93U 外資借券資料</p>
+              <p class="text-[11px] text-slate-400">證交所每日盤後 16:00–17:00 發布借券賣出餘額，將於下次自動排程補齊。</p>
+            </div>
+          `;
+          return;
+        }
+        const trs = sblRows.map(r => {
+          const net = Number(r.netChg || 0);
+          const netCls = net > 0 ? 'text-emerald-600 font-bold' : (net < 0 ? 'text-red-600 font-bold' : 'text-slate-500');
+          const netLabel = net > 0 ? `增空 +${net.toLocaleString('zh-TW')}` : (net < 0 ? `回補 ${net.toLocaleString('zh-TW')}` : '0');
+          return `
+            <tr class="hover:bg-slate-50">
+              <td class="px-3 py-2 font-semibold text-slate-900 whitespace-nowrap">${escapeHtmlGlobal(r.code)} ${escapeHtmlGlobal(r.name || '')}</td>
+              <td class="px-3 py-2 text-right tabular-nums text-slate-700">${Number(r.sellLots || 0).toLocaleString('zh-TW')}</td>
+              <td class="px-3 py-2 text-right tabular-nums text-slate-700">${Number(r.retLots || 0).toLocaleString('zh-TW')}</td>
+              <td class="px-3 py-2 text-right tabular-nums whitespace-nowrap ${netCls}">${netLabel}</td>
+              <td class="px-3 py-2 text-right tabular-nums text-slate-600">${Number(r.currBal || 0).toLocaleString('zh-TW')}</td>
+            </tr>
+          `;
+        }).join('');
+        contentEl.innerHTML = `
+          <div class="text-[11px] text-slate-500">
+            證交所 TWT93U 外資借券賣出餘額追蹤（${sblDateText} · 單位：張 · 增空代表偏空力道加大，回補代表空單減少）
+          </div>
+          <div class="overflow-x-auto rounded-xl border border-slate-200/80">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-50 text-[11px] text-slate-500 border-b border-slate-200/80">
+                <tr>
+                  <th class="px-3 py-2 font-semibold">代號 / 名稱</th>
+                  <th class="px-3 py-2 text-right font-semibold">借券賣出</th>
+                  <th class="px-3 py-2 text-right font-semibold">當日還券</th>
+                  <th class="px-3 py-2 text-right font-semibold">單日淨增減</th>
+                  <th class="px-3 py-2 text-right font-semibold">借券餘額</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">${trs}</tbody>
+            </table>
+          </div>
+        `;
+      }
+    }
+
+    async function runAiGlobalBrief(force = false) {
+      const aiBox = document.getElementById('gb-ai-box');
+      const aiBtn = document.getElementById('gb-ai-btn');
+      if (!aiBox) return;
+      if (!state.geminiKey) {
+        aiBox.classList.remove('hidden');
+        aiBox.textContent = '請先至右上角「雲端同步」設定 Google AI Studio API Key 才能使用 AI 1分鐘懶人包。';
+        return;
+      }
+      const gb = state.globalBrief;
+      if (!gb) {
+        aiBox.classList.remove('hidden');
+        aiBox.textContent = '尚未載入國際總經資料，請稍候再試。';
+        return;
+      }
+      const cached = getGlobalBriefAiCache();
+      if (!force && cached && cached.updatedAt === gb.updatedAt && cached.text) {
+        aiBox.textContent = cleanAiText(cached.text);
+        aiBox.classList.remove('hidden');
+        if (aiBtn) aiBtn.textContent = '✨ 重新生成懶人包';
+        return;
+      }
+      if (aiInFlight.globalBrief) return;
+      aiInFlight.globalBrief = true;
+      aiBox.classList.remove('hidden');
+      aiBox.textContent = '✨ AI 正在幫你把國際美股與財經快訊翻譯成 1 分鐘白話懶人包...';
+      try {
+        const qStr = (gb.globalQuotes || [])
+          .map(q => `${q.label}: ${q.price} (${Number(q.chgPct) >= 0 ? '+' : ''}${q.chgPct}%)`)
+          .join('；');
+        const nStr = (gb.news || []).slice(0, 10)
+          .map((n, idx) => `${idx + 1}. ${n.isRed ? '[紅燈]' : '[一般]'} ${String(n.title || '').replace(/^FinancialJuice:\s*/i, '')}`)
+          .join('\n');
+        const sblTop = (gb.sblRows || []).slice(0, 5)
+          .map(r => `${r.code}${r.name}(淨增減${Number(r.netChg) >= 0 ? '+' : ''}${r.netChg}張)`)
+          .join('、') || '暫無';
+        const prompt = `你是親切務實的台股盤前與總經分析師，請用繁體中文（台灣慣用語、禁止簡體或 Markdown 星號(**)）把以下最新國際市場與財經快訊整理成「1 分鐘新手白話懶人包」，總字數約 200~240 字，必須分成「1. 」「2. 」「3. 」三段換行條列（每段 2 句，具體講重點不寫空話）：\n- 數字一律使用阿拉伯數字與 %（如 +2.74%、5.004%），若提到部位一律寫「持股比例」。\n1. 美股與總經風向：具體點出費城半導體、台積電 ADR、輝達、美債殖利率與美元動向，說明對台股開盤偏多、震盪還是偏空。\n2. 重大新聞白話重點：把紅燈財經快訊翻成新手看得懂的 1–2 個核心事件（例如 AI 晶片管制、關稅、聯準會或油價），並點出可能受惠或承壓的台股族群。\n3. 操作提醒與觀察指標：結合外資借券異動（若有），給投資新手盤前／盤中是否追高或等待回測的務實節奏（文末務必加上：僅供盤前／盤中觀察參考，非投資建議）。\n\n更新時間：${gb.updatedAt || '--'}\n國際報價：${qStr}\n外資借券異動：${sblTop}\n最新財經快訊：\n${nStr}`;
+        const reply = await callGeminiAI(prompt);
+        saveGlobalBriefAiCache(gb.updatedAt || '', reply);
+        aiBox.textContent = reply;
+        if (aiBtn) aiBtn.textContent = '✨ 重新生成懶人包';
+      } catch (e) {
+        aiBox.textContent = `無法生成 AI 懶人包：${e.message}`;
+      } finally {
+        aiInFlight.globalBrief = false;
+      }
+    }
 
     function getStockAiCacheKey(s) {
       if (!s) return '';
@@ -4479,7 +4771,22 @@ function doPost(e) {
             ? `今日強勢突破共${brSorted.length}檔（正統突破${mainCnt}檔、轉強候補${candCnt}檔），代表股${top2Br}`
             : '今日強勢突破共0檔（無符合量價與籌碼條件之突破標的）';
         }
-        const prompt = `你是親切務實的台股盤後總教練，請用繁體中文（台灣慣用語、禁止簡體、錯字或 Markdown 星號(**)）寫給投資新手看，共約220~260字，必須分成「1. 」「2. 」「3. 」三段換行條列（每段2句，言之有物不要講空話）。嚴格遵守：\n- 數字一律用阿拉伯數字與%（如4.61%、32.955、50%–65%），禁止寫成國字「百分之四」。\n- 禁止艱澀術語，用白話講清楚因果；漲跌強弱一律依「%」判斷（±0.8%內算小幅震盪，±1.5%以上才算大漲／大跌）。\n- 若夜盤顯示「交易時段波動中」，不可拿上一盤結算價當今晚結果，改提醒明早05:00夜盤收盤後再看最終方向。\n- 部位統一講「持股比例維持 X%」（嚴禁寫「現金水位」），且須對齊溫度計建議區間「${thermoRange}」。\n1. 盤勢與資金解讀：必須具體點出今日外資買賣＋近3日累計動向、台幣匯率(${marketState.usdTwd})代表資金有沒有真的回流，並結合站上月線比例說明是大盤強還是全面走強。\n2. 明日觀察與雙策略焦點：除說明夜盤狀態外，點出穩健低接焦點(${top3})與強勢突破力道(${breakoutCoachStr})，並提醒明天看中小型股是否補漲、站上月線家數能否過半。\n3. 持股比例與雙路線操作節奏：依建議持股區間「${thermoRange}」，同時給「穩健低接（回測支撐分批）」、「強勢追強（僅針對正統突破／轉強候補嚴守10日線停損，若無突破或漲多不硬追）」與「手上有持股（守停利與防守價）」的明確做法（文末註明僅供盤後復盤參考，非投資建議）。\n數據(${refDate})：加權${marketState.taiexClose}(${marketState.taiexSpread >= 0 ? '+' : ''}${marketState.taiexSpread}/${taiexPct}%)、${nightPromptStr}、USD/TWD ${marketState.usdTwd}、${mcLatest}、${br}、穩健高分焦點${top3}、${breakoutCoachStr}`;
+        let globalBriefCoachStr = '';
+        if (state.globalBrief && Array.isArray(state.globalBrief.globalQuotes)) {
+          const gMap = {};
+          state.globalBrief.globalQuotes.forEach(q => { gMap[q.sym] = q; });
+          const fmtQ = (sym, label) => gMap[sym] ? `${label}${Number(gMap[sym].chgPct) >= 0 ? '+' : ''}${gMap[sym].chgPct}%` : '';
+          const qParts = [fmtQ('^SOX', '費半'), fmtQ('TSM', '台積電ADR'), fmtQ('NVDA', '輝達'), fmtQ('^TNX', '美10年債')].filter(Boolean);
+          const redHeadlines = (state.globalBrief.news || [])
+            .filter(n => n.isRed)
+            .slice(0, 2)
+            .map(n => String(n.title || '').replace(/^FinancialJuice:\s*/i, '').slice(0, 75))
+            .join('；');
+          if (qParts.length > 0 || redHeadlines) {
+            globalBriefCoachStr = `、國際最新風向(${state.globalBrief.updatedAt || ''})：${qParts.join('/')}${redHeadlines ? `；紅燈快訊：${redHeadlines}` : ''}`;
+          }
+        }
+        const prompt = `你是親切務實的台股盤後總教練，請用繁體中文（台灣慣用語、禁止簡體、錯字或 Markdown 星號(**)）寫給投資新手看，共約220~260字，必須分成「1. 」「2. 」「3. 」三段換行條列（每段2句，言之有物不要講空話）。嚴格遵守：\n- 數字一律用阿拉伯數字與%（如4.61%、32.955、50%–65%），禁止寫成國字「百分之四」。\n- 禁止艱澀術語，用白話講清楚因果；漲跌強弱一律依「%」判斷（±0.8%內算小幅震盪，±1.5%以上才算大漲／大跌）。\n- 若夜盤顯示「交易時段波動中」，不可拿上一盤結算價當今晚結果，改提醒明早05:00夜盤收盤後再看最終方向。\n- 部位統一講「持股比例維持 X%」（嚴禁寫「現金水位」），且須對齊溫度計建議區間「${thermoRange}」。\n1. 盤勢與資金解讀：必須具體點出今日外資買賣＋近3日累計動向、台幣匯率(${marketState.usdTwd})代表資金有沒有真的回流，並結合站上月線比例說明是大盤強還是全面走強。\n2. 明日觀察與雙策略焦點：除說明夜盤狀態與最新國際美股／費半風向外，點出穩健低接焦點(${top3})與強勢突破力道(${breakoutCoachStr})，並提醒明天看中小型股是否補漲、站上月線家數能否過半。\n3. 持股比例與雙路線操作節奏：依建議持股區間「${thermoRange}」，同時給「穩健低接（回測支撐分批）」、「強勢追強（僅針對正統突破／轉強候補嚴守10日線停損，若無突破或漲多不硬追）」與「手上有持股（守停利與防守價）」的明確做法（文末註明僅供盤後復盤參考，非投資建議）。\n數據(${refDate})：加權${marketState.taiexClose}(${marketState.taiexSpread >= 0 ? '+' : ''}${marketState.taiexSpread}/${taiexPct}%)、${nightPromptStr}、USD/TWD ${marketState.usdTwd}、${mcLatest}、${br}、穩健高分焦點${top3}、${breakoutCoachStr}${globalBriefCoachStr}`;
         const reply = await callGeminiAI(prompt);
         if (!marketState.aiCoachByDate) marketState.aiCoachByDate = {};
         marketState.aiCoachByDate[refDate] = reply;
@@ -5219,6 +5526,30 @@ function doPost(e) {
         }
       });
 
+      const gbTabNewsBtn = document.getElementById('gb-tab-news');
+      if (gbTabNewsBtn) {
+        gbTabNewsBtn.addEventListener('click', () => {
+          state.globalBriefTab = 'NEWS';
+          renderGlobalBriefPanel();
+        });
+      }
+      const gbTabSblBtn = document.getElementById('gb-tab-sbl');
+      if (gbTabSblBtn) {
+        gbTabSblBtn.addEventListener('click', () => {
+          state.globalBriefTab = 'SBL';
+          renderGlobalBriefPanel();
+        });
+      }
+      const gbAiBtn = document.getElementById('gb-ai-btn');
+      if (gbAiBtn) {
+        gbAiBtn.addEventListener('click', () => {
+          const gb = state.globalBrief;
+          const cached = getGlobalBriefAiCache();
+          const alreadyShown = Boolean(gb && cached && cached.updatedAt === gb.updatedAt && cached.text);
+          runAiGlobalBrief(alreadyShown);
+        });
+      }
+
       // Try loading cloud-generated top100.json (0 API quota!)
       try {
         const r100 = await fetch('./top100.json?t=' + Date.now());
@@ -5231,6 +5562,15 @@ function doPost(e) {
             applyChipsFromTop100(state.top100);
           }
           if (state.activeTab === 'strategy') renderStrategy();
+        }
+      } catch (e) {}
+
+      // Try loading cloud-generated global_brief.json (08:15 & 16:15 auto-updated!)
+      try {
+        const rgb = await fetch('./global_brief.json?t=' + Date.now());
+        if (rgb.ok) {
+          state.globalBrief = await rgb.json();
+          renderGlobalBriefPanel();
         }
       } catch (e) {}
 
