@@ -1011,3 +1011,392 @@ function setupGithubScanTrigger() {
     .create();
   Logger.log("已建立每日觸發器：triggerGithubDailyScan（台北時間每日 16:15–16:30，週末自動跳過）");
 }
+
+// =========================================================================
+// 盤中 11:00 戰情速報（方式 B：出門免開電腦，直接寄手機友善彩色 HTML 信）
+// 追蹤範圍：我的持股 ＋ 我的投資組合 1 ＋ 穩健低接前 10 ＋ 強勢飆股前 10
+// 請手動執行一次 setupIntradayTrigger() 建立平日 11:00 觸發器；
+// 若想在非盤中時段先預覽寄信效果，可手動執行 testSendIntradayStockAlert()。
+// =========================================================================
+function sendIntradayStockAlert() {
+  sendIntradayStockAlert_(false);
+}
+
+function testSendIntradayStockAlert() {
+  sendIntradayStockAlert_(true);
+}
+
+function setupIntradayTrigger() {
+  var triggers = ScriptApp.getProjectTriggers();
+  for (var i = 0; i < triggers.length; i++) {
+    if (triggers[i].getHandlerFunction() === "sendIntradayStockAlert") {
+      ScriptApp.deleteTrigger(triggers[i]);
+    }
+  }
+  ScriptApp.newTrigger("sendIntradayStockAlert")
+    .timeBased()
+    .everyDays(1)
+    .atHour(11)
+    .nearMinute(0)
+    .inTimezone("Asia/Taipei")
+    .create();
+  Logger.log("已建立每日觸發器：sendIntradayStockAlert（台北時間每日 11:00 左右，週末與國定假日自動跳過）");
+}
+
+function sendIntradayStockAlert_(forceSend) {
+  var runStartMs = Date.now();
+  var tz = "Asia/Taipei";
+  var now = new Date();
+  var dayName = Utilities.formatDate(now, tz, "EEE");
+  var todayStr = Utilities.formatDate(now, tz, "yyyy-MM-dd");
+  var timeStr = Utilities.formatDate(now, tz, "HH:mm");
+
+  if (!forceSend && (dayName === "Sat" || dayName === "Sun")) {
+    Logger.log("週末休市，略過盤中 11:00 速報 (" + dayName + ")");
+    return;
+  }
+
+  var top100 = fetchTop100Json_();
+  if (!top100 || !Array.isArray(top100.items) || top100.items.length === 0) {
+    Logger.log("無法載入 top100.json，略過盤中 11:00 速報。");
+    return;
+  }
+
+  var topMap = {};
+  top100.items.forEach(function (it) {
+    if (it && it.code) topMap[String(it.code).trim().toUpperCase()] = it;
+  });
+
+  // 嚴守三端一致排序：穩健低接前 10 / 強勢飆股前 10
+  var steadyList = top100.items.slice().sort(function (a, b) {
+    var wa = a.volSignal && String(a.volSignal).indexOf("⚠️") !== -1 ? 1 : 0;
+    var wb = b.volSignal && String(b.volSignal).indexOf("⚠️") !== -1 ? 1 : 0;
+    return wa - wb || Number(b.score || 0) - Number(a.score || 0);
+  }).slice(0, 10);
+
+  var breakoutList = top100.items.filter(function (it) { return Boolean(it.isBreakout); }).slice().sort(function (a, b) {
+    var wa = a.breakoutReasons && String(a.breakoutReasons).indexOf("⚠️") !== -1 ? 1 : 0;
+    var wb = b.breakoutReasons && String(b.breakoutReasons).indexOf("⚠️") !== -1 ? 1 : 0;
+    var ta = a.breakoutTier === "CANDIDATE" ? 1 : 0;
+    var tb = b.breakoutTier === "CANDIDATE" ? 1 : 0;
+    return wa - wb || ta - tb || Number(b.momentumScore || 0) - Number(a.momentumScore || 0);
+  }).slice(0, 10);
+
+  // 讀取 Google Sheets 內的個人持股與「我的投資組合 1」
+  var portfolio = [];
+  var group1Name = "我的投資組合 1";
+  var group1Codes = [];
+  try {
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var sheet = ss.getSheetByName("SyncData");
+    var raw = sheet ? sheet.getRange("A1").getValue() : "";
+    if (raw) {
+      var sync = JSON.parse(raw);
+      portfolio = Array.isArray(sync.portfolio) ? sync.portfolio : [];
+      if (Array.isArray(sync.watchlistGroups) && sync.watchlistGroups.length > 0) {
+        group1Name = sync.watchlistGroups[0].name || "我的投資組合 1";
+        group1Codes = Array.isArray(sync.watchlistGroups[0].codes) ? sync.watchlistGroups[0].codes : [];
+      } else if (Array.isArray(sync.watchlist)) {
+        group1Codes = sync.watchlist.slice(0, 12);
+      }
+    }
+  } catch (e) {
+    Logger.log("讀取 SyncData 警告：" + e);
+  }
+
+  // 收集全部去重代號，批次抓取盤中即時報價（TWSE MIS 主抓 + Yahoo 備援）
+  var allCodes = [];
+  var seen = {};
+  var pushCode = function (rawCode) {
+    var c = String(rawCode || "").trim().toUpperCase();
+    if (c && !seen[c]) {
+      seen[c] = true;
+      allCodes.push(c);
+    }
+  };
+  portfolio.forEach(function (h) { pushCode(h.code); });
+  group1Codes.forEach(pushCode);
+  steadyList.forEach(function (it) { pushCode(it.code); });
+  breakoutList.forEach(function (it) { pushCode(it.code); });
+
+  var quotes = fetchIntradayQuotesGs_(allCodes);
+  var hasTodayQuote = false;
+  var sampleDate = "";
+  Object.keys(quotes).forEach(function (k) {
+    if (quotes[k] && quotes[k].date) {
+      if (!sampleDate) sampleDate = quotes[k].date;
+      if (quotes[k].date === todayStr) hasTodayQuote = true;
+    }
+  });
+
+  if (!forceSend && !hasTodayQuote) {
+    Logger.log("今日 (" + todayStr + ") 無盤中即時報價（可能為國定假日休市，最近報價日：" + sampleDate + "），略過盤中速報寄信。");
+    return;
+  }
+
+  // 大盤溫度計（與網站及盤後日報 100% 一致）
+  var br = top100.breadth || {};
+  var macro = top100.macro || {};
+  var brTotal = Number(br.total || 100);
+  var above20 = Number(br.aboveMa20Count || 0);
+  var above20Pct = brTotal > 0 ? Math.round((above20 / brTotal) * 100) : 50;
+  var usdTwd = Number(macro.usdTwd || 32.0);
+  var txSpread = Number(macro.txSpread || 0);
+  var thermoRange = "60%–70%（區間操作）";
+  if (above20Pct < 20) thermoRange = "20%–30%（低水位觀望）";
+  else if (usdTwd >= 32.9) thermoRange = "50%–65%（適中控管）";
+  else if (txSpread > 30) thermoRange = "70%–85%（偏多配置）";
+
+  var esc = function (s) {
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  };
+  var fmtChgHtml = function (pct) {
+    var n = Number(pct || 0);
+    var color = n >= 0 ? "#dc2626" : "#059669";
+    var sign = n > 0 ? "+" : "";
+    return "<span style=\"color:" + color + ";font-weight:700;\">" + sign + n.toFixed(2) + "%</span>";
+  };
+  var fmtChips = function (it) {
+    if (!it || it.chipNet5 == null) return "--";
+    var n = Math.round(Number(it.chipNet5));
+    return (n > 0 ? "+" : "") + n + "張";
+  };
+  var classifySteady = function (price, chg, it) {
+    var low = Number(it.safeBuyLow || 0);
+    var high = Number(it.safeBuyHigh || 0);
+    var stop = Number(it.stopLoss || 0);
+    var isEtf = Boolean(it.etfMode) || String(it.code || "").indexOf("00") === 0;
+    if (!isEtf && stop > 0 && price < stop) return { label: "⚠️ 跌破防守價", bg: "#fef2f2", fg: "#b91c1c" };
+    if (chg >= 7.0) return { label: "⚠️ 盤中急拉勿追", bg: "#fffbeb", fg: "#b45309" };
+    if (low > 0 && high > 0) {
+      if (price >= low && price <= high) return { label: "🟢 落入低接區", bg: "#ecfdf5", fg: "#047857" };
+      if (price < low) return isEtf ? { label: "🟢 ETF加碼區下緣", bg: "#ecfdf5", fg: "#047857" } : { label: "🟡 測試支撐", bg: "#fefce8", fg: "#a16207" };
+      if (((price - high) / high) * 100 <= 1.5) return { label: "🟡 接近買點上緣", bg: "#fefce8", fg: "#a16207" };
+    }
+    return { label: "續等回測", bg: "#f1f5f9", fg: "#475569" };
+  };
+  var classifyBreakout = function (price, chg, it) {
+    var stop = Number(it.breakoutStop || 0);
+    if (stop > 0 && price < stop) return { label: "⚠️ 跌破10日防守", bg: "#fef2f2", fg: "#b91c1c" };
+    if (chg >= 7.5) return { label: "⚠️ 盤中過熱勿追", bg: "#fffbeb", fg: "#b45309" };
+    if (chg >= 0) return { label: "🔴 守穩多頭續強", bg: "#fff1f2", fg: "#be123c" };
+    return { label: "🟡 回測未破防守", bg: "#fefce8", fg: "#a16207" };
+  };
+  var badgeHtml = function (st) {
+    return "<span style=\"display:inline-block;padding:2px 6px;border-radius:6px;font-size:11px;font-weight:700;background:" + st.bg + ";color:" + st.fg + ";\">" + esc(st.label) + "</span>";
+  };
+
+  // 統計重點焦點（供 AI 寫白話提醒與純文字版）
+  var steadyHits = [];
+  var breakoutStrong = [];
+  var alerts = [];
+
+  var breakoutRowsHtml = breakoutList.map(function (it) {
+    var c = String(it.code || "").toUpperCase();
+    var q = quotes[c];
+    var price = q ? q.price : Number(it.price || 0);
+    var chg = q ? q.chgPct : Number(it.chgPct || 0);
+    var st = classifyBreakout(price, chg, it);
+    var tierLbl = it.breakoutTier === "CANDIDATE" ? "候補" : "正統";
+    if (st.label.indexOf("跌破") !== -1) alerts.push(c + (it.name || "") + "跌破防守價" + it.breakoutStop);
+    else if (st.label.indexOf("續強") !== -1) breakoutStrong.push(c + (it.name || "") + "(" + (chg > 0 ? "+" : "") + chg.toFixed(1) + "%)");
+    return "<tr>" +
+      "<td style=\"padding:7px 6px;border-bottom:1px solid #e2e8f0;font-weight:700;\">" + esc(c + " " + (it.name || "")) + "<br><span style=\"font-size:10px;color:#64748b;\">" + tierLbl + "｜法人5日 " + esc(fmtChips(it)) + "</span></td>" +
+      "<td style=\"padding:7px 6px;border-bottom:1px solid #e2e8f0;text-align:right;\">" + price.toFixed(2) + "<br>" + fmtChgHtml(chg) + "</td>" +
+      "<td style=\"padding:7px 6px;border-bottom:1px solid #e2e8f0;text-align:right;font-size:12px;\">" + esc(it.breakoutStop || "--") + "</td>" +
+      "<td style=\"padding:7px 6px;border-bottom:1px solid #e2e8f0;text-align:right;\">" + badgeHtml(st) + "</td>" +
+      "</tr>";
+  }).join("");
+
+  var steadyRowsHtml = steadyList.map(function (it) {
+    var c = String(it.code || "").toUpperCase();
+    var q = quotes[c];
+    var price = q ? q.price : Number(it.price || 0);
+    var chg = q ? q.chgPct : Number(it.chgPct || 0);
+    var st = classifySteady(price, chg, it);
+    if (st.label.indexOf("低接") !== -1 || st.label.indexOf("加碼") !== -1) {
+      steadyHits.push(c + (it.name || "") + "(" + price.toFixed(1) + "元)");
+    } else if (st.label.indexOf("跌破") !== -1) {
+      alerts.push(c + (it.name || "") + "跌破防守價" + it.stopLoss);
+    }
+    return "<tr>" +
+      "<td style=\"padding:7px 6px;border-bottom:1px solid #e2e8f0;font-weight:700;\">" + esc(c + " " + (it.name || "")) + "<br><span style=\"font-size:10px;color:#64748b;\">" + esc(it.score || "--") + "分｜法人5日 " + esc(fmtChips(it)) + "</span></td>" +
+      "<td style=\"padding:7px 6px;border-bottom:1px solid #e2e8f0;text-align:right;\">" + price.toFixed(2) + "<br>" + fmtChgHtml(chg) + "</td>" +
+      "<td style=\"padding:7px 6px;border-bottom:1px solid #e2e8f0;text-align:right;font-size:11px;\">" + esc(it.safeBuyLow + "–" + it.safeBuyHigh) + "</td>" +
+      "<td style=\"padding:7px 6px;border-bottom:1px solid #e2e8f0;text-align:right;\">" + badgeHtml(st) + "</td>" +
+      "</tr>";
+  }).join("");
+
+  var totalMv = 0;
+  var pfPrepared = portfolio.map(function (h) {
+    var c = String(h.code || "").trim().toUpperCase();
+    var qty = Number(h.qty || 0);
+    var cost = Number(h.cost || 0);
+    var q = quotes[c];
+    var it = topMap[c];
+    var price = q ? q.price : (it ? Number(it.price || cost) : cost);
+    var chg = q ? q.chgPct : 0;
+    var mv = price * qty;
+    totalMv += mv;
+    return { code: c, name: (it && it.name) || (q && q.name) || h.name || c, qty: qty, cost: cost, price: price, chg: chg, mv: mv, it: it };
+  });
+
+  var pfRowsHtml = pfPrepared.map(function (p) {
+    var wPct = totalMv > 0 ? (p.mv / totalMv) * 100 : 0;
+    var roi = p.cost > 0 ? ((p.price - p.cost) / p.cost) * 100 : 0;
+    var isEtf = p.code.indexOf("00") === 0;
+    var isTiny = p.qty < 100 && wPct < 1.0;
+    var st = { label: isTiny ? "極小零股" : "續抱觀察", bg: "#f1f5f9", fg: "#475569" };
+    if (!isTiny && p.it) {
+      if (isEtf) {
+        if (Number(p.it.safeBuyHigh || 0) > 0 && p.price <= Number(p.it.safeBuyHigh)) {
+          st = { label: "🟢 ETF加碼區", bg: "#ecfdf5", fg: "#047857" };
+        }
+      } else {
+        if (Number(p.it.stopLoss || 0) > 0 && p.price < Number(p.it.stopLoss)) {
+          st = { label: "⚠️ 跌破防守", bg: "#fef2f2", fg: "#b91c1c" };
+          alerts.push("持股" + p.code + p.name + "跌破防守價" + p.it.stopLoss);
+        } else if (Number(p.it.targetSell || 0) > 0 && p.price >= Number(p.it.targetSell)) {
+          st = { label: "🎯 達停利區", bg: "#fff1f2", fg: "#be123c" };
+        }
+      }
+    }
+    return "<tr>" +
+      "<td style=\"padding:7px 6px;border-bottom:1px solid #e2e8f0;font-weight:700;\">" + esc(p.code + " " + p.name) + "<br><span style=\"font-size:10px;color:#64748b;\">" + p.qty + "股(" + wPct.toFixed(1) + "%)｜損益 " + (roi >= 0 ? "+" : "") + roi.toFixed(1) + "%</span></td>" +
+      "<td style=\"padding:7px 6px;border-bottom:1px solid #e2e8f0;text-align:right;\">" + p.price.toFixed(2) + "<br>" + fmtChgHtml(p.chg) + "</td>" +
+      "<td style=\"padding:7px 6px;border-bottom:1px solid #e2e8f0;text-align:right;\">" + badgeHtml(st) + "</td>" +
+      "</tr>";
+  }).join("");
+
+  var g1RowsHtml = group1Codes.slice(0, 15).map(function (rawCode) {
+    var c = String(rawCode || "").trim().toUpperCase();
+    var q = quotes[c];
+    var it = topMap[c];
+    var name = (it && it.name) || (q && q.name) || c;
+    var price = q ? q.price : (it ? Number(it.price || 0) : 0);
+    var chg = q ? q.chgPct : 0;
+    var st = it
+      ? (it.isBreakout ? classifyBreakout(price, chg, it) : classifySteady(price, chg, it))
+      : (chg >= 7 ? { label: "⚠️ 急漲勿追", bg: "#fffbeb", fg: "#b45309" } : (chg <= -2 ? { label: "🟢 盤中回檔", bg: "#ecfdf5", fg: "#047857" } : { label: "盤中震盪", bg: "#f1f5f9", fg: "#475569" }));
+    return "<tr>" +
+      "<td style=\"padding:6px;border-bottom:1px solid #e2e8f0;font-weight:700;\">" + esc(c + " " + name) + (it ? "<br><span style=\"font-size:10px;color:#64748b;\">法人5日 " + esc(fmtChips(it)) + "</span>" : "") + "</td>" +
+      "<td style=\"padding:6px;border-bottom:1px solid #e2e8f0;text-align:right;\">" + (price ? price.toFixed(2) : "--") + "<br>" + fmtChgHtml(chg) + "</td>" +
+      "<td style=\"padding:6px;border-bottom:1px solid #e2e8f0;text-align:right;\">" + badgeHtml(st) + "</td>" +
+      "</tr>";
+  }).join("");
+
+  // 呼叫 Gemini 寫 4 句白話盤中操作節奏提醒（嚴守最新模型與文案規範）
+  var aiNote = "";
+  try {
+    var props = PropertiesService.getScriptProperties();
+    var apiKey = String(props.getProperty("GEMINI_API_KEY") || "").trim();
+    if (apiKey) {
+      var detected = props.getProperty("GEMINI_DETECTED_MODEL") || "";
+      var queue = [detected, "gemini-4-hydrogen", "gemini-3.8-flash", "gemini-3.5-flash-lite"].filter(function (m, idx, arr) {
+        return Boolean(m) && arr.indexOf(m) === idx;
+      });
+      var prompt = "你是親切務實的台股盤中教練，請用繁體中文（台灣慣用語、阿拉伯數字與%、禁止 Markdown 星號、禁止使用「現金水位」一詞）寫 4 句話大白話盤中操作節奏（約140~180字，文末附「僅供盤中觀察參考，非投資建議」）。" +
+        "數據(" + todayStr + " " + timeStr + ")：大盤溫度計建議持股比例" + thermoRange + "（站上月線" + above20Pct + "%）；" +
+        "穩健低接觸發名單：" + (steadyHits.slice(0, 5).join("、") || "目前無進入買點區") + "；" +
+        "強勢飆股續強名單：" + (breakoutStrong.slice(0, 5).join("、") || "目前無") + "；" +
+        "跌破防守警示：" + (alerts.slice(0, 5).join("、") || "目前無跌破防守") + "。請具體提醒穩健派、追強派與持股防守紀律。";
+      for (var qi = 0; qi < queue.length; qi++) {
+        var r = callGeminiGsOnce_(queue[qi], apiKey, prompt);
+        if (r.text) { aiNote = r.text; break; }
+        if (r.status === 400 || r.status === 403) break;
+      }
+    }
+  } catch (e) {
+    Logger.log("盤中 AI 摘要略過：" + e);
+  }
+
+  var htmlBody =
+    "<div style=\"font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Noto Sans TC',sans-serif;max-width:640px;margin:0 auto;color:#0f172a;background:#f8fafc;padding:14px;\">" +
+      "<div style=\"background:#0f172a;color:#ffffff;padding:16px;border-radius:14px;\">" +
+        "<div style=\"font-size:12px;color:#94a3b8;\">台股盤中 11:00 戰情速報（" + esc(todayStr + " " + timeStr) + (hasTodayQuote ? "" : "・非盤中測試") + "）</div>" +
+        "<div style=\"font-size:18px;font-weight:800;margin-top:4px;\">建議持股比例：" + esc(thermoRange) + "</div>" +
+        "<div style=\"font-size:12px;color:#cbd5e1;margin-top:4px;\">盤後基準日 " + esc(macro.latestMarketDate || "--") + "｜站上月線 " + above20Pct + "%｜USD/TWD " + usdTwd.toFixed(3) + "</div>" +
+      "</div>" +
+      (aiNote ? "<div style=\"background:#eef2ff;border:1px solid #c7d2fe;border-radius:12px;padding:12px;margin-top:12px;font-size:13px;line-height:1.65;color:#1e1b4b;\"><b>✨ AI 盤中操作節奏提醒</b><br>" + esc(aiNote).replace(/\n/g, "<br>") + "</div>" : "") +
+      (pfRowsHtml ? "<div style=\"background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;padding:12px;margin-top:12px;\"><div style=\"font-weight:800;font-size:14px;margin-bottom:6px;\">💼 我的持股盤中體檢</div><table style=\"width:100%;border-collapse:collapse;font-size:12px;\">" + pfRowsHtml + "</table></div>" : "") +
+      "<div style=\"background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;padding:12px;margin-top:12px;\"><div style=\"font-weight:800;font-size:14px;margin-bottom:6px;\">🔥 強勢飆股前 10（現價 vs 10日線防守）</div><table style=\"width:100%;border-collapse:collapse;font-size:12px;\">" + (breakoutRowsHtml || "<tr><td style=\"padding:8px;color:#64748b;\">今日無符合條件之強勢突破標的</td></tr>") + "</table></div>" +
+      "<div style=\"background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;padding:12px;margin-top:12px;\"><div style=\"font-weight:800;font-size:14px;margin-bottom:6px;\">🛡️ 穩健低接前 10（現價 vs 買點區間）</div><table style=\"width:100%;border-collapse:collapse;font-size:12px;\">" + steadyRowsHtml + "</table></div>" +
+      (g1RowsHtml ? "<div style=\"background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;padding:12px;margin-top:12px;\"><div style=\"font-weight:800;font-size:14px;margin-bottom:6px;\">⭐ " + esc(group1Name) + "</div><table style=\"width:100%;border-collapse:collapse;font-size:12px;\">" + g1RowsHtml + "</table></div>" : "") +
+      "<div style=\"font-size:11px;color:#64748b;text-align:center;margin-top:14px;\">僅供盤中觀察參考，非投資建議｜<a href=\"https://qw181112.github.io/tw-stock/\" style=\"color:#2563eb;\">開啟台股復盤助手網頁</a></div>" +
+    "</div>";
+
+  var plainBody = "【台股盤中 11:00 戰情速報】" + todayStr + " " + timeStr +
+    "\n建議持股比例：" + thermoRange +
+    "\n穩健低接進入買點區：" + (steadyHits.join("、") || "無") +
+    "\n強勢飆股守穩續強：" + (breakoutStrong.join("、") || "無") +
+    "\n跌破防守警示：" + (alerts.join("、") || "無") +
+    (aiNote ? "\n\nAI 提醒：\n" + aiNote : "") +
+    "\n\n僅供盤中觀察參考，非投資建議。";
+
+  var recipient = Session.getEffectiveUser().getEmail();
+  MailApp.sendEmail({
+    to: recipient,
+    subject: "⏰ 台股盤中 11:00 戰情速報 (" + todayStr + ")" + (alerts.length > 0 ? "｜⚠️ " + alerts.length + " 檔防守警示" : "｜低接 " + steadyHits.length + " / 續強 " + breakoutStrong.length),
+    body: plainBody,
+    htmlBody: htmlBody
+  });
+  Logger.log("已寄出盤中 11:00 戰情速報，耗時：" + ((Date.now() - runStartMs) / 1000).toFixed(2) + " 秒");
+}
+
+function fetchIntradayQuotesGs_(codes) {
+  var quotes = {};
+  if (!codes || codes.length === 0) return quotes;
+  var parseNum = function (v) {
+    if (v == null || v === "" || v === "-") return null;
+    var n = Number(String(v).replace(/,/g, "").trim());
+    return isNaN(n) ? null : n;
+  };
+
+  var chunkSize = 20;
+  for (var i = 0; i < codes.length; i += chunkSize) {
+    var chunk = codes.slice(i, i + chunkSize);
+    var exCh = chunk.map(function (c) { return "tse_" + c + ".tw|otc_" + c + ".tw"; }).join("|");
+    var url = "https://mis.twse.com.tw/stock/api/getStockInfo.jsp?ex_ch=" + encodeURIComponent(exCh) + "&json=1&delay=0";
+    try {
+      var res = UrlFetchApp.fetch(url, { muteHttpExceptions: true });
+      if (res.getResponseCode() !== 200) continue;
+      var data = JSON.parse(res.getContentText());
+      var arr = data.msgArray || [];
+      for (var j = 0; j < arr.length; j++) {
+        var row = arr[j];
+        var c = String(row.c || "").trim().toUpperCase();
+        if (!c) continue;
+        var prev = parseNum(row.y);
+        var z = parseNum(row.z);
+        if (z === null) {
+          var bParts = String(row.b || "").split("_").map(parseNum).filter(function (x) { return x !== null; });
+          var aParts = String(row.a || "").split("_").map(parseNum).filter(function (x) { return x !== null; });
+          if (bParts.length > 0 && aParts.length > 0) z = (bParts[0] + aParts[0]) / 2;
+          else if (bParts.length > 0) z = bParts[0];
+          else if (aParts.length > 0) z = aParts[0];
+          else if (prev !== null) z = prev;
+        }
+        if (z === null) continue;
+        var vol = parseNum(row.v) || 0;
+        var d = String(row.d || "");
+        var dateFmt = d.length === 8 ? (d.slice(0, 4) + "-" + d.slice(4, 6) + "-" + d.slice(6, 8)) : "";
+        var chgPct = (prev && prev > 0) ? ((z - prev) / prev) * 100 : 0;
+        if (!quotes[c] || vol > quotes[c].volLots) {
+          quotes[c] = {
+            code: c,
+            name: String(row.n || c),
+            price: z,
+            prevClose: prev,
+            chgPct: chgPct,
+            volLots: Math.round(vol),
+            date: dateFmt
+          };
+        }
+      }
+    } catch (e) {
+      Logger.log("TWSE MIS 批次抓價異常：" + e);
+    }
+  }
+  return quotes;
+}
+
