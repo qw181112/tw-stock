@@ -351,7 +351,7 @@
       <div class="space-y-1">
         <div class="flex items-center justify-center gap-2">
           <h2 class="text-lg sm:text-xl font-bold tracking-tight">台股盤後復盤 &amp; 明日策略助手</h2>
-          <span class="px-2 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-bold">v4.6</span>
+          <span class="px-2 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-bold">v4.6.1</span>
         </div>
         <p class="text-xs opacity-60">正在同步雲端持股與今日盤後數據...</p>
       </div>
@@ -402,19 +402,19 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <div class="rounded-xl border border-slate-200 p-3 space-y-1">
               <div class="font-bold text-indigo-600">1. 明日策略總表</div>
-              <p class="text-[11px] text-slate-600 leading-relaxed">看大盤溫度計、AI 盤後總教練、🧭 盤中檢查哨＆今日帶我走、Top 120（上市100＋上櫃20）雙策略清單與持股集中度警示。</p>
+              <p class="text-[11px] text-slate-600 leading-relaxed">盤後復盤專用：大盤溫度計、AI 盤後總教練、Top 120（上市100＋上櫃20）雙策略清單與持股集中度警示。</p>
             </div>
             <div class="rounded-xl border border-slate-200 p-3 space-y-1">
               <div class="font-bold text-indigo-600">2. 我的持股</div>
               <p class="text-[11px] text-slate-600 leading-relaxed">管理持股成本與圓餅圖佔比，支援 AI 整包組合體檢；展示時可點右上角眼睛圖示遮蔽金額。</p>
             </div>
             <div class="rounded-xl border border-slate-200 p-3 space-y-1">
-              <div class="font-bold text-indigo-600">3. 個股搜尋</div>
-              <p class="text-[11px] text-slate-600 leading-relaxed">支援中文股名搜尋，快速查看建議買點區間、停利／防守價位與零股分批試算。</p>
+              <div class="font-bold text-indigo-600">3. 盤中助手（原個股搜尋）</div>
+              <p class="text-[11px] text-slate-600 leading-relaxed">🧭 下單前檢查哨（免 AI Key 秒算零股、手續費與最大虧損）、今日帶我走三路首選，以及快速查價與買點線圖。</p>
             </div>
             <div class="rounded-xl border border-slate-200 p-3 space-y-1">
               <div class="font-bold text-indigo-600">4. 大盤・匯率・指標</div>
-              <p class="text-[11px] text-slate-600 leading-relaxed">國際總經與美股半導體快訊（含 AI 1 分鐘懶人包＆外資借券異動）、15 日全市場法人走勢、個股年線／KD／RSI 與 AI 白話解讀。</p>
+              <p class="text-[11px] text-slate-600 leading-relaxed">國際總經美股半導體快訊（含 AI 1 分鐘懶人包＆外資借券）、15 日法人走勢，並支援中文股名即時候選查詢年線／KD／RSI 與 AI 解讀。</p>
             </div>
           </div>
           <div class="rounded-xl border border-slate-200 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
@@ -578,7 +578,7 @@
         <div>
           <div class="flex items-center gap-1.5">
             <h1 class="text-sm sm:text-base font-bold text-slate-900 tracking-tight leading-tight">台股盤後復盤 &amp; 明日策略助手</h1>
-            <span class="px-2 py-0.5 rounded-full bg-slate-900 text-white text-[10px] font-bold tracking-wide">v4.6</span>
+            <span class="px-2 py-0.5 rounded-full bg-slate-900 text-white text-[10px] font-bold tracking-wide">v4.6.1</span>
           </div>
           <p id="sync-status-line" class="text-[11px] text-slate-500 mt-0.5">正在同步最新 1 年期日線與大盤數據...</p>
         </div>
@@ -588,7 +588,7 @@
       <nav class="hidden lg:flex items-center gap-1 bg-slate-100/90 p-1 rounded-xl border border-slate-200/70" id="desktop-tabs">
         <button type="button" data-tab="strategy" class="nav-tab px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-blue-600 shadow-xs transition-all">明日策略總表</button>
         <button type="button" data-tab="portfolio" class="nav-tab px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition-all">我的持股</button>
-        <button type="button" data-tab="search" class="nav-tab px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition-all">個股搜尋</button>
+        <button type="button" data-tab="search" class="nav-tab px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition-all">盤中助手</button>
         <button type="button" data-tab="indicators" class="nav-tab px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition-all">大盤 · 匯率 · 指標</button>
         <button type="button" data-tab="watchlist" class="nav-tab px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition-all">自選追蹤 (<span id="desktop-watch-count">5</span>)</button>
       </nav>
@@ -695,103 +695,6 @@
             <button id="ai-coach-btn" type="button" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-semibold">重新生成</button>
           </div>
           <p id="ai-coach-text" class="text-slate-700 leading-relaxed whitespace-pre-line">尚未設定 Google AI Studio Key（點右上角「雲端同步」設定即可每天自動生成白話總結）。</p>
-        </div>
-      </div>
-
-      <!-- 盤中檢查哨 & 今日帶我走 (v4.6) -->
-      <div id="copilot-card" class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-[0_4px_20px_rgba(15,23,42,0.05)] space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <div class="flex items-center gap-2 flex-wrap">
-              <span class="text-sm sm:text-base font-bold text-slate-900">🧭 盤中檢查哨 ＆ 今日帶我走</span>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-50 text-indigo-700">AI 預設 lite (500次/天)</span>
-            </div>
-            <p class="text-[11px] text-slate-500 mt-0.5">免 AI Key 即可秒算零股、手續費與防守最大虧損；可輸入券商當下零股現價即時檢核</p>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <div class="inline-flex items-center rounded-xl bg-slate-100 p-0.5 border border-slate-200/80 text-xs">
-              <button id="cp-tab-check" type="button" class="px-2.5 py-1 rounded-lg bg-white text-slate-900 font-semibold shadow-xs transition-all">🚦 下單前檢查哨</button>
-              <button id="cp-tab-guide" type="button" class="px-2.5 py-1 rounded-lg text-slate-600 font-medium transition-all">🧭 今日帶我走</button>
-            </div>
-            <button id="copilot-toggle-btn" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-medium whitespace-nowrap">收合</button>
-          </div>
-        </div>
-
-        <div id="copilot-body" class="space-y-3">
-          <!-- Panel 1: Pre-trade Checker -->
-          <div id="copilot-panel-check" class="space-y-3">
-            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-xs">
-              <label class="col-span-2 sm:col-span-1 space-y-1">
-                <span class="text-[11px] font-semibold text-slate-600">代號 / 股名</span>
-                <input id="cp-code-input" list="cp-stock-datalist" type="text" placeholder="如 3661 或 台積電" class="w-full rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" />
-                <datalist id="cp-stock-datalist"></datalist>
-              </label>
-              <label class="space-y-1">
-                <span class="text-[11px] font-semibold text-slate-600">總投資本金 (元)</span>
-                <input id="cp-capital-input" type="number" step="10000" value="200000" class="w-full rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs tabular-nums focus:outline-none focus:ring-2 focus:ring-blue-500" />
-              </label>
-              <label class="space-y-1">
-                <span class="text-[11px] font-semibold text-slate-600">本次預算 (元)</span>
-                <input id="cp-budget-input" type="number" step="5000" value="30000" class="w-full rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs tabular-nums focus:outline-none focus:ring-2 focus:ring-blue-500" />
-              </label>
-              <label class="space-y-1">
-                <span class="text-[11px] font-semibold text-slate-600">盤中現價 (選填)</span>
-                <input id="cp-price-input" type="number" step="0.1" placeholder="留空用收盤價" class="w-full rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs tabular-nums focus:outline-none focus:ring-2 focus:ring-blue-500" />
-              </label>
-              <label class="col-span-2 sm:col-span-1 space-y-1">
-                <span class="text-[11px] font-semibold text-slate-600">檢核策略</span>
-                <select id="cp-strat-select" class="w-full rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500">
-                  <option value="AUTO">自動偵測</option>
-                  <option value="穩健">🛡️ 穩健低接</option>
-                  <option value="強勢">🔥 強勢突破</option>
-                  <option value="ETF">🏛️ ETF 長抱</option>
-                </select>
-              </label>
-            </div>
-
-            <div id="cp-quick-picks" class="flex flex-wrap items-center gap-1.5 text-[11px]"></div>
-
-            <div id="cp-verdict-box" class="rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span id="cp-verdict-text" class="font-bold text-slate-700">請選擇上方標的或輸入代號開始檢核</span>
-              <button id="cp-ai-check-btn" type="button" class="px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold transition-colors">✨ AI 白話點評</button>
-            </div>
-
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
-              <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
-                <p class="text-[11px] text-slate-500">可買零股 / 預估手續費</p>
-                <p id="cp-kpi-shares" class="text-sm font-extrabold text-slate-900 tabular-nums mt-0.5">--</p>
-                <p id="cp-kpi-cost" class="text-[11px] text-slate-500 tabular-nums mt-0.5">--</p>
-              </div>
-              <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
-                <p class="text-[11px] text-slate-500">買後單檔佔比</p>
-                <p id="cp-kpi-ratio" class="text-sm font-extrabold text-slate-900 tabular-nums mt-0.5">--</p>
-                <p class="text-[11px] text-slate-500 mt-0.5">新手建議 ≤ 25%（上限 40%）</p>
-              </div>
-              <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
-                <p class="text-[11px] text-slate-500">防守價 / 最大虧損</p>
-                <p id="cp-kpi-stop" class="text-sm font-extrabold text-slate-900 tabular-nums mt-0.5">--</p>
-                <p id="cp-kpi-loss" class="text-[11px] text-slate-500 tabular-nums mt-0.5">--</p>
-              </div>
-              <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
-                <p class="text-[11px] text-slate-500">策略判定 / 大盤溫度計</p>
-                <p id="cp-kpi-strat" class="text-sm font-extrabold text-slate-900 mt-0.5">--</p>
-                <p id="cp-kpi-thermo" class="text-[11px] text-slate-500 mt-0.5">--</p>
-              </div>
-            </div>
-
-            <div id="cp-checklist" class="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-1 text-xs text-slate-700"></div>
-            <div id="cp-ai-box" class="hidden rounded-xl bg-indigo-50/80 border border-indigo-200/80 p-3 text-xs text-slate-800 leading-relaxed whitespace-pre-line"></div>
-          </div>
-
-          <!-- Panel 2: Daily Guide -->
-          <div id="copilot-panel-guide" class="hidden space-y-3 text-xs">
-            <div class="rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
-              <span id="cp-guide-macro" class="text-slate-700 font-medium">正在彙整大盤溫度計與美股風向...</span>
-              <button id="cp-ai-guide-btn" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold transition-colors">✨ AI 今日帶我走</button>
-            </div>
-            <div id="cp-guide-ai-box" class="hidden rounded-xl bg-indigo-50/80 border border-indigo-200/80 p-3.5 text-xs text-slate-800 leading-relaxed whitespace-pre-line"></div>
-            <div id="cp-guide-cards" class="grid grid-cols-1 md:grid-cols-3 gap-2.5"></div>
-          </div>
         </div>
       </div>
 
@@ -945,10 +848,107 @@
       </div>
     </section>
 
-    <!-- ==================== TAB 3: 個股即時搜尋與健檢 ==================== -->
+    <!-- ==================== TAB 3: 盤中助手（檢查哨 · 今日帶我走 · 快速查價） ==================== -->
     <section id="panel-search" class="tab-panel hidden space-y-4">
+      <!-- 盤中檢查哨 & 今日帶我走 (v4.6.1) -->
+      <div id="copilot-card" class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-[0_4px_20px_rgba(15,23,42,0.05)] space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-sm sm:text-base font-bold text-slate-900">🧭 盤中檢查哨 ＆ 今日帶我走</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-50 text-indigo-700">AI 預設 lite (500次/天)</span>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-0.5">免 AI Key 即可秒算零股、手續費與防守最大虧損；可輸入券商當下零股現價即時檢核</p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <div class="inline-flex items-center rounded-xl bg-slate-100 p-0.5 border border-slate-200/80 text-xs">
+              <button id="cp-tab-check" type="button" class="px-2.5 py-1 rounded-lg bg-white text-slate-900 font-semibold shadow-xs transition-all">🚦 下單前檢查哨</button>
+              <button id="cp-tab-guide" type="button" class="px-2.5 py-1 rounded-lg text-slate-600 font-medium transition-all">🧭 今日帶我走</button>
+            </div>
+            <button id="copilot-toggle-btn" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-medium whitespace-nowrap">收合</button>
+          </div>
+        </div>
+
+        <div id="copilot-body" class="space-y-3">
+          <!-- Panel 1: Pre-trade Checker -->
+          <div id="copilot-panel-check" class="space-y-3">
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-xs">
+              <label class="col-span-2 sm:col-span-1 space-y-1">
+                <span class="text-[11px] font-semibold text-slate-600">代號 / 股名</span>
+                <input id="cp-code-input" list="cp-stock-datalist" type="text" placeholder="如 3661 或 台積電" class="w-full rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                <datalist id="cp-stock-datalist"></datalist>
+              </label>
+              <label class="space-y-1">
+                <span class="text-[11px] font-semibold text-slate-600">總投資本金 (元)</span>
+                <input id="cp-capital-input" type="number" step="10000" value="200000" class="w-full rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs tabular-nums focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              </label>
+              <label class="space-y-1">
+                <span class="text-[11px] font-semibold text-slate-600">本次預算 (元)</span>
+                <input id="cp-budget-input" type="number" step="5000" value="30000" class="w-full rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs tabular-nums focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              </label>
+              <label class="space-y-1">
+                <span class="text-[11px] font-semibold text-slate-600">盤中現價 (選填)</span>
+                <input id="cp-price-input" type="number" step="0.1" placeholder="留空用收盤價" class="w-full rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs tabular-nums focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              </label>
+              <label class="col-span-2 sm:col-span-1 space-y-1">
+                <span class="text-[11px] font-semibold text-slate-600">檢核策略</span>
+                <select id="cp-strat-select" class="w-full rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500">
+                  <option value="AUTO">自動偵測</option>
+                  <option value="穩健">🛡️ 穩健低接</option>
+                  <option value="強勢">🔥 強勢突破</option>
+                  <option value="ETF">🏛️ ETF 長抱</option>
+                </select>
+              </label>
+            </div>
+
+            <div id="cp-quick-picks" class="flex flex-wrap items-center gap-1.5 text-[11px]"></div>
+
+            <div id="cp-verdict-box" class="rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span id="cp-verdict-text" class="font-bold text-slate-700">請選擇上方標的或輸入代號開始檢核</span>
+              <button id="cp-ai-check-btn" type="button" class="px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold transition-colors">✨ AI 白話點評</button>
+            </div>
+
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+              <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+                <p class="text-[11px] text-slate-500">可買零股 / 預估手續費</p>
+                <p id="cp-kpi-shares" class="text-sm font-extrabold text-slate-900 tabular-nums mt-0.5">--</p>
+                <p id="cp-kpi-cost" class="text-[11px] text-slate-500 tabular-nums mt-0.5">--</p>
+              </div>
+              <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+                <p class="text-[11px] text-slate-500">買後單檔佔比</p>
+                <p id="cp-kpi-ratio" class="text-sm font-extrabold text-slate-900 tabular-nums mt-0.5">--</p>
+                <p class="text-[11px] text-slate-500 mt-0.5">新手建議 ≤ 25%（上限 40%）</p>
+              </div>
+              <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+                <p class="text-[11px] text-slate-500">防守價 / 最大虧損</p>
+                <p id="cp-kpi-stop" class="text-sm font-extrabold text-slate-900 tabular-nums mt-0.5">--</p>
+                <p id="cp-kpi-loss" class="text-[11px] text-slate-500 tabular-nums mt-0.5">--</p>
+              </div>
+              <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+                <p class="text-[11px] text-slate-500">策略判定 / 大盤溫度計</p>
+                <p id="cp-kpi-strat" class="text-sm font-extrabold text-slate-900 mt-0.5">--</p>
+                <p id="cp-kpi-thermo" class="text-[11px] text-slate-500 mt-0.5">--</p>
+              </div>
+            </div>
+
+            <div id="cp-checklist" class="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-1 text-xs text-slate-700"></div>
+            <div id="cp-ai-box" class="hidden rounded-xl bg-indigo-50/80 border border-indigo-200/80 p-3 text-xs text-slate-800 leading-relaxed whitespace-pre-line"></div>
+          </div>
+
+          <!-- Panel 2: Daily Guide -->
+          <div id="copilot-panel-guide" class="hidden space-y-3 text-xs">
+            <div class="rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+              <span id="cp-guide-macro" class="text-slate-700 font-medium">正在彙整大盤溫度計與美股風向...</span>
+              <button id="cp-ai-guide-btn" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold transition-colors">✨ AI 今日帶我走</button>
+            </div>
+            <div id="cp-guide-ai-box" class="hidden rounded-xl bg-indigo-50/80 border border-indigo-200/80 p-3.5 text-xs text-slate-800 leading-relaxed whitespace-pre-line"></div>
+            <div id="cp-guide-cards" class="grid grid-cols-1 md:grid-cols-3 gap-2.5"></div>
+          </div>
+        </div>
+      </div>
+
       <div class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-[0_4px_20px_rgba(15,23,42,0.05)] space-y-3">
-        <h2 class="text-sm sm:text-base font-bold text-slate-900">個股 / ETF 代號搜尋與均線健檢</h2>
+        <h2 class="text-sm sm:text-base font-bold text-slate-900">快速查詢個股買點與 60 日走勢（同步連動上方檢查哨）</h2>
         <div class="flex gap-2">
           <input id="search-ticker-input" type="text" placeholder="輸入台股代號或中文股名，如 2330、台積電、高股息" class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
           <button id="search-ticker-btn" type="button" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold whitespace-nowrap">
@@ -1091,11 +1091,11 @@
               個股指標分析：<span id="ind-stock-title" class="text-blue-600">2330 台積電</span>
               <span id="ind-stock-vol" class="ml-1.5 text-xs font-medium text-slate-500"></span>
             </h3>
-            <p class="text-xs text-slate-500">可直接在下方切換持股／自選標的，或輸入任意代號查看均線與買賣超</p>
+            <p class="text-xs text-slate-500">可下拉切換持股／自選，或直接輸入代號／中文股名（如「台積電」「世芯」）即時查看均線、籌碼與 AI 解讀</p>
           </div>
           <div class="flex flex-wrap items-center gap-1.5">
             <select id="ind-stock-select" class="rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-800"></select>
-            <input id="ind-ticker-input" type="text" placeholder="輸入代號" class="w-24 rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <input id="ind-ticker-input" type="text" placeholder="輸入代號或中文股名" class="w-40 sm:w-48 rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" />
             <button id="ind-switch-btn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">切換</button>
             <button id="ind-fetch-chips-btn" type="button" class="px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">
               抓取三大法人買賣超
@@ -1105,6 +1105,7 @@
             </button>
           </div>
         </div>
+        <div id="ind-code-hint" class="hidden flex flex-wrap items-center gap-1.5 text-xs"></div>
         <div id="ind-ai-box" class="hidden rounded-xl bg-indigo-50/70 border border-indigo-200/80 p-3.5 text-xs text-slate-700 leading-relaxed whitespace-pre-line"></div>
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -1240,8 +1241,8 @@
       <span class="text-[10px]">持股</span>
     </button>
     <button type="button" data-tab="search" class="m-nav-tab flex flex-col items-center justify-center py-1 rounded-xl text-slate-500">
-      <i data-lucide="search" class="w-4 h-4 mb-0.5"></i>
-      <span class="text-[10px]">搜尋</span>
+      <i data-lucide="zap" class="w-4 h-4 mb-0.5"></i>
+      <span class="text-[10px]">盤中助手</span>
     </button>
     <button type="button" data-tab="indicators" class="m-nav-tab flex flex-col items-center justify-center py-1 rounded-xl text-slate-500">
       <i data-lucide="bar-chart-2" class="w-4 h-4 mb-0.5"></i>
@@ -4281,6 +4282,13 @@ function doPost(e) {
         }
       }
       state.activeCode = code;
+      const cpInputSync = document.getElementById('cp-code-input');
+      if (cpInputSync) {
+        cpInputSync.value = code;
+        const cpPxSync = document.getElementById('cp-price-input');
+        if (cpPxSync) cpPxSync.value = '';
+        if (typeof renderCopilotPanel === 'function') renderCopilotPanel();
+      }
       renderSearch();
     }
 
@@ -6019,18 +6027,71 @@ function doPost(e) {
         state.activeCode = c;
         renderIndicators();
       });
-      document.getElementById('ind-switch-btn').addEventListener('click', async () => {
-        const c = document.getElementById('ind-ticker-input').value.trim().toUpperCase();
-        if (!c) return;
+      const loadIndicatorStock = async (rawVal) => {
+        const resolved = resolveTickerInput(rawVal);
+        if (!resolved) return;
+        if (resolved.ambiguous) {
+          showToast(`找到多筆符合「${String(rawVal).trim()}」的標的，請點選下方候選標籤`);
+          return;
+        }
+        if (resolved.notFound) {
+          showToast(`查無符合「${String(rawVal).trim()}」的台股代號或股名`);
+          return;
+        }
+        const c = resolved.code;
+        const indInputEl = document.getElementById('ind-ticker-input');
+        if (indInputEl) indInputEl.value = c;
+        const hintEl = document.getElementById('ind-code-hint');
+        if (hintEl) hintEl.classList.add('hidden');
         showToast(`正在載入 ${c} 日線與指標...`);
         try {
           await fetchFinMindPrice(c, 550);
           state.activeCode = c;
           renderIndicators();
         } catch (err) {
-          showToast(`查無 ${c} 資料`);
+          if (ensureTop100FallbackInDb(c) || STOCK_DB[c]) {
+            state.activeCode = c;
+            renderIndicators();
+            showToast(`已改用雲端 Top 120 歷史線圖備援顯示 ${c}`);
+          } else {
+            showToast(`查無 ${c} 資料或 API 暫時限流`);
+          }
         }
+      };
+      document.getElementById('ind-switch-btn').addEventListener('click', () => {
+        loadIndicatorStock(document.getElementById('ind-ticker-input').value);
       });
+      const indTickerInput = document.getElementById('ind-ticker-input');
+      if (indTickerInput) {
+        indTickerInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            loadIndicatorStock(indTickerInput.value);
+          }
+        });
+        indTickerInput.addEventListener('input', () => {
+          const hintEl = document.getElementById('ind-code-hint');
+          if (!hintEl) return;
+          const q = indTickerInput.value.trim();
+          if (!q) {
+            hintEl.classList.add('hidden');
+            hintEl.innerHTML = '';
+            return;
+          }
+          const matches = searchStockCandidates(q, 6);
+          if (matches.length === 0) {
+            hintEl.classList.add('hidden');
+            return;
+          }
+          hintEl.classList.remove('hidden');
+          hintEl.innerHTML = '<span class="text-[11px] text-slate-400">快速切換：</span>' + matches.map(m =>
+            `<button type="button" data-ind-cand="${escapeHtmlGlobal(m.code)}" class="ind-cand-btn px-2 py-0.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-[11px] font-semibold transition-colors">${escapeHtmlGlobal(m.code)} ${escapeHtmlGlobal(m.name || '')}</button>`
+          ).join('');
+          hintEl.querySelectorAll('.ind-cand-btn').forEach(btn => {
+            btn.addEventListener('click', () => loadIndicatorStock(btn.dataset.indCand));
+          });
+        });
+      }
 
       const gbTabNewsBtn = document.getElementById('gb-tab-news');
       if (gbTabNewsBtn) {
