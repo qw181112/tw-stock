@@ -1,4 +1,4 @@
-# 台股盤後復盤 & 明日策略助手（v4.6.1）
+# 台股盤後復盤 & 明日策略助手（v4.6.2）
 
 🔗 **線上直接使用**：[https://qw181112.github.io/tw-stock/](https://qw181112.github.io/tw-stock/)
 
