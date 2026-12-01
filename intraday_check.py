@@ -11,9 +11,9 @@ import argparse
 import json
 import os
 import sys
+import urllib.parse
+import urllib.request
 from datetime import datetime, timedelta, timezone
-
-import requests
 
 TZ_TW = timezone(timedelta(hours=8))
 TOP100_URL = "https://qw181112.github.io/tw-stock/top100.json"
@@ -21,6 +21,15 @@ HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
     "Accept": "application/json, text/plain, */*",
 }
+
+
+def http_get_json(url, timeout=12):
+    req = urllib.request.Request(url, headers=HEADERS)
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        if getattr(resp, "status", 200) != 200:
+            return None
+        raw = resp.read().decode("utf-8", errors="replace")
+        return json.loads(raw)
 
 
 def safe_float(val, default=None):
@@ -34,11 +43,9 @@ def safe_float(val, default=None):
 
 def load_top100(script_dir):
     try:
-        r = requests.get(f"{TOP100_URL}?t={int(datetime.now().timestamp())}", headers=HEADERS, timeout=15)
-        if r.status_code == 200:
-            data = r.json()
-            if isinstance(data, dict) and data.get("items"):
-                return data
+        data = http_get_json(f"{TOP100_URL}?t={int(datetime.now().timestamp())}", timeout=15)
+        if isinstance(data, dict) and data.get("items"):
+            return data
     except Exception:
         pass
     local_path = os.path.join(script_dir, "top100.json")
@@ -58,12 +65,9 @@ def load_sync_data(script_dir, cli_gs_url=None):
     if not gs_url:
         return None
     try:
-        r = requests.get(gs_url, headers=HEADERS, timeout=15)
-        if r.status_code == 200:
-            return r.json()
+        return http_get_json(gs_url, timeout=15)
     except Exception:
-        pass
-    return None
+        return None
 
 
 def get_thermometer_label(top100):
@@ -115,13 +119,12 @@ def fetch_twse_mis_quotes(codes):
     chunk_size = 20
     for i in range(0, len(codes), chunk_size):
         chunk = codes[i : i + chunk_size]
-        ex_ch = "|".join([f"tse_{c}.tw|otc_{c}.tw" for c in chunk])
+        ex_ch = urllib.parse.quote("|".join([f"tse_{c}.tw|otc_{c}.tw" for c in chunk]), safe="|")
         url = f"https://mis.twse.com.tw/stock/api/getStockInfo.jsp?ex_ch={ex_ch}&json=1&delay=0"
         try:
-            r = requests.get(url, headers=HEADERS, timeout=12)
-            if r.status_code != 200:
+            data = http_get_json(url, timeout=12)
+            if not isinstance(data, dict):
                 continue
-            data = r.json()
             for row in data.get("msgArray") or []:
                 c = str(row.get("c") or "").strip().upper()
                 if not c:
@@ -172,10 +175,9 @@ def fetch_yahoo_quote(code):
     for suffix in (".TW", ".TWO"):
         url = f"https://query1.finance.yahoo.com/v8/finance/chart/{code}{suffix}?interval=5m&range=1d"
         try:
-            r = requests.get(url, headers=HEADERS, timeout=10)
-            if r.status_code != 200:
+            j = http_get_json(url, timeout=10)
+            if not isinstance(j, dict):
                 continue
-            j = r.json()
             meta = (((j.get("chart") or {}).get("result") or [{}])[0]).get("meta") or {}
             price = safe_float(meta.get("regularMarketPrice"))
             prev = safe_float(meta.get("chartPreviousClose") or meta.get("previousClose"))
