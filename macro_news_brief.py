@@ -1,0 +1,269 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+台股盤前 08:30 財經快訊與總經籌碼抓取腳本（100% Python 標準庫、0 付費 API）
+整合：
+1. 國際財經快訊 RSS（FinancialJuice / CNBC / 台美股財經新聞）並自動標註高衝擊紅燈關鍵字
+2. 美股期指與半導體關鍵報價（NQ=F、ES=F、^SOX、TSM ADR、NVDA、^TNX 美債、美元指數、USD/TWD）
+3. 證交所 TWT93U 借券賣出餘額（追蹤 2330、0050、00981A 等主動式 ETF 與個人持股／投資組合 1）
+"""
+
+import json
+import os
+import re
+import urllib.parse
+import urllib.request
+import xml.etree.ElementTree as ET
+from datetime import datetime, timedelta, timezone
+
+TZ_TW = timezone(timedelta(hours=8))
+HEADERS = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+    "Accept": "application/json, application/xml, text/xml, */*",
+}
+
+RSS_SOURCES = [
+    ("FinancialJuice", "https://www.financialjuice.com/feed.ashx?xy=rss"),
+    ("CNBC Markets", "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=10000664"),
+    (
+        "台美股重點新聞",
+        "https://news.google.com/rss/search?q="
+        + urllib.parse.quote("台股 OR 美股 OR 台積電 OR 聯準會 OR 關稅 when:1d")
+        + "&hl=zh-TW&gl=TW&ceid=TW:zh-Hant",
+    ),
+]
+
+RED_ALERT_KEYWORDS = [
+    "tariff", "fed", "fomc", "powell", "cpi", "ppi", "pce", "payroll", "nfp",
+    "rate cut", "rate hike", "treasury", "yield", "sanction", "china", "taiwan",
+    "tsmc", "nvidia", "nvda", "semiconductor", "chip", "trump", "iran", "oil",
+    "關稅", "聯準會", "降息", "升息", "通膨", "非農", "台積電", "輝達", "晶片", "制裁", "美債",
+]
+
+GLOBAL_TICKERS = [
+    ("NQ=F", "那斯達克期指 (NQ=F)"),
+    ("ES=F", "標普500期指 (ES=F)"),
+    ("^SOX", "費城半導體 (^SOX)"),
+    ("TSM", "台積電 ADR (TSM)"),
+    ("NVDA", "輝達 (NVDA)"),
+    ("AAPL", "蘋果 (AAPL)"),
+    ("^TNX", "美10年債殖利率 (^TNX)"),
+    ("DX-Y.NYB", "美元指數 (DXY)"),
+    ("TWD=X", "美元兌台幣 (USD/TWD)"),
+]
+
+DEFAULT_SBL_CODES = ["2330", "2454", "0050", "00981A", "00991A", "00403A", "2327", "0056", "00878", "00919"]
+
+
+def http_get_text(url, timeout=12):
+    req = urllib.request.Request(url, headers=HEADERS)
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        if getattr(resp, "status", 200) != 200:
+            return ""
+        return resp.read().decode("utf-8", errors="replace")
+
+
+def safe_float(val, default=None):
+    try:
+        if val is None or val == "" or val == "-":
+            return default
+        return float(str(val).replace(",", "").strip())
+    except Exception:
+        return default
+
+
+def load_user_codes(script_dir):
+    url_file = os.path.join(script_dir, ".sync_url")
+    if not os.path.exists(url_file):
+        return []
+    try:
+        with open(url_file, "r", encoding="utf-8") as f:
+            gs_url = f.read().strip()
+        if not gs_url:
+            return []
+        data = json.loads(http_get_text(gs_url, timeout=12))
+        codes = []
+        for h in data.get("portfolio") or []:
+            c = str(h.get("code") or "").strip().upper()
+            if c and c not in codes:
+                codes.append(c)
+        groups = data.get("watchlistGroups") or []
+        if groups:
+            for c in groups[0].get("codes") or []:
+                c = str(c).strip().upper()
+                if c and c not in codes:
+                    codes.append(c)
+        return codes
+    except Exception:
+        return []
+
+
+def fetch_rss_news(limit_per_source=10):
+    all_items = []
+    seen_titles = set()
+    for src_name, url in RSS_SOURCES:
+        try:
+            xml_text = http_get_text(url, timeout=12)
+            if not xml_text:
+                continue
+            root = ET.fromstring(xml_text)
+            count = 0
+            for item in root.findall(".//item"):
+                title = (item.findtext("title") or "").strip()
+                title = re.sub(r"\s+", " ", title)
+                if not title or title in seen_titles:
+                    continue
+                seen_titles.add(title)
+                pub = (item.findtext("pubDate") or "").strip()
+                low = title.lower()
+                is_red = any(kw in low for kw in RED_ALERT_KEYWORDS)
+                all_items.append({
+                    "source": src_name,
+                    "title": title,
+                    "pubDate": pub,
+                    "isRed": is_red,
+                })
+                count += 1
+                if count >= limit_per_source:
+                    break
+        except Exception:
+            continue
+    # 紅燈快訊排最前面
+    all_items.sort(key=lambda x: (0 if x["isRed"] else 1))
+    return all_items
+
+
+def fetch_global_quotes():
+    rows = []
+    for sym, label in GLOBAL_TICKERS:
+        url = f"https://query1.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(sym)}?interval=1d&range=5d"
+        try:
+            raw = http_get_text(url, timeout=10)
+            if not raw:
+                continue
+            j = json.loads(raw)
+            res0 = ((j.get("chart") or {}).get("result") or [{}])[0]
+            meta = res0.get("meta") or {}
+            closes = [safe_float(x) for x in ((((res0.get("indicators") or {}).get("quote") or [{}])[0]).get("close") or [])]
+            closes = [x for x in closes if x is not None]
+            price = safe_float(meta.get("regularMarketPrice"))
+            if price is None and closes:
+                price = closes[-1]
+            if len(closes) >= 2:
+                prev = closes[-2] if abs(closes[-1] - price) < 0.02 else closes[-1]
+            else:
+                prev = safe_float(meta.get("previousClose") or meta.get("chartPreviousClose"))
+            if price is None:
+                continue
+            diff = (price - prev) if prev is not None else 0.0
+            chg_pct = (diff / prev * 100.0) if (prev and prev > 0) else 0.0
+            rows.append({
+                "sym": sym,
+                "label": label,
+                "price": price,
+                "diff": diff,
+                "chgPct": chg_pct,
+            })
+        except Exception:
+            continue
+    return rows
+
+
+def fetch_twse_twt93u(target_codes):
+    """抓證交所 TWT93U 信用額度總量管制餘額表（含借券賣出／還券／餘額），自動往回找最近交易日"""
+    now_tw = datetime.now(TZ_TW)
+    target_set = set(target_codes)
+    for delta in range(0, 7):
+        d = now_tw - timedelta(days=delta)
+        if d.weekday() >= 5:
+            continue
+        ymd = d.strftime("%Y%m%d")
+        url = f"https://www.twse.com.tw/rwd/zh/marginTrading/TWT93U?date={ymd}&response=json"
+        try:
+            req = urllib.request.Request(
+                url,
+                headers={**HEADERS, "Referer": "https://www.twse.com.tw/zh/trading/margin/twt93u.html"},
+            )
+            with urllib.request.urlopen(req, timeout=12) as resp:
+                if getattr(resp, "status", 200) != 200:
+                    continue
+                j = json.loads(resp.read().decode("utf-8", errors="replace"))
+            if j.get("stat") != "OK" or not j.get("data"):
+                continue
+            date_str = str(j.get("date") or ymd)
+            if len(date_str) == 8:
+                date_str = f"{date_str[:4]}-{date_str[4:6]}-{date_str[6:8]}"
+            results = []
+            # TWT93U 欄位：[0]代號, [1]名稱, [8]前日借券餘額(股), [9]當日借券賣出(股), [10]當日還券(股), [11]當日調整(股), [12]當日借券餘額(股)
+            for row in j.get("data") or []:
+                if len(row) < 13:
+                    continue
+                c = str(row[0]).strip().upper()
+                if c not in target_set:
+                    continue
+                name = str(row[1]).strip()
+                prev_bal = (safe_float(row[8], 0.0) or 0.0) / 1000.0
+                sell_lots = (safe_float(row[9], 0.0) or 0.0) / 1000.0
+                ret_lots = (safe_float(row[10], 0.0) or 0.0) / 1000.0
+                curr_bal = (safe_float(row[12], 0.0) or 0.0) / 1000.0
+                net_chg = curr_bal - prev_bal
+                results.append({
+                    "code": c,
+                    "name": name,
+                    "sellLots": round(sell_lots, 1),
+                    "retLots": round(ret_lots, 1),
+                    "currBal": round(curr_bal, 1),
+                    "netChg": round(net_chg, 1),
+                })
+            results.sort(key=lambda x: -abs(x["netChg"]))
+            return date_str, results
+        except Exception:
+            continue
+    return "", []
+
+
+def main():
+    script_dir = os.path.dirname(os.path.abspath(__file__))
+    now_tw = datetime.now(TZ_TW)
+    user_codes = load_user_codes(script_dir)
+    sbl_codes = list(dict.fromkeys(DEFAULT_SBL_CODES + user_codes))
+
+    news_items = fetch_rss_news(limit_per_source=10)
+    global_quotes = fetch_global_quotes()
+    sbl_date, sbl_rows = fetch_twse_twt93u(sbl_codes)
+
+    print(f"# 每日財經快訊與總經籌碼原始數據（{now_tw.strftime('%Y-%m-%d %H:%M')} 台北時間）\n")
+
+    print("## 1. 美股、期指、半導體、美債與匯率")
+    if global_quotes:
+        print("| 指標 | 最新價 | 漲跌 | 漲跌幅 |")
+        print("| --- | ---: | ---: | ---: |")
+        for r in global_quotes:
+            fmt_p = f"{r['price']:.3f}" if r["sym"] in ("TWD=X", "^TNX") else f"{r['price']:,.2f}"
+            print(f"| {r['label']} | {fmt_p} | {r['diff']:+.2f} | {r['chgPct']:+.2f}% |")
+    else:
+        print("- 暫無法取得美股即時報價。")
+    print()
+
+    print("## 2. 國際與台股重大財經快訊（🔴 表示高衝擊總經／關稅／科技關鍵字）")
+    if news_items:
+        for idx, it in enumerate(news_items[:18], 1):
+            flag = "🔴" if it["isRed"] else "⚪"
+            print(f"{idx}. {flag} [{it['source']}] {it['title']} ({it['pubDate']})")
+    else:
+        print("- 暫無法取得財經快訊 RSS。")
+    print()
+
+    print(f"## 3. 證交所 TWT93U 外資借券賣出餘額追蹤（基準日：{sbl_date or '未取得'}）")
+    if sbl_rows:
+        print("| 代號/名稱 | 當日借券賣出(張) | 當日還券(張) | 單日淨增減(張) | 借券賣出餘額(張) |")
+        print("| --- | ---: | ---: | ---: | ---: |")
+        for r in sbl_rows[:15]:
+            print(f"| {r['code']} {r['name']} | {r['sellLots']:,.1f} | {r['retLots']:,.1f} | {r['netChg']:+,.1f} | {r['currBal']:,.1f} |")
+    else:
+        print("- 暫無法取得 TWT93U 借券資料。")
+    print()
+
+
+if __name__ == "__main__":
+    main()
