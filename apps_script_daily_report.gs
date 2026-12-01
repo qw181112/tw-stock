@@ -232,7 +232,11 @@ function sendDailyStockReport() {
         breakoutAll.push(it);
       }
     });
-    focusList.sort(function (a, b) { return b.score - a.score; });
+    focusList.sort(function (a, b) {
+      var wa = a.volSignal && String(a.volSignal).indexOf("⚠️") !== -1 ? 1 : 0;
+      var wb = b.volSignal && String(b.volSignal).indexOf("⚠️") !== -1 ? 1 : 0;
+      return (wa - wb) || (Number(b.score || 0) - Number(a.score || 0));
+    });
     focusList = focusList.slice(0, 6);
 
     breakoutAll.sort(function (a, b) {
@@ -836,10 +840,11 @@ function fetchGeminiDailySummary_(ctx) {
   var macro = (ctx.top100 && ctx.top100.macro) ? ctx.top100.macro : {};
   var usdTwd = Number(macro.usdTwd || 0);
   var txSpread = Number(macro.txSpread || 0);
+  var txSynced = Boolean(macro.txDayDate && macro.latestMarketDate && String(macro.txDayDate).slice(0, 10) === String(macro.latestMarketDate).slice(0, 10));
   var fxStr = usdTwd > 0 ? ("USD/TWD " + usdTwd.toFixed(3)) : "";
   var thermoRange = (ma20Ratio !== null && ma20Ratio < 0.2) ? "20%–30%（低水位觀望）"
     : (usdTwd >= 32.9 ? "50%–65%（適中控管）"
-    : (txSpread > 30 ? "70%–85%（偏多配置）" : "60%–70%（區間操作）"));
+    : (txSynced && txSpread > 30 ? "70%–85%（偏多配置）" : "60%–70%（區間操作）"));
 
   var breakoutStr = "";
   if (ctx.top100 && Array.isArray(ctx.top100.items) && ctx.top100.items.length > 0) {
@@ -921,11 +926,19 @@ function callGeminiGsOnce_(model, apiKey, promptText) {
       return { status: 503, text: "" };
     }
     Logger.log("Gemini " + model + " 生成成功（耗時 " + sec + " 秒）");
-    return { status: 200, text: txt };
+    return { status: 200, text: cleanAiTextGs_(txt) };
   } catch (e) {
     Logger.log("Gemini " + model + " 連線異常（耗時 " + ((Date.now() - t0) / 1000).toFixed(1) + " 秒）：" + e);
     return { status: 0, text: "" };
   }
+}
+
+function cleanAiTextGs_(str) {
+  return String(str || "")
+    .replace(/\*\*([^*]+)\*\*/g, "$1")
+    .replace(/\*\*/g, "")
+    .replace(/^#{1,6}\s+/gm, "")
+    .trim();
 }
 
 function detectLatestGeminiModelGs_(apiKey) {
@@ -939,12 +952,17 @@ function detectLatestGeminiModelGs_(apiKey) {
       var lower = id.toLowerCase();
       var methods = m.supportedGenerationMethods || [];
       if (methods.indexOf("generateContent") === -1 || lower.indexOf("gemini") !== 0) return false;
+      if (/^gemini-(1\.0|1\.5|2\.0|2\.5)(?:-|$)/i.test(lower) || lower === "gemini-pro") return false;
       for (var j = 0; j < excluded.length; j++) {
         if (lower.indexOf(excluded[j]) !== -1) return false;
       }
       return true;
     }).map(function (m) { return String(m.name || "").replace(/^models\//, ""); });
     if (list.length === 0) return null;
+    var parseVer = function (id) {
+      var m = id.toLowerCase().match(/^gemini-(\d+)(?:\.(\d+))?/);
+      return m ? [Number(m[1]), Number(m[2] || 0)] : [0, 0];
+    };
     var rank = function (id) {
       var l = id.toLowerCase();
       if (l.indexOf("hydrogen") !== -1) return 0;
@@ -952,7 +970,10 @@ function detectLatestGeminiModelGs_(apiKey) {
       if (l.indexOf("lite") !== -1) return 2;
       return 3;
     };
-    list.sort(function (a, b) { return rank(a) - rank(b) || b.localeCompare(a); });
+    list.sort(function (a, b) {
+      var va = parseVer(a), vb = parseVer(b);
+      return (vb[0] - va[0]) || (vb[1] - va[1]) || (rank(a) - rank(b)) || b.localeCompare(a);
+    });
     return list[0];
   } catch (e) {
     return null;
@@ -1155,7 +1176,7 @@ function sendIntradayStockAlert_(forceSend) {
     return;
   }
 
-  // 大盤溫度計（與網站及盤後日報 100% 一致）
+  // 大盤溫度計（與網站及盤後日報 100% 一致，含同日同步台指價差防呆）
   var br = top100.breadth || {};
   var macro = top100.macro || {};
   var brTotal = Number(br.total || 100);
@@ -1163,10 +1184,11 @@ function sendIntradayStockAlert_(forceSend) {
   var above20Pct = brTotal > 0 ? Math.round((above20 / brTotal) * 100) : 50;
   var usdTwd = Number(macro.usdTwd || 32.0);
   var txSpread = Number(macro.txSpread || 0);
+  var txSynced = Boolean(macro.txDayDate && macro.latestMarketDate && String(macro.txDayDate).slice(0, 10) === String(macro.latestMarketDate).slice(0, 10));
   var thermoRange = "60%–70%（區間操作）";
   if (above20Pct < 20) thermoRange = "20%–30%（低水位觀望）";
   else if (usdTwd >= 32.9) thermoRange = "50%–65%（適中控管）";
-  else if (txSpread > 30) thermoRange = "70%–85%（偏多配置）";
+  else if (txSynced && txSpread > 30) thermoRange = "70%–85%（偏多配置）";
 
   var esc = function (s) {
     return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -1339,10 +1361,20 @@ function sendIntradayStockAlert_(forceSend) {
         "穩健低接觸發名單：" + (steadyHits.slice(0, 5).join("、") || "目前無進入買點區") + "；" +
         "強勢飆股續強名單：" + (breakoutStrong.slice(0, 5).join("、") || "目前無") + "；" +
         "跌破防守警示：" + (alerts.slice(0, 5).join("、") || "目前無跌破防守") + "。請具體提醒穩健派、追強派與持股防守紀律。";
+      var saw404 = false;
       for (var qi = 0; qi < queue.length; qi++) {
         var r = callGeminiGsOnce_(queue[qi], apiKey, prompt);
         if (r.text) { aiNote = r.text; break; }
         if (r.status === 400 || r.status === 403) break;
+        if (r.status === 404) saw404 = true;
+      }
+      if (!aiNote && saw404) {
+        var nextModel = detectLatestGeminiModelGs_(apiKey);
+        if (nextModel) {
+          props.setProperty("GEMINI_DETECTED_MODEL", nextModel);
+          var r2 = callGeminiGsOnce_(nextModel, apiKey, prompt);
+          if (r2.text) aiNote = r2.text;
+        }
       }
     }
   } catch (e) {

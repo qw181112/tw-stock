@@ -303,7 +303,7 @@
       <div class="space-y-1">
         <div class="flex items-center justify-center gap-2">
           <h2 class="text-lg sm:text-xl font-bold tracking-tight">台股盤後復盤 &amp; 明日策略助手</h2>
-          <span class="px-2 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-bold">v4.2</span>
+          <span class="px-2 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-bold">v4.3</span>
         </div>
         <p class="text-xs opacity-60">正在同步雲端持股與今日盤後數據...</p>
       </div>
@@ -530,7 +530,7 @@
         <div>
           <div class="flex items-center gap-1.5">
             <h1 class="text-sm sm:text-base font-bold text-slate-900 tracking-tight leading-tight">台股盤後復盤 &amp; 明日策略助手</h1>
-            <span class="px-2 py-0.5 rounded-full bg-slate-900 text-white text-[10px] font-bold tracking-wide">v4.2</span>
+            <span class="px-2 py-0.5 rounded-full bg-slate-900 text-white text-[10px] font-bold tracking-wide">v4.3</span>
           </div>
           <p id="sync-status-line" class="text-[11px] text-slate-500 mt-0.5">正在同步最新 1 年期日線與大盤數據...</p>
         </div>
@@ -4222,10 +4222,15 @@ function doPost(e) {
           const id = String(m.name || '').replace(/^models\//, '');
           const lower = id.toLowerCase();
           const methods = m.supportedGenerationMethods || [];
-          return methods.includes('generateContent') && lower.startsWith('gemini') && !excluded.some(ex => lower.includes(ex));
+          const isLegacy = /^gemini-(1\.0|1\.5|2\.0|2\.5)(?:-|$)/i.test(lower) || lower === 'gemini-pro';
+          return methods.includes('generateContent') && lower.startsWith('gemini') && !isLegacy && !excluded.some(ex => lower.includes(ex));
         }).map(m => String(m.name || '').replace(/^models\//, ''));
 
         if (candidates.length === 0) return null;
+        const parseVer = (id) => {
+          const m = id.toLowerCase().match(/^gemini-(\d+)(?:\.(\d+))?/);
+          return m ? [Number(m[1]), Number(m[2] || 0)] : [0, 0];
+        };
         const rank = (id) => {
           const l = id.toLowerCase();
           if (l.includes('hydrogen')) return 0;
@@ -4233,7 +4238,10 @@ function doPost(e) {
           if (l.includes('lite')) return 2;
           return 3;
         };
-        candidates.sort((a, b) => rank(a) - rank(b) || b.localeCompare(a));
+        candidates.sort((a, b) => {
+          const va = parseVer(a), vb = parseVer(b);
+          return (vb[0] - va[0]) || (vb[1] - va[1]) || (rank(a) - rank(b)) || b.localeCompare(a);
+        });
         state.geminiDetectedModel = candidates[0];
         try { localStorage.setItem('tw_v4_gemini_detected_model', candidates[0]); } catch (e) {}
         return candidates[0];
@@ -4253,7 +4261,7 @@ function doPost(e) {
     async function callGeminiOnce(model, apiKey, promptText) {
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
       const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 15000);
+      const timer = setTimeout(() => ctrl.abort(), 45000);
       let res;
       try {
         res = await fetch(url, {
@@ -4267,7 +4275,7 @@ function doPost(e) {
         });
       } catch (e) {
         if (e && e.name === 'AbortError') {
-          const err = new Error('請求逾時（15秒），自動切換備援模型');
+          const err = new Error('請求逾時（45秒），自動切換備援模型');
           err.status = 503;
           throw err;
         }
@@ -4942,13 +4950,17 @@ function doPost(e) {
         });
       });
       document.getElementById('sr-add-watch-btn').addEventListener('click', () => {
-        const c = state.activeCode;
+        const c = String(state.activeCode || '').trim().toUpperCase();
+        if (!c) return;
         if (state.watchlist.includes(c)) {
-          state.watchlist = state.watchlist.filter(x => x !== c);
-          showToast(`已將 ${c} 移出自選清單`);
+          state.watchlistGroups.forEach(g => {
+            g.codes = (g.codes || []).filter(x => x !== c);
+          });
+          showToast(`已將 ${c} 從自選組合移出`);
         } else {
-          state.watchlist.push(c);
-          showToast(`已將 ${c} 加入自選清單`);
+          const ag = getActiveWatchGroup();
+          if (!ag.codes.includes(c)) ag.codes.unshift(c);
+          showToast(`已將 ${c} 加入「${ag.name}」`);
         }
         saveStorage(true);
         renderSearch();

@@ -78,12 +78,15 @@ def get_thermometer_label(top100):
     pct_above20 = (above20 / total * 100.0) if total > 0 else 50.0
     usd_twd = safe_float(macro.get("usdTwd"), 32.0) or 32.0
     tx_spread = safe_float(macro.get("txSpread"), 0.0) or 0.0
+    tx_day = str(macro.get("txDayDate") or "")[:10]
+    mkt_day = str(macro.get("latestMarketDate") or "")[:10]
+    tx_synced = bool(tx_day and mkt_day and tx_day == mkt_day)
 
     if pct_above20 < 20:
         rec = "20%–30%（低水位觀望）"
     elif usd_twd >= 32.9:
         rec = "50%–65%（適中控管）"
-    elif tx_spread > 30:
+    elif tx_synced and tx_spread > 30:
         rec = "70%–85%（偏多配置）"
     else:
         rec = "60%–70%（區間操作）"
@@ -330,8 +333,11 @@ def main():
             name = (it or {}).get("name") or (q or {}).get("name") or h.get("name") or c
             chg = q["chgPct"] if q else 0.0
             weight = (mv / total_mv * 100.0) if total_mv > 0 else 0.0
-            roi = ((price - cost) / cost * 100.0) if (cost > 0 and price) else 0.0
             is_etf = c.startswith("00")
+            total_cost = cost * qty
+            tax_rate = 0.001 if is_etf else 0.003
+            net_pnl = round(mv - total_cost - int(mv * 0.001425) - int(mv * tax_rate)) if (total_cost > 0 and price) else 0
+            roi = (net_pnl / total_cost * 100.0) if total_cost > 0 else 0.0
             is_tiny = qty < 100 and weight < 1.0
             tags = []
             if is_tiny:

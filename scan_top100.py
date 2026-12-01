@@ -331,15 +331,12 @@ def analyze_stock(code, fallback_name, meta, start_date):
 
 
 def apply_t86_chip_filter(results, chips_by_code):
-    """將證交所 T86 近 5 日外資＋投信合計買賣超納入低接扣分與突破順風加分"""
-    if not chips_by_code:
-        return
+    """將證交所 T86 近 5 日外資＋投信合計買賣超納入低接扣分與突破順風加分（缺資料時轉強候補強制淘汰）"""
+    chips_map = chips_by_code or {}
     for item in results:
-        ch = chips_by_code.get(item["code"])
-        if not ch:
-            continue
-        f5 = sum(ch.get("f", []))
-        t5 = sum(ch.get("t", []))
+        ch = chips_map.get(item["code"])
+        f5 = sum(ch.get("f", [])) if ch else 0
+        t5 = sum(ch.get("t", [])) if ch else 0
         net5 = f5 + t5
         item["chipNet5"] = net5
         vol_lots = max(1, int(item.get("volumeLots", 0)))
@@ -458,7 +455,7 @@ def fetch_macro_snapshot(now_tw):
             macro["txClose"] = tx_c
             macro["txDaySpread"] = float(day_last.get("spread", 0) or 0)
             macro["txDayDate"] = day_last["date"]
-            if "taiexClose" in macro:
+            if "taiexClose" in macro and macro.get("latestMarketDate") == day_last["date"]:
                 macro["txSpread"] = round(tx_c - macro["taiexClose"], 2)
 
         night_last = pick_latest([x for x in valid_tx if x.get("trading_session") == "after_market"])

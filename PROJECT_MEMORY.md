@@ -14,7 +14,7 @@
 | **核心原則** | **100% 免費、0 伺服器、零維運成本**，專注於「盤後復盤與明日策略規劃」（非盤中即時看盤軟體） |
 
 ### 四大核心元件與原則
-1. **`index.html`**（目前 **v4.2**，約 5,260 行）：純前端單檔 Web App（Tailwind + Chart.js），BYOK 模式（Gemini API Key 僅存於瀏覽器 `localStorage`）。
+1. **`index.html`**（目前 **v4.3**，約 5,270 行）：純前端單檔 Web App（Tailwind + Chart.js），BYOK 模式（Gemini API Key 僅存於瀏覽器 `localStorage`）。
 2. **`scan_top100.py`**（約 666 行）：透過 GitHub Actions（`.github/workflows/daily_scan.yml`，台北時間平日 16:17 / 16:43 雙備援排程＋同日已更新自動跳過＋`git pull --rebase`）抓取 TWSE 上市成交值前 100 名、FinMind 400 日線與證交所 T86 近 5 日法人買賣超，產出 `top100.json`。
 3. **`apps_script_daily_report.gs`**（約 1,013 行）：部署於 Google Sheets 的 Apps Script，負責 `doGet`/`doPost` 跨裝置雲端同步、每日 16:15–16:30 透過 `triggerGithubDailyScan()` 準時叫醒 GitHub Actions，以及每日 17:00–18:00 寄出手機友善彩色 HTML 盤後戰報。
 4. **三端一致原則**：`scan_top100.py`、`index.html`、`.gs` 三端的所有門檻、排序、溫度計與 AI 解讀口徑**必須永遠 100% 對齊**，不可各吹各的調。
@@ -89,7 +89,7 @@
 ## 四、開發協作紀律與注意事項
 
 1. **先討論確認再寫碼**：修改任何策略條件、UI 或邏輯前，先說明方案並確認後再改檔。
-2. **版號遞增**：每次修改 `index.html` 必須同步更新頁面上的版號（目前為 `v4.2`，下一版為 `v4.3`）。
+2. **版號遞增**：每次修改 `index.html` 必須同步更新頁面上的版號（目前為 `v4.3`，下一版為 `v4.4`）。
 3. **改完必驗證**：
    - `scan_top100.py`：`python3 -m py_compile` ＋ 單元測試。
    - `index.html`：檢查所有 `<script>` 區塊 `node --check`、無重複 DOM ID、AI 模型政策檢查。
