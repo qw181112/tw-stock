@@ -2,12 +2,18 @@ name: Daily TWSE Top 100 Scan
 
 on:
   schedule:
-    # 台北時間週一至週五 16:17 (UTC 08:17，避開整點/半點排程塞車並等 FinMind 入庫)
+    # 台北時間週一至週五 16:17 (UTC 08:17，避開整點/半點塞車並等 FinMind 入庫)
     - cron: '17 8 * * 1-5'
+    # 台北時間週一至週五 16:43 (UTC 08:43，備援排程；若當日已更新則自動跳過)
+    - cron: '43 8 * * 1-5'
   workflow_dispatch:
 
 permissions:
   contents: write
+
+concurrency:
+  group: daily-twse-top100-scan
+  cancel-in-progress: false
 
 jobs:
   scan:
@@ -16,21 +22,55 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Check if already scanned today (schedule only)
+        id: check_today
+        if: github.event_name == 'schedule'
+        run: |
+          python3 - <<'PY'
+          import json, os
+          from datetime import datetime, timezone, timedelta
+
+          tz_tw = timezone(timedelta(hours=8))
+          today = datetime.now(tz_tw).strftime("%Y-%m-%d")
+          skip = False
+          if os.path.exists("top100.json"):
+              try:
+                  with open("top100.json", "r", encoding="utf-8") as f:
+                      data = json.load(f)
+                  updated_day = str(data.get("updatedAt", ""))[:10]
+                  market_day = str((data.get("macro") or {}).get("latestMarketDate", ""))[:10]
+                  if updated_day == today and market_day == today:
+                      skip = True
+              except Exception as e:
+                  print(f"Read top100.json warning: {e}")
+
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              out.write(f"skip={'true' if skip else 'false'}\n")
+          print(f"today={today}, skip={skip}")
+          PY
+
       - name: Set up Python
+        if: steps.check_today.outputs.skip != 'true'
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
       - name: Install dependencies
+        if: steps.check_today.outputs.skip != 'true'
         run: pip install requests
 
       - name: Run Top 100 Stock Scanner
+        if: steps.check_today.outputs.skip != 'true'
         run: python scan_top100.py
 
       - name: Commit and push top100.json
+        if: steps.check_today.outputs.skip != 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add top100.json
-          git diff --staged --quiet || git commit -m "chore: update daily top100.json"
-          git push
+          if ! git diff --staged --quiet; then
+            git commit -m "chore: update daily top100.json"
+            git pull --rebase origin main
+            git push origin main
+          fi

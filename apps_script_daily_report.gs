@@ -937,3 +937,77 @@ function detectLatestGeminiModelGs_(apiKey) {
     return null;
   }
 }
+
+// =========================================================================
+// 自動觸發 GitHub Actions（解決免費版 cron 延遲／丟包，確保 17:00 寄信前有當日最新資料）
+// 使用前請先至 Apps Script「專案設定 → 指令碼屬性」新增：
+//   屬性名稱：GITHUB_TOKEN
+//   屬性值：GitHub Fine-grained PAT（僅需開放 tw-stock 的 Actions: Read and write）
+// 並手動執行一次 setupGithubScanTrigger() 建立每日 16:15–16:30 觸發器。
+// =========================================================================
+function triggerGithubDailyScan() {
+  var tz = "Asia/Taipei";
+  var now = new Date();
+  var dayName = Utilities.formatDate(now, tz, "EEE");
+  if (dayName === "Sat" || dayName === "Sun") {
+    Logger.log("週末休市，略過觸發 GitHub Actions (" + dayName + ")");
+    return;
+  }
+
+  var props = PropertiesService.getScriptProperties();
+  var token = String(props.getProperty("GITHUB_TOKEN") || "").trim();
+  if (!token) {
+    Logger.log("未設定 GITHUB_TOKEN：請至「專案設定 → 指令碼屬性」新增 GITHUB_TOKEN 後再執行。");
+    return;
+  }
+
+  var todayStr = Utilities.formatDate(now, tz, "yyyy-MM-dd");
+  var top100 = fetchTop100Json_();
+  var updatedDay = top100 && top100.updatedAt ? String(top100.updatedAt).slice(0, 10) : "";
+  var marketDay = top100 && top100.macro && top100.macro.latestMarketDate
+    ? String(top100.macro.latestMarketDate).slice(0, 10)
+    : "";
+  if (updatedDay === todayStr && marketDay === todayStr) {
+    Logger.log("今日 top100.json 已更新完成 (" + top100.updatedAt + ")，略過重複觸發。");
+    return;
+  }
+
+  var url = "https://api.github.com/repos/qw181112/tw-stock/actions/workflows/daily_scan.yml/dispatches";
+  var res = UrlFetchApp.fetch(url, {
+    method: "post",
+    contentType: "application/json",
+    muteHttpExceptions: true,
+    headers: {
+      Authorization: "Bearer " + token,
+      Accept: "application/vnd.github+json",
+      "X-GitHub-Api-Version": "2022-11-28",
+      "User-Agent": "tw-stock-apps-script"
+    },
+    payload: JSON.stringify({ ref: "main" })
+  });
+
+  var code = res.getResponseCode();
+  if (code === 204) {
+    Logger.log("已成功觸發 GitHub Actions (Daily TWSE Top 100 Scan)！日期：" + todayStr);
+  } else {
+    Logger.log("觸發 GitHub Actions 失敗，HTTP " + code + "：" + res.getContentText());
+  }
+}
+
+// 一鍵建立／重置每日 16:15–16:30（台北時間）觸發器（可重複執行，不會產生重複觸發器）
+function setupGithubScanTrigger() {
+  var triggers = ScriptApp.getProjectTriggers();
+  for (var i = 0; i < triggers.length; i++) {
+    if (triggers[i].getHandlerFunction() === "triggerGithubDailyScan") {
+      ScriptApp.deleteTrigger(triggers[i]);
+    }
+  }
+  ScriptApp.newTrigger("triggerGithubDailyScan")
+    .timeBased()
+    .everyDays(1)
+    .atHour(16)
+    .nearMinute(15)
+    .inTimezone("Asia/Taipei")
+    .create();
+  Logger.log("已建立每日觸發器：triggerGithubDailyScan（台北時間每日 16:15–16:30，週末自動跳過）");
+}
