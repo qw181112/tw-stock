@@ -1,4 +1,4 @@
-# 台股盤後復盤 & 明日策略助手（v4.2）
+# 台股盤後復盤 & 明日策略助手（v4.3）
 
 🔗 **線上直接使用**：[https://qw181112.github.io/tw-stock/](https://qw181112.github.io/tw-stock/)
 
@@ -50,9 +50,13 @@
   * **11:00 盤中戰情速報（`sendIntradayStockAlert`）**：透過證交所 MIS ＋ Yahoo Finance 並行即時報價，比對我的持股、我的投資組合 1、穩健低接前 10 與強勢飆股前 10 之現價與關鍵價位，假日自動略過。
   * **17:00–18:00 盤後戰報日報（`sendDailyStockReport`）**：收盤後自動寄送 HTML 戰報到信箱，內含大盤摘要、集中度警示、雙策略精選與 AI 盤後點評。
   * **16:15 自動觸發掃盤（`triggerGithubDailyScan`）**：搭配 `.github/workflows/daily_scan.yml` 雙時段備援排程，確保盤後日報寄出前已更新當日最新 `top100.json`。
-* **Gemini AI 模型與省額度機制**：
-  * 僅使用最新可用模型序列（`gemini-4-hydrogen` → `gemini-3.8-flash` → `gemini-3.5-flash-lite`），Apps Script 亦支援透過 `GEMINI_MODEL` 指定輕快模型（推薦 `gemini-3.5-flash-lite` 約 5 秒寄出）。
-  * 同交易日、同標的與同持股組合自動讀取本機快取（0 重複呼叫）。
+* **電腦端旗艦三維自動化（Python 標準庫，免安裝套件）**：
+  * **`macro_news_brief.py`（平日 10:00）**：整合 FinancialJuice／CNBC／台美股財經快訊 RSS、美股期指與半導體報價（`NQ=F`、`ES=F`、`^SOX`、`TSM`、`NVDA`、`^TNX`、美元與匯率）及證交所 `TWT93U` 外資借券賣出餘額，自動產出 1 分鐘懶人包並存為 `latest_macro_brief.md`。
+  * **`intraday_check.py`（平日 11:00）**：抓取盤中即時報價，整合「盤中現價 vs 關鍵價位（含扣費稅淨損益對齊）」、「近 5 日法人與 `TWT93U` 借券空單」與「10:00 國際總經快訊」產出三維合一盤中決策報告。
+* **Gemini AI 模型與省額度機制（v4.3 強化）**：
+  * 僅使用最新可用模型序列（`gemini-4-hydrogen` → `gemini-3.8-flash` → `gemini-3.5-flash-lite`），網頁端逾時放寬至 45 秒；`404` 自動偵測明確排除舊世代（`1.0/1.5/2.0/2.5`）並以版本數值排序，確保未來模型改版自動無痛接軌。
+  * Apps Script 支援透過 `GEMINI_MODEL` 指定輕快模型（推薦 `gemini-3.5-flash-lite` 約 5 秒寄出）並自動清理 Markdown 星號；同交易日、同標的與同持股組合自動讀取本機快取（0 重複呼叫）。
+* **v4.3 穩定性與三端一致修正**：修復個股搜尋頁「加入／移出自選」同步寫入自選組合、補齊 Python／Apps Script 同日台指價差驗證、強化 T86 缺資料時轉強候補門檻過濾，並統一盤後日報穩健清單「無 ⚠️ 優先」排序。
 
 > 詳細設定教學請見 [user_guide.md](user_guide.md)。
 
