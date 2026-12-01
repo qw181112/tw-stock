@@ -2,3 +2,4 @@ __pycache__/
 *.pyc
 .sync_url
 latest_macro_brief.md
+trade_journal.json
