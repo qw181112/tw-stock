@@ -14,7 +14,7 @@
 | **核心原則** | **100% 免費、0 伺服器、零維運成本**，專注於「盤後復盤與明日策略規劃」（非盤中即時看盤軟體） |
 
 ### 核心元件與原則
-1. **`index.html`**（目前 **v4.5.1**，約 5,700 行）：純前端單檔 Web App（Tailwind + Chart.js），BYOK 模式（Gemini API Key 僅存於瀏覽器 `localStorage`）。Tab 4 頂部內建「🌍 國際總經・美股半導體與財經快訊」面板（含 6 大指標、100% 繁體中文可點擊財經快訊／外資借券切換與 AI 1 分鐘懶人包），Tab 1 AI 盤後總教練亦自動引用 `global_brief.json` 國際風向。
+1. **`index.html`**（目前 **v4.6**，約 6,200 行）：純前端單檔 Web App（Tailwind + Chart.js），BYOK 模式（Gemini API Key 僅存於瀏覽器 `localStorage`）。Tab 1 內建「🧭 盤中檢查哨 ＆ 今日帶我走」（免 AI Key 即可試算零股、手續費與最大虧損），Tab 4 頂部內建「🌍 國際總經・美股半導體與財經快訊」面板（含 6 大指標、100% 繁體中文可點擊財經快訊／外資借券切換與 AI 1 分鐘懶人包），Tab 1 AI 盤後總教練亦自動引用 `global_brief.json` 國際風向。
 2. **`scan_top100.py`**（約 820 行）＆ **`macro_news_brief.py`**（約 330 行）：
    - `.github/workflows/daily_scan.yml`（台北時間平日 16:17 / 16:43 雙備援排程＋同日已更新自動跳過＋`git pull --rebase`）：抓取 **TWSE 上市前 100 名 ＋ TPEx 上櫃前 20 名（共 120 檔）**、FinMind 400 日線、證交所 T86 ＋上櫃近 5 日三大法人買賣超、上市櫃官方月營收年增率 `revYoY` 產出 `top100.json`，並同步執行 `macro_news_brief.py --write-json` 更新 `global_brief.json`。
    - `.github/workflows/morning_global_brief.yml`（台北時間平日 08:15 / 08:35 雙備援排程＋同日盤前已更新自動跳過＋`git pull --rebase`）：盤前單獨執行 `macro_news_brief.py --write-json` 更新輕量 `global_brief.json`（約 6 KB，若遇證交所維護自動保留前次 `sblRows`），不碰 850 KB 的 `top100.json`。
@@ -76,7 +76,7 @@
 ## 三、Gemini API 與文案硬性規範（嚴格遵守）
 
 1. **禁用舊模型**：嚴禁使用 `gemini-1.5-*`、`gemini-2.0-*`、`gemini-2.5-*`。
-2. **模型降級順序**：`gemini-4-hydrogen` → `gemini-3.8-flash` → `gemini-3.5-flash-lite`。
+2. **模型降級順序**：`gemini-3.5-flash-lite`（預設主力，免費 500 次/天、約 4 秒回覆） → `gemini-3.8-flash` → `gemini-4-hydrogen`（備援）。
    - `404`：自動偵測最新可用模型。
    - `400` / `403`：立即停止。
    - `429` / `503` 或 `finishReason === "MAX_TOKENS"`：自動切換備援。
@@ -93,13 +93,14 @@
 ## 四、開發協作紀律與注意事項
 
 1. **先討論確認再寫碼**：修改任何策略條件、UI 或邏輯前，先說明方案並確認後再改檔。
-2. **版號遞增與文件同步**：每次修改 `index.html` 必須同步更新頁面上的版號（目前為 `v4.5.1`，下一版為 `v4.6`），並一併更新 `readme.md` 與 `PROJECT_MEMORY.md`。
+2. **版號遞增與文件同步**：每次修改 `index.html` 必須同步更新頁面上的版號（目前為 `v4.6`，下一版為 `v4.7`），並一併更新 `readme.md` 與 `PROJECT_MEMORY.md`。
 3. **改完必驗證**：
    - `scan_top100.py`：`python3 -m py_compile` ＋ 單元測試。
    - `index.html`：檢查所有 `<script>` 區塊 `node --check`、無重複 DOM ID、AI 模型政策檢查。
    - `apps_script_daily_report.gs`：語法檢查 ＋ 模擬寄信情境測試。
 4. **Git 推送注意**：盡量不要在 GitHub Actions 正在跑 `Daily TWSE Top 100 Scan`（約 2–8 分鐘）中途推送新 commit，以免最後 `git push` 衝突（已在 `daily_scan.yml` 補上 `git pull --rebase origin main`）。
 5. **指令摘要與說明一律繁體中文**：所有回覆、步驟清單與指令工具摘要（`toolSummary`）一律使用繁體中文（台灣慣用語），執行需使用者按確認的指令前先用一句白話中文說明。
+6. **盤中專屬對話定期瘦身**：每週五完成「20 萬實測週報」復盤後，主動提醒使用者執行 `/compact` 壓縮專屬分析師對話上下文，保留記憶同時節省額度，避免盤中互動到一半觸及用量上限。
 
 ---
 
@@ -110,6 +111,7 @@
 3. **v4.4**：升級為「小白防套牢完全體」——納入上櫃成交值前 20 名（共 120 檔＋近 5 日上櫃三大法人籌碼）、官方月營收年增率 `revYoY`（0 FinMind 額度）、5 日大漲 `> +15%` 防追高濾網與 60MA 季線加重扣分（`-15`）。
 4. **v4.5 / v4.5.1**：將國際總經、美股半導體（`^SOX`、`TSM`、`NVDA`、`NQ=F`、`^TNX`、`DXY`）、100% 繁體中文可點擊財經快訊（Yahoo 國際財經／台股新聞 ＋ Google News 台灣 48 小時內精選、精準紅燈分級）與外資借券 `TWT93U` 透過獨立輕量 `global_brief.json`（平日 08:15 盤前＋16:15 盤後自動更新）整合進 `index.html` Tab 4 頂部，提供「✨ AI 1 分鐘懶人包」並同步餵入 Tab 1 AI 盤後總教練；v4.5.1 亦全面補齊暗黑模式下 `rose`/`indigo`/`purple` 徽章與按鈕對比（修復強勢突破分數、轉強候補、上櫃與同步強勢飆股按鈕看不清楚的問題）。
 5. **20 萬實測盤中投資助理系統（電腦端）**：新增 `trade_assistant.py`（今日帶我走 `guide`、盤中下單前檢查哨 `check`、本機私密記帳 `init/buy/sell` 與週報 `summary/weekly`，自動優先從 GitHub Pages 拉最新 `top100.json`＋`global_brief.json` 並批量抓取 TWSE MIS 即時報價；個人帳本 `trade_journal.json` 已加入 `.gitignore`），並配齊 4 支平日排程（10:00 財經快訊、11:00 盤中速報、13:00 尾盤確認、每週五 17:30 20 萬實測週報）。
+6. **v4.6**：網頁版 Tab 1 新增「🧭 盤中檢查哨 ＆ 今日帶我走」互動面板（免 AI Key 即可自訂總本金、預算與當下盤中零股現價，即時試算零股股數、手續費、防守最大虧損、單檔／同族群佔比與紅綠燈判定，並支援三路首選一鍵帶入與 AI 白話點評）；同時將網頁與 `.gs` 預設 Gemini 模型優先順序全面調整為 `gemini-3.5-flash-lite`（免費 500 次/天、約 4 秒）第一順位。
 
 ---
 
@@ -120,7 +122,9 @@
 - **當使用者問「我想用 X 萬買 XXXX 可以嗎？」**：
   - 直接執行 `python trade_assistant.py check <代號> <預算>`，回報紅綠燈判定、零股股數、手續費與最大停損金額。
 - **當使用者說「幫我記帳買進／賣出／領股息／記錯了撤銷／改手續費折數」**：
-  - 對應執行 `python trade_assistant.py buy` / `sell` / `dividend` / `undo` / `config`，並提醒台股 T+2 交割；`trade_journal.json` 為獨立追蹤 20 萬實測績效的私密帳本，與網頁「我的持股」可分開管理（或依需求同步加入網頁）。
+  - 對應執行 `python trade_assistant.py buy` / `sell` / `dividend` / `undo` / `config`，並提醒台股 T+2 交割；使用者成交後會自行寫進網頁「我的持股」，而這筆 **20 萬實測金全權交由專屬分析師以本機 `trade_journal.json` 追蹤記帳**。
+- **使用券商與下單介面**：
+  - 使用者下單工具為 **元大證券「投資先生」App**（電子下單預設 **6 折**、盤中零股最低手續費 **1 元**／整股低消 20 元；若日後有談到更低折數可用 `config` 調整）。指導下單時請提醒切至「盤中零股」頁籤看零股五檔掛限價單（切勿誤下成整張），並可善用投資先生的「到價提醒／智慧下單」守 10 日線防守價。
 - **本金保護熔斷線與風控紅線（不可妥協）**：
   - **🟡 -5% 黃燈降速（總資產 ≤ 190,000 元）**：禁止新開「強勢突破」追單，其餘試單預算減半。
   - **🔴 -10% 紅燈熔斷（總資產 ≤ 180,000 元）**：強制暫停開新倉，死守本金並先復盤檢討策略。

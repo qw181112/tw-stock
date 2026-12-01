@@ -351,7 +351,7 @@
       <div class="space-y-1">
         <div class="flex items-center justify-center gap-2">
           <h2 class="text-lg sm:text-xl font-bold tracking-tight">台股盤後復盤 &amp; 明日策略助手</h2>
-          <span class="px-2 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-bold">v4.5.1</span>
+          <span class="px-2 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-bold">v4.6</span>
         </div>
         <p class="text-xs opacity-60">正在同步雲端持股與今日盤後數據...</p>
       </div>
@@ -402,7 +402,7 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <div class="rounded-xl border border-slate-200 p-3 space-y-1">
               <div class="font-bold text-indigo-600">1. 明日策略總表</div>
-              <p class="text-[11px] text-slate-600 leading-relaxed">看大盤溫度計、AI 盤後總教練 3 點總結、Top 120（上市100＋上櫃20）雙策略清單與持股集中度警示。</p>
+              <p class="text-[11px] text-slate-600 leading-relaxed">看大盤溫度計、AI 盤後總教練、🧭 盤中檢查哨＆今日帶我走、Top 120（上市100＋上櫃20）雙策略清單與持股集中度警示。</p>
             </div>
             <div class="rounded-xl border border-slate-200 p-3 space-y-1">
               <div class="font-bold text-indigo-600">2. 我的持股</div>
@@ -578,7 +578,7 @@
         <div>
           <div class="flex items-center gap-1.5">
             <h1 class="text-sm sm:text-base font-bold text-slate-900 tracking-tight leading-tight">台股盤後復盤 &amp; 明日策略助手</h1>
-            <span class="px-2 py-0.5 rounded-full bg-slate-900 text-white text-[10px] font-bold tracking-wide">v4.5.1</span>
+            <span class="px-2 py-0.5 rounded-full bg-slate-900 text-white text-[10px] font-bold tracking-wide">v4.6</span>
           </div>
           <p id="sync-status-line" class="text-[11px] text-slate-500 mt-0.5">正在同步最新 1 年期日線與大盤數據...</p>
         </div>
@@ -695,6 +695,103 @@
             <button id="ai-coach-btn" type="button" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-semibold">重新生成</button>
           </div>
           <p id="ai-coach-text" class="text-slate-700 leading-relaxed whitespace-pre-line">尚未設定 Google AI Studio Key（點右上角「雲端同步」設定即可每天自動生成白話總結）。</p>
+        </div>
+      </div>
+
+      <!-- 盤中檢查哨 & 今日帶我走 (v4.6) -->
+      <div id="copilot-card" class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-[0_4px_20px_rgba(15,23,42,0.05)] space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-sm sm:text-base font-bold text-slate-900">🧭 盤中檢查哨 ＆ 今日帶我走</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-50 text-indigo-700">AI 預設 lite (500次/天)</span>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-0.5">免 AI Key 即可秒算零股、手續費與防守最大虧損；可輸入券商當下零股現價即時檢核</p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <div class="inline-flex items-center rounded-xl bg-slate-100 p-0.5 border border-slate-200/80 text-xs">
+              <button id="cp-tab-check" type="button" class="px-2.5 py-1 rounded-lg bg-white text-slate-900 font-semibold shadow-xs transition-all">🚦 下單前檢查哨</button>
+              <button id="cp-tab-guide" type="button" class="px-2.5 py-1 rounded-lg text-slate-600 font-medium transition-all">🧭 今日帶我走</button>
+            </div>
+            <button id="copilot-toggle-btn" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-medium whitespace-nowrap">收合</button>
+          </div>
+        </div>
+
+        <div id="copilot-body" class="space-y-3">
+          <!-- Panel 1: Pre-trade Checker -->
+          <div id="copilot-panel-check" class="space-y-3">
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-xs">
+              <label class="col-span-2 sm:col-span-1 space-y-1">
+                <span class="text-[11px] font-semibold text-slate-600">代號 / 股名</span>
+                <input id="cp-code-input" list="cp-stock-datalist" type="text" placeholder="如 3661 或 台積電" class="w-full rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                <datalist id="cp-stock-datalist"></datalist>
+              </label>
+              <label class="space-y-1">
+                <span class="text-[11px] font-semibold text-slate-600">總投資本金 (元)</span>
+                <input id="cp-capital-input" type="number" step="10000" value="200000" class="w-full rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs tabular-nums focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              </label>
+              <label class="space-y-1">
+                <span class="text-[11px] font-semibold text-slate-600">本次預算 (元)</span>
+                <input id="cp-budget-input" type="number" step="5000" value="30000" class="w-full rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs tabular-nums focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              </label>
+              <label class="space-y-1">
+                <span class="text-[11px] font-semibold text-slate-600">盤中現價 (選填)</span>
+                <input id="cp-price-input" type="number" step="0.1" placeholder="留空用收盤價" class="w-full rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs tabular-nums focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              </label>
+              <label class="col-span-2 sm:col-span-1 space-y-1">
+                <span class="text-[11px] font-semibold text-slate-600">檢核策略</span>
+                <select id="cp-strat-select" class="w-full rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500">
+                  <option value="AUTO">自動偵測</option>
+                  <option value="穩健">🛡️ 穩健低接</option>
+                  <option value="強勢">🔥 強勢突破</option>
+                  <option value="ETF">🏛️ ETF 長抱</option>
+                </select>
+              </label>
+            </div>
+
+            <div id="cp-quick-picks" class="flex flex-wrap items-center gap-1.5 text-[11px]"></div>
+
+            <div id="cp-verdict-box" class="rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span id="cp-verdict-text" class="font-bold text-slate-700">請選擇上方標的或輸入代號開始檢核</span>
+              <button id="cp-ai-check-btn" type="button" class="px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold transition-colors">✨ AI 白話點評</button>
+            </div>
+
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+              <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+                <p class="text-[11px] text-slate-500">可買零股 / 預估手續費</p>
+                <p id="cp-kpi-shares" class="text-sm font-extrabold text-slate-900 tabular-nums mt-0.5">--</p>
+                <p id="cp-kpi-cost" class="text-[11px] text-slate-500 tabular-nums mt-0.5">--</p>
+              </div>
+              <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+                <p class="text-[11px] text-slate-500">買後單檔佔比</p>
+                <p id="cp-kpi-ratio" class="text-sm font-extrabold text-slate-900 tabular-nums mt-0.5">--</p>
+                <p class="text-[11px] text-slate-500 mt-0.5">新手建議 ≤ 25%（上限 40%）</p>
+              </div>
+              <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+                <p class="text-[11px] text-slate-500">防守價 / 最大虧損</p>
+                <p id="cp-kpi-stop" class="text-sm font-extrabold text-slate-900 tabular-nums mt-0.5">--</p>
+                <p id="cp-kpi-loss" class="text-[11px] text-slate-500 tabular-nums mt-0.5">--</p>
+              </div>
+              <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+                <p class="text-[11px] text-slate-500">策略判定 / 大盤溫度計</p>
+                <p id="cp-kpi-strat" class="text-sm font-extrabold text-slate-900 mt-0.5">--</p>
+                <p id="cp-kpi-thermo" class="text-[11px] text-slate-500 mt-0.5">--</p>
+              </div>
+            </div>
+
+            <div id="cp-checklist" class="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-1 text-xs text-slate-700"></div>
+            <div id="cp-ai-box" class="hidden rounded-xl bg-indigo-50/80 border border-indigo-200/80 p-3 text-xs text-slate-800 leading-relaxed whitespace-pre-line"></div>
+          </div>
+
+          <!-- Panel 2: Daily Guide -->
+          <div id="copilot-panel-guide" class="hidden space-y-3 text-xs">
+            <div class="rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+              <span id="cp-guide-macro" class="text-slate-700 font-medium">正在彙整大盤溫度計與美股風向...</span>
+              <button id="cp-ai-guide-btn" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold transition-colors">✨ AI 今日帶我走</button>
+            </div>
+            <div id="cp-guide-ai-box" class="hidden rounded-xl bg-indigo-50/80 border border-indigo-200/80 p-3.5 text-xs text-slate-800 leading-relaxed whitespace-pre-line"></div>
+            <div id="cp-guide-cards" class="grid grid-cols-1 md:grid-cols-3 gap-2.5"></div>
+          </div>
         </div>
       </div>
 
@@ -1296,6 +1393,7 @@
       top100: null,
       globalBrief: null,
       globalBriefTab: 'NEWS',
+      copilotTab: 'CHECK',
       editingPfIdx: null,
       oddLotBudget: 30000,
       updatedAt: 0,
@@ -2370,6 +2468,7 @@ function doPost(e) {
     // ==================== RENDER TAB 1: 明日策略總表 ====================
     function renderStrategy() {
       if (typeof syncPortfolioAiBoxes === 'function') syncPortfolioAiBoxes();
+      if (typeof renderCopilotPanel === 'function') renderCopilotPanel();
       const titleEl = document.getElementById('thermo-title');
       const badgeEl = document.getElementById('thermo-badge');
       const barEl = document.getElementById('thermo-bar');
@@ -4303,7 +4402,7 @@ function doPost(e) {
       setTimeout(() => ov.classList.add('hidden'), 500);
     }
 
-    const GEMINI_DEFAULT_MODELS = ['gemini-4-hydrogen', 'gemini-3.8-flash', 'gemini-3.5-flash-lite'];
+    const GEMINI_DEFAULT_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-4-hydrogen'];
 
     async function detectLatestGeminiModel(apiKey) {
       try {
@@ -4326,9 +4425,9 @@ function doPost(e) {
         };
         const rank = (id) => {
           const l = id.toLowerCase();
-          if (l.includes('hydrogen')) return 0;
-          if (l.includes('flash') && !l.includes('lite')) return 1;
-          if (l.includes('lite')) return 2;
+          if (l.includes('lite')) return 0;
+          if (l.includes('flash')) return 1;
+          if (l.includes('hydrogen')) return 2;
           return 3;
         };
         candidates.sort((a, b) => {
@@ -4436,7 +4535,7 @@ function doPost(e) {
       throw new Error('目前 AI 額度忙碌中或無可用模型，請稍候再試');
     }
 
-    const aiInFlight = { coach: false, stock: {}, pf: false, globalBrief: false };
+    const aiInFlight = { coach: false, stock: {}, pf: false, globalBrief: false, cpCheck: false, cpGuide: false };
 
     function escapeHtmlGlobal(str) {
       return String(str || '')
@@ -4698,6 +4797,365 @@ function doPost(e) {
         aiBox.textContent = `無法生成 AI 懶人包：${e.message}`;
       } finally {
         aiInFlight.globalBrief = false;
+      }
+    }
+
+    function getCopilotThermoInfo() {
+      const br = state.top100 && state.top100.breadth ? state.top100.breadth : null;
+      const ma20Ratio = br && br.total > 0 ? br.aboveMa20Count / br.total : null;
+      if (ma20Ratio !== null && ma20Ratio < 0.2) return { label: '20%–30%（低水位觀望）', max: 0.30, ma20Ratio };
+      if (marketState.usdTwd >= 32.9) return { label: '50%–65%（適中控管）', max: 0.65, ma20Ratio };
+      if (isTxSpreadSynced() && marketState.txSpread > 30) return { label: '70%–85%（偏多配置）', max: 0.85, ma20Ratio };
+      return { label: '60%–70%（區間操作）', max: 0.70, ma20Ratio };
+    }
+
+    function getCopilotPicks() {
+      const items = (state.top100 && Array.isArray(state.top100.items)) ? state.top100.items : [];
+      const etf = items
+        .filter(x => x.etfMode && !(x.volSignal && String(x.volSignal).includes('⚠️')))
+        .slice().sort((a, b) => Number(b.score || 0) - Number(a.score || 0))[0] || null;
+      const steady = items
+        .filter(x => !x.etfMode && !(x.volSignal && String(x.volSignal).includes('⚠️')))
+        .slice().sort((a, b) => Number(b.score || 0) - Number(a.score || 0) || Number(b.chipNet5 || 0) - Number(a.chipNet5 || 0))[0] || null;
+      const breakout = items
+        .filter(x => x.isBreakout && !(x.breakoutReasons && String(x.breakoutReasons).includes('⚠️')))
+        .slice().sort((a, b) => {
+          const ta = a.breakoutTier === 'CANDIDATE' ? 1 : 0;
+          const tb = b.breakoutTier === 'CANDIDATE' ? 1 : 0;
+          return ta - tb || Number(b.momentumScore || 0) - Number(a.momentumScore || 0);
+        })[0] || null;
+      return { etf, steady, breakout };
+    }
+
+    function resolveCopilotStock(rawInput) {
+      const q = String(rawInput || '').trim().toUpperCase().split(/\s+/)[0];
+      if (!q) return null;
+      const items = (state.top100 && Array.isArray(state.top100.items)) ? state.top100.items : [];
+      let found = items.find(it => String(it.code).toUpperCase() === q)
+        || items.find(it => String(it.name || '').toUpperCase().includes(q));
+      if (found) return found;
+      const dbStock = STOCK_DB[q] || Object.values(STOCK_DB).find(s => String(s.name || '').toUpperCase().includes(q));
+      if (dbStock) {
+        const an = generateStockAnalysis(dbStock);
+        return {
+          code: dbStock.code, name: dbStock.name, cat: dbStock.cat || 'TRAD', sector: dbStock.sector || '台股',
+          etfMode: Boolean(an.etfMode), price: dbStock.price, safeBuyLow: an.safeBuyLow, safeBuyHigh: an.safeBuyHigh,
+          targetSell: an.targetSell, stopLoss: an.stopLoss, score: an.score, isBreakout: false
+        };
+      }
+      return null;
+    }
+
+    function renderCopilotPanel() {
+      const tabCheck = document.getElementById('cp-tab-check');
+      const tabGuide = document.getElementById('cp-tab-guide');
+      const panelCheck = document.getElementById('copilot-panel-check');
+      const panelGuide = document.getElementById('copilot-panel-guide');
+      if (!panelCheck || !panelGuide) return;
+
+      const isCheck = state.copilotTab !== 'GUIDE';
+      panelCheck.classList.toggle('hidden', !isCheck);
+      panelGuide.classList.toggle('hidden', isCheck);
+      if (tabCheck && tabGuide) {
+        tabCheck.className = isCheck
+          ? 'px-2.5 py-1 rounded-lg bg-white text-slate-900 font-semibold shadow-xs transition-all'
+          : 'px-2.5 py-1 rounded-lg text-slate-600 font-medium transition-all';
+        tabGuide.className = !isCheck
+          ? 'px-2.5 py-1 rounded-lg bg-white text-slate-900 font-semibold shadow-xs transition-all'
+          : 'px-2.5 py-1 rounded-lg text-slate-600 font-medium transition-all';
+      }
+
+      // Populate datalist once top100 is available
+      const dl = document.getElementById('cp-stock-datalist');
+      const items = (state.top100 && Array.isArray(state.top100.items)) ? state.top100.items : [];
+      if (dl && items.length > 0 && dl.options.length < items.length) {
+        dl.innerHTML = items.map(it => `<option value="${escapeHtmlGlobal(it.code)}">${escapeHtmlGlobal(it.code)} ${escapeHtmlGlobal(it.name || '')}</option>`).join('');
+      }
+
+      const picks = getCopilotPicks();
+      const quickEl = document.getElementById('cp-quick-picks');
+      const codeInput = document.getElementById('cp-code-input');
+      if (quickEl) {
+        const chips = [
+          picks.breakout ? { it: picks.breakout, tag: '🔥 強勢首選', b: 30000, cls: 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100' } : null,
+          picks.steady ? { it: picks.steady, tag: '🛡️ 穩健首選', b: 40000, cls: 'bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100' } : null,
+          picks.etf ? { it: picks.etf, tag: '🏛️ 核心ETF', b: 20000, cls: 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100' } : null
+        ].filter(Boolean);
+        if (chips.length > 0) {
+          quickEl.innerHTML = `<span class="text-slate-400">快速帶入：</span>` + chips.map(ch =>
+            `<button type="button" data-cp-code="${escapeHtmlGlobal(ch.it.code)}" data-cp-budget="${ch.b}" class="cp-quick-btn px-2 py-0.5 rounded-lg border font-semibold transition-colors ${ch.cls}">${ch.tag} ${escapeHtmlGlobal(ch.it.code)} ${escapeHtmlGlobal(ch.it.name || '')}</button>`
+          ).join('');
+          quickEl.querySelectorAll('.cp-quick-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+              if (codeInput) codeInput.value = btn.dataset.cpCode;
+              const bEl = document.getElementById('cp-budget-input');
+              if (bEl && btn.dataset.cpBudget) bEl.value = btn.dataset.cpBudget;
+              const pEl = document.getElementById('cp-price-input');
+              if (pEl) pEl.value = '';
+              state.copilotTab = 'CHECK';
+              renderCopilotPanel();
+            });
+          });
+          if (codeInput && !codeInput.value.trim()) {
+            codeInput.value = chips[0].it.code;
+          }
+        }
+      }
+
+      const thermo = getCopilotThermoInfo();
+
+      // Render Panel 2: Daily Guide
+      const macroEl = document.getElementById('cp-guide-macro');
+      if (macroEl) {
+        const gMap = {};
+        if (state.globalBrief && Array.isArray(state.globalBrief.globalQuotes)) {
+          state.globalBrief.globalQuotes.forEach(q => { gMap[q.sym] = q; });
+        }
+        const gBits = [];
+        if (gMap['^SOX']) gBits.push(`費半 ${Number(gMap['^SOX'].chgPct) >= 0 ? '+' : ''}${gMap['^SOX'].chgPct}%`);
+        if (gMap['TSM']) gBits.push(`台積ADR ${Number(gMap['TSM'].chgPct) >= 0 ? '+' : ''}${gMap['TSM'].chgPct}%`);
+        if (gMap['NVDA']) gBits.push(`輝達 ${Number(gMap['NVDA'].chgPct) >= 0 ? '+' : ''}${gMap['NVDA'].chgPct}%`);
+        const brPct = thermo.ma20Ratio !== null ? ` · 站上月線 ${Math.round(thermo.ma20Ratio * 100)}%` : '';
+        macroEl.textContent = `🌡️ 建議持股 ${thermo.label}${brPct}${gBits.length ? ' ｜ ' + gBits.join(' · ') : ''}`;
+      }
+
+      const guideCardsEl = document.getElementById('cp-guide-cards');
+      if (guideCardsEl) {
+        const cardDefs = [
+          { title: '🏛️ 核心 ETF', item: picks.etf, defBudget: 20000, sub: it => `現價 ${it.price}｜加碼區 ${it.safeBuyLow}–${it.safeBuyHigh}｜長抱不設短線停損` },
+          { title: '🛡️ 穩健低接', item: picks.steady, defBudget: 40000, sub: it => `現價 ${it.price}｜買點 ${it.safeBuyLow}–${it.safeBuyHigh}｜防守 ${it.stopLoss}${typeof it.revYoY === 'number' ? `｜營收 ${it.revYoY >= 0 ? '+' : ''}${it.revYoY.toFixed(1)}%` : ''}` },
+          { title: '🔥 強勢試單', item: picks.breakout, defBudget: 30000, sub: it => `現價 ${it.price}｜10日防守 ${it.breakoutStop}｜量比 ${Number(it.volRatio || 1).toFixed(1)}x｜強度 ${it.momentumScore || 0} 分` }
+        ];
+        guideCardsEl.innerHTML = cardDefs.map(cd => {
+          if (!cd.item) {
+            return `<div class="rounded-xl bg-slate-50 border border-slate-200 p-3 text-slate-400">${cd.title}：今日暫無符合且無警示標的</div>`;
+          }
+          return `
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 flex flex-col justify-between gap-2">
+              <div>
+                <div class="font-bold text-slate-900">${cd.title}｜${escapeHtmlGlobal(cd.item.code)} ${escapeHtmlGlobal(cd.item.name || '')}</div>
+                <p class="text-[11px] text-slate-500 mt-1 leading-relaxed">${escapeHtmlGlobal(cd.sub(cd.item))}</p>
+              </div>
+              <button type="button" data-gp-code="${escapeHtmlGlobal(cd.item.code)}" data-gp-budget="${cd.defBudget}" class="cp-guide-pick w-full py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold transition-colors">🚦 帶入 ${(cd.defBudget / 10000).toFixed(0)} 萬檢查哨</button>
+            </div>
+          `;
+        }).join('');
+        guideCardsEl.querySelectorAll('.cp-guide-pick').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (codeInput) codeInput.value = btn.dataset.gpCode;
+            const bEl = document.getElementById('cp-budget-input');
+            if (bEl) bEl.value = btn.dataset.gpBudget;
+            const pEl = document.getElementById('cp-price-input');
+            if (pEl) pEl.value = '';
+            state.copilotTab = 'CHECK';
+            renderCopilotPanel();
+          });
+        });
+      }
+
+      // Restore cached AI guide if available
+      const gAiBox = document.getElementById('cp-guide-ai-box');
+      const gAiBtn = document.getElementById('cp-ai-guide-btn');
+      const guideSig = `${(state.top100 && state.top100.updatedAt) || ''}_${(state.globalBrief && state.globalBrief.updatedAt) || ''}`;
+      if (gAiBox && gAiBtn && guideSig !== '_') {
+        try {
+          const cachedG = JSON.parse(localStorage.getItem('tw_v4_ai_copilot_guide') || 'null');
+          if (cachedG && cachedG.sig === guideSig && cachedG.text) {
+            gAiBox.textContent = cleanAiText(cachedG.text);
+            gAiBox.classList.remove('hidden');
+            gAiBtn.textContent = '✨ 重新生成帶我走';
+          }
+        } catch (e) {}
+      }
+
+      // Render Panel 1: Live Calculation
+      const rawCode = codeInput ? codeInput.value.trim() : '';
+      const item = resolveCopilotStock(rawCode);
+      const cap = Math.max(10000, Number((document.getElementById('cp-capital-input') || {}).value) || 200000);
+      const budget = Math.max(0, Number((document.getElementById('cp-budget-input') || {}).value) || 0);
+      const customPx = Number((document.getElementById('cp-price-input') || {}).value) || 0;
+      const stratSel = (document.getElementById('cp-strat-select') || {}).value || 'AUTO';
+
+      const verdictBox = document.getElementById('cp-verdict-box');
+      const verdictText = document.getElementById('cp-verdict-text');
+      const checklistEl = document.getElementById('cp-checklist');
+      if (!item) {
+        if (verdictText) verdictText.textContent = rawCode ? `Top 120 暫查無「${rawCode}」，請點上方快速帶入或先至個股搜尋查詢` : '請點上方快速帶入或輸入台股代號開始試算';
+        if (checklistEl) checklistEl.innerHTML = '<p class="text-slate-400">尚未選擇標的。</p>';
+        return;
+      }
+
+      const px = customPx > 0 ? customPx : Number(item.price || 0);
+      const isEtf = Boolean(item.etfMode || String(item.code).startsWith('00'));
+      const strat = stratSel === 'AUTO' ? (isEtf ? 'ETF' : (item.isBreakout ? '強勢' : '穩健')) : stratSel;
+      const shares = px > 0 ? Math.floor(budget / px) : 0;
+      const estCost = shares * px;
+      const feeDisc = (typeof state.feeDiscount === 'number' && state.feeDiscount > 0) ? state.feeDiscount : 0.6;
+      const estFee = shares > 0 ? Math.max(1, Math.floor(estCost * 0.001425 * feeDisc)) : 0;
+      const ratioPct = cap > 0 ? (estCost / cap) * 100 : 0;
+
+      // Sector concentration with existing portfolio if any
+      let existingCatVal = 0;
+      const targetCat = isEtf ? 'ETF' : (item.cat || 'TRAD');
+      (state.portfolio || []).forEach(h => {
+        const hItem = items.find(x => x.code === h.code);
+        const hCat = String(h.code).startsWith('00') ? 'ETF' : ((hItem && hItem.cat) || (STOCK_DB[h.code] && STOCK_DB[h.code].cat) || 'OTHER');
+        if (hCat === targetCat) {
+          const hPx = (hItem && Number(hItem.price)) || (STOCK_DB[h.code] && Number(STOCK_DB[h.code].price)) || Number(h.avgCost || 0);
+          existingCatVal += Number(h.shares || 0) * hPx;
+        }
+      });
+      const catRatioPct = cap > 0 ? ((existingCatVal + estCost) / cap) * 100 : 0;
+
+      document.getElementById('cp-kpi-shares').textContent = `${shares.toLocaleString('zh-TW')} 股（手續費 ${estFee} 元）`;
+      document.getElementById('cp-kpi-cost').textContent = `成交額約 ${Math.round(estCost).toLocaleString('zh-TW')} 元（參考價 ${px} 元）`;
+      document.getElementById('cp-kpi-ratio').textContent = `${ratioPct.toFixed(1)}%`;
+      document.getElementById('cp-kpi-strat').textContent = `${item.code} ${item.name} · ${strat}`;
+      document.getElementById('cp-kpi-thermo').textContent = `溫度計：${thermo.label}`;
+
+      const reds = [], yellows = [], greens = [];
+      if (shares <= 0) reds.push(`預算 ${budget.toLocaleString('zh-TW')} 元不足買進 1 股（參考價 ${px} 元）`);
+      if (ratioPct > 40) reds.push(`單檔佔比 ${ratioPct.toFixed(1)}% 超過系統 40% 集中度上限`);
+      else if (ratioPct > 25) yellows.push(`單檔佔比 ${ratioPct.toFixed(1)}% 偏高（新手實測建議控在 20%–25% 內）`);
+      if (!isEtf && catRatioPct > 50) yellows.push(`加計既有持股後，「${item.sector || targetCat}」單一族群佔總本金約 ${catRatioPct.toFixed(1)}%（> 50%），留意同類股波動`);
+      if (!isEtf && typeof item.chg5Pct === 'number' && item.chg5Pct > 15) reds.push(`近 5 日已累計大漲 +${item.chg5Pct.toFixed(1)}%（超過 15% 防追高門檻，切勿硬追）`);
+
+      const stopPrice = isEtf ? null : Number((strat === '強勢' ? (item.breakoutStop || item.stopLoss) : item.stopLoss) || 0);
+      if (isEtf) {
+        document.getElementById('cp-kpi-stop').textContent = '不設短線停損';
+        document.getElementById('cp-kpi-loss').textContent = `加碼區 ${item.safeBuyLow}–${item.safeBuyHigh} 元`;
+        if (item.safeBuyHigh && px <= Number(item.safeBuyHigh)) greens.push(`現價 ${px} 元落入 ETF 逢低加碼區 ${item.safeBuyLow}–${item.safeBuyHigh} 元`);
+        else if (item.safeBuyHigh) yellows.push(`現價 ${px} 元略高於加碼上緣 ${item.safeBuyHigh} 元，可分批或等拉回`);
+      } else {
+        if (stopPrice > 0) {
+          const sellTax = Math.floor(stopPrice * shares * 0.003);
+          const maxLoss = Math.round(Math.abs(px - stopPrice) * shares + estFee * 2 + sellTax);
+          document.getElementById('cp-kpi-stop').textContent = `${stopPrice} 元`;
+          document.getElementById('cp-kpi-loss').textContent = `破線最多約虧 ${maxLoss.toLocaleString('zh-TW')} 元 (${((maxLoss / cap) * 100).toFixed(2)}%)`;
+          if (px < stopPrice) reds.push(`現價 ${px} 元已跌破防守價 ${stopPrice} 元（屬轉弱／假突破風險）`);
+        } else {
+          document.getElementById('cp-kpi-stop').textContent = '--';
+          document.getElementById('cp-kpi-loss').textContent = '請參考 10 日線設防守';
+        }
+        if (typeof item.revYoY === 'number') {
+          if (item.revYoY >= 10) greens.push(`月營收年增 +${item.revYoY.toFixed(1)}% ✅（基本面有撐）`);
+          else if (item.revYoY <= -20) yellows.push(`月營收年減 ${item.revYoY.toFixed(1)}%（基本面偏弱）`);
+        }
+        if (typeof item.chipNet5 === 'number') {
+          if (item.chipNet5 > 0) greens.push(`近 5 日三大法人淨買超 +${Number(item.chipNet5).toLocaleString('zh-TW')} 張`);
+          else if (item.chipNet5 < -1000) yellows.push(`近 5 日三大法人賣超 ${Number(item.chipNet5).toLocaleString('zh-TW')} 張`);
+        }
+        if (strat === '穩健' && item.safeBuyLow && item.safeBuyHigh) {
+          if (px >= Number(item.safeBuyLow) && px <= Number(item.safeBuyHigh)) greens.push(`現價 ${px} 元正好落在穩健買點區 ${item.safeBuyLow}–${item.safeBuyHigh} 元`);
+          else if (px > Number(item.safeBuyHigh)) yellows.push(`現價 ${px} 元高於買點上緣 ${item.safeBuyHigh} 元，建議掛限價等回測`);
+          else yellows.push(`現價 ${px} 元低於買點下緣 ${item.safeBuyLow} 元，留意是否轉弱勿滿倉接刀`);
+        } else if (strat === '強勢') {
+          if (item.isBreakout) greens.push(`符合強勢清單（${item.breakoutTier === 'CANDIDATE' ? '轉強候補' : '正統突破'} ${item.momentumScore || 0} 分 · 量比 ${Number(item.volRatio || 1).toFixed(1)}x），建議 12:30 後確認站穩再進場`);
+          else yellows.push('目前不在今日系統強勢突破名單內，追強須特別謹慎');
+        }
+      }
+
+      if (verdictBox && verdictText) {
+        if (reds.length > 0) {
+          verdictText.textContent = '🔴 不建議現在進場（觸發高風險紅燈）';
+          verdictBox.className = 'rounded-xl bg-red-50 border border-red-200 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-red-800';
+        } else if (yellows.length > 0) {
+          verdictText.textContent = '🟡 建議掛限價等回測，或小額分批試單';
+          verdictBox.className = 'rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-800';
+        } else {
+          verdictText.textContent = '🟢 符合系統紀律，可依零股五檔限價分批進場';
+          verdictBox.className = 'rounded-xl bg-emerald-50 border border-emerald-200 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-emerald-800';
+        }
+      }
+
+      if (checklistEl) {
+        const lines = [
+          ...reds.map(t => `<div class="text-red-700 font-medium">🔴 ${escapeHtmlGlobal(t)}</div>`),
+          ...yellows.map(t => `<div class="text-amber-800">🟡 ${escapeHtmlGlobal(t)}</div>`),
+          ...greens.map(t => `<div class="text-emerald-700">🟢 ${escapeHtmlGlobal(t)}</div>`),
+          `<div class="text-[11px] text-slate-400 pt-1">ℹ️ 盤中零股每 5 秒撮合，請看券商 App「零股五檔」掛限價單，09:00–09:15 切勿市價追高。</div>`
+        ];
+        checklistEl.innerHTML = lines.join('');
+      }
+    }
+
+    async function runAiCopilotCheck() {
+      const box = document.getElementById('cp-ai-box');
+      if (!box) return;
+      if (!state.geminiKey) {
+        box.classList.remove('hidden');
+        box.textContent = '請先至右上角「雲端同步」設定免費 Google AI Studio API Key（預設走 lite 模型，每天 500 次額度）。';
+        return;
+      }
+      const rawCode = (document.getElementById('cp-code-input') || {}).value || '';
+      const item = resolveCopilotStock(rawCode);
+      if (!item) {
+        box.classList.remove('hidden');
+        box.textContent = '請先選擇或輸入有效台股代號再請 AI 點評。';
+        return;
+      }
+      if (aiInFlight.cpCheck) return;
+      aiInFlight.cpCheck = true;
+      box.classList.remove('hidden');
+      box.textContent = `✨ 正在用 lite 模型為 ${item.code} ${item.name} 產出下單前白話檢核...`;
+      try {
+        const cap = Number((document.getElementById('cp-capital-input') || {}).value) || 200000;
+        const budget = Number((document.getElementById('cp-budget-input') || {}).value) || 30000;
+        const px = Number((document.getElementById('cp-price-input') || {}).value) || Number(item.price || 0);
+        const thermo = getCopilotThermoInfo();
+        const verdict = (document.getElementById('cp-verdict-text') || {}).textContent || '';
+        const prompt = `你是親切務實的台股盤中檢查哨分析師，請用繁體中文（台灣慣用語、阿拉伯數字與%、禁止 Markdown 星號(**)、部位講「持股比例」）寫 3 句話白話建議（約 100~140 字），給投資新手決定現在該直接分批買、掛限價等回測還是不要追，文末附「僅供盤中觀察參考，非投資建議」。\n標的：${item.code} ${item.name}（${item.etfMode ? 'ETF，永不設短線停損' : '個股'}）｜參考價 ${px}｜預算 ${budget} 元（總本金 ${cap} 元）｜買點區 ${item.safeBuyLow}–${item.safeBuyHigh}｜防守價 ${item.breakoutStop || item.stopLoss || '無'}｜營收YoY ${item.revYoY ?? '無'}%｜近5日漲跌 ${item.chg5Pct ?? '無'}%｜法人5日 ${item.chipNet5 ?? 0}張｜大盤溫度計 ${thermo.label}｜系統燈號：${verdict}`;
+        const reply = await callGeminiAI(prompt);
+        box.textContent = reply;
+      } catch (e) {
+        box.textContent = `無法生成 AI 點評：${e.message}`;
+      } finally {
+        aiInFlight.cpCheck = false;
+      }
+    }
+
+    async function runAiCopilotGuide(force = false) {
+      const box = document.getElementById('cp-guide-ai-box');
+      const btn = document.getElementById('cp-ai-guide-btn');
+      if (!box) return;
+      if (!state.geminiKey) {
+        box.classList.remove('hidden');
+        box.textContent = '請先至右上角「雲端同步」設定免費 Google AI Studio API Key（預設走 lite 模型，每天 500 次額度）。';
+        return;
+      }
+      const guideSig = `${(state.top100 && state.top100.updatedAt) || ''}_${(state.globalBrief && state.globalBrief.updatedAt) || ''}`;
+      if (!force && guideSig !== '_') {
+        try {
+          const cached = JSON.parse(localStorage.getItem('tw_v4_ai_copilot_guide') || 'null');
+          if (cached && cached.sig === guideSig && cached.text) {
+            box.textContent = cleanAiText(cached.text);
+            box.classList.remove('hidden');
+            if (btn) btn.textContent = '✨ 重新生成帶我走';
+            return;
+          }
+        } catch (e) {}
+      }
+      if (aiInFlight.cpGuide) return;
+      aiInFlight.cpGuide = true;
+      box.classList.remove('hidden');
+      box.textContent = '✨ 正在整合今日 Top 120、國際快訊與大盤溫度計，為你產出 1 分鐘帶我走方向...';
+      try {
+        const picks = getCopilotPicks();
+        const thermo = getCopilotThermoInfo();
+        const cap = Number((document.getElementById('cp-capital-input') || {}).value) || 200000;
+        const gQuotes = (state.globalBrief && Array.isArray(state.globalBrief.globalQuotes))
+          ? state.globalBrief.globalQuotes.filter(q => ['^SOX', 'TSM', 'NVDA', '^TNX'].includes(q.sym)).map(q => `${q.label}${Number(q.chgPct) >= 0 ? '+' : ''}${q.chgPct}%`).join('、')
+          : '暫無';
+        const fmtP = (it, role) => it ? `${role}:${it.code}${it.name}(現價${it.price}/買點${it.safeBuyLow}-${it.safeBuyHigh}/防${it.breakoutStop || it.stopLoss || 'ETF不設停損'})` : `${role}:今日無`;
+        const prompt = `你是親切務實的台股盤中帶路教練，請用繁體中文（台灣慣用語、阿拉伯數字與%、禁止 Markdown 星號(**)、部位講「持股比例」）寫 3 點條列（1. 2. 3.，共約 180~220 字），幫新手規劃以總本金 ${cap.toLocaleString('zh-TW')} 元在今天的盤中操作方向：1. 大盤與美股定調（對齊溫度計 ${thermo.label}，提醒 09:00–09:15 不追高）2. 今日三路首選怎麼掛單（點評核心ETF、穩健低接、強勢試單各該怎麼分批與看價位）3. 今日風險提醒與紀律（文末附：僅供盤中觀察參考，非投資建議）。\n數據：美股(${gQuotes})｜${fmtP(picks.etf, 'ETF')}｜${fmtP(picks.steady, '穩健')}｜${fmtP(picks.breakout, '強勢')}`;
+        const reply = await callGeminiAI(prompt);
+        try { localStorage.setItem('tw_v4_ai_copilot_guide', JSON.stringify({ sig: guideSig, text: reply })); } catch (e) {}
+        box.textContent = reply;
+        if (btn) btn.textContent = '✨ 重新生成帶我走';
+      } catch (e) {
+        box.textContent = `無法生成今日帶我走建議：${e.message}`;
+      } finally {
+        aiInFlight.cpGuide = false;
       }
     }
 
@@ -5598,6 +6056,67 @@ function doPost(e) {
         });
       }
 
+      // Bind v4.6 Copilot (Pre-trade Checker & Daily Guide)
+      const cpCapInput = document.getElementById('cp-capital-input');
+      if (cpCapInput) {
+        try {
+          const savedCap = Number(localStorage.getItem('tw_v4_copilot_cap'));
+          if (savedCap >= 10000) cpCapInput.value = savedCap;
+        } catch (e) {}
+        cpCapInput.addEventListener('input', () => {
+          const v = Number(cpCapInput.value);
+          if (v >= 10000) { try { localStorage.setItem('tw_v4_copilot_cap', String(v)); } catch (e) {} }
+          renderCopilotPanel();
+        });
+      }
+      const cpToggleBtn = document.getElementById('copilot-toggle-btn');
+      if (cpToggleBtn) {
+        cpToggleBtn.addEventListener('click', () => {
+          const body = document.getElementById('copilot-body');
+          if (!body) return;
+          const hidden = body.classList.toggle('hidden');
+          cpToggleBtn.textContent = hidden ? '展開' : '收合';
+        });
+      }
+      const cpTabCheckBtn = document.getElementById('cp-tab-check');
+      if (cpTabCheckBtn) {
+        cpTabCheckBtn.addEventListener('click', () => {
+          state.copilotTab = 'CHECK';
+          renderCopilotPanel();
+        });
+      }
+      const cpTabGuideBtn = document.getElementById('cp-tab-guide');
+      if (cpTabGuideBtn) {
+        cpTabGuideBtn.addEventListener('click', () => {
+          state.copilotTab = 'GUIDE';
+          renderCopilotPanel();
+        });
+      }
+      ['cp-code-input', 'cp-budget-input', 'cp-price-input'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('input', () => {
+          const aiBox = document.getElementById('cp-ai-box');
+          if (aiBox) aiBox.classList.add('hidden');
+          renderCopilotPanel();
+        });
+      });
+      const cpStratSel = document.getElementById('cp-strat-select');
+      if (cpStratSel) cpStratSel.addEventListener('change', renderCopilotPanel);
+      const cpAiCheckBtn = document.getElementById('cp-ai-check-btn');
+      if (cpAiCheckBtn) cpAiCheckBtn.addEventListener('click', runAiCopilotCheck);
+      const cpAiGuideBtn = document.getElementById('cp-ai-guide-btn');
+      if (cpAiGuideBtn) {
+        cpAiGuideBtn.addEventListener('click', () => {
+          const guideSig = `${(state.top100 && state.top100.updatedAt) || ''}_${(state.globalBrief && state.globalBrief.updatedAt) || ''}`;
+          let already = false;
+          try {
+            const c = JSON.parse(localStorage.getItem('tw_v4_ai_copilot_guide') || 'null');
+            already = Boolean(c && c.sig === guideSig && c.text);
+          } catch (e) {}
+          runAiCopilotGuide(already);
+        });
+      }
+
       // Try loading cloud-generated top100.json (0 API quota!)
       try {
         const r100 = await fetch('./top100.json?t=' + Date.now());
@@ -5619,6 +6138,7 @@ function doPost(e) {
         if (rgb.ok) {
           state.globalBrief = await rgb.json();
           renderGlobalBriefPanel();
+          renderCopilotPanel();
         }
       } catch (e) {}
 
