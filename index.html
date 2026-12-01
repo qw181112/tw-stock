@@ -303,7 +303,7 @@
       <div class="space-y-1">
         <div class="flex items-center justify-center gap-2">
           <h2 class="text-lg sm:text-xl font-bold tracking-tight">台股盤後復盤 &amp; 明日策略助手</h2>
-          <span class="px-2 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-bold">v4.1</span>
+          <span class="px-2 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-bold">v4.2</span>
         </div>
         <p class="text-xs opacity-60">正在同步雲端持股與今日盤後數據...</p>
       </div>
@@ -530,7 +530,7 @@
         <div>
           <div class="flex items-center gap-1.5">
             <h1 class="text-sm sm:text-base font-bold text-slate-900 tracking-tight leading-tight">台股盤後復盤 &amp; 明日策略助手</h1>
-            <span class="px-2 py-0.5 rounded-full bg-slate-900 text-white text-[10px] font-bold tracking-wide">v4.1</span>
+            <span class="px-2 py-0.5 rounded-full bg-slate-900 text-white text-[10px] font-bold tracking-wide">v4.2</span>
           </div>
           <p id="sync-status-line" class="text-[11px] text-slate-500 mt-0.5">正在同步最新 1 年期日線與大盤數據...</p>
         </div>
@@ -683,7 +683,12 @@
                 <span>強勢突破</span>
               </button>
             </div>
-            <span id="strat-mode-hint" class="text-[11px] text-slate-500">目前篩選：回測支撐分批・買黑不買紅</span>
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="strat-mode-hint" class="text-[11px] text-slate-500">目前篩選：回測支撐分批・買黑不買紅</span>
+              <button id="strat-import-watch-btn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 text-[11px] font-semibold transition-colors whitespace-nowrap" title="自動建立或覆蓋為今日全分類前 10 檔">
+                ↻ 同步「穩健低接」自選 (前10)
+              </button>
+            </div>
           </div>
 
           <!-- 分類篩選標籤 -->
@@ -908,7 +913,7 @@
         </div>
       </div>
 
-      <div class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-[0_4px_20px_rgba(15,23,42,0.05)] space-y-4">
+      <div id="ind-stock-section" class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-[0_4px_20px_rgba(15,23,42,0.05)] space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 class="text-sm sm:text-base font-bold text-slate-900">
@@ -973,10 +978,15 @@
             <h2 class="text-sm sm:text-base font-bold text-slate-900">自選股追蹤清單</h2>
             <p class="text-xs text-slate-500">輸入任意代號自動帶出中文名稱，點擊任一標的立即顯示客觀分析與建議</p>
           </div>
-          <button id="wl-fetch-all-btn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">
-            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-            <span>更新自選收盤價</span>
-          </button>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="wl-sync-strategy-groups-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 text-xs font-semibold transition-colors" title="自動建立並覆蓋為今日全分類「穩健低接」與「強勢飆股」前 10 檔">
+              <span>⚡ 同步今日穩健 / 飆股</span>
+            </button>
+            <button id="wl-fetch-all-btn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+              <span>更新自選收盤價</span>
+            </button>
+          </div>
         </div>
 
         <!-- Watchlist Group Tabs -->
@@ -1001,9 +1011,14 @@
             <span class="text-xs font-semibold text-blue-600">追蹤標的診斷與分析</span>
             <h3 id="wl-detail-title" class="text-lg sm:text-xl font-bold text-slate-900 mt-0.5">--</h3>
           </div>
-          <div class="text-right">
-            <p id="wl-detail-price" class="text-xl font-bold text-slate-900 tabular-nums">--</p>
-            <p id="wl-detail-chg" class="text-xs font-semibold tabular-nums">--</p>
+          <div class="flex items-center gap-3">
+            <button id="wl-detail-to-ind-btn" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition-colors whitespace-nowrap">
+              📊 前往個股指標 / AI解讀
+            </button>
+            <div class="text-right">
+              <p id="wl-detail-price" class="text-xl font-bold text-slate-900 tabular-nums">--</p>
+              <p id="wl-detail-chg" class="text-xs font-semibold tabular-nums">--</p>
+            </div>
           </div>
         </div>
 
@@ -2339,6 +2354,7 @@ function doPost(e) {
       const titleNode = document.getElementById('strat-panel-title');
       const subNode = document.getElementById('strat-panel-sub');
       const hintNode = document.getElementById('strat-mode-hint');
+      const importBtn = document.getElementById('strat-import-watch-btn');
       if (titleNode && subNode && hintNode) {
         if (isBreakoutMode) {
           titleNode.textContent = '明日強勢突破觀察清單（突破強度排序）';
@@ -2348,6 +2364,15 @@ function doPost(e) {
           titleNode.textContent = '明日買進 / 加碼觀察清單（評分排序）';
           subNode.innerHTML = '依年線 / 支撐 / KD / RSI 自動評分，當日結果自動快取省流量 · <a href="https://www.wantgoo.com/stock/ranking/volume" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline">玩股網排行</a>';
           hintNode.textContent = '目前篩選：回測支撐分批・買黑不買紅';
+        }
+      }
+      if (importBtn) {
+        if (isBreakoutMode) {
+          importBtn.textContent = '↻ 同步「強勢飆股」自選 (前10)';
+          importBtn.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-[11px] font-semibold transition-colors whitespace-nowrap';
+        } else {
+          importBtn.textContent = '↻ 同步「穩健低接」自選 (前10)';
+          importBtn.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 text-[11px] font-semibold transition-colors whitespace-nowrap';
         }
       }
 
@@ -3492,6 +3517,115 @@ function doPost(e) {
     }
 
     // ==================== RENDER WATCHLIST ====================
+    function ensureTop100FallbackInDb(rawCode) {
+      const code = String(rawCode || '').trim().toUpperCase();
+      if (!code) return false;
+      // 嚴禁覆蓋或降級本機已有的歷史日線快取
+      if (STOCK_DB[code] && Array.isArray(STOCK_DB[code].prices) && STOCK_DB[code].prices.length >= 2) {
+        return true;
+      }
+      const topItem = state.top100 && Array.isArray(state.top100.items)
+        ? state.top100.items.find(it => String(it.code || '').trim().toUpperCase() === code)
+        : null;
+      if (!topItem) return false;
+      const hasHist90 = Array.isArray(topItem.historyDates) && Array.isArray(topItem.historyCloses) &&
+        topItem.historyCloses.length >= 20 && topItem.historyDates.length === topItem.historyCloses.length;
+      if (hasHist90) {
+        STOCK_DB[code] = {
+          code,
+          name: topItem.name || code,
+          cat: topItem.cat || 'TRAD',
+          sector: topItem.sector || '台股',
+          price: Number(topItem.price || topItem.historyCloses[topItem.historyCloses.length - 1] || 0),
+          isDaily: true,
+          isTop100HistoryFallback: true,
+          latestVolLots: Number(topItem.volumeLots || 0),
+          fallbackMa240: topItem.ma240 || null,
+          lastDate: topItem.lastDate || topItem.historyDates[topItem.historyDates.length - 1],
+          labels: topItem.historyDates.slice(),
+          prices: topItem.historyCloses.map(Number)
+        };
+        return true;
+      }
+      return false;
+    }
+
+    async function jumpToIndicatorsForCode(rawCode) {
+      const code = String(rawCode || '').trim().toUpperCase();
+      if (!code) return;
+      ensureTop100FallbackInDb(code);
+      if (!STOCK_DB[code] || !STOCK_DB[code].isDaily) {
+        showToast(`正在載入 ${code} 個股指標...`);
+        try {
+          await fetchFinMindPrice(code, 550);
+        } catch (err) {
+          ensureTop100FallbackInDb(code);
+        }
+      }
+      if (!STOCK_DB[code]) {
+        showToast(`尚無 ${code} 歷史資料，請先點擊更新收盤價`);
+        return;
+      }
+      state.activeCode = code;
+      switchTab('indicators');
+      requestAnimationFrame(() => {
+        const sec = document.getElementById('ind-stock-section');
+        if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    }
+
+    function getDailyStrategyTopCodes(mode) {
+      if (!state.top100 || !Array.isArray(state.top100.items) || state.top100.items.length === 0) {
+        return [];
+      }
+      if (mode === 'BREAKOUT') {
+        return state.top100.items
+          .filter(item => item.isBreakout)
+          .slice()
+          .sort((a, b) => {
+            const wa = a.breakoutReasons && String(a.breakoutReasons).includes('⚠️') ? 1 : 0;
+            const wb = b.breakoutReasons && String(b.breakoutReasons).includes('⚠️') ? 1 : 0;
+            const ta = a.breakoutTier === 'CANDIDATE' ? 1 : 0;
+            const tb = b.breakoutTier === 'CANDIDATE' ? 1 : 0;
+            return wa - wb || ta - tb || Number(b.momentumScore || 0) - Number(a.momentumScore || 0);
+          })
+          .slice(0, 10)
+          .map(it => String(it.code || '').trim().toUpperCase())
+          .filter(Boolean);
+      }
+      return state.top100.items
+        .slice()
+        .sort((a, b) => {
+          const wa = a.volSignal && String(a.volSignal).includes('⚠️') ? 1 : 0;
+          const wb = b.volSignal && String(b.volSignal).includes('⚠️') ? 1 : 0;
+          return wa - wb || Number(b.score || 0) - Number(a.score || 0);
+        })
+        .slice(0, 10)
+        .map(it => String(it.code || '').trim().toUpperCase())
+        .filter(Boolean);
+    }
+
+    function syncStrategyWatchlistGroup(mode) {
+      const groupName = mode === 'BREAKOUT' ? '強勢飆股' : '穩健低接';
+      const codes = getDailyStrategyTopCodes(mode);
+      if (codes.length === 0) {
+        return { ok: false, groupName, count: 0, existed: false, groupId: null };
+      }
+      codes.forEach(c => ensureTop100FallbackInDb(c));
+      let grp = state.watchlistGroups.find(g => g.name === groupName);
+      const existed = Boolean(grp);
+      if (grp) {
+        grp.codes = codes.slice();
+      } else {
+        grp = { id: 'g_' + mode.toLowerCase() + '_' + Date.now(), name: groupName, codes: codes.slice() };
+        state.watchlistGroups.push(grp);
+      }
+      saveStorage(true);
+      const cntNode = document.getElementById('desktop-watch-count');
+      if (cntNode) cntNode.textContent = state.watchlist.length;
+      return { ok: true, groupName, count: codes.length, existed, groupId: grp.id };
+    }
+
     function getActiveWatchGroup() {
       let g = state.watchlistGroups.find(x => x.id === state.activeGroupId);
       if (!g) {
@@ -3506,6 +3640,13 @@ function doPost(e) {
       const groupsBar = document.getElementById('wl-groups-bar');
       groupsBar.innerHTML = '';
 
+      const hideGroupBoxes = () => {
+        const rb = document.getElementById('wl-rename-box');
+        const db = document.getElementById('wl-delete-box');
+        if (rb) rb.classList.add('hidden');
+        if (db) db.classList.add('hidden');
+      };
+
       state.watchlistGroups.forEach(g => {
         const isAct = g.id === state.activeGroupId;
         const wrap = document.createElement('div');
@@ -3517,6 +3658,7 @@ function doPost(e) {
         btn.className = 'px-3 py-1 font-semibold';
         btn.textContent = `${g.name} (${g.codes.length})`;
         btn.addEventListener('click', () => {
+          hideGroupBoxes();
           state.activeGroupId = g.id;
           if (g.codes.length > 0 && !g.codes.includes(state.activeCode)) {
             state.activeCode = g.codes[0];
@@ -3528,10 +3670,11 @@ function doPost(e) {
         if (isAct) {
           const editBtn = document.createElement('button');
           editBtn.type = 'button';
-          editBtn.className = 'pr-2.5 pl-0.5 text-[11px] opacity-80 hover:opacity-100';
+          editBtn.className = `${state.watchlistGroups.length > 1 ? 'pr-1.5' : 'pr-2.5'} pl-0.5 text-[11px] opacity-80 hover:opacity-100`;
           editBtn.textContent = '✎';
           editBtn.title = '重新命名此組合';
           editBtn.addEventListener('click', () => {
+            hideGroupBoxes();
             const inputBox = document.getElementById('wl-rename-box');
             const nameInput = document.getElementById('wl-rename-input');
             if (inputBox && nameInput) {
@@ -3541,6 +3684,24 @@ function doPost(e) {
             }
           });
           wrap.appendChild(editBtn);
+
+          if (state.watchlistGroups.length > 1) {
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'pr-2.5 pl-0.5 text-[11px] opacity-75 hover:opacity-100 hover:text-rose-300';
+            delBtn.textContent = '✕';
+            delBtn.title = '刪除此投資組合';
+            delBtn.addEventListener('click', () => {
+              hideGroupBoxes();
+              const delBox = document.getElementById('wl-delete-box');
+              const delMsg = document.getElementById('wl-delete-msg');
+              if (delBox && delMsg) {
+                delMsg.textContent = `確定刪除投資組合「${g.name}」（內含 ${g.codes.length} 檔）？`;
+                delBox.classList.remove('hidden');
+              }
+            });
+            wrap.appendChild(delBtn);
+          }
         }
         groupsBar.appendChild(wrap);
       });
@@ -3550,6 +3711,7 @@ function doPost(e) {
       addGrpBtn.className = 'px-2.5 py-1 rounded-full border border-dashed border-slate-300 text-xs font-medium text-slate-600 hover:bg-slate-50';
       addGrpBtn.textContent = '＋ 新增組合';
       addGrpBtn.addEventListener('click', () => {
+        hideGroupBoxes();
         const newId = 'g' + Date.now();
         const newNum = state.watchlistGroups.length + 1;
         state.watchlistGroups.push({ id: newId, name: `我的投資組合 ${newNum}`, codes: [] });
@@ -3586,15 +3748,51 @@ function doPost(e) {
         });
       }
 
+      // Inline delete confirmation box (no confirm(), minimum 1 group guard)
+      let deleteBox = document.getElementById('wl-delete-box');
+      if (!deleteBox) {
+        deleteBox = document.createElement('div');
+        deleteBox.id = 'wl-delete-box';
+        deleteBox.className = 'hidden flex flex-wrap items-center gap-2 rounded-xl bg-rose-50 border border-rose-200 px-3 py-2 text-xs';
+        deleteBox.innerHTML = `
+          <span id="wl-delete-msg" class="text-rose-800 font-semibold"></span>
+          <button id="wl-delete-confirm" type="button" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold">確定刪除</button>
+          <button id="wl-delete-cancel" type="button" class="px-2 py-1 rounded-lg bg-white border border-slate-200 text-slate-600 text-xs">取消</button>
+        `;
+        renameBox.parentNode.insertBefore(deleteBox, renameBox.nextSibling);
+        document.getElementById('wl-delete-confirm').addEventListener('click', () => {
+          if (state.watchlistGroups.length <= 1) {
+            showToast('至少須保留 1 個投資組合，無法刪除');
+            deleteBox.classList.add('hidden');
+            return;
+          }
+          const ag = getActiveWatchGroup();
+          const removedName = ag.name;
+          state.watchlistGroups = state.watchlistGroups.filter(x => x.id !== ag.id);
+          state.activeGroupId = state.watchlistGroups[0].id;
+          if (state.watchlistGroups[0].codes.length > 0 && !state.watchlistGroups[0].codes.includes(state.activeCode)) {
+            state.activeCode = state.watchlistGroups[0].codes[0];
+          }
+          deleteBox.classList.add('hidden');
+          saveStorage(true);
+          renderWatchlist();
+          showToast(`已刪除投資組合「${removedName}」`);
+        });
+        document.getElementById('wl-delete-cancel').addEventListener('click', () => {
+          deleteBox.classList.add('hidden');
+        });
+      }
+
       const activeGroup = getActiveWatchGroup();
       const grid = document.getElementById('wl-cards-grid');
       grid.innerHTML = '';
 
       if (activeGroup.codes.length === 0) {
-        grid.innerHTML = '<p class="text-xs text-slate-400 col-span-full py-4 text-center">此投資組合目前為空，請在上方輸入代號新增。</p>';
+        grid.innerHTML = '<p class="text-xs text-slate-400 col-span-full py-4 text-center">此投資組合目前為空，請在上方輸入代號新增，或點擊「⚡ 同步今日穩健 / 飆股」。</p>';
       }
 
       activeGroup.codes.forEach(code => {
+        if (!STOCK_DB[code]) ensureTop100FallbackInDb(code);
         const s = STOCK_DB[code];
         const meta = STOCK_META[code] || {};
         const name = s ? s.name : (meta.name || code);
@@ -3638,17 +3836,25 @@ function doPost(e) {
             <span class="text-lg font-bold text-slate-900 tabular-nums">${price !== null ? price.toLocaleString('zh-TW') + ' 元' : '--'}</span>
             <span class="text-xs font-semibold tabular-nums ${chg.cls}">${chg.text}</span>
           </div>
-          <div class="mt-1 flex items-center justify-between text-[11px] text-slate-400">
-            <span>${s && s.latestVolLots ? '量 ' + s.latestVolLots.toLocaleString('zh-TW') + ' 張' : ''}</span>
-            <span>${s && s.lastDate ? s.lastDate : ''}</span>
+          <div class="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between gap-2 text-[11px] text-slate-400">
+            <span class="truncate">${s && s.latestVolLots ? '量 ' + s.latestVolLots.toLocaleString('zh-TW') + ' 張' : (s && s.lastDate ? s.lastDate : '')}</span>
+            <button type="button" data-ind-watch="${code}" class="wl-ind-btn shrink-0 px-2 py-0.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold transition-colors">📊 個股指標 / AI</button>
           </div>
         `;
         card.addEventListener('click', (e) => {
-          if (e.target.classList.contains('wl-rm-btn')) return;
+          if (e.target.closest('.wl-rm-btn, .wl-ind-btn')) return;
+          ensureTop100FallbackInDb(code);
           state.activeCode = code;
           renderWatchlist();
         });
         grid.appendChild(card);
+      });
+
+      grid.querySelectorAll('.wl-ind-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          jumpToIndicatorsForCode(btn.dataset.indWatch);
+        });
       });
 
       grid.querySelectorAll('.wl-rm-btn').forEach(btn => {
@@ -3664,6 +3870,7 @@ function doPost(e) {
         });
       });
 
+      if (!STOCK_DB[state.activeCode]) ensureTop100FallbackInDb(state.activeCode);
       const active = STOCK_DB[state.activeCode];
       if (!active) return;
       const chg = getChangeInfo(active.prices);
@@ -4747,7 +4954,48 @@ function doPost(e) {
         renderSearch();
         document.getElementById('desktop-watch-count').textContent = state.watchlist.length;
       });
-      document.getElementById('sr-to-indicators-btn').addEventListener('click', () => switchTab('indicators'));
+      document.getElementById('sr-to-indicators-btn').addEventListener('click', () => jumpToIndicatorsForCode(state.activeCode));
+
+      const stratImportBtn = document.getElementById('strat-import-watch-btn');
+      if (stratImportBtn) {
+        stratImportBtn.addEventListener('click', () => {
+          const res = syncStrategyWatchlistGroup(state.strategyMode);
+          if (!res.ok) {
+            showToast(`今日尚無可匯入的「${res.groupName}」清單（請確認已載入 top100.json）`);
+            return;
+          }
+          const actionText = res.existed ? '已更新（覆蓋舊名單）' : '已建立並匯入';
+          showToast(`${actionText}「${res.groupName}」共 ${res.count} 檔，可至自選追蹤查看`);
+        });
+      }
+
+      const wlSyncStratBtn = document.getElementById('wl-sync-strategy-groups-btn');
+      if (wlSyncStratBtn) {
+        wlSyncStratBtn.addEventListener('click', () => {
+          const rSteady = syncStrategyWatchlistGroup('STEADY');
+          const rBreak = syncStrategyWatchlistGroup('BREAKOUT');
+          if (!rSteady.ok && !rBreak.ok) {
+            showToast('尚未載入雲端 top100.json，無法同步今日穩健／飆股清單');
+            return;
+          }
+          const targetId = rSteady.ok ? rSteady.groupId : rBreak.groupId;
+          if (targetId) {
+            state.activeGroupId = targetId;
+            const grp = state.watchlistGroups.find(g => g.id === targetId);
+            if (grp && grp.codes.length > 0) state.activeCode = grp.codes[0];
+          }
+          renderWatchlist();
+          const parts = [];
+          if (rSteady.ok) parts.push(`穩健低接 ${rSteady.count} 檔`);
+          if (rBreak.ok) parts.push(`強勢飆股 ${rBreak.count} 檔`);
+          showToast(`已同步今日最新名單：${parts.join('、')}（已覆蓋舊名單）`);
+        });
+      }
+
+      const wlDetailIndBtn = document.getElementById('wl-detail-to-ind-btn');
+      if (wlDetailIndBtn) {
+        wlDetailIndBtn.addEventListener('click', () => jumpToIndicatorsForCode(state.activeCode));
+      }
 
       document.getElementById('ind-fetch-tx-btn').addEventListener('click', async () => {
         const items = await fetchMarketAndFutures();
