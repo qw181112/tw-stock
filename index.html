@@ -367,7 +367,7 @@
       <div class="space-y-1">
         <div class="flex items-center justify-center gap-2">
           <h2 class="text-lg sm:text-xl font-bold tracking-tight">台股智能策略助手</h2>
-          <span class="px-2 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-bold">v4.8</span>
+          <span class="px-2 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-bold">v4.9</span>
         </div>
         <p class="text-xs opacity-60">正在同步雲端持股與今日盤後數據...</p>
       </div>
@@ -594,7 +594,7 @@
         <div>
           <div class="flex items-center gap-1.5">
             <h1 class="text-sm sm:text-base font-bold text-slate-900 tracking-tight leading-tight">台股智能策略助手</h1>
-            <span class="px-2 py-0.5 rounded-full bg-slate-900 text-white text-[10px] font-bold tracking-wide">v4.8</span>
+            <span class="px-2 py-0.5 rounded-full bg-slate-900 text-white text-[10px] font-bold tracking-wide">v4.9</span>
           </div>
           <p id="sync-status-line" class="text-[11px] text-slate-500 mt-0.5">正在同步最新 1 年期日線與大盤數據...</p>
         </div>
@@ -1111,6 +1111,7 @@
         <div class="relative h-60">
           <canvas id="marketChipsChart"></canvas>
         </div>
+        <div id="market-chips-detail-box" class="hidden pt-3 border-t border-slate-100"></div>
       </div>
 
       <div id="ind-stock-section" class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-[0_4px_20px_rgba(15,23,42,0.05)] space-y-4">
@@ -2070,6 +2071,7 @@ function doPost(e) {
       }
       if (macro.taiexSeries) marketState.taiexSeries = macro.taiexSeries;
       if (macro.marketChips) marketState.marketChips = macro.marketChips;
+      if (macro.instDetail) marketState.instDetail = macro.instDetail;
       return true;
     }
 
@@ -3588,7 +3590,63 @@ function doPost(e) {
       renderChipsChart();
     }
 
+    function renderMarketChipsDetail() {
+      const box = document.getElementById('market-chips-detail-box');
+      if (!box) return;
+      const detail = marketState.instDetail || (state.top100 && state.top100.macro && state.top100.macro.instDetail) || null;
+      if (!detail || !Array.isArray(detail.rows) || detail.rows.length === 0) {
+        box.classList.add('hidden');
+        box.innerHTML = '';
+        return;
+      }
+      const fmtVal = (v) => Number(v || 0).toLocaleString('zh-TW', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const fmtNet = (v) => `${Number(v || 0) > 0 ? '+' : ''}${fmtVal(v)}`;
+      const netCls = (v) => Number(v || 0) > 0 ? 'text-red-500 font-bold' : (Number(v || 0) < 0 ? 'text-emerald-600 font-bold' : 'text-slate-600 font-semibold');
+
+      const rowsHtml = detail.rows.map(r => `
+        <tr class="border-b border-slate-100">
+          <td class="py-1.5 pr-2 text-slate-700 font-medium whitespace-nowrap">${escapeHtmlGlobal(r.name)}</td>
+          <td class="py-1.5 px-2 text-right tabular-nums text-slate-700">${fmtVal(r.buy)}</td>
+          <td class="py-1.5 px-2 text-right tabular-nums text-slate-700">${fmtVal(r.sell)}</td>
+          <td class="py-1.5 pl-2 text-right tabular-nums ${netCls(r.net)}">${fmtNet(r.net)}</td>
+        </tr>
+      `).join('');
+
+      const tot = detail.total;
+      const totalHtml = tot ? `
+        <tr class="bg-slate-50 font-bold">
+          <td class="py-2 pr-2 text-slate-900">合計</td>
+          <td class="py-2 px-2 text-right tabular-nums text-slate-900">${fmtVal(tot.buy)}</td>
+          <td class="py-2 px-2 text-right tabular-nums text-slate-900">${fmtVal(tot.sell)}</td>
+          <td class="py-2 pl-2 text-right tabular-nums ${netCls(tot.net)}">${fmtNet(tot.net)}</td>
+        </tr>
+      ` : '';
+
+      box.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-1.5 mb-2">
+          <span class="text-xs font-bold text-slate-800">📋 ${escapeHtmlGlobal(detail.date || '')} 三大法人買賣金額明細（單位：億元）</span>
+          <span class="text-[11px] text-slate-400">證交所 BFI82U · 自營商拆自行買賣與避險</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 text-[11px] text-slate-500">
+                <th class="py-1.5 pr-2 text-left font-semibold">單位名稱</th>
+                <th class="py-1.5 px-2 text-right font-semibold">買進金額</th>
+                <th class="py-1.5 px-2 text-right font-semibold">賣出金額</th>
+                <th class="py-1.5 pl-2 text-right font-semibold">買賣差額</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}${totalHtml}</tbody>
+          </table>
+        </div>
+        <p class="mt-1.5 text-[10px] text-slate-400">註：外資自營商買賣金額已併入自營商統計，不重複計入合計。</p>
+      `;
+      box.classList.remove('hidden');
+    }
+
     function renderMarketChipsChart() {
+      renderMarketChipsDetail();
       const mc = marketState.marketChips;
       const statusEl = document.getElementById('market-chips-status');
       const badgeEl = document.getElementById('market-chips-badge');
@@ -5343,6 +5401,16 @@ function doPost(e) {
         if (mc && mc.dates && mc.dates.length) {
           const sum3 = (arr) => arr.slice(-3).reduce((acc, v) => acc + (Number(v) || 0), 0).toFixed(1);
           mcLatest = `今日 外資${mc.foreign[mc.foreign.length - 1]}億/投信${mc.trust[mc.trust.length - 1]}億/自營${mc.dealer[mc.dealer.length - 1]}億(合計${mc.total[mc.total.length - 1]}億)；近3日累計 外資${sum3(mc.foreign)}億/投信${sum3(mc.trust)}億`;
+        }
+        const instD = marketState.instDetail || (state.top100 && state.top100.macro && state.top100.macro.instDetail);
+        if (instD && Array.isArray(instD.rows)) {
+          const fRow = instD.rows.find(r => String(r.name || '').includes('外資'));
+          const dSelf = instD.rows.find(r => String(r.name || '').includes('自行買賣'));
+          const dHedge = instD.rows.find(r => String(r.name || '').includes('避險'));
+          const dParts = [];
+          if (fRow) dParts.push(`外資買進${fRow.buy}億/賣出${fRow.sell}億`);
+          if (dSelf && dHedge) dParts.push(`自營自行買賣${dSelf.net >= 0 ? '+' : ''}${dSelf.net}億/避險${dHedge.net >= 0 ? '+' : ''}${dHedge.net}億`);
+          if (dParts.length) mcLatest += `（明細：${dParts.join('，')}）`;
         }
         let br = '市場寬度無資料';
         if (state.top100 && state.top100.breadth && state.top100.breadth.total > 0) {

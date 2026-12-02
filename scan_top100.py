@@ -682,6 +682,46 @@ def apply_t86_chip_filter(results, chips_by_code):
                 item["breakoutReasons"] = (br_txt + " · " + chip_note).strip(" ·")
 
 
+def fetch_inst_detail_bfi82u(now_tw):
+    """全市場 1 次 GET 抓取證交所 BFI82U 當日三大法人買進／賣出／差額明細（含自營商自行買賣與避險拆分，單位：億元）"""
+    headers = {"User-Agent": "Mozilla/5.0"}
+    for offset in range(0, 7):
+        d = now_tw - timedelta(days=offset)
+        if d.weekday() >= 5:
+            continue
+        ymd = d.strftime("%Y%m%d")
+        iso = d.strftime("%Y-%m-%d")
+        try:
+            url = f"https://www.twse.com.tw/rwd/zh/fund/BFI82U?type=day&dayDate={ymd}&response=json"
+            r = requests.get(url, headers=headers, timeout=18)
+            if not r.ok:
+                continue
+            payload = r.json()
+            if payload.get("stat") != "OK" or not payload.get("data"):
+                continue
+            rows_out = []
+            total_row = None
+            for row in payload["data"]:
+                if not row or len(row) < 4:
+                    continue
+                raw_name = str(row[0]).strip()
+                if "外資自營商" in raw_name and "不含" not in raw_name:
+                    continue
+                buy_b = round(_parse_tw_int(row[1]) / 1e8, 2)
+                sell_b = round(_parse_tw_int(row[2]) / 1e8, 2)
+                net_b = round(_parse_tw_int(row[3]) / 1e8, 2)
+                if "合計" in raw_name:
+                    total_row = {"buy": buy_b, "sell": sell_b, "net": net_b}
+                    continue
+                disp_name = "外資及陸資" if "外資及陸資" in raw_name else raw_name
+                rows_out.append({"name": disp_name, "buy": buy_b, "sell": sell_b, "net": net_b})
+            if rows_out and total_row:
+                return {"date": iso, "rows": rows_out, "total": total_row}
+        except Exception:
+            continue
+    return None
+
+
 def fetch_macro_snapshot(now_tw):
     start_35 = (now_tw - timedelta(days=35)).strftime("%Y-%m-%d")
     start_14 = (now_tw - timedelta(days=14)).strftime("%Y-%m-%d")
@@ -831,6 +871,11 @@ def fetch_macro_snapshot(now_tw):
             }
     except Exception:
         pass
+
+    # 5. Official TWSE BFI82U Daily Institutional Buy/Sell/Net Detail (with Dealer Self vs Hedging split)
+    inst_detail = fetch_inst_detail_bfi82u(now_tw)
+    if inst_detail:
+        macro["instDetail"] = inst_detail
 
     return macro
 

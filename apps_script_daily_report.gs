@@ -78,10 +78,13 @@ function sendDailyStockReport() {
     textLines.push("市加權 (TAIEX)：" + fmtNum_(taiex.close) + " (" + tSign + taiex.chg + ")");
   }
   if (marketChips) {
+    var dTxt = (typeof marketChips.dealerSelf === "number" && typeof marketChips.dealerHedge === "number")
+      ? ("自營自行 " + fmtSigned_(marketChips.dealerSelf) + " 億｜自營避險 " + fmtSigned_(marketChips.dealerHedge))
+      : ("自營商 " + fmtSigned_(marketChips.dealer));
     textLines.push(
       "全市場三大法人 (" + marketChips.date + ")：外資 " + fmtSigned_(marketChips.foreign) +
       " 億｜投信 " + fmtSigned_(marketChips.trust) +
-      " 億｜自營商 " + fmtSigned_(marketChips.dealer) +
+      " 億｜" + dTxt +
       " 億｜合計 " + fmtSigned_(marketChips.total) + " 億"
     );
   }
@@ -380,13 +383,22 @@ function extractMarketChipsFromTop100_(top100, todayStr) {
   var idx = mc.dates.length - 1;
   var lastDate = String(mc.dates[idx] || "");
   if (lastDate !== todayStr && String(top100.macro.latestMarketDate || "") !== todayStr) return null;
-  return {
+  var resObj = {
     date: lastDate,
     foreign: Number(mc.foreign[idx] || 0),
     trust: Number(mc.trust[idx] || 0),
     dealer: Number(mc.dealer[idx] || 0),
     total: Number(mc.total[idx] || 0)
   };
+  var instD = top100.macro.instDetail;
+  if (instD && Array.isArray(instD.rows)) {
+    instD.rows.forEach(function (r) {
+      var nm = String(r.name || "");
+      if (nm.indexOf("自行買賣") !== -1) resObj.dealerSelf = Number(r.net);
+      else if (nm.indexOf("避險") !== -1) resObj.dealerHedge = Number(r.net);
+    });
+  }
+  return resObj;
 }
 
 function batchFetchStockCloses_(codes, startDate, top100Map, top100, todayStr) {
@@ -556,7 +568,10 @@ function buildHtmlReport_(ctx) {
       h.push('<td style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px;width:50%;vertical-align:top;">');
       h.push('<div style="font-size:11px;color:#64748b;font-weight:600;">三大法人合計 (' + esc_(ctx.marketChips.date.slice(5)) + ')</div>');
       h.push('<div style="font-size:18px;font-weight:700;color:' + cColor + ';margin-top:4px;">' + fmtSigned_(ctx.marketChips.total) + ' 億</div>');
-      h.push('<div style="font-size:11px;color:#475569;margin-top:2px;">外 ' + fmtSigned_(ctx.marketChips.foreign) + ' · 投 ' + fmtSigned_(ctx.marketChips.trust) + ' · 自 ' + fmtSigned_(ctx.marketChips.dealer) + '</div>');
+      var dLine = (typeof ctx.marketChips.dealerSelf === "number" && typeof ctx.marketChips.dealerHedge === "number")
+        ? ('<br>自營自行 ' + fmtSigned_(ctx.marketChips.dealerSelf) + ' · 避險 ' + fmtSigned_(ctx.marketChips.dealerHedge))
+        : (' · 自 ' + fmtSigned_(ctx.marketChips.dealer));
+      h.push('<div style="font-size:11px;color:#475569;margin-top:2px;">外 ' + fmtSigned_(ctx.marketChips.foreign) + ' · 投 ' + fmtSigned_(ctx.marketChips.trust) + dLine + '</div>');
       h.push('</td>');
     }
     h.push('</tr></table>');
