@@ -476,7 +476,7 @@ def cmd_guide(args):
             parts.append(f"殖利率 {it['dy']:.1f}%")
         peak60 = safe_float(it.get("volPeak60"))
         if peak60:
-            near_txt = "（近壓力！）" if (curr_px and peak60 > curr_px and ((peak60 - curr_px) / curr_px) <= 0.03) else ""
+            near_txt = "（近壓力！）" if (curr_px and curr_px > 0 and peak60 > curr_px and ((peak60 - curr_px) / curr_px) <= 0.03) else ""
             parts.append(f"60日大量壓力 {peak60}{near_txt}")
         if it.get("isDisposition"):
             parts.append("⚠️處置股")
@@ -743,7 +743,7 @@ def cmd_check(args):
             extra_parts.append(f"股淨比 {item['pb']:.2f}")
         peak60 = safe_float(item.get("volPeak60"))
         if peak60:
-            near_hint = f"（距現價僅 +{((peak60 - price) / price) * 100:.1f}%，留意上方解套賣壓）" if (peak60 > price and ((peak60 - price) / price) <= 0.03) else ""
+            near_hint = f"（距現價僅 +{((peak60 - price) / price) * 100:.1f}%，留意上方解套賣壓）" if (price > 0 and peak60 > price and ((peak60 - price) / price) <= 0.03) else ""
             extra_parts.append(f"近60日大量壓力 {peak60} 元{near_hint}")
         if item.get("isDisposition"):
             extra_parts.append("⚠️ 處置股（5/20分盤流動性偏低）")

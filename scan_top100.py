@@ -258,12 +258,34 @@ def fetch_valuation_map():
 def fetch_ex_div_today_set(now_tw):
     """全市場 1 次 GET 取得上市＋上櫃今日除權息標的集合（避免把除息缺口誤判成跌破均線）"""
     today_iso = now_tw.strftime("%Y-%m-%d")
+    today_ymd = now_tw.strftime("%Y%m%d")
     ex_set = set()
     headers = {"User-Agent": "Mozilla/5.0"}
+
+    # 1) 上市今日除權息計算結果表（TWSE RWD TWT49U）
+    try:
+        url = f"https://www.twse.com.tw/rwd/zh/exRight/TWT49U?startDate={today_ymd}&endDate={today_ymd}&response=json"
+        r = requests.get(url, headers=headers, timeout=18)
+        if r.ok:
+            payload = r.json()
+            if payload.get("stat") == "OK":
+                fields = payload.get("fields") or []
+                idx_date = next((i for i, h in enumerate(fields) if "日期" in str(h)), 0)
+                idx_code = next((i for i, h in enumerate(fields) if "代號" in str(h)), 1)
+                for row in payload.get("data") or []:
+                    if not row or len(row) <= max(idx_date, idx_code):
+                        continue
+                    code = str(row[idx_code]).strip().upper()
+                    if code and _parse_tw_date(row[idx_date]) == today_iso:
+                        ex_set.add(code)
+    except Exception:
+        pass
+
+    # 2) 上市預告表 + 上櫃當日與預告表（OpenAPI List）
     endpoints = [
-        ("https://openapi.twse.com.tw/v1/exchangeReport/TWT49U", ["Code", "股票代號"], ["Date", "資料日期", "除權息日期"]),
-        ("https://openapi.twse.com.tw/v1/exchangeReport/TWT48U", ["Code", "股票代號"], ["Date", "除權息日期"]),
-        ("https://www.tpex.org.tw/openapi/v1/tpex_mainboard_exright_preannounce", ["SecuritiesCompanyCode", "股票代號"], ["ExdividendDate", "ExrightDate", "除權息日期", "Date"]),
+        ("https://openapi.twse.com.tw/v1/exchangeReport/TWT48U_ALL", ["Code", "股票代號"], ["Date", "除權息日期"]),
+        ("https://www.tpex.org.tw/openapi/v1/tpex_exright_daily", ["SecuritiesCompanyCode", "股票代號"], ["Date", "除權息日期"]),
+        ("https://www.tpex.org.tw/openapi/v1/tpex_exright_prepost", ["SecuritiesCompanyCode", "股票代號"], ["ExRrightsExDividendDate", "ExRightsExDividendDate", "Date"]),
     ]
     for url, code_keys, date_keys in endpoints:
         try:

@@ -3455,22 +3455,32 @@ function doPost(e) {
           : null;
         if (topIt) {
           const isEtf = Boolean(topIt.etfMode || String(s.code).startsWith('00'));
-          const peTxt = (!isEtf && typeof topIt.pe === 'number') ? `${topIt.pe.toFixed(1)} 倍` : '--';
-          const dyTxt = typeof topIt.dy === 'number' ? `${topIt.dy.toFixed(2)}%` : '--';
-          const pbTxt = (!isEtf && typeof topIt.pb === 'number') ? `${topIt.pb.toFixed(2)}` : '--';
-          const peakTxt = typeof topIt.volPeak60 === 'number' ? `${topIt.volPeak60.toLocaleString('zh-TW')} 元` : '--';
-          const badges = [
-            topIt.isDisposition ? '<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700">⚠️ 處置股</span>' : '',
-            topIt.isExDivToday ? '<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">📅 今日除息</span>' : ''
-          ].filter(Boolean).join(' ');
-          valBar.innerHTML = [
-            badges,
-            !isEtf ? `<span>本益比 <strong class="text-slate-900">${peTxt}</strong></span>` : '',
-            `<span>殖利率 <strong class="text-slate-900">${dyTxt}</strong></span>`,
-            !isEtf ? `<span>股淨比 <strong class="text-slate-900">${pbTxt}</strong></span>` : '',
-            `<span>近60日大量壓力 <strong class="text-rose-700">${peakTxt}</strong></span>`
-          ].filter(Boolean).join('<span class="text-slate-300">|</span>');
-          valBar.classList.remove('hidden');
+          const hasAnyNewVal = (!isEtf && (typeof topIt.pe === 'number' || typeof topIt.pb === 'number'))
+            || typeof topIt.dy === 'number'
+            || typeof topIt.volPeak60 === 'number'
+            || Boolean(topIt.isDisposition)
+            || Boolean(topIt.isExDivToday);
+          if (hasAnyNewVal) {
+            const peTxt = (!isEtf && typeof topIt.pe === 'number') ? `${topIt.pe.toFixed(1)} 倍` : '--';
+            const dyTxt = typeof topIt.dy === 'number' ? `${topIt.dy.toFixed(2)}%` : '--';
+            const pbTxt = (!isEtf && typeof topIt.pb === 'number') ? `${topIt.pb.toFixed(2)}` : '--';
+            const peakTxt = typeof topIt.volPeak60 === 'number' ? `${topIt.volPeak60.toLocaleString('zh-TW')} 元` : '--';
+            const badges = [
+              topIt.isDisposition ? '<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700">⚠️ 處置股</span>' : '',
+              topIt.isExDivToday ? '<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">📅 今日除息</span>' : ''
+            ].filter(Boolean).join(' ');
+            valBar.innerHTML = [
+              badges,
+              !isEtf ? `<span>本益比 <strong class="text-slate-900">${peTxt}</strong></span>` : '',
+              `<span>殖利率 <strong class="text-slate-900">${dyTxt}</strong></span>`,
+              !isEtf ? `<span>股淨比 <strong class="text-slate-900">${pbTxt}</strong></span>` : '',
+              `<span>近60日大量壓力 <strong class="text-rose-700">${peakTxt}</strong></span>`
+            ].filter(Boolean).join('<span class="opacity-35">|</span>');
+            valBar.classList.remove('hidden');
+          } else {
+            valBar.classList.add('hidden');
+            valBar.innerHTML = '';
+          }
         } else {
           valBar.classList.add('hidden');
           valBar.innerHTML = '';
@@ -5146,7 +5156,7 @@ function doPost(e) {
         }
         if (item.isDisposition) yellows.push('此標的目前為處置股（5/20 分盤交易），流動性偏低請留意滑價與進出不易');
         if (item.isExDivToday) yellows.push('今日為除權息日，請以券商除息參考價為準，切勿把除息缺口誤判成跌破均線');
-        if (typeof item.volPeak60 === 'number' && item.volPeak60 > px && ((item.volPeak60 - px) / px) <= 0.03) {
+        if (px > 0 && typeof item.volPeak60 === 'number' && item.volPeak60 > px && ((item.volPeak60 - px) / px) <= 0.03) {
           yellows.push(`上方接近近 60 日大量套牢壓力區（${item.volPeak60} 元，距離僅 ${(((item.volPeak60 - px) / px) * 100).toFixed(1)}%），追高留意解套賣壓`);
         }
       }
