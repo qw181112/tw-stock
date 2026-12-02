@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import time
 from datetime import datetime, timedelta, timezone
 import requests
@@ -167,7 +168,184 @@ def fetch_monthly_revenue_yoy():
     return rev_map
 
 
-def analyze_stock(code, fallback_name, meta, start_date, market="TWSE", rev_map=None):
+def _parse_pos_float(val, allow_zero=False):
+    """安全解析正浮點數，缺值、'-'、'N/A' 或不合理值一律回傳 None（防呆絕不變 0）"""
+    if val is None:
+        return None
+    s = str(val).replace(",", "").replace("%", "").strip()
+    if not s or s in ("-", "--", "N/A", "NaN", "null"):
+        return None
+    try:
+        v = float(s)
+    except ValueError:
+        return None
+    if allow_zero:
+        return round(v, 2) if v >= 0 else None
+    return round(v, 2) if v > 0 else None
+
+
+def _parse_tw_date(raw_str):
+    """將民國年（115/12/02、115年12月02日、1151202）或西元年（2026-12-02、20261202）轉為 YYYY-MM-DD"""
+    s = str(raw_str or "").strip()
+    if not s:
+        return ""
+    m = re.search(r"(\d{4})[-/年](\d{1,2})[-/月](\d{1,2})", s)
+    if m:
+        return f"{int(m.group(1)):04d}-{int(m.group(2)):02d}-{int(m.group(3)):02d}"
+    m = re.search(r"(\d{3})[-/年](\d{1,2})[-/月](\d{1,2})", s)
+    if m:
+        return f"{int(m.group(1)) + 1911:04d}-{int(m.group(2)):02d}-{int(m.group(3)):02d}"
+    digits = re.sub(r"\D", "", s)
+    if len(digits) == 8 and digits.startswith(("19", "20")):
+        return f"{digits[:4]}-{digits[4:6]}-{digits[6:8]}"
+    if len(digits) == 7:
+        return f"{int(digits[:3]) + 1911:04d}-{digits[3:5]}-{digits[5:7]}"
+    return ""
+
+
+def _is_today_in_period(period_str, today_iso):
+    """判斷今日（YYYY-MM-DD）是否落在處置起迄期間內（例如 115/12/01～115/12/14）"""
+    s = str(period_str or "").strip()
+    if not s:
+        return False
+    parts = re.split(r"[~～\-至到]+", s)
+    dates = [_parse_tw_date(p) for p in parts]
+    dates = [d for d in dates if d]
+    if len(dates) >= 2:
+        return dates[0] <= today_iso <= dates[1]
+    if len(dates) == 1:
+        return dates[0] == today_iso
+    return False
+
+
+def fetch_valuation_map():
+    """全市場 1 次 GET 取得上市＋上櫃本益比(PE)、殖利率(DY)、股價淨值比(PB)（0 FinMind 額度）"""
+    val_map = {}
+    headers = {"User-Agent": "Mozilla/5.0"}
+    # 1) 上市 TWSE BWIBBU_ALL
+    try:
+        r = requests.get("https://openapi.twse.com.tw/v1/exchangeReport/BWIBBU_ALL", headers=headers, timeout=20)
+        if r.ok:
+            for row in r.json():
+                code = str(row.get("Code") or row.get("證券代號") or "").strip().upper()
+                if not code:
+                    continue
+                val_map[code] = {
+                    "pe": _parse_pos_float(row.get("PEratio") or row.get("本益比")),
+                    "dy": _parse_pos_float(row.get("DividendYield") or row.get("殖利率(%)"), allow_zero=True),
+                    "pb": _parse_pos_float(row.get("PBratio") or row.get("股價淨值比")),
+                }
+    except Exception:
+        pass
+    # 2) 上櫃 TPEx 本益比/殖利率/股淨比
+    try:
+        r = requests.get("https://www.tpex.org.tw/openapi/v1/tpex_mainboard_peratio_analysis", headers=headers, timeout=20)
+        if r.ok:
+            for row in r.json():
+                code = str(row.get("SecuritiesCompanyCode") or row.get("股票代號") or "").strip().upper()
+                if not code or code in val_map:
+                    continue
+                val_map[code] = {
+                    "pe": _parse_pos_float(row.get("PriceEarningRatio") or row.get("本益比")),
+                    "dy": _parse_pos_float(row.get("DividendYield") or row.get("YieldRatio") or row.get("殖利率(%)"), allow_zero=True),
+                    "pb": _parse_pos_float(row.get("PriceBookRatio") or row.get("股價淨值比")),
+                }
+    except Exception:
+        pass
+    return val_map
+
+
+def fetch_ex_div_today_set(now_tw):
+    """全市場 1 次 GET 取得上市＋上櫃今日除權息標的集合（避免把除息缺口誤判成跌破均線）"""
+    today_iso = now_tw.strftime("%Y-%m-%d")
+    ex_set = set()
+    headers = {"User-Agent": "Mozilla/5.0"}
+    endpoints = [
+        ("https://openapi.twse.com.tw/v1/exchangeReport/TWT49U", ["Code", "股票代號"], ["Date", "資料日期", "除權息日期"]),
+        ("https://openapi.twse.com.tw/v1/exchangeReport/TWT48U", ["Code", "股票代號"], ["Date", "除權息日期"]),
+        ("https://www.tpex.org.tw/openapi/v1/tpex_mainboard_exright_preannounce", ["SecuritiesCompanyCode", "股票代號"], ["ExdividendDate", "ExrightDate", "除權息日期", "Date"]),
+    ]
+    for url, code_keys, date_keys in endpoints:
+        try:
+            r = requests.get(url, headers=headers, timeout=18)
+            if not r.ok:
+                continue
+            rows = r.json()
+            if not isinstance(rows, list):
+                continue
+            for row in rows:
+                code = ""
+                for ck in code_keys:
+                    if row.get(ck):
+                        code = str(row.get(ck)).strip().upper()
+                        break
+                if not code:
+                    continue
+                for dk in date_keys:
+                    if row.get(dk) and _parse_tw_date(row.get(dk)) == today_iso:
+                        ex_set.add(code)
+                        break
+        except Exception:
+            continue
+    return ex_set
+
+
+def fetch_disposition_set(now_tw):
+    """全市場 1 次 GET 取得上市＋上櫃現行處置股集合（防新手踩入 5/20 分盤流動性陷阱）"""
+    today_iso = now_tw.strftime("%Y-%m-%d")
+    disp_set = set()
+    headers = {"User-Agent": "Mozilla/5.0"}
+    # 1) 上市處置有價證券
+    try:
+        r = requests.get("https://www.twse.com.tw/rwd/zh/announcement/punish?response=json", headers=headers, timeout=18)
+        if r.ok:
+            payload = r.json()
+            fields = payload.get("fields") or []
+            idx_code = next((i for i, h in enumerate(fields) if "代號" in str(h)), None)
+            idx_period = next((i for i, h in enumerate(fields) if "處置起迄時間" in str(h) or "期間" in str(h)), None)
+            if idx_code is not None:
+                for row in payload.get("data") or []:
+                    if not row or len(row) <= idx_code:
+                        continue
+                    code = str(row[idx_code]).strip().upper()
+                    period = str(row[idx_period]) if (idx_period is not None and len(row) > idx_period) else ""
+                    if code and (not period or _is_today_in_period(period, today_iso)):
+                        disp_set.add(code)
+    except Exception:
+        pass
+    # 2) 上櫃處置有價證券
+    try:
+        r = requests.get("https://www.tpex.org.tw/openapi/v1/tpex_disposal_information", headers=headers, timeout=18)
+        if r.ok:
+            rows = r.json()
+            if isinstance(rows, list):
+                for row in rows:
+                    code = str(row.get("SecuritiesCompanyCode") or row.get("股票代號") or "").strip().upper()
+                    period = str(row.get("DispositionPeriod") or row.get("處置起迄時間") or "")
+                    if code and (not period or _is_today_in_period(period, today_iso)):
+                        disp_set.add(code)
+    except Exception:
+        pass
+    return disp_set
+
+
+def calc_vol_peak_high(highs, vols, lookback=60):
+    """純重用既有的日線陣列，計算近 60 個交易日單日最大成交量當天的最高價（前波套牢壓力區，0 網路請求）"""
+    if not highs or not vols:
+        return None
+    n = min(len(highs), len(vols), lookback)
+    if n <= 0:
+        return None
+    h_slice = highs[-n:]
+    v_slice = vols[-n:]
+    max_vol = max(v_slice)
+    if max_vol <= 0:
+        return None
+    peak_idx = max(range(n), key=lambda i: v_slice[i])
+    return round(float(h_slice[peak_idx]), 2)
+
+
+def analyze_stock(code, fallback_name, meta, start_date, market="TWSE", rev_map=None, val_map=None, ex_div_set=None, disp_set=None):
     url = f"https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockPrice&data_id={code}&start_date={start_date}"
     r = requests.get(url, timeout=15)
     rows = [x for x in r.json().get("data", []) if float(x.get("close", 0)) > 0 and x.get("date")]
@@ -256,6 +434,13 @@ def analyze_stock(code, fallback_name, meta, start_date, market="TWSE", rev_map=
     rev_entry = None if etf_mode else (rev_map or {}).get(code)
     rev_yoy = rev_entry["revYoY"] if rev_entry else None
     rev_month = rev_entry["revMonth"] if rev_entry else ""
+    val_entry = (val_map or {}).get(code) or {}
+    pe_val = None if etf_mode else val_entry.get("pe")
+    dy_val = val_entry.get("dy")
+    pb_val = None if etf_mode else val_entry.get("pb")
+    vol_peak_60 = calc_vol_peak_high(highs, vols, lookback=60)
+    is_ex_div_today = code in (ex_div_set or set())
+    is_disposition = code in (disp_set or set())
 
     score = 20
     if ma240 and curr >= ma240:
@@ -396,6 +581,12 @@ def analyze_stock(code, fallback_name, meta, start_date, market="TWSE", rev_map=
         "chg5Pct": chg5_pct,
         "revYoY": rev_yoy,
         "revMonth": rev_month,
+        "pe": pe_val,
+        "dy": dy_val,
+        "pb": pb_val,
+        "volPeak60": vol_peak_60,
+        "isExDivToday": is_ex_div_today,
+        "isDisposition": is_disposition,
         "volumeLots": vol_lots,
         "volRatio": vol_ratio,
         "volSignal": vol_signal,
@@ -753,6 +944,9 @@ def main():
     start_date = (now_tw - timedelta(days=400)).strftime("%Y-%m-%d")
     meta = fetch_stock_info()
     rev_map = fetch_monthly_revenue_yoy()
+    val_map = fetch_valuation_map()
+    ex_div_set = fetch_ex_div_today_set(now_tw)
+    disp_set = fetch_disposition_set(now_tw)
     top100_raw = fetch_twse_top100()
     tpex_top20 = fetch_tpex_top20()
     seen_codes = {x["code"] for x in top100_raw}
@@ -768,6 +962,9 @@ def main():
                 start_date,
                 market=item.get("market", "TWSE"),
                 rev_map=rev_map,
+                val_map=val_map,
+                ex_div_set=ex_div_set,
+                disp_set=disp_set,
             )
             if analyzed:
                 analyzed["volumeRank"] = idx

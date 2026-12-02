@@ -467,13 +467,30 @@ def cmd_guide(args):
             return q["price"], q["chgPct"], q.get("high"), q.get("low"), f"{q['source']}{' ' + q['quoteTime'] if q.get('quoteTime') else ''}"
         return safe_float(it.get("price"), 0.0), safe_float(it.get("chgPct"), 0.0) or 0.0, None, None, "top100 盤後價"
 
+    def format_extra_note(it, curr_px=None):
+        """v4.8 選項 B 純客觀事實附註（絕不影響既有排序、分數與紅綠燈判定）"""
+        parts = []
+        if not it.get("etfMode") and isinstance(it.get("pe"), (int, float)):
+            parts.append(f"PE {it['pe']:.1f}")
+        if isinstance(it.get("dy"), (int, float)):
+            parts.append(f"殖利率 {it['dy']:.1f}%")
+        peak60 = safe_float(it.get("volPeak60"))
+        if peak60:
+            near_txt = "（近壓力！）" if (curr_px and peak60 > curr_px and ((peak60 - curr_px) / curr_px) <= 0.03) else ""
+            parts.append(f"60日大量壓力 {peak60}{near_txt}")
+        if it.get("isDisposition"):
+            parts.append("⚠️處置股")
+        if it.get("isExDivToday"):
+            parts.append("📅今日除息")
+        return ("｜附註：" + " / ".join(parts)) if parts else ""
+
     print("\n## 3. 今日精選候選即時追蹤（來自 index.html Top 120）")
     print("### 🏛️ 核心 ETF（長抱不設短線停損）")
     for it in etf_top:
         px, pct, _, _, src_lbl = get_px_info(it)
         bl, bh = safe_float(it.get("safeBuyLow")), safe_float(it.get("safeBuyHigh"))
         tag = "✅ 落入加碼區" if (bl and bh and px <= bh) else (f"高於加碼上緣 +{((px / bh) - 1) * 100:.1f}%" if bh else "--")
-        print(f"- **{it['code']} {it['name']}**（{it['score']}分）｜現價 **{px}**（{pct:+.2f}%）｜加碼區 {bl}–{bh}｜{tag}｜*{src_lbl}*")
+        print(f"- **{it['code']} {it['name']}**（{it['score']}分）｜現價 **{px}**（{pct:+.2f}%）｜加碼區 {bl}–{bh}｜{tag}{format_extra_note(it, px)}｜*{src_lbl}*")
 
     print("\n### 🛡️ 穩健低接前 4 名（買黑不買紅，掛限價等回測）")
     for it in steady_top:
@@ -491,7 +508,7 @@ def cmd_guide(args):
         else:
             tag = "--"
         rev = f"營收{it['revYoY']:+.1f}%" if isinstance(it.get("revYoY"), (int, float)) else ""
-        print(f"- **{it['code']} {it['name']}**（{it['score']}分）｜現價 **{px}**（{pct:+.2f}%）｜買點 {bl}–{bh}｜防守 {it.get('stopLoss')}｜{rev}｜法人5日 {int(it.get('chipNet5') or 0):+,}張｜{tag}")
+        print(f"- **{it['code']} {it['name']}**（{it['score']}分）｜現價 **{px}**（{pct:+.2f}%）｜買點 {bl}–{bh}｜防守 {it.get('stopLoss')}｜{rev}｜法人5日 {int(it.get('chipNet5') or 0):+,}張｜{tag}{format_extra_note(it, px)}")
 
     print("\n### 🔥 強勢突破前 4 名（嚴守 10 日線防守，12:30 後確認站穩更佳）")
     if breakout_top:
@@ -506,7 +523,7 @@ def cmd_guide(args):
             if stop10 and px < stop10:
                 pos_note = "｜🔴 跌破10日線防守"
             rev = f"營收{it['revYoY']:+.1f}%" if isinstance(it.get("revYoY"), (int, float)) else ""
-            print(f"- **{it['code']} {it['name']}**（{tier} {it.get('momentumScore')}分 · 量比{it.get('volRatio')}x）｜現價 **{px}**（{pct:+.2f}%）｜10日防守 **{stop10}**｜{rev}｜法人5日 {int(it.get('chipNet5') or 0):+,}張{pos_note}")
+            print(f"- **{it['code']} {it['name']}**（{tier} {it.get('momentumScore')}分 · 量比{it.get('volRatio')}x）｜現價 **{px}**（{pct:+.2f}%）｜10日防守 **{stop10}**｜{rev}｜法人5日 {int(it.get('chipNet5') or 0):+,}張{pos_note}{format_extra_note(it, px)}")
     else:
         print("- 今日無符合條件且未過熱的強勢突破標的，建議專注穩健低接或 ETF。")
 
@@ -716,6 +733,24 @@ def cmd_check(args):
         print(f"- 🟡 {y}")
     for g in green_notes:
         print(f"- 🟢 {g}")
+    if item:
+        extra_parts = []
+        if not is_etf and isinstance(item.get("pe"), (int, float)):
+            extra_parts.append(f"本益比 {item['pe']:.1f} 倍")
+        if isinstance(item.get("dy"), (int, float)):
+            extra_parts.append(f"殖利率 {item['dy']:.2f}%")
+        if not is_etf and isinstance(item.get("pb"), (int, float)):
+            extra_parts.append(f"股淨比 {item['pb']:.2f}")
+        peak60 = safe_float(item.get("volPeak60"))
+        if peak60:
+            near_hint = f"（距現價僅 +{((peak60 - price) / price) * 100:.1f}%，留意上方解套賣壓）" if (peak60 > price and ((peak60 - price) / price) <= 0.03) else ""
+            extra_parts.append(f"近60日大量壓力 {peak60} 元{near_hint}")
+        if item.get("isDisposition"):
+            extra_parts.append("⚠️ 處置股（5/20分盤流動性偏低）")
+        if item.get("isExDivToday"):
+            extra_parts.append("📅 今日除息（以券商除息參考價為準）")
+        if extra_parts:
+            print(f"- 📌 客觀補充附註（不影響上述紅綠燈判定）：{' ｜ '.join(extra_parts)}")
     print(f"- ℹ️ {sess_tip}")
 
     print("\n> 若確認成交，可直接記帳：`python trade_assistant.py buy " + f"{code} {shares} {price} --strategy {strat}`")

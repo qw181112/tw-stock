@@ -367,7 +367,7 @@
       <div class="space-y-1">
         <div class="flex items-center justify-center gap-2">
           <h2 class="text-lg sm:text-xl font-bold tracking-tight">台股智能策略助手</h2>
-          <span class="px-2 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-bold">v4.7.1</span>
+          <span class="px-2 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-bold">v4.8</span>
         </div>
         <p class="text-xs opacity-60">正在同步雲端持股與今日盤後數據...</p>
       </div>
@@ -1135,6 +1135,7 @@
           </div>
         </div>
         <div id="ind-code-hint" class="hidden flex flex-wrap items-center gap-1.5 text-xs"></div>
+        <div id="ind-valuation-bar" class="hidden flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-xl bg-slate-50 border border-slate-200/80 px-3 py-2 text-xs text-slate-700"></div>
         <div id="ind-ai-box" class="hidden rounded-xl bg-indigo-50/70 border border-indigo-200/80 p-3.5 text-xs text-slate-700 leading-relaxed whitespace-pre-line"></div>
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -2617,6 +2618,10 @@ function doPost(e) {
               const mktBadge = item.market === 'TPEX'
                 ? '<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-purple-100 text-purple-700">上櫃</span>'
                 : '';
+              const eventBadges = [
+                item.isDisposition ? '<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700">⚠️ 處置股</span>' : '',
+                item.isExDivToday ? '<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">📅 今日除息</span>' : ''
+              ].join('');
               const revBadge = (!item.etfMode && typeof item.revYoY === 'number')
                 ? `<span class="px-2 py-0.5 rounded-full font-semibold ${item.revYoY >= 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'}">營收 ${item.revYoY >= 0 ? '+' : ''}${item.revYoY.toFixed(1)}%${item.revYoY > 0 ? ' ✅' : ''}</span>`
                 : '';
@@ -2629,7 +2634,7 @@ function doPost(e) {
                 <div class="flex items-center justify-between gap-2">
                   <div class="flex items-center gap-1.5 flex-wrap">
                     <span class="font-bold text-sm text-slate-900">${item.code} ${item.name}</span>
-                    ${mktBadge}${tierBadge}<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${scoreCls}">突破強度 ${ms} 分</span>
+                    ${mktBadge}${eventBadges}${tierBadge}<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${scoreCls}">突破強度 ${ms} 分</span>
                   </div>
                   <span class="text-base font-extrabold text-slate-900 tabular-nums shrink-0 whitespace-nowrap">${Number(item.price).toLocaleString('zh-TW')} 元 <span class="text-xs font-bold ${chgCls}">(${chgSign}${chgPct.toFixed(2)}%)</span></span>
                 </div>
@@ -2676,6 +2681,10 @@ function doPost(e) {
             const mktBadge = item.market === 'TPEX'
               ? '<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-purple-100 text-purple-700">上櫃</span>'
               : '';
+            const eventBadges = [
+              item.isDisposition ? '<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700">⚠️ 處置股</span>' : '',
+              item.isExDivToday ? '<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">📅 今日除息</span>' : ''
+            ].join('');
             const revBadge = (!item.etfMode && typeof item.revYoY === 'number')
               ? `<span class="px-2 py-0.5 rounded-full font-semibold ${item.revYoY >= 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'}">營收 ${item.revYoY >= 0 ? '+' : ''}${item.revYoY.toFixed(1)}%${item.revYoY > 0 ? ' ✅' : ''}</span>`
               : '';
@@ -2685,7 +2694,7 @@ function doPost(e) {
               <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-1.5 flex-wrap">
                   <span class="font-bold text-sm text-slate-900">${item.code} ${item.name}</span>
-                  ${mktBadge}<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${scoreCls}">${item.score} 分</span>
+                  ${mktBadge}${eventBadges}<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${scoreCls}">${item.score} 分</span>
                 </div>
                 <span class="text-base font-extrabold text-slate-900 tabular-nums shrink-0 whitespace-nowrap">${Number(item.price).toLocaleString('zh-TW')} 元</span>
               </div>
@@ -3439,6 +3448,35 @@ function doPost(e) {
       document.getElementById('ind-stock-title').textContent = `${s.code} ${s.name}`;
       document.getElementById('ind-stock-vol').textContent = s.latestVolLots ? `（當日量 ${s.latestVolLots.toLocaleString('zh-TW')} 張）` : '';
 
+      const valBar = document.getElementById('ind-valuation-bar');
+      if (valBar) {
+        const topIt = (state.top100 && Array.isArray(state.top100.items))
+          ? state.top100.items.find(it => String(it.code || '').toUpperCase() === s.code)
+          : null;
+        if (topIt) {
+          const isEtf = Boolean(topIt.etfMode || String(s.code).startsWith('00'));
+          const peTxt = (!isEtf && typeof topIt.pe === 'number') ? `${topIt.pe.toFixed(1)} 倍` : '--';
+          const dyTxt = typeof topIt.dy === 'number' ? `${topIt.dy.toFixed(2)}%` : '--';
+          const pbTxt = (!isEtf && typeof topIt.pb === 'number') ? `${topIt.pb.toFixed(2)}` : '--';
+          const peakTxt = typeof topIt.volPeak60 === 'number' ? `${topIt.volPeak60.toLocaleString('zh-TW')} 元` : '--';
+          const badges = [
+            topIt.isDisposition ? '<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700">⚠️ 處置股</span>' : '',
+            topIt.isExDivToday ? '<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">📅 今日除息</span>' : ''
+          ].filter(Boolean).join(' ');
+          valBar.innerHTML = [
+            badges,
+            !isEtf ? `<span>本益比 <strong class="text-slate-900">${peTxt}</strong></span>` : '',
+            `<span>殖利率 <strong class="text-slate-900">${dyTxt}</strong></span>`,
+            !isEtf ? `<span>股淨比 <strong class="text-slate-900">${pbTxt}</strong></span>` : '',
+            `<span>近60日大量壓力 <strong class="text-rose-700">${peakTxt}</strong></span>`
+          ].filter(Boolean).join('<span class="text-slate-300">|</span>');
+          valBar.classList.remove('hidden');
+        } else {
+          valBar.classList.add('hidden');
+          valBar.innerHTML = '';
+        }
+      }
+
       const sel = document.getElementById('ind-stock-select');
       const quickCodes = Array.from(new Set([state.activeCode, ...state.portfolio.map(p => p.code), ...state.watchlist]));
       sel.innerHTML = '';
@@ -4040,6 +4078,13 @@ function doPost(e) {
           sparkHtml = `<svg viewBox="0 0 ${sw} ${sh}" class="w-20 h-7 shrink-0 overflow-visible"><polygon points="${areaPts}" fill="${sFill}" /><polyline points="${scoords.join(' ')}" fill="none" stroke="${sStroke}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /></svg>`;
         }
 
+        const topWatchIt = (state.top100 && Array.isArray(state.top100.items))
+          ? state.top100.items.find(it => String(it.code || '').toUpperCase() === code)
+          : null;
+        const wlEventBadges = topWatchIt ? [
+          topWatchIt.isDisposition ? '<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700">⚠️ 處置</span>' : '',
+          topWatchIt.isExDivToday ? '<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">📅 除息</span>' : ''
+        ].filter(Boolean).join(' ') : '';
         const card = document.createElement('div');
         card.className = `cursor-pointer rounded-2xl border p-4 transition-all duration-150 hover:-translate-y-0.5 ${
           isActive ? 'wcard-active' : 'wcard hover:shadow-md'
@@ -4047,7 +4092,9 @@ function doPost(e) {
         card.innerHTML = `
           <div class="flex items-start justify-between gap-2">
             <div>
-              <span class="text-[11px] font-bold text-slate-400 tracking-wide">${code}</span>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-[11px] font-bold text-slate-400 tracking-wide">${code}</span>${wlEventBadges}
+              </div>
               <h4 class="text-base font-bold text-slate-900 leading-tight">${name}</h4>
             </div>
             <div class="flex items-center gap-1.5">
@@ -5097,6 +5144,11 @@ function doPost(e) {
           if (item.isBreakout) greens.push(`符合強勢清單（${item.breakoutTier === 'CANDIDATE' ? '轉強候補' : '正統突破'} ${item.momentumScore || 0} 分 · 量比 ${Number(item.volRatio || 1).toFixed(1)}x），建議 12:30 後確認站穩再進場`);
           else yellows.push('目前不在今日系統強勢突破名單內，追強須特別謹慎');
         }
+        if (item.isDisposition) yellows.push('此標的目前為處置股（5/20 分盤交易），流動性偏低請留意滑價與進出不易');
+        if (item.isExDivToday) yellows.push('今日為除權息日，請以券商除息參考價為準，切勿把除息缺口誤判成跌破均線');
+        if (typeof item.volPeak60 === 'number' && item.volPeak60 > px && ((item.volPeak60 - px) / px) <= 0.03) {
+          yellows.push(`上方接近近 60 日大量套牢壓力區（${item.volPeak60} 元，距離僅 ${(((item.volPeak60 - px) / px) * 100).toFixed(1)}%），追高留意解套賣壓`);
+        }
       }
 
       if (verdictBox && verdictText) {
@@ -5148,7 +5200,14 @@ function doPost(e) {
         const px = Number((document.getElementById('cp-price-input') || {}).value) || Number(item.price || 0);
         const thermo = getCopilotThermoInfo();
         const verdict = (document.getElementById('cp-verdict-text') || {}).textContent || '';
-        const prompt = `你是親切務實的台股盤中檢查哨分析師，請用繁體中文（台灣慣用語、阿拉伯數字與%、禁止 Markdown 星號(**)、部位講「持股比例」）寫 3 句話白話建議（約 100~140 字），給投資新手決定現在該直接分批買、掛限價等回測還是不要追，文末附「僅供盤中觀察參考，非投資建議」。\n標的：${item.code} ${item.name}（${item.etfMode ? 'ETF，永不設短線停損' : '個股'}）｜參考價 ${px}｜預算 ${budget} 元（總本金 ${cap} 元）｜買點區 ${item.safeBuyLow}–${item.safeBuyHigh}｜防守價 ${item.breakoutStop || item.stopLoss || '無'}｜營收YoY ${item.revYoY ?? '無'}%｜近5日漲跌 ${item.chg5Pct ?? '無'}%｜法人5日 ${item.chipNet5 ?? 0}張｜大盤溫度計 ${thermo.label}｜系統燈號：${verdict}`;
+        const valNote = [
+          (!item.etfMode && typeof item.pe === 'number') ? `PE ${item.pe}` : '',
+          typeof item.dy === 'number' ? `殖利率 ${item.dy}%` : '',
+          typeof item.volPeak60 === 'number' ? `60日大量壓力 ${item.volPeak60}` : '',
+          item.isDisposition ? '處置股' : '',
+          item.isExDivToday ? '今日除息' : ''
+        ].filter(Boolean).join(' / ');
+        const prompt = `你是親切務實的台股盤中檢查哨分析師，請用繁體中文（台灣慣用語、阿拉伯數字與%、禁止 Markdown 星號(**)、部位講「持股比例」）寫 3 句話白話建議（約 100~140 字），給投資新手決定現在該直接分批買、掛限價等回測還是不要追，文末附「僅供盤中觀察參考，非投資建議」。\n標的：${item.code} ${item.name}（${item.etfMode ? 'ETF，永不設短線停損' : '個股'}）｜參考價 ${px}｜預算 ${budget} 元（總本金 ${cap} 元）｜買點區 ${item.safeBuyLow}–${item.safeBuyHigh}｜防守價 ${item.breakoutStop || item.stopLoss || '無'}｜營收YoY ${item.revYoY ?? '無'}%｜近5日漲跌 ${item.chg5Pct ?? '無'}%｜法人5日 ${item.chipNet5 ?? 0}張${valNote ? `｜補充：${valNote}` : ''}｜大盤溫度計 ${thermo.label}｜系統燈號：${verdict}`;
         const reply = await callGeminiAI(prompt);
         box.textContent = reply;
       } catch (e) {
@@ -5402,7 +5461,14 @@ function doPost(e) {
         const chg5Tag = topIt && typeof topIt.chg5Pct === 'number'
           ? `近5日累計${topIt.chg5Pct >= 0 ? '+' : ''}${topIt.chg5Pct.toFixed(1)}%`
           : '';
-        const extraFund = [mktTag, revTag, chg5Tag].filter(Boolean).join('、');
+        const valParts = [];
+        if (topIt && !a.etfMode && typeof topIt.pe === 'number') valParts.push(`PE ${topIt.pe.toFixed(1)}`);
+        if (topIt && typeof topIt.dy === 'number') valParts.push(`殖利率${topIt.dy.toFixed(1)}%`);
+        if (topIt && !a.etfMode && typeof topIt.pb === 'number') valParts.push(`PB ${topIt.pb.toFixed(2)}`);
+        if (topIt && typeof topIt.volPeak60 === 'number') valParts.push(`近60日大量壓力${topIt.volPeak60}`);
+        if (topIt && topIt.isDisposition) valParts.push('處置股(留意流動性)');
+        if (topIt && topIt.isExDivToday) valParts.push('今日除息(勿誤判除息缺口)');
+        const extraFund = [mktTag, revTag, chg5Tag, ...valParts].filter(Boolean).join('、');
         const techSummary = s.isTop100Fallback && s.fallbackAnalysis
           ? `單日漲跌${s.chgPct || 0}%、系統評分${a.score ?? '--'}分、${a.reason || ''}`
           : `位階「${a.trendLabel || ''}」、均線(10日${ma10Val || '--'}/月${a.maShort || '--'}/季${a.maMid || '--'}/年${a.maLong || s.fallbackMa240 || '--'})、${a.maSummary || ''}、KD(${a.latestK || '--'}/${a.latestD || '--'})、RSI ${a.latestRsi || '--'}、距52週高點回檔${a.drawdownPct ?? '--'}%、${volStr}`;

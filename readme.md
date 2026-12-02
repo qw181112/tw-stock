@@ -1,4 +1,4 @@
-# 台股智能策略助手（v4.7.1）
+# 台股智能策略助手（v4.8）
 
 🔗 **線上直接使用**：[https://qw181112.github.io/tw-stock/](https://qw181112.github.io/tw-stock/)
 
