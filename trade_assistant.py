@@ -12,6 +12,8 @@
 import argparse
 import json
 import os
+import ssl
+import time
 import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
@@ -38,9 +40,23 @@ def safe_float(val, default=None):
         return default
 
 
-def http_get_json(url, timeout=10):
-    req = urllib.request.Request(url, headers=HEADERS)
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
+def _build_ssl_context():
+    """建立相容台灣證交所憑證（Python 3.13 / OpenSSL 3.4 VERIFY_X509_STRICT）的標準 SSL Context"""
+    ctx = ssl.create_default_context()
+    if hasattr(ssl, "VERIFY_X509_STRICT"):
+        ctx.verify_flags &= ~ssl.VERIFY_X509_STRICT
+    return ctx
+
+
+SSL_CONTEXT = _build_ssl_context()
+
+
+def http_get_json(url, timeout=10, extra_headers=None):
+    hdrs = dict(HEADERS)
+    if extra_headers:
+        hdrs.update(extra_headers)
+    req = urllib.request.Request(url, headers=hdrs)
+    with urllib.request.urlopen(req, timeout=timeout, context=SSL_CONTEXT) as resp:
         if getattr(resp, "status", 200) != 200:
             return None
         return json.loads(resp.read().decode("utf-8", errors="replace"))
@@ -263,20 +279,31 @@ def fetch_yahoo_quote(code, market_hint=None):
     return None
 
 
+def _is_trial_session_now(now_tw=None):
+    t = now_tw or datetime.now(TZ_TW)
+    if t.weekday() >= 5:
+        return False
+    hm = t.hour * 100 + t.minute
+    return (830 <= hm < 900) or (1325 <= hm <= 1330)
+
+
 def fetch_live_quotes_batch(codes, market_map=None):
-    """批量向證交所 TWSE/TPEx MIS 抓取即時報價（1 次請求抓多檔防限流），缺漏再以 Yahoo 補齊"""
+    """批量向證交所 TWSE/TPEx MIS 抓取即時報價（帶 Referer、節流間隔與 z=='-' 五檔回退＋重試，減少掉入 Yahoo 延遲備援）"""
     market_map = market_map or {}
     uniq_codes = list(dict.fromkeys(str(c).strip().upper() for c in codes if c))
     results = {}
     if not uniq_codes:
         return results
 
-    # 每批最多 15 檔（每檔同時查 tse/otc 或依已知市場）
-    batch_size = 15
-    for i in range(0, len(uniq_codes), batch_size):
-        chunk = uniq_codes[i:i + batch_size]
+    mis_headers = {
+        "Referer": "https://mis.twse.com.tw/stock/fibest.jsp",
+        "Accept-Language": "zh-TW,zh;q=0.9,en-US;q=0.8,en;q=0.7",
+    }
+    in_trial_window = _is_trial_session_now()
+
+    def _query_mis_chunk(chunk_codes):
         ch_list = []
-        for c in chunk:
+        for c in chunk_codes:
             mkt = market_map.get(c)
             if mkt == "TPEX":
                 ch_list.append(f"otc_{c}.tw")
@@ -285,53 +312,84 @@ def fetch_live_quotes_batch(codes, market_map=None):
             else:
                 ch_list.append(f"tse_{c}.tw")
                 ch_list.append(f"otc_{c}.tw")
+        ts_ms = int(time.time() * 1000)
+        url = f"https://mis.twse.com.tw/stock/api/getStockInfo.jsp?ex_ch={urllib.parse.quote('|'.join(ch_list))}&json=1&delay=0&_={ts_ms}"
+        j = http_get_json(url, timeout=9, extra_headers=mis_headers)
+        for row in (j or {}).get("msgArray") or []:
+            c = str(row.get("c", "")).strip().upper()
+            if not c or c in results:
+                continue
+            raw_z = str(row.get("z") or "").strip()
+            z_price = safe_float(raw_z) if raw_z not in ("", "-", "--") else None
+            if z_price is not None and z_price <= 0:
+                z_price = None
+            prev = safe_float(row.get("y"))
+            o = safe_float(row.get("o"))
+            h = safe_float(row.get("h"))
+            l = safe_float(row.get("l"))
+            is_trial = False
+            used_book = False
+            price = z_price
+            if price is None:
+                bids = [v for v in (safe_float(x) for x in str(row.get("b", "")).split("_")) if v and v > 0]
+                asks = [v for v in (safe_float(x) for x in str(row.get("a", "")).split("_")) if v and v > 0]
+                if bids and asks:
+                    price = bids[0]
+                    used_book = True
+                elif bids:
+                    price = bids[0]
+                    used_book = True
+                elif asks:
+                    price = asks[0]
+                    used_book = True
+                else:
+                    price = prev
+                if used_book and in_trial_window:
+                    is_trial = True
+            if price and price > 0:
+                diff = (price - prev) if prev else 0.0
+                chg_pct = (diff / prev * 100.0) if (prev and prev > 0) else 0.0
+                d_str = str(row.get("d") or "")
+                t_str = str(row.get("t") or "")
+                q_time = f"{d_str[4:6]}/{d_str[6:8]} {t_str}" if len(d_str) == 8 and t_str else t_str
+                if is_trial:
+                    src_label = "TWSE MIS 試撮"
+                elif used_book:
+                    src_label = "TWSE MIS 五檔即時"
+                else:
+                    src_label = "TWSE MIS 即時"
+                results[c] = {
+                    "code": c,
+                    "name": str(row.get("n") or c).strip(),
+                    "price": round(price, 2),
+                    "prevClose": round(prev, 2) if prev else None,
+                    "open": round(o, 2) if o else None,
+                    "high": round(h, 2) if h else None,
+                    "low": round(l, 2) if l else None,
+                    "diff": round(diff, 2),
+                    "chgPct": round(chg_pct, 2),
+                    "quoteTime": q_time,
+                    "isTrial": is_trial,
+                    "source": src_label,
+                }
+
+    # 每批最多 15 檔，批次間加短暫間隔防限流；若有缺漏間隔 0.45 秒重試一次
+    batch_size = 15
+    for idx_start in range(0, len(uniq_codes), batch_size):
+        chunk = uniq_codes[idx_start:idx_start + batch_size]
+        if idx_start > 0:
+            time.sleep(0.35)
         try:
-            url = f"https://mis.twse.com.tw/stock/api/getStockInfo.jsp?ex_ch={urllib.parse.quote('|'.join(ch_list))}&json=1&delay=0"
-            j = http_get_json(url, timeout=9)
-            for row in (j or {}).get("msgArray") or []:
-                c = str(row.get("c", "")).strip().upper()
-                if not c or c in results:
-                    continue
-                z_price = safe_float(row.get("z"))
-                prev = safe_float(row.get("y"))
-                o = safe_float(row.get("o"))
-                h = safe_float(row.get("h"))
-                l = safe_float(row.get("l"))
-                is_trial = False
-                price = z_price
-                if price is None:
-                    bids = [safe_float(x) for x in str(row.get("b", "")).split("_") if safe_float(x)]
-                    asks = [safe_float(x) for x in str(row.get("a", "")).split("_") if safe_float(x)]
-                    if bids:
-                        price = bids[0]
-                        is_trial = True
-                    elif asks:
-                        price = asks[0]
-                        is_trial = True
-                    else:
-                        price = prev
-                if price and price > 0:
-                    diff = (price - prev) if prev else 0.0
-                    chg_pct = (diff / prev * 100.0) if (prev and prev > 0) else 0.0
-                    d_str = str(row.get("d") or "")
-                    t_str = str(row.get("t") or "")
-                    q_time = f"{d_str[4:6]}/{d_str[6:8]} {t_str}" if len(d_str) == 8 and t_str else t_str
-                    results[c] = {
-                        "code": c,
-                        "name": str(row.get("n") or c).strip(),
-                        "price": round(price, 2),
-                        "prevClose": round(prev, 2) if prev else None,
-                        "open": round(o, 2) if o else None,
-                        "high": round(h, 2) if h else None,
-                        "low": round(l, 2) if l else None,
-                        "diff": round(diff, 2),
-                        "chgPct": round(chg_pct, 2),
-                        "quoteTime": q_time,
-                        "isTrial": is_trial,
-                        "source": "TWSE MIS 試撮" if is_trial else "TWSE MIS 即時",
-                    }
+            _query_mis_chunk(chunk)
         except Exception:
             pass
+        missing_in_chunk = [c for c in chunk if c not in results]
+        if missing_in_chunk:
+            time.sleep(0.45)
+            try:
+                _query_mis_chunk(missing_in_chunk)
+            except Exception:
+                pass
 
     # Fallback: Yahoo Finance for missing codes
     for c in uniq_codes:
@@ -400,9 +458,10 @@ def cmd_guide(args):
         key=lambda x: (1 if x.get("breakoutTier") == "CANDIDATE" else 0, -float(x.get("momentumScore") or 0)),
     )[:4]
 
+    heavyweight_defs = [("2330", "台積電"), ("2454", "聯發科")]
     positions = (journal or {}).get("positions") or {}
-    all_codes = list(positions.keys()) + [x["code"] for x in (etf_top + steady_top + breakout_top)]
-    mkt_map = {c: (by_code.get(c) or {}).get("market") for c in all_codes}
+    all_codes = [c for c, _ in heavyweight_defs] + list(positions.keys()) + [x["code"] for x in (etf_top + steady_top + breakout_top)]
+    mkt_map = {c: (by_code.get(c) or {}).get("market") or ("TWSE" if c in ("2330", "2454") else None) for c in all_codes}
     quotes = fetch_live_quotes_batch(all_codes, mkt_map)
 
     thermo_label, thermo_max, ma20_ratio = get_thermometer_info(top100_data, macro)
@@ -485,7 +544,18 @@ def cmd_guide(args):
         return ("｜附註：" + " / ".join(parts)) if parts else ""
 
     print("\n## 3. 今日精選候選即時追蹤（來自 index.html Top 120）")
-    print("### 🏛️ 核心 ETF（長抱不設短線停損）")
+    print("### 🏛️ 權值雙大哥（2330 台積電、2454 聯發科｜大盤風向指標）")
+    for hw_code, hw_fallback_name in heavyweight_defs:
+        hw_it = by_code.get(hw_code) or {"code": hw_code, "name": hw_fallback_name}
+        px, pct, h, l, src_lbl = get_px_info(hw_it)
+        hl_txt = f"｜高/低 {h}/{l}" if (h and l) else ""
+        bl, bh = safe_float(hw_it.get("safeBuyLow")), safe_float(hw_it.get("safeBuyHigh"))
+        buy_txt = f"｜買點 {bl}–{bh}" if (bl and bh) else ""
+        chip_txt = f"｜法人5日 {int(hw_it.get('chipNet5') or 0):+,}張" if hw_code in by_code else ""
+        score_txt = f"（{hw_it['score']}分）" if hw_it.get("score") is not None else ""
+        print(f"- **{hw_code} {hw_it.get('name', hw_fallback_name)}**{score_txt}｜現價 **{px}**（{pct:+.2f}%）{hl_txt}{buy_txt}{chip_txt}{format_extra_note(hw_it, px)}｜*{src_lbl}*")
+
+    print("\n### 🏛️ 核心 ETF（長抱不設短線停損）")
     for it in etf_top:
         px, pct, _, _, src_lbl = get_px_info(it)
         bl, bh = safe_float(it.get("safeBuyLow")), safe_float(it.get("safeBuyHigh"))
@@ -547,22 +617,42 @@ def cmd_check(args):
     now_tw = datetime.now(TZ_TW)
     sess_name, sess_tip = get_market_session_info(now_tw)
 
-    quote = fetch_live_quote(code, item.get("market") if item else None)
-    if not quote and item:
+    manual_price = safe_float(getattr(args, "price", None))
+    if manual_price is not None and manual_price > 0:
+        prev_ref = safe_float((item or {}).get("price"))
+        diff_m = (manual_price - prev_ref) if (prev_ref and prev_ref > 0) else 0.0
+        chg_m = (diff_m / prev_ref * 100.0) if (prev_ref and prev_ref > 0) else 0.0
         quote = {
             "code": code,
-            "name": item.get("name", code),
-            "price": safe_float(item.get("price"), 0.0),
-            "prevClose": None,
+            "name": (item.get("name") if item else None) or code,
+            "price": round(manual_price, 2),
+            "prevClose": round(prev_ref, 2) if prev_ref else None,
             "open": None,
             "high": None,
             "low": None,
-            "diff": 0.0,
-            "chgPct": safe_float(item.get("chgPct"), 0.0) or 0.0,
-            "quoteTime": item.get("lastDate") or "",
+            "diff": round(diff_m, 2),
+            "chgPct": round(chg_m, 2),
+            "quoteTime": now_tw.strftime("%m/%d %H:%M"),
             "isTrial": False,
-            "source": "top100 盤後備援",
+            "source": "手動指定即時價（0 延遲）",
         }
+    else:
+        quote = fetch_live_quote(code, item.get("market") if item else None)
+        if not quote and item:
+            quote = {
+                "code": code,
+                "name": item.get("name", code),
+                "price": safe_float(item.get("price"), 0.0),
+                "prevClose": None,
+                "open": None,
+                "high": None,
+                "low": None,
+                "diff": 0.0,
+                "chgPct": safe_float(item.get("chgPct"), 0.0) or 0.0,
+                "quoteTime": item.get("lastDate") or "",
+                "isTrial": False,
+                "source": "top100 盤後備援",
+            }
     if not quote or not quote.get("price"):
         print(f"❌ 無法取得 {code} 即時報價，請確認代號是否正確或網路連線。")
         return
@@ -1069,6 +1159,7 @@ def main():
     p_chk.add_argument("code", help="股票或 ETF 代號")
     p_chk.add_argument("budget", type=float, help="預計投入預算（新台幣）")
     p_chk.add_argument("--strategy", default="AUTO", choices=["AUTO", "穩健", "強勢", "ETF"])
+    p_chk.add_argument("--price", type=float, default=None, help="手動指定券商即時價（0 延遲，免連網也準）")
 
     p_buy = sub.add_parser("buy", help="記錄買進成交")
     p_buy.add_argument("code")

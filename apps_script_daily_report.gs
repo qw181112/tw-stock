@@ -1065,6 +1065,77 @@ function setupGithubScanTrigger() {
 }
 
 // =========================================================================
+// 準時叫醒 GitHub Actions（平日 08:15 觸發 Morning Global Macro Brief）
+// 共用指令碼屬性 GITHUB_TOKEN；手動執行一次 setupMorningBriefTrigger() 即可。
+// =========================================================================
+function triggerGithubMorningBrief() {
+  var tz = "Asia/Taipei";
+  var now = new Date();
+  var dayName = Utilities.formatDate(now, tz, "EEE");
+  if (dayName === "Sat" || dayName === "Sun") {
+    Logger.log("週末休市，略過觸發盤前國際快訊 (" + dayName + ")");
+    return;
+  }
+
+  var props = PropertiesService.getScriptProperties();
+  var token = String(props.getProperty("GITHUB_TOKEN") || "").trim();
+  if (!token) {
+    Logger.log("未設定 GITHUB_TOKEN：請至「專案設定 → 指令碼屬性」新增 GITHUB_TOKEN 後再執行。");
+    return;
+  }
+
+  var todayStr = Utilities.formatDate(now, tz, "yyyy-MM-dd");
+  try {
+    var gbRes = UrlFetchApp.fetch("https://qw181112.github.io/tw-stock/global_brief.json?t=" + Date.now(), { muteHttpExceptions: true });
+    if (gbRes.getResponseCode() === 200) {
+      var gb = JSON.parse(gbRes.getContentText());
+      if (gb && String(gb.updatedAt || "").slice(0, 10) === todayStr) {
+        Logger.log("今日盤前 global_brief.json 已更新完成 (" + gb.updatedAt + ")，略過重複觸發。");
+        return;
+      }
+    }
+  } catch (e) {}
+
+  var url = "https://api.github.com/repos/qw181112/tw-stock/actions/workflows/morning_global_brief.yml/dispatches";
+  var res = UrlFetchApp.fetch(url, {
+    method: "post",
+    contentType: "application/json",
+    muteHttpExceptions: true,
+    headers: {
+      Authorization: "Bearer " + token,
+      Accept: "application/vnd.github+json",
+      "X-GitHub-Api-Version": "2022-11-28",
+      "User-Agent": "tw-stock-apps-script"
+    },
+    payload: JSON.stringify({ ref: "main" })
+  });
+
+  var code = res.getResponseCode();
+  if (code === 204) {
+    Logger.log("已成功觸發 GitHub Actions (Morning Global Macro Brief)！日期：" + todayStr);
+  } else {
+    Logger.log("觸發盤前國際快訊失敗，HTTP " + code + "：" + res.getContentText());
+  }
+}
+
+function setupMorningBriefTrigger() {
+  var triggers = ScriptApp.getProjectTriggers();
+  for (var i = 0; i < triggers.length; i++) {
+    if (triggers[i].getHandlerFunction() === "triggerGithubMorningBrief") {
+      ScriptApp.deleteTrigger(triggers[i]);
+    }
+  }
+  ScriptApp.newTrigger("triggerGithubMorningBrief")
+    .timeBased()
+    .everyDays(1)
+    .atHour(8)
+    .nearMinute(15)
+    .inTimezone("Asia/Taipei")
+    .create();
+  Logger.log("已建立每日觸發器：triggerGithubMorningBrief（台北時間每日 08:15–08:30，週末自動跳過）");
+}
+
+// =========================================================================
 // 盤中 11:00 戰情速報（方式 B：出門免開電腦，直接寄手機友善彩色 HTML 信）
 // 追蹤範圍：我的持股 ＋ 我的投資組合 1 ＋ 穩健低接前 10 ＋ 強勢飆股前 10
 // 請手動執行一次 setupIntradayTrigger() 建立平日 11:00 觸發器；
