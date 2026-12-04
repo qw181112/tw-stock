@@ -1,274 +1,274 @@
 {
-  "updatedAt": "2026-12-04 16:10",
+  "updatedAt": "2026-12-05 00:59",
   "globalQuotes": [
     {
       "sym": "NQ=F",
       "label": "那斯達克期指 (NQ=F)",
-      "price": 26969.0,
-      "diff": -687.5,
-      "chgPct": -2.49
+      "price": 27089.75,
+      "diff": -566.75,
+      "chgPct": -2.05
     },
     {
       "sym": "ES=F",
       "label": "標普500期指 (ES=F)",
-      "price": 7330.0,
-      "diff": -85.5,
-      "chgPct": -1.15
+      "price": 7337.5,
+      "diff": -78.0,
+      "chgPct": -1.05
     },
     {
       "sym": "^SOX",
       "label": "費城半導體 (^SOX)",
-      "price": 10002.29,
-      "diff": 375.49,
-      "chgPct": 3.9
+      "price": 9525.88,
+      "diff": -476.41,
+      "chgPct": -4.76
     },
     {
       "sym": "TSM",
       "label": "台積電 ADR (TSM)",
-      "price": 376.05,
-      "diff": 5.44,
-      "chgPct": 1.47
+      "price": 361.5,
+      "diff": -14.54,
+      "chgPct": -3.87
     },
     {
       "sym": "NVDA",
       "label": "輝達 (NVDA)",
-      "price": 150.57,
-      "diff": -1.15,
-      "chgPct": -0.76
+      "price": 139.54,
+      "diff": -11.03,
+      "chgPct": -7.32
     },
     {
       "sym": "AAPL",
       "label": "蘋果 (AAPL)",
-      "price": 346.85,
-      "diff": -4.1,
-      "chgPct": -1.17
+      "price": 348.05,
+      "diff": 1.2,
+      "chgPct": 0.35
     },
     {
       "sym": "^TNX",
       "label": "美10年債殖利率 (^TNX)",
-      "price": 5.076,
-      "diff": -0.0,
-      "chgPct": -0.0
+      "price": 4.998,
+      "diff": -0.078,
+      "chgPct": -1.54
     },
     {
       "sym": "DX-Y.NYB",
       "label": "美元指數 (DXY)",
-      "price": 105.19,
-      "diff": 0.15,
-      "chgPct": 0.14
+      "price": 104.83,
+      "diff": -0.21,
+      "chgPct": -0.2
     },
     {
       "sym": "TWD=X",
       "label": "美元兌台幣 (USD/TWD)",
-      "price": 33.031,
-      "diff": 0.068,
-      "chgPct": 0.21
+      "price": 33.02,
+      "diff": 0.057,
+      "chgPct": 0.17
     }
   ],
   "news": [
     {
-      "source": "Yahoo 台股新聞",
-      "title": "股災不只套牢股民！台股崩13％拖累房市 年底購屋旺季失靈、交易量最多跌15.4％",
-      "pubDate": "Fri, 04 Dec 2026 07:45:00 GMT",
-      "link": "https://tw.news.yahoo.com/%E8%82%A1%E7%81%BD%E4%B8%8D%E5%8F%AA%E5%A5%97%E7%89%A2%E8%82%A1%E6%B0%91-%E5%8F%B0%E8%82%A1%E5%B4%A913-%E6%8B%96%E7%B4%AF%E6%88%BF%E5%B8%82-%E5%B9%B4%E5%BA%95%E8%B3%BC%E5%B1%8B%E6%97%BA%E5%AD%A3%E5%A4%B1%E9%9D%88-%E4%BA%A4%E6%98%93%E9%87%8F%E6%9C%80%E5%A4%9A%E8%B7%8C15-074500256.html",
-      "isRed": true
-    },
-    {
-      "source": "Yahoo 台股新聞",
-      "title": "統一期貨：非農公布前市場轉趨觀望，台股震盪收低、外資偏空操作",
-      "pubDate": "Fri, 04 Dec 2026 07:23:57 GMT",
-      "link": "https://tw.stock.yahoo.com/news/%E7%B5%B1-%E6%9C%9F%E8%B2%A8-%E9%9D%9E%E8%BE%B2%E5%85%AC%E5%B8%83%E5%89%8D%E5%B8%82%E5%A0%B4%E8%BD%89%E8%B6%A8%E8%A7%80%E6%9C%9B-%E5%8F%B0%E8%82%A1%E9%9C%87%E7%9B%AA%E6%94%B6%E4%BD%8E-%E5%A4%96%E8%B3%87%E5%81%8F%E7%A9%BA%E6%93%8D%E4%BD%9C-072357667.html",
+      "source": "Yahoo 國際財經",
+      "title": "美股盤中跳水！輝達暴跌逾8%、費半重挫6.57% 台積電ADR跌4.85%",
+      "pubDate": "Fri, 04 Dec 2026 16:33:00 GMT",
+      "link": "https://tw.news.yahoo.com/%E7%BE%8E%E8%82%A1%E7%9B%A4%E4%B8%AD%E8%B7%B3%E6%B0%B4-%E8%BC%9D%E9%81%94%E6%9A%B4%E8%B7%8C%E9%80%BE8-%E8%B2%BB%E5%8D%8A%E9%87%8D%E6%8C%AB6-57-%E5%8F%B0%E7%A9%8D%E9%9B%BBadr%E8%B7%8C4-163300237.html",
       "isRed": true
     },
     {
       "source": "Yahoo 國際財經",
-      "title": "印尼盾創歷史新低後 印尼央行持續干預市場以穩定匯率",
-      "pubDate": "Fri, 04 Dec 2026 07:20:03 GMT",
-      "link": "https://tw.stock.yahoo.com/news/%E5%8D%B0%E5%B0%BC%E7%9B%BE%E5%89%B5%E6%AD%B7%E5%8F%B2%E6%96%B0%E4%BD%8E%E5%BE%8C-%E5%8D%B0%E5%B0%BC%E5%A4%AE%E8%A1%8C%E6%8C%81%E7%BA%8C%E5%B9%B2%E9%A0%90%E5%B8%82%E5%A0%B4%E4%BB%A5%E7%A9%A9%E5%AE%9A%E5%8C%AF%E7%8E%87-072003089.html",
-      "isRed": true
-    },
-    {
-      "source": "Yahoo股市",
-      "title": "台股重挫1079點！資安股逆勢高飛 「11檔」收漲停",
-      "pubDate": "Fri, 04 Dec 2026 06:17:00 GMT",
-      "link": "https://news.google.com/rss/articles/CBMipwJBVV95cUxPdFUwLXNPYU8tUGlWWWRpd0NQTGZPNm9Ib3BPcGdOY1B3d2hXdS1kaFZGRTlPajBaekVLTlRRSXdMVGdKNFJMajFqcDYyU1dCUUxXakw5VUFYc3BJZVNYV1drMjJtdm5xOWpFcTd1NlNQZm9JUV9sNGlRN0tTRXhyTGdOcF9EbFFXWkhobWlEOF82OWpDUXhIWDFuaXRlUXNnNWV6VnJWb3FCNWhXeEY2clBvMjJycHUyeXNuaF9NaHFzS3F3eWVaVFNTbFJfVzZDY3h1eTRRR0JEM202Zk1FRkZtczJOekNjZnk2QkJaTmhNa19PN1E1cFBXRjh0S2dNd2dMM2dMeF9SZTF2MFpjLV9mOHhfb3RfeTIxRm92OWNjWjFNRTBJ?oc=5",
-      "isRed": true
-    },
-    {
-      "source": "TradingView",
-      "title": "美股異動丨Anthropic夜盤跳水跌2.5%，受OpenAI營收不及預期波及",
-      "pubDate": "Fri, 04 Dec 2026 03:18:24 GMT",
-      "link": "https://news.google.com/rss/articles/CBMiakFVX3lxTE5nUGNqV1NCZXE5bG1qNkp0UmhtM0cwdHBheFdGUTJZVHNVZlQ2MWd4cG9aVDY1clBvLVlaOFZDdlZETFJjR2l4SUN2OHJhYUNaTmQ2WF9hVkRCekM2Uk96QnBrUktOcTZjTkE?oc=5",
+      "title": "輝達傳延交季報！美股費半重挫逾6％",
+      "pubDate": "Fri, 04 Dec 2026 15:14:31 GMT",
+      "link": "https://tw.news.yahoo.com/%E8%BC%9D%E9%81%94%E5%82%B3%E5%BB%B6%E4%BA%A4%E5%AD%A3%E5%A0%B1-%E7%BE%8E%E8%82%A1%E8%B2%BB%E5%8D%8A%E9%87%8D%E6%8C%AB%E9%80%BE6-151431625.html",
       "isRed": true
     },
     {
       "source": "Yahoo 國際財經",
-      "title": "黃仁勳國會作證輝達跌美科技股卻逆漲 超微、美光和「這個關鍵字」扮演領頭羊",
-      "pubDate": "Fri, 04 Dec 2026 08:01:27 GMT",
-      "link": "https://tw.news.yahoo.com/%E9%BB%83%E4%BB%81%E5%8B%B3%E5%9C%8B%E6%9C%83%E4%BD%9C%E8%AD%89%E8%BC%9D%E9%81%94%E8%B7%8C%E7%BE%8E%E7%A7%91%E6%8A%80%E8%82%A1%E5%8D%BB%E9%80%86%E6%BC%B2-%E8%B6%85%E5%BE%AE-%E7%BE%8E%E5%85%89%E5%92%8C-%E9%80%99%E5%80%8B%E9%97%9C%E9%8D%B5%E5%AD%97-%E6%89%AE%E6%BC%94%E9%A0%98%E9%A0%AD%E7%BE%8A-080127127.html",
-      "isRed": false
+      "title": "黃仁勳風暴再發酵！美股開盤輝達重挫7.86% 費半崩逾6%",
+      "pubDate": "Fri, 04 Dec 2026 14:59:38 GMT",
+      "link": "https://tw.news.yahoo.com/%E9%BB%83%E4%BB%81%E5%8B%B3%E9%A2%A8%E6%9A%B4%E5%86%8D%E7%99%BC%E9%85%B5-%E7%BE%8E%E8%82%A1%E9%96%8B%E7%9B%A4%E8%BC%9D%E9%81%94%E9%87%8D%E6%8C%AB7-86-%E8%B2%BB%E5%8D%8A%E5%B4%A9%E9%80%BE6-145938350.html",
+      "isRed": true
+    },
+    {
+      "source": "Facebook",
+      "title": "【輝達開盤「暴跌逾7％」AI股倒一片】 （#起啵）",
+      "pubDate": "Fri, 04 Dec 2026 14:52:01 GMT",
+      "link": "https://news.google.com/rss/articles/CBMiiAJBVV95cUxOZm4wV0M5UUpsMk9ndlZUOHVqWlMyQTJQRHA5TEFOYVp3VmFpR1BneXR4QUJWekw5R2tiZWtNWlVSWlVZdHVfbTNJdldPSk9fNkJRM0dHVVVCQUhsRWl2TG1ZdklLSHFZRXhiR2xaVjNVbFlMeHl5b3BHaEx0NjNqNGJ3WndpOV9JUmI3MXdjX0MxRXJWQXBVRFFrbTQ5R2RyZVpEZG9OTURzemk3YWV2Z3l3UFNKZWM4bHlPUkNaWDU4b1BHdVlNRm9DLWlGQVpEZjJwUTZKOHNUZTJFZW9vb0xzLW4yLUFxTGNzNnJ4YkJPZnFsNU8wSi1qcXROZlExYmJma3RIakM?oc=5",
+      "isRed": true
     },
     {
       "source": "Yahoo 國際財經",
-      "title": "黃仁勳回答這位哈佛法學院出身的參議員時鑄下大錯 已決定了他和輝達的命運",
-      "pubDate": "Fri, 04 Dec 2026 08:00:13 GMT",
-      "link": "https://tw.news.yahoo.com/%E9%BB%83%E4%BB%81%E5%8B%B3%E5%9B%9E%E7%AD%94%E9%80%99%E4%BD%8D%E5%93%88%E4%BD%9B%E6%B3%95%E5%AD%B8%E9%99%A2%E5%87%BA%E8%BA%AB%E7%9A%84%E5%8F%83%E8%AD%B0%E5%93%A1%E6%99%82%E9%91%84%E4%B8%8B%E5%A4%A7%E9%8C%AF-%E5%B7%B2%E6%B1%BA%E5%AE%9A%E4%BA%86%E4%BB%96%E5%92%8C%E8%BC%9D%E9%81%94%E7%9A%84%E5%91%BD%E9%81%8B-080013497.html",
-      "isRed": false
-    },
-    {
-      "source": "Yahoo 台股新聞",
-      "title": "盤後／黃仁勳作證台股跌1079點 小資改買ETF等20檔",
-      "pubDate": "Fri, 04 Dec 2026 07:44:00 GMT",
-      "link": "https://tw.news.yahoo.com/%E7%9B%A4%E5%BE%8C-%E9%BB%83%E4%BB%81%E5%8B%B3%E4%BD%9C%E8%AD%89%E5%8F%B0%E8%82%A1%E8%B7%8C1079%E9%BB%9E-%E5%B0%8F%E8%B3%87%E6%94%B9%E8%B2%B7etf%E7%AD%8920%E6%AA%94-074400629.html",
-      "isRed": false
-    },
-    {
-      "source": "Yahoo 台股新聞",
-      "title": "台股反彈站回4萬2！11檔主動式ETF淨值漲逾三成",
-      "pubDate": "Fri, 04 Dec 2026 07:42:22 GMT",
-      "link": "https://tw.stock.yahoo.com/news/%E5%8F%B0%E8%82%A1%E5%8F%8D%E5%BD%88%E7%AB%99%E5%9B%9E4%E8%90%AC2-11%E6%AA%94%E4%B8%BB%E5%8B%95%E5%BC%8Fetf%E6%B7%A8%E5%80%BC%E6%BC%B2%E9%80%BE%E4%B8%89%E6%88%90-074222018.html",
-      "isRed": false
+      "title": "輝達可能延後提交季度財報 開盤重挫逾7%",
+      "pubDate": "Fri, 04 Dec 2026 14:51:52 GMT",
+      "link": "https://tw.stock.yahoo.com/news/%E8%BC%9D%E9%81%94%E5%8F%AF%E8%83%BD%E5%BB%B6%E5%BE%8C%E6%8F%90%E4%BA%A4%E5%AD%A3%E5%BA%A6%E8%B2%A1%E5%A0%B1-%E9%96%8B%E7%9B%A4%E9%87%8D%E6%8C%AB%E9%80%BE7-145152662.html",
+      "isRed": true
     },
     {
       "source": "Yahoo 國際財經",
-      "title": "SCFI運價指數連二漲，週漲幅1.03%，歐洲線大漲逾7%",
-      "pubDate": "Fri, 04 Dec 2026 07:38:51 GMT",
-      "link": "https://tw.stock.yahoo.com/news/scfi%E9%81%8B%E5%83%B9%E6%8C%87%E6%95%B8%E9%80%A3%E4%BA%8C%E6%BC%B2-%E9%80%B1%E6%BC%B2%E5%B9%851-03-%E6%AD%90%E6%B4%B2%E7%B7%9A%E5%A4%A7%E6%BC%B2%E9%80%BE7-073851456.html",
+      "title": "〈美股早盤〉非農爆冷也難止跌！輝達傳延交季報 AI股賣壓延燒",
+      "pubDate": "Fri, 04 Dec 2026 14:50:07 GMT",
+      "link": "https://tw.stock.yahoo.com/news/%E7%BE%8E%E8%82%A1%E6%97%A9%E7%9B%A4-%E9%9D%9E%E8%BE%B2%E7%88%86%E5%86%B7%E4%B9%9F%E9%9B%A3%E6%AD%A2%E8%B7%8C-%E8%BC%9D%E9%81%94%E5%82%B3%E5%BB%B6%E4%BA%A4%E5%AD%A3%E5%A0%B1-ai%E8%82%A1%E8%B3%A3%E5%A3%93%E5%BB%B6%E7%87%92-145007384.html",
+      "isRed": true
+    },
+    {
+      "source": "Yahoo 台股新聞",
+      "title": "川普盛讚魏哲家「大人物」 台積電2650億美元布局曝最新進度",
+      "pubDate": "Fri, 04 Dec 2026 16:19:31 GMT",
+      "link": "https://tw.news.yahoo.com/%E5%B7%9D%E6%99%AE%E7%9B%9B%E8%AE%9A%E9%AD%8F%E5%93%B2%E5%AE%B6-%E5%A4%A7%E4%BA%BA%E7%89%A9-%E5%8F%B0%E7%A9%8D%E9%9B%BB2650%E5%84%84%E7%BE%8E%E5%85%83%E5%B8%83%E5%B1%80%E6%9B%9D%E6%9C%80%E6%96%B0%E9%80%B2%E5%BA%A6-161931791.html",
+      "isRed": false
+    },
+    {
+      "source": "自由財經",
+      "title": "AI類股全倒！輝達延後提交財報文件早盤重摔9％ 台積電ADR跌5％",
+      "pubDate": "Fri, 04 Dec 2026 16:12:49 GMT",
+      "link": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE5pMURrdkpIVTlVeE9aampGenQtdmt5T1U1NldfVlVkd25uMHZGLXpGNkQ5cFd4Vk5rLTM1TUl5NjdDaWJNWUllMW05VlVHVUdhZEtZdTd5bDltV3VIV0R30gFkQVVfeXFMTURCa3VkLUZvTTl2ZVdEbW5tMExPX0NULTFMY0NZLThmc09YVTNVbzAyODFCcU1KdnFhcmVKZGpRaTBxeHlxYVBmVU5kWm51VGJTeDY5QmZRdll1bEEzQk9UYmxfUg?oc=5",
+      "isRed": false
+    },
+    {
+      "source": "經濟日報",
+      "title": "一周熱門零股／ETF 躍市場交投重心",
+      "pubDate": "Fri, 04 Dec 2026 16:04:02 GMT",
+      "link": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE9Zb0hMU21YYmFIMTV6Q1NJeEdMRHVYVUd3bDlCQ3djd05ZbU4yQjFtbTlpdFZPWWp3MWhEMXhteUhxVjlseFpiQkh5NFNkZ1RMNEE1VlVoQy1YZ9IBX0FVX3lxTFBDRkoyLTRFQ2JBVGZ1clBJN2lFY3h5cE5keHhSNXdQU1FPOTFCbFFXZXFCMUFKZlo5a1MwUWZKanVnVmc4RXU2RXd3T3FHa2VJNklSLWZFal9vbl85QTNv?oc=5",
       "isRed": false
     },
     {
       "source": "Yahoo 台股新聞",
-      "title": "黃仁勳國會備詢掀市場關注、台股回檔千點 外資反手賣超412億",
-      "pubDate": "Fri, 04 Dec 2026 07:37:24 GMT",
-      "link": "https://tw.news.yahoo.com/%E9%BB%83%E4%BB%81%E5%8B%B3%E5%9C%8B%E6%9C%83%E5%82%99%E8%A9%A2%E6%8E%80%E5%B8%82%E5%A0%B4%E9%97%9C%E6%B3%A8-%E5%8F%B0%E8%82%A1%E5%9B%9E%E6%AA%94%E5%8D%83%E9%BB%9E-%E5%A4%96%E8%B3%87%E5%8F%8D%E6%89%8B%E8%B3%A3%E8%B6%85412%E5%84%84-073724941.html",
+      "title": "棄台積電高薪！返鄉「花1千元」參選 成功當選里長",
+      "pubDate": "Fri, 04 Dec 2026 16:03:00 GMT",
+      "link": "https://tw.news.yahoo.com/%E6%A3%84%E5%8F%B0%E7%A9%8D%E9%9B%BB%E9%AB%98%E8%96%AA-%E8%BF%94%E9%84%89-%E8%8A%B11%E5%8D%83%E5%85%83-%E5%8F%83%E9%81%B8-%E6%88%90%E5%8A%9F%E7%95%B6%E9%81%B8%E9%87%8C%E9%95%B7-160300925.html",
+      "isRed": false
+    },
+    {
+      "source": "Yahoo 台股新聞",
+      "title": "黃仁勳被「拷問」帶衰台股？前國家基金操盤手：明年這時仍有機會挑戰5萬點",
+      "pubDate": "Fri, 04 Dec 2026 16:02:06 GMT",
+      "link": "https://tw.news.yahoo.com/%E9%BB%83%E4%BB%81%E5%8B%B3%E8%A2%AB-%E6%8B%B7%E5%95%8F-%E5%B8%B6%E8%A1%B0%E5%8F%B0%E8%82%A1-%E5%89%8D%E5%9C%8B%E5%AE%B6%E5%9F%BA%E9%87%91%E6%93%8D%E7%9B%A4%E6%89%8B-%E6%98%8E%E5%B9%B4%E9%80%99%E6%99%82%E4%BB%8D%E6%9C%89%E6%A9%9F%E6%9C%83%E6%8C%91%E6%88%B05%E8%90%AC%E9%BB%9E-160206562.html",
       "isRed": false
     },
     {
       "source": "UDN",
-      "title": "輝達晶片走私風波大陸取得管道？國產技術進展？四要點一次掌握| 黃仁勳回歸輝達| 全球",
-      "pubDate": "Fri, 04 Dec 2026 07:32:00 GMT",
-      "link": "https://news.google.com/rss/articles/CBMiU0FVX3lxTFBUTEVTd1ZlemM0TkZJZ3NTUW1DelJ1MzNVN1E3eTNBck1vYTdWZHV3V2R0aTY0cFdFSGFTQ2xzX1gtSkNIVmhRN2F4UTNhMDZrTmFr?oc=5",
+      "title": "川普：不希望看到輝達失去黃仁勳",
+      "pubDate": "Fri, 04 Dec 2026 16:00:00 GMT",
+      "link": "https://news.google.com/rss/articles/CBMiWEFVX3lxTFBIdmNWY3l3bHJYenhPY0RMVnltN0Y5V1lRUHdpMEpwZlpDUGR6T1dnSzk2RjRDcktIcjNIUURqTEY1NXJkRGZKV2RKdEN3ZlI5YW1PTWk4R0o?oc=5",
       "isRed": false
     },
     {
-      "source": "口袋證券",
-      "title": "【12/4 台股收盤】費半大漲，台股為何反跌千點？",
-      "pubDate": "Fri, 04 Dec 2026 07:31:14 GMT",
-      "link": "https://news.google.com/rss/articles/CBMiZkFVX3lxTFBjZlNKU2tqTHowUzdGTkoyVHl1TEFtWkVJeXVpTS14RDFaa3I0NDRRTXJqbU5mMHJyRWF1cEhfb0YxTXdNcnlPdFNBeGxNSVZMOXFDeFRiVjhXMy0wOXRraDQ0VVpwdw?oc=5",
-      "isRed": false
-    },
-    {
-      "source": "Yahoo股市",
-      "title": "【Follow法人】台股跌逾千點凶手是你？外資賣超412億元 分析師揭原因：與川普有關",
-      "pubDate": "Fri, 04 Dec 2026 07:31:06 GMT",
-      "link": "https://news.google.com/rss/articles/CBMi9ANBVV95cUxQNTNvczNpODRKTFRBemd4SW90cmlNQVMxdWU0eGNYTHZxSHR3M0ktXzV0RXhSNjVkODBwLVdtSjIwVE9CMG0xaTRmR0QzUWdGOU1jdWtjWGxjUHBlalZIWEgwMEF4R0NJaXFVQV9OY2ktWGd3Q3lPX0htaXB0aV8xTjFiekdQTUJYSUNWeHNEQUtiSmJoYXFZRHdTVlQ4QnRyRG42Y2oxektDV3ZkSXNWa2VNZnl5LW1yV005eHdJYWNfS3d5b1ZfcmFxajBKS25DaVB4bFhmRGZYTkctNGg5ejNfU3Q4eFZ5X2xsWm5kZzg3TF9KSDNSNXpPSlltQkl3SnZJZkZncmxSMnVOaFhnaGFwRE1rY2pTSXlxSkE1UjVZRWxhRERuWWF5cWN1S3NtVFNnRDlULTBhUXpoZzg3UGhfYWgxVlV6T3MzMHpyQjNERzhqYXhFekptZEFBTk5taWFzUzRHbDJuQzRfdXNkcFUxYmxSSGJpOEtNSXZCSmsxa1dPX19ZTTkzYnBpWk4tLTdHR1lKV2E3WjZaRkplZUlHczBVV25tc3IySHB3di1NWnUzT1dkZ3BiZHFNSzNzLUVDelJhQm9nWkh0ODVVbUFmYlVyY09wSVJQTzN0bkR5am5SZUZoRkYyTTEtbXZ0S2Izcw?oc=5",
+      "source": "CMoney投資網誌",
+      "title": "【即時新聞】輝達(NVDA)面臨國會嚴格審查，股價震盪逾1兆美元後未來恐陷停滯！",
+      "pubDate": "Fri, 04 Dec 2026 15:59:46 GMT",
+      "link": "https://news.google.com/rss/articles/CBMikAFBVV95cUxQTWQxUjVBQ1pjZ3lGQ2pyd1pHN0NMOG53YXk0bVM1QnJodDB2c3U1LVhReV9faExjOENLdWFteTVqUUNZaVRPd00xV0RoS3Q3QnA4Q25VOHc3aFJiTkI3d2JRS05RekxfUjB3YjZSS1o4Ukx6SFVKdWFoWk9GZjhCamZ0VnZ3ZW1NQmNKd3U5Rkw?oc=5",
       "isRed": false
     },
     {
       "source": "Yahoo 台股新聞",
-      "title": "台積電失寵？外資狂撤「持股創21年低點」 外媒揭真實原因",
-      "pubDate": "Fri, 04 Dec 2026 07:29:31 GMT",
-      "link": "https://tw.stock.yahoo.com/news/%E5%8F%B0%E7%A9%8D%E9%9B%BB%E5%A4%B1%E5%AF%B5-%E5%A4%96%E8%B3%87%E7%8B%82%E6%92%A4-%E6%8C%81%E8%82%A1%E5%89%B521%E5%B9%B4%E4%BD%8E%E9%BB%9E-%E5%A4%96%E5%AA%92%E6%8F%AD%E7%9C%9F%E5%AF%A6%E5%8E%9F%E5%9B%A0-072931619.html",
+      "title": "5檔重量級ETF換股出爐！0050一進一出刪京元電、0052二進一出 0056五進五出納聯茂、踢日月光、聯發科",
+      "pubDate": "Fri, 04 Dec 2026 15:45:00 GMT",
+      "link": "https://tw.stock.yahoo.com/news/5%E6%AA%94%E9%87%8D%E9%87%8F%E7%B4%9Aetf%E6%8F%9B%E8%82%A1%E5%87%BA%E7%88%90-0050-%E9%80%B2-%E5%87%BA%E5%88%AA%E4%BA%AC%E5%85%83%E9%9B%BB-0052%E4%BA%8C%E9%80%B2-154500312.html",
+      "isRed": false
+    },
+    {
+      "source": "Yahoo 國際財經",
+      "title": "黃仁勳國會聽證後風暴未歇！CNBC：輝達股價恐陷停滯，未來還有更多調查等著他",
+      "pubDate": "Fri, 04 Dec 2026 15:40:00 GMT",
+      "link": "https://tw.news.yahoo.com/%E9%BB%83%E4%BB%81%E5%8B%B3%E5%9C%8B%E6%9C%83%E8%81%BD%E8%AD%89%E5%BE%8C%E9%A2%A8%E6%9A%B4%E6%9C%AA%E6%AD%87-cnbc-%E8%BC%9D%E9%81%94%E8%82%A1%E5%83%B9%E6%81%90%E9%99%B7%E5%81%9C%E6%BB%AF-%E6%9C%AA%E4%BE%86%E9%82%84%E6%9C%89%E6%9B%B4%E5%A4%9A%E8%AA%BF%E6%9F%A5%E7%AD%89%E8%91%97%E4%BB%96-154000889.html",
       "isRed": false
     }
   ],
-  "sblDate": "2026-12-03",
+  "sblDate": "2026-12-04",
   "sblRows": [
     {
       "code": "00981A",
       "name": "主動統一台股增長",
-      "sellLots": 28.0,
-      "retLots": 19172.0,
-      "currBal": 215235.0,
-      "netChg": -19144.0
-    },
-    {
-      "code": "00919",
-      "name": "群益台灣精選高息",
-      "sellLots": 10970.0,
-      "retLots": 0.0,
-      "currBal": 263750.0,
-      "netChg": 10970.0
+      "sellLots": 322.0,
+      "retLots": 7505.0,
+      "currBal": 208052.0,
+      "netChg": -7183.0
     },
     {
       "code": "00403A",
       "name": "主動統一升級50",
-      "sellLots": 29.0,
-      "retLots": 3199.0,
-      "currBal": 355065.0,
-      "netChg": -3170.0
-    },
-    {
-      "code": "00991A",
-      "name": "主動復華未來50",
-      "sellLots": 1391.0,
-      "retLots": 4323.0,
-      "currBal": 96184.0,
-      "netChg": -2932.0
+      "sellLots": 64.0,
+      "retLots": 3464.0,
+      "currBal": 351665.0,
+      "netChg": -3400.0
     },
     {
       "code": "00878",
       "name": "國泰永續高股息",
-      "sellLots": 3398.0,
-      "retLots": 529.0,
-      "currBal": 259369.0,
-      "netChg": 2869.0
-    },
-    {
-      "code": "2382",
-      "name": "廣達",
-      "sellLots": 159.0,
-      "retLots": 1275.0,
-      "currBal": 72792.2,
-      "netChg": -1116.0
+      "sellLots": 2534.0,
+      "retLots": 265.0,
+      "currBal": 261638.0,
+      "netChg": 2269.0
     },
     {
       "code": "2317",
       "name": "鴻海",
-      "sellLots": 491.0,
+      "sellLots": 212.0,
+      "retLots": 1712.0,
+      "currBal": 91594.8,
+      "netChg": -1500.0
+    },
+    {
+      "code": "00919",
+      "name": "群益台灣精選高息",
+      "sellLots": 1004.0,
       "retLots": 0.0,
-      "currBal": 93094.8,
-      "netChg": 491.0
+      "currBal": 264754.0,
+      "netChg": 1004.0
     },
     {
-      "code": "0050",
-      "name": "元大台灣50",
-      "sellLots": 12.0,
-      "retLots": 474.0,
-      "currBal": 240415.0,
-      "netChg": -462.0
+      "code": "0056",
+      "name": "元大高股息",
+      "sellLots": 737.0,
+      "retLots": 106.0,
+      "currBal": 143180.0,
+      "netChg": 631.0
     },
     {
-      "code": "2327",
-      "name": "國巨*",
-      "sellLots": 291.0,
-      "retLots": 554.0,
-      "currBal": 52658.0,
-      "netChg": -263.0
-    },
-    {
-      "code": "2454",
-      "name": "聯發科",
-      "sellLots": 135.0,
-      "retLots": 0.0,
-      "currBal": 8336.9,
-      "netChg": 135.0
-    },
-    {
-      "code": "2330",
-      "name": "台積電",
-      "sellLots": 70.0,
-      "retLots": 0.0,
-      "currBal": 17665.5,
-      "netChg": 70.0
+      "code": "00991A",
+      "name": "主動復華未來50",
+      "sellLots": 63.0,
+      "retLots": 452.0,
+      "currBal": 95795.0,
+      "netChg": -389.0
     },
     {
       "code": "2308",
       "name": "台達電",
-      "sellLots": 49.0,
-      "retLots": 8.0,
-      "currBal": 11328.7,
-      "netChg": 41.0
+      "sellLots": 146.0,
+      "retLots": 1.0,
+      "currBal": 11473.7,
+      "netChg": 145.0
+    },
+    {
+      "code": "0050",
+      "name": "元大台灣50",
+      "sellLots": 2.0,
+      "retLots": 139.0,
+      "currBal": 240278.0,
+      "netChg": -137.0
+    },
+    {
+      "code": "2454",
+      "name": "聯發科",
+      "sellLots": 115.0,
+      "retLots": 0.0,
+      "currBal": 8451.9,
+      "netChg": 115.0
+    },
+    {
+      "code": "2327",
+      "name": "國巨*",
+      "sellLots": 98.0,
+      "retLots": 178.0,
+      "currBal": 52578.0,
+      "netChg": -80.0
+    },
+    {
+      "code": "2330",
+      "name": "台積電",
+      "sellLots": 51.0,
+      "retLots": 0.0,
+      "currBal": 17716.5,
+      "netChg": 51.0
     }
   ]
 }
