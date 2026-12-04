@@ -257,6 +257,26 @@ def fmt_chips(item):
     return f"{sign}{n5_int:,}張"
 
 
+def fmt_aux_indicators(price, item, is_momentum=False):
+    """輔助指標：10MA 正乖離率(%) + 近20日參考關鍵長紅K低點與距離(%)（純參考，不影響原判定）"""
+    if not item or not price or price <= 0:
+        return "--"
+    parts = []
+    ma10 = safe_float(item.get("ma10"))
+    if ma10 and ma10 > 0:
+        bias = ((price - ma10) / ma10) * 100.0
+        th = 15.0 if is_momentum else 8.0
+        oh = " ⚠️短線過熱，留意分批停利" if bias >= th else ""
+        parts.append(f"乖離{bias:+.1f}%{oh}")
+    bull_low = safe_float(item.get("keyBullLow20"))
+    if bull_low and bull_low > 0:
+        dist = ((price - bull_low) / bull_low) * 100.0
+        parts.append(f"紅K低 {bull_low}({dist:+.1f}%)")
+    else:
+        parts.append("紅K低 無")
+    return " / ".join(parts) if parts else "--"
+
+
 def main():
     parser = argparse.ArgumentParser(description="台股盤中 11:00 戰情速報比對工具")
     parser.add_argument("--gs-url", help="Google Sheets Web App 同步網址（可選）")
@@ -337,8 +357,8 @@ def main():
             mv = (price or 0.0) * qty
             total_mv += mv
             rows.append((c, h, q, it, price, qty, cost, mv))
-        print("| 代號/名稱 | 盤中現價 (漲跌%) | 持股 / 佔比 | 未實現損益% | 關鍵價位參考 | 狀態提醒 |")
-        print("| --- | ---: | ---: | ---: | --- | --- |")
+        print("| 代號/名稱 | 盤中現價 (漲跌%) | 持股 / 佔比 | 未實現損益% | 關鍵價位參考 | 10MA乖離 / 關鍵紅K低 | 狀態提醒 |")
+        print("| --- | ---: | ---: | ---: | --- | --- | --- |")
         for c, h, q, it, price, qty, cost, mv in rows:
             name = (it or {}).get("name") or (q or {}).get("name") or h.get("name") or c
             chg = q["chgPct"] if q else 0.0
@@ -369,7 +389,8 @@ def main():
                         tags.append("🎯 達停利目標區")
             else:
                 ref = "非Top100（僅監控現價）"
-            print(f"| {c} {name} | {price:.2f} ({chg:+.2f}%) | {int(qty):,}股 ({weight:.1f}%) | {roi:+.1f}% | {ref} | {'；'.join(tags) or '續抱觀察'} |")
+            aux_str = fmt_aux_indicators(price, it, is_momentum=bool(it and it.get("isBreakout")))
+            print(f"| {c} {name} | {price:.2f} ({chg:+.2f}%) | {int(qty):,}股 ({weight:.1f}%) | {roi:+.1f}% | {ref} | {aux_str} | {'；'.join(tags) or '續抱觀察'} |")
         print()
     else:
         print("## 1. 我的持股盤中體檢")
@@ -378,8 +399,8 @@ def main():
     # 2. 強勢飆股前 10
     print("## 2. 強勢飆股（前 10 檔盤中比對）")
     if breakout_list:
-        print("| 代號/名稱 | 分級 | 盤中現價 (漲跌%) | 盤中量 | 10日線防守價 | 近5日法人 | 盤中判讀 |")
-        print("| --- | --- | ---: | ---: | ---: | ---: | --- |")
+        print("| 代號/名稱 | 分級 | 盤中現價 (漲跌%) | 盤中量 | 10日線防守價 | 近5日法人 | 10MA乖離 / 關鍵紅K低 | 盤中判讀 |")
+        print("| --- | --- | ---: | ---: | ---: | ---: | --- | --- |")
         for it in breakout_list:
             c = str(it.get("code", "")).upper()
             q = quotes.get(c)
@@ -389,15 +410,16 @@ def main():
             tier = "🟣 轉強候補" if it.get("breakoutTier") == "CANDIDATE" else "🔴 正統突破"
             mkt = "[上櫃]" if it.get("market") == "TPEX" else ""
             status = classify_breakout(price, chg, it)
-            print(f"| {c} {it.get('name', c)}{mkt} | {tier} | {price:.2f} ({chg:+.2f}%) | {vol:,}張 | {it.get('breakoutStop', '--')} | {fmt_chips(it)}{fmt_rev(it)} | {status} |")
+            aux_str = fmt_aux_indicators(price, it, is_momentum=True)
+            print(f"| {c} {it.get('name', c)}{mkt} | {tier} | {price:.2f} ({chg:+.2f}%) | {vol:,}張 | {it.get('breakoutStop', '--')} | {fmt_chips(it)}{fmt_rev(it)} | {aux_str} | {status} |")
     else:
         print("- 今日無符合條件之強勢突破個股。")
     print()
 
     # 3. 穩健低接前 10
     print("## 3. 穩健低接（前 10 檔盤中比對）")
-    print("| 代號/名稱 | 評分 | 盤中現價 (漲跌%) | 買點區間 | 防守價 | 近5日法人 / 營收 | 盤中判讀 |")
-    print("| --- | ---: | ---: | --- | ---: | ---: | --- |")
+    print("| 代號/名稱 | 評分 | 盤中現價 (漲跌%) | 買點區間 | 防守價 | 近5日法人 / 營收 | 10MA乖離 / 關鍵紅K低 | 盤中判讀 |")
+    print("| --- | ---: | ---: | --- | ---: | ---: | --- | --- |")
     for it in steady_list:
         c = str(it.get("code", "")).upper()
         q = quotes.get(c)
@@ -407,14 +429,15 @@ def main():
         mkt = "[上櫃]" if it.get("market") == "TPEX" else ""
         stop_str = "ETF不設停損" if is_etf else str(it.get("stopLoss", "--"))
         status = classify_steady(price, chg, it)
-        print(f"| {c} {it.get('name', c)}{mkt} | {it.get('score', '--')} | {price:.2f} ({chg:+.2f}%) | {it.get('safeBuyLow')}–{it.get('safeBuyHigh')} | {stop_str} | {fmt_chips(it)}{fmt_rev(it)} | {status} |")
+        aux_str = fmt_aux_indicators(price, it, is_momentum=False)
+        print(f"| {c} {it.get('name', c)}{mkt} | {it.get('score', '--')} | {price:.2f} ({chg:+.2f}%) | {it.get('safeBuyLow')}–{it.get('safeBuyHigh')} | {stop_str} | {fmt_chips(it)}{fmt_rev(it)} | {aux_str} | {status} |")
     print()
 
     # 4. 我的投資組合 1
     if group1_codes:
         print(f"## 4. {group1.get('name', '我的投資組合 1')}（{len(group1_codes)} 檔盤中追蹤）")
-        print("| 代號/名稱 | 盤中現價 (漲跌%) | 盤中量 | 參考區間 / 防守 | 近5日法人 | 盤中判讀 |")
-        print("| --- | ---: | ---: | --- | ---: | --- |")
+        print("| 代號/名稱 | 盤中現價 (漲跌%) | 盤中量 | 參考區間 / 防守 | 近5日法人 | 10MA乖離 / 關鍵紅K低 | 盤中判讀 |")
+        print("| --- | ---: | ---: | --- | ---: | --- | --- |")
         for c in group1_codes:
             q = quotes.get(c)
             it = top_map.get(c)
@@ -430,7 +453,8 @@ def main():
                 ref = "非Top100（僅報價）"
                 status = "⚠️ 急漲勿追" if chg >= 7.0 else ("🟢 盤中回檔" if chg <= -2.0 else "⚪ 盤中震盪")
                 chips = "--"
-            print(f"| {c} {name} | {price:.2f} ({chg:+.2f}%) | {vol:,}張 | {ref} | {chips} | {status} |")
+            aux_str = fmt_aux_indicators(price, it, is_momentum=bool(it and it.get("isBreakout")))
+            print(f"| {c} {name} | {price:.2f} ({chg:+.2f}%) | {vol:,}張 | {ref} | {chips} | {aux_str} | {status} |")
         print()
 
     print("> 僅供盤中觀察參考，非投資建議。")

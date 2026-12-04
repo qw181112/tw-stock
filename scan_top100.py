@@ -367,6 +367,25 @@ def calc_vol_peak_high(highs, vols, lookback=60):
     return round(float(h_slice[peak_idx]), 2)
 
 
+def calc_key_bull_low(opens, closes, lows, vols, lookback=20):
+    """純重用既有的日線陣列，抓近 20 個交易日內最近一根「量 > 前5日均量1.5倍 且 實體紅K漲幅 >= 3%」的當日最低價（0 網路請求）"""
+    if not opens or not closes or not lows or not vols:
+        return None
+    n = min(len(opens), len(closes), len(lows), len(vols))
+    if n < 6:
+        return None
+    start_idx = max(5, n - lookback)
+    for i in range(n - 1, start_idx - 1, -1):
+        prev5_avg = sum(vols[i - 5:i]) / 5.0
+        o = opens[i]
+        c = closes[i]
+        if prev5_avg <= 0 or o <= 0:
+            continue
+        if vols[i] > prev5_avg * 1.5 and c > o and ((c - o) / o) >= 0.03:
+            return round(float(lows[i]), 2)
+    return None
+
+
 def analyze_stock(code, fallback_name, meta, start_date, market="TWSE", rev_map=None, val_map=None, ex_div_set=None, disp_set=None):
     url = f"https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockPrice&data_id={code}&start_date={start_date}"
     r = requests.get(url, timeout=15)
@@ -375,6 +394,7 @@ def analyze_stock(code, fallback_name, meta, start_date, market="TWSE", rev_map=
     if len(rows) < 10:
         return None
 
+    opens = [float(x.get("open") or x["close"]) for x in rows]
     closes = [float(x["close"]) for x in rows]
     highs = [float(x.get("max") or x["close"]) for x in rows]
     lows = [float(x.get("min") or x["close"]) for x in rows]
@@ -461,6 +481,7 @@ def analyze_stock(code, fallback_name, meta, start_date, market="TWSE", rev_map=
     dy_val = val_entry.get("dy")
     pb_val = None if etf_mode else val_entry.get("pb")
     vol_peak_60 = calc_vol_peak_high(highs, vols, lookback=60)
+    key_bull_low_20 = calc_key_bull_low(opens, closes, lows, vols, lookback=20)
     is_ex_div_today = code in (ex_div_set or set())
     is_disposition = code in (disp_set or set())
 
@@ -607,6 +628,7 @@ def analyze_stock(code, fallback_name, meta, start_date, market="TWSE", rev_map=
         "dy": dy_val,
         "pb": pb_val,
         "volPeak60": vol_peak_60,
+        "keyBullLow20": key_bull_low_20,
         "isExDivToday": is_ex_div_today,
         "isDisposition": is_disposition,
         "volumeLots": vol_lots,

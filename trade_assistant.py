@@ -526,9 +526,21 @@ def cmd_guide(args):
             return q["price"], q["chgPct"], q.get("high"), q.get("low"), f"{q['source']}{' ' + q['quoteTime'] if q.get('quoteTime') else ''}"
         return safe_float(it.get("price"), 0.0), safe_float(it.get("chgPct"), 0.0) or 0.0, None, None, "top100 盤後價"
 
-    def format_extra_note(it, curr_px=None):
-        """v4.8 選項 B 純客觀事實附註（絕不影響既有排序、分數與紅綠燈判定）"""
+    def format_extra_note(it, curr_px=None, is_momentum=False):
+        """v4.8/v4.9.1 選項 B 純客觀事實附註（絕不影響既有排序、分數與紅綠燈判定）"""
         parts = []
+        ma10 = safe_float(it.get("ma10"))
+        if curr_px and curr_px > 0 and ma10 and ma10 > 0:
+            bias10 = ((curr_px - ma10) / ma10) * 100.0
+            overheat_th = 15.0 if is_momentum else 8.0
+            oh_txt = " ⚠️短線過熱，留意分批停利" if bias10 >= overheat_th else ""
+            parts.append(f"10MA乖離 {bias10:+.1f}%{oh_txt}")
+        bull_low = safe_float(it.get("keyBullLow20"))
+        if bull_low and bull_low > 0 and curr_px and curr_px > 0:
+            b_dist = ((curr_px - bull_low) / bull_low) * 100.0
+            parts.append(f"關鍵紅K低 {bull_low} ({b_dist:+.1f}%)")
+        else:
+            parts.append("關鍵紅K低 無")
         if not it.get("etfMode") and isinstance(it.get("pe"), (int, float)):
             parts.append(f"PE {it['pe']:.1f}")
         if isinstance(it.get("dy"), (int, float)):
@@ -593,7 +605,7 @@ def cmd_guide(args):
             if stop10 and px < stop10:
                 pos_note = "｜🔴 跌破10日線防守"
             rev = f"營收{it['revYoY']:+.1f}%" if isinstance(it.get("revYoY"), (int, float)) else ""
-            print(f"- **{it['code']} {it['name']}**（{tier} {it.get('momentumScore')}分 · 量比{it.get('volRatio')}x）｜現價 **{px}**（{pct:+.2f}%）｜10日防守 **{stop10}**｜{rev}｜法人5日 {int(it.get('chipNet5') or 0):+,}張{pos_note}{format_extra_note(it, px)}")
+            print(f"- **{it['code']} {it['name']}**（{tier} {it.get('momentumScore')}分 · 量比{it.get('volRatio')}x）｜現價 **{px}**（{pct:+.2f}%）｜10日防守 **{stop10}**｜{rev}｜法人5日 {int(it.get('chipNet5') or 0):+,}張{pos_note}{format_extra_note(it, px, is_momentum=True)}")
     else:
         print("- 今日無符合條件且未過熱的強勢突破標的，建議專注穩健低接或 ETF。")
 
@@ -825,6 +837,18 @@ def cmd_check(args):
         print(f"- 🟢 {g}")
     if item:
         extra_parts = []
+        ma10 = safe_float(item.get("ma10"))
+        if price > 0 and ma10 and ma10 > 0:
+            bias10 = ((price - ma10) / ma10) * 100.0
+            overheat_th = 15.0 if strat == "強勢" else 8.0
+            oh_txt = " ⚠️短線過熱，留意分批停利" if bias10 >= overheat_th else ""
+            extra_parts.append(f"10MA乖離 {bias10:+.1f}%{oh_txt}")
+        bull_low = safe_float(item.get("keyBullLow20"))
+        if bull_low and bull_low > 0 and price > 0:
+            b_dist = ((price - bull_low) / bull_low) * 100.0
+            extra_parts.append(f"關鍵長紅K低點 {bull_low} 元（距現價 {b_dist:+.1f}%）")
+        else:
+            extra_parts.append("關鍵長紅K低點 無")
         if not is_etf and isinstance(item.get("pe"), (int, float)):
             extra_parts.append(f"本益比 {item['pe']:.1f} 倍")
         if isinstance(item.get("dy"), (int, float)):
