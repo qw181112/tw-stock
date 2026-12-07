@@ -1,19 +1,19 @@
 {
-  "updatedAt": "2026-12-08 05:53",
+  "updatedAt": "2026-12-08 06:11",
   "globalQuotes": [
     {
       "sym": "NQ=F",
       "label": "那斯達克期指 (NQ=F)",
-      "price": 26479.0,
-      "diff": -458.75,
-      "chgPct": -1.7
+      "price": 26503.5,
+      "diff": -434.25,
+      "chgPct": -1.61
     },
     {
       "sym": "ES=F",
       "label": "標普500期指 (ES=F)",
-      "price": 7228.25,
-      "diff": -76.75,
-      "chgPct": -1.05
+      "price": 7230.75,
+      "diff": -74.25,
+      "chgPct": -1.02
     },
     {
       "sym": "^SOX",
@@ -53,19 +53,26 @@
     {
       "sym": "DX-Y.NYB",
       "label": "美元指數 (DXY)",
-      "price": 104.66,
-      "diff": -0.24,
-      "chgPct": -0.22
+      "price": 104.65,
+      "diff": -0.25,
+      "chgPct": -0.24
     },
     {
       "sym": "TWD=X",
       "label": "美元兌台幣 (USD/TWD)",
-      "price": 32.956,
-      "diff": 0.038,
-      "chgPct": 0.12
+      "price": 32.967,
+      "diff": 0.049,
+      "chgPct": 0.15
     }
   ],
   "news": [
+    {
+      "source": "Yahoo 台股新聞",
+      "title": "台股崩跌2077點史上第4！買進0050、0056？專家：跌到「這價位」再進場",
+      "pubDate": "Mon, 07 Dec 2026 21:45:00 GMT",
+      "link": "https://tw.news.yahoo.com/%E5%8F%B0%E8%82%A1%E5%B4%A9%E8%B7%8C2077%E9%BB%9E%E5%8F%B2%E4%B8%8A%E7%AC%AC4-%E8%B2%B7%E9%80%B20050-0056-%E5%B0%88%E5%AE%B6-%E8%B7%8C%E5%88%B0-214500625.html",
+      "isRed": true
+    },
     {
       "source": "Yahoo 國際財經",
       "title": "AI搶錢潮還沒完！外媒點名2027「這4檔」必抱 輝達慘崩卻上榜原因曝",
@@ -88,13 +95,6 @@
       "isRed": true
     },
     {
-      "source": "Yahoo 台股新聞",
-      "title": "台股暴跌！專家加碼百張「高填息王者」 揭這檔ETF抗跌布局4關鍵",
-      "pubDate": "Mon, 07 Dec 2026 15:46:33 GMT",
-      "link": "https://tw.news.yahoo.com/%E5%8F%B0%E8%82%A1%E6%9A%B4%E8%B7%8C-%E5%B0%88%E5%AE%B6%E5%8A%A0%E7%A2%BC%E7%99%BE%E5%BC%B5-%E9%AB%98%E5%A1%AB%E6%81%AF%E7%8E%8B%E8%80%85-%E6%8F%AD%E9%80%99%E6%AA%94etf%E6%8A%97%E8%B7%8C%E5%B8%83%E5%B1%804%E9%97%9C%E9%8D%B5-154633967.html",
-      "isRed": true
-    },
-    {
       "source": "Yahoo股市",
       "title": "美股四大指數全數走低！與SpaceX合併案告吹「特斯拉崩12%」 輝達續挫8%、台積電ADR跌5%",
       "pubDate": "Mon, 07 Dec 2026 14:53:00 GMT",
@@ -109,10 +109,31 @@
       "isRed": true
     },
     {
-      "source": "美股與總經快訊",
-      "title": "閱讀輝達最高階律師的閉門證詞 - Business Insider Taiwan",
-      "pubDate": "Mon, 07 Dec 2026 21:24:09 GMT",
-      "link": "https://news.google.com/rss/articles/CBMiV0FVX3lxTE9Td3R5Q2pNSW82RUhTWG9uQ1YwTFBLeXM2bTYyY2pkbkdtZElMZ2JMV2hXSTV1RDBpdklEU1hleTV5S3NMa2g3WUZmckoxLVlFb2U0QlJpYw?oc=5",
+      "source": "Yahoo 台股新聞",
+      "title": "台積電震盪誰在偷買？「15檔」快逢低加碼",
+      "pubDate": "Mon, 07 Dec 2026 22:05:00 GMT",
+      "link": "https://tw.news.yahoo.com/%E5%8F%B0%E7%A9%8D%E9%9B%BB%E9%9C%87%E7%9B%AA%E8%AA%B0%E5%9C%A8%E5%81%B7%E8%B2%B7-15%E6%AA%94-%E5%BF%AB%E9%80%A2%E4%BD%8E%E5%8A%A0%E7%A2%BC-220500245.html",
+      "isRed": false
+    },
+    {
+      "source": "Yahoo 台股新聞",
+      "title": "台積電ADR7日下跌17.61美元跌幅4.91%折台股2246.21元",
+      "pubDate": "Mon, 07 Dec 2026 21:46:04 GMT",
+      "link": "https://tw.stock.yahoo.com/news/%E5%8F%B0%E7%A9%8D%E9%9B%BBadr7%E6%97%A5%E4%B8%8B%E8%B7%8C17-61%E7%BE%8E%E5%85%83%E8%B7%8C%E5%B9%854-91-%E6%8A%98%E5%8F%B0%E8%82%A12246-21%E5%85%83-214604983.html",
+      "isRed": false
+    },
+    {
+      "source": "鉅亨網",
+      "title": "輝達與中國「秘密協議」條款曝光 股價再跌近6%",
+      "pubDate": "Mon, 07 Dec 2026 21:33:35 GMT",
+      "link": "https://news.google.com/rss/articles/CBMiS0FVX3lxTE1WSkxhNzJWNW8ybzBRb2pJN2dQR1cza2Z0NUN0V2ptNGxwNzN6bXJTMTZ2WG55dGVkbGQxMllGcmZkQ21aUTViU1lDbw?oc=5",
+      "isRed": false
+    },
+    {
+      "source": "自由時報",
+      "title": "輝達概念股大逃殺 台股創史上第四大跌點",
+      "pubDate": "Mon, 07 Dec 2026 21:30:00 GMT",
+      "link": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE5pZ0d0V01VbHE3VGJqVlNzSURnak5XdjRmdlhxUXd5Tk9HOTJUV0NPOUo3bVZpLU1sRW1EWWxHY2I3WVVqMzZKR2ZjTDY5a3FBVHFHcDBxV3o?oc=5",
       "isRed": false
     },
     {
@@ -148,27 +169,6 @@
       "title": "特斯拉併SpaceX破局 馬斯克帝國夢碎",
       "pubDate": "Mon, 07 Dec 2026 20:10:00 GMT",
       "link": "https://tw.news.yahoo.com/%E7%89%B9%E6%96%AF%E6%8B%89%E4%BD%B5spacex%E7%A0%B4%E5%B1%80-%E9%A6%AC%E6%96%AF%E5%85%8B%E5%B8%9D%E5%9C%8B%E5%A4%A2%E7%A2%8E-201000949.html",
-      "isRed": false
-    },
-    {
-      "source": "Yahoo 國際財經",
-      "title": "輝達陰霾炸盤 台股狂瀉2077點",
-      "pubDate": "Mon, 07 Dec 2026 20:10:00 GMT",
-      "link": "https://tw.news.yahoo.com/%E8%BC%9D%E9%81%94%E9%99%B0%E9%9C%BE%E7%82%B8%E7%9B%A4-%E5%8F%B0%E8%82%A1%E7%8B%82%E7%80%892077%E9%BB%9E-201000956.html",
-      "isRed": false
-    },
-    {
-      "source": "Yahoo 國際財經",
-      "title": "美股23小時首夜 輝達成交296億居冠",
-      "pubDate": "Mon, 07 Dec 2026 20:10:00 GMT",
-      "link": "https://tw.news.yahoo.com/%E7%BE%8E%E8%82%A123%E5%B0%8F%E6%99%82%E9%A6%96%E5%A4%9C-%E8%BC%9D%E9%81%94%E6%88%90%E4%BA%A4296%E5%84%84%E5%B1%85%E5%86%A0-201000237.html",
-      "isRed": false
-    },
-    {
-      "source": "Yahoo 國際財經",
-      "title": "《跌勢美股特報》BDC,OLED,VICR等3檔",
-      "pubDate": "Mon, 07 Dec 2026 20:05:00 GMT",
-      "link": "https://tw.stock.yahoo.com/news/%E8%B7%8C%E5%8B%A2%E7%BE%8E%E8%82%A1%E7%89%B9%E5%A0%B1-bdc-oled-vicr%E7%AD%893%E6%AA%94-200500024.html",
       "isRed": false
     }
   ],
