@@ -1,47 +1,47 @@
 {
-  "updatedAt": "2026-12-09 04:23",
+  "updatedAt": "2026-12-09 04:55",
   "globalQuotes": [
     {
       "sym": "NQ=F",
       "label": "那斯達克期指 (NQ=F)",
-      "price": 26744.0,
-      "diff": 253.25,
-      "chgPct": 0.96
+      "price": 26730.75,
+      "diff": 240.0,
+      "chgPct": 0.91
     },
     {
       "sym": "ES=F",
       "label": "標普500期指 (ES=F)",
-      "price": 7269.5,
-      "diff": 38.25,
-      "chgPct": 0.53
+      "price": 7268.0,
+      "diff": 36.75,
+      "chgPct": 0.51
     },
     {
       "sym": "^SOX",
       "label": "費城半導體 (^SOX)",
-      "price": 8944.64,
-      "diff": -47.21,
-      "chgPct": -0.53
+      "price": 8936.33,
+      "diff": -55.51,
+      "chgPct": -0.62
     },
     {
       "sym": "TSM",
       "label": "台積電 ADR (TSM)",
-      "price": 338.8,
-      "diff": -2.0,
-      "chgPct": -0.59
+      "price": 338.38,
+      "diff": -2.42,
+      "chgPct": -0.71
     },
     {
       "sym": "NVDA",
       "label": "輝達 (NVDA)",
-      "price": 130.16,
-      "diff": -0.71,
-      "chgPct": -0.54
+      "price": 130.09,
+      "diff": -0.78,
+      "chgPct": -0.6
     },
     {
       "sym": "AAPL",
       "label": "蘋果 (AAPL)",
-      "price": 352.95,
-      "diff": 3.49,
-      "chgPct": 1.0
+      "price": 354.09,
+      "diff": 4.63,
+      "chgPct": 1.32
     },
     {
       "sym": "^TNX",
@@ -53,24 +53,24 @@
     {
       "sym": "DX-Y.NYB",
       "label": "美元指數 (DXY)",
-      "price": 104.73,
-      "diff": 0.09,
-      "chgPct": 0.08
+      "price": 104.71,
+      "diff": 0.07,
+      "chgPct": 0.07
     },
     {
       "sym": "TWD=X",
       "label": "美元兌台幣 (USD/TWD)",
-      "price": 32.95,
-      "diff": -0.09,
-      "chgPct": -0.27
+      "price": 32.947,
+      "diff": -0.093,
+      "chgPct": -0.28
     }
   ],
   "news": [
     {
-      "source": "UDN",
-      "title": "輝達股價暴跌…股東不忍了集體提訴訟求償| 全球財經| 全球",
-      "pubDate": "Tue, 08 Dec 2026 18:35:36 GMT",
-      "link": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE9OVU9OMmlkbHVRRWQwZk1VLXZfUk5RVUN1dlR5U0pHeGp4aGhSX3pCd3dmbHRCeGxITWVtVm01M0Rtekg4UWI2aDVHNHFvOVU1?oc=5",
+      "source": "TradingView",
+      "title": "美國債市：美債收益率在數據公布後基本持平，美聯儲即將公布決議",
+      "pubDate": "Tue, 08 Dec 2026 20:21:40 GMT",
+      "link": "https://news.google.com/rss/articles/CBMid0FVX3lxTE9WUnRSQnJKOE5qMUxrY0RTdkE0NDhVb2t0SFBxQXdCVDMwNHhrbTVfa0pNem5Kd3RfRnVZbXZhQkVYMU8zUHZTMDNlX1VEWkZXX0x3SEVucHJwdk1TYUZobkRnVWp4LUdQN25wbzdFbjlRbnU2X2c0?oc=5",
       "isRed": true
     },
     {
@@ -102,11 +102,25 @@
       "isRed": true
     },
     {
-      "source": "Yahoo 台股新聞",
-      "title": "台股盤中暴跌逾600點一堆人不敢看盤？專家揭「真・眼不見為淨」絕招",
-      "pubDate": "Tue, 08 Dec 2026 13:18:00 GMT",
-      "link": "https://tw.news.yahoo.com/%E5%8F%B0%E8%82%A1%E7%9B%A4%E4%B8%AD%E6%9A%B4%E8%B7%8C%E9%80%BE600%E9%BB%9E-%E5%A0%86%E4%BA%BA%E4%B8%8D%E6%95%A2%E7%9C%8B%E7%9B%A4-%E5%B0%88%E5%AE%B6%E6%8F%AD-%E7%9C%9F-%E7%9C%BC%E4%B8%8D%E8%A6%8B%E7%82%BA%E6%B7%A8-131800365.html",
+      "source": "永豐金證券",
+      "title": "FOMC利率決議將登場！費半指數再度重挫！資安概念股續漲？｜美股即時通2026.12.07｜豐雲學堂2026 年 12 月",
+      "pubDate": "Tue, 08 Dec 2026 11:57:27 GMT",
+      "link": "https://news.google.com/rss/articles/CBMi2AFBVV95cUxNYmhZcmhoRWIxT0x5bFZ6alUtYnRMV1g0VWd3RHhiN1E1UTNScFA3NDg5Unh6WUdMSk92NXItcF9OZERrLUo2aVB5cGZWTDB4cG4xeng3WGIwUUlJOHNiTTJUd2kyMjJ2ckhJazk2Yk52S3FoaDJlVXU5bFNZVFUxSkJhZl9XcVpuRlpQZ2k4cnRVaTY5MzJteXFac2tweUhYSVp3Y1JKQ0ozajNlYkYySTZYTGRIT0pOQTF0bHpHZEEzdFpIQnBSUk9FemhueGczT2dSRDJUYWg?oc=5",
       "isRed": true
+    },
+    {
+      "source": "Yahoo 台股新聞",
+      "title": "上市市值暴增5.46兆！台股一週狂漲1655點 這族群狂飆逾16％奪冠",
+      "pubDate": "Tue, 08 Dec 2026 20:20:00 GMT",
+      "link": "https://tw.news.yahoo.com/%E4%B8%8A%E5%B8%82%E5%B8%82%E5%80%BC%E6%9A%B4%E5%A2%9E5-46%E5%85%86-%E5%8F%B0%E8%82%A1-%E9%80%B1%E7%8B%82%E6%BC%B21655%E9%BB%9E-%E9%80%99%E6%97%8F%E7%BE%A4%E7%8B%82%E9%A3%86%E9%80%BE16-202000604.html",
+      "isRed": false
+    },
+    {
+      "source": "Yahoo 國際財經",
+      "title": "涉與Megaspeed合作轉運輝達晶片 中國籍商人遭美起訴",
+      "pubDate": "Tue, 08 Dec 2026 20:08:46 GMT",
+      "link": "https://tw.news.yahoo.com/%E6%B6%89%E8%88%87megaspeed%E5%90%88%E4%BD%9C%E8%BD%89%E9%81%8B%E8%BC%9D%E9%81%94%E6%99%B6%E7%89%87-%E4%B8%AD%E5%9C%8B%E7%B1%8D%E5%95%86%E4%BA%BA%E9%81%AD%E7%BE%8E%E8%B5%B7%E8%A8%B4-200846085.html",
+      "isRed": false
     },
     {
       "source": "Yahoo 台股新聞",
@@ -144,10 +158,10 @@
       "isRed": false
     },
     {
-      "source": "CMoney投資網誌",
-      "title": "【即時新聞】AI概念股逢逆風！摩根大通示警輝達(NVDA)融資風險，科技股單季重摔20%",
-      "pubDate": "Tue, 08 Dec 2026 18:36:10 GMT",
-      "link": "https://news.google.com/rss/articles/CBMikAFBVV95cUxOajNDN0szY01UNzVnTHlYcHdjcWx0WXI2SjdhY1dNMXc4bDBTSjFIWC1NeDFwQnNWLW1PM3lLU1UwTkpRd0syZ0tqaWVBTDQ2bEV6QWpEOXBrMjJjVUo4YVVNYXoxUGlBMTVGam1QNDdSU0Q3dThzVXFiSmxJVU9qa0dPWmVRWjJNUFlIc1pGcVo?oc=5",
+      "source": "UDN",
+      "title": "輝達交季報董事會有雜音…1,500億美元庫藏股計畫恐生變| 全球財經| 全球",
+      "pubDate": "Tue, 08 Dec 2026 18:39:10 GMT",
+      "link": "https://news.google.com/rss/articles/CBMiUEFVX3lxTFBSbFVPbWhVMUFPa0xDR2g1MlpYZHZPcVpkV2RUSFk3V2hXRXpLcHlpektBZ3pMMU1FZFRDbEdBVXBDZklFX2RITGhXNDNQRWl0?oc=5",
       "isRed": false
     },
     {
@@ -155,20 +169,6 @@
       "title": "《強勢美股特報》NTCT,ADEA,RES,UFPT等4檔",
       "pubDate": "Tue, 08 Dec 2026 18:32:00 GMT",
       "link": "https://tw.stock.yahoo.com/news/%E5%BC%B7%E5%8B%A2%E7%BE%8E%E8%82%A1%E7%89%B9%E5%A0%B1-ntct-adea-res-ufpt%E7%AD%894%E6%AA%94-183200060.html",
-      "isRed": false
-    },
-    {
-      "source": "Yahoo 國際財經",
-      "title": "76年來第8次！美股「1警訊」預告熊市？",
-      "pubDate": "Tue, 08 Dec 2026 18:15:00 GMT",
-      "link": "https://tw.news.yahoo.com/76%E5%B9%B4%E4%BE%86%E7%AC%AC8%E6%AC%A1-%E7%BE%8E%E8%82%A1-1%E8%AD%A6%E8%A8%8A-%E9%A0%90%E5%91%8A%E7%86%8A%E5%B8%82-181500346.html",
-      "isRed": false
-    },
-    {
-      "source": "UDN",
-      "title": "防禦型ETF績效亮眼 印度股、高息、生技具備避險題材",
-      "pubDate": "Tue, 08 Dec 2026 18:10:55 GMT",
-      "link": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE1aeTBBbkdVQ2RaT2tfVGItV1lpS1gzQzBuRm1qT2hnQncwTVpSWnJwS3J5d2xqRUpLelJSZjF4VHlGWkU1M2J3QjVQVmhkY3dzWjk00gFYQVVfeXFMT3I4ZC1pc1VkR1Z5Ui1GaW55MmNqd2szX0VCeExSV0ZSYVBWVWl2Y1RLUXd1UFBzYXV6Tkg1YXpQazdiOXBWcTVUZy0zeXB4c3hMOV9QRkY5MA?oc=5",
       "isRed": false
     }
   ],
