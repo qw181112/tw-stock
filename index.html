@@ -8,6 +8,7 @@
   <script>try{if(localStorage.getItem('tw_v4_theme')==='dark')document.documentElement.classList.add('dark');var _st=localStorage.getItem('tw_v5_ui_style');document.documentElement.setAttribute('data-ui-style',_st==='minimal'?'minimal':'pro');}catch(e){document.documentElement.setAttribute('data-ui-style','pro');}</script>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -701,7 +702,7 @@
         <div class="splash-shimmer w-14 h-full rounded-full bg-slate-500/70"></div>
       </div>
     </div>
-    <div class="absolute bottom-8 text-[11px] opacity-40 tracking-wider font-mono">MERIDIAN · v5.6</div>
+    <div class="absolute bottom-8 text-[11px] opacity-40 tracking-wider font-mono">MERIDIAN · v6.0</div>
   </div>
 
   <!-- Toast -->
@@ -790,7 +791,7 @@
         </div>
         <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400 font-mono">
           <span>Meridian 子午線 · 台股盤後復盤與紀律系統</span>
-          <span>v5.6</span>
+          <span>v6.0</span>
         </div>
       </div>
     </div>
@@ -844,7 +845,7 @@
       </div>
       <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400 font-mono">
         <span>Meridian 子午線</span>
-        <span>v5.6</span>
+        <span>v6.0</span>
       </div>
     </div>
   </div>
@@ -1485,8 +1486,8 @@
               <span id="ind-ma-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100">--</span>
             </div>
             <div id="tv-bar-indPrice" class="tv-ohlc-bar mb-1"></div>
-            <div class="relative h-60">
-              <canvas id="indPriceChart"></canvas>
+            <div class="relative h-72">
+              <div id="indPriceChart" class="w-full h-full"></div>
             </div>
           </div>
 
@@ -1496,8 +1497,8 @@
               <span id="ind-kd-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100">--</span>
             </div>
             <div id="tv-bar-indOsc" class="tv-ohlc-bar mb-1"></div>
-            <div class="relative h-60">
-              <canvas id="indOscChart"></canvas>
+            <div class="relative h-72">
+              <div id="indOscChart" class="w-full h-full"></div>
             </div>
           </div>
         </div>
@@ -2593,12 +2594,15 @@ function doPost(e) {
       if (rows.length === 0) throw new Error('查無近期日線資料');
 
       const labels = rows.map(r => r.date.slice(2));
+      const fullDates = rows.map(r => r.date);
+      const opens = rows.map(r => Number(r.open || r.close));
       const prices = rows.map(r => Number(r.close));
       const highs = rows.map(r => Number(r.max || r.close));
       const lows = rows.map(r => Number(r.min || r.close));
+      const volumes = rows.map(r => Math.round(Number(r.Trading_Volume || 0) / 1000));
       const latest = prices[prices.length - 1];
       const lastDate = rows[rows.length - 1].date;
-      const latestVolLots = Math.round(Number(rows[rows.length - 1].Trading_Volume || 0) / 1000);
+      const latestVolLots = volumes[volumes.length - 1] || 0;
       const meta = STOCK_META[ticker] || mapIndustryCategory('', ticker);
       const existing = STOCK_DB[ticker] || {};
 
@@ -2612,9 +2616,12 @@ function doPost(e) {
         lastDate,
         latestVolLots,
         labels,
+        fullDates,
+        opens,
         prices,
         highs,
-        lows
+        lows,
+        volumes
       };
       return STOCK_DB[ticker];
     }
@@ -4234,129 +4241,269 @@ function doPost(e) {
       document.getElementById('ind-ma-badge').textContent = isSinglePt ? '單日備援（待補日線）' : a.trendLabel;
       document.getElementById('ind-kd-badge').textContent = isSinglePt ? 'FinMind 限流暫無歷史走勢' : a.reasonText;
 
-      const sliceN = Math.min(90, s.prices.length);
-      if (charts.indPrice) charts.indPrice.destroy();
-      const ipCtx = document.getElementById('indPriceChart').getContext('2d');
-      const ipLabels = s.labels.slice(-sliceN);
+      const sliceN = Math.min(180, s.prices.length);
+      const destroyLw = (key) => {
+        if (charts[key + '_ro']) { try { charts[key + '_ro'].disconnect(); } catch (e) {} charts[key + '_ro'] = null; }
+        if (charts[key]) {
+          try { if (typeof charts[key].remove === 'function') charts[key].remove(); else if (typeof charts[key].destroy === 'function') charts[key].destroy(); } catch (e) {}
+          charts[key] = null;
+        }
+      };
+      destroyLw('indPrice');
+      destroyLw('indOsc');
+
+      const ipEl = document.getElementById('indPriceChart');
+      const ioEl = document.getElementById('indOscChart');
+      if (ipEl) ipEl.innerHTML = '';
+      if (ioEl) ioEl.innerHTML = '';
+
+      const rawLabels = s.labels.slice(-sliceN);
+      const rawFullDates = Array.isArray(s.fullDates) && s.fullDates.length === s.prices.length ? s.fullDates.slice(-sliceN) : null;
       const ipPrices = s.prices.slice(-sliceN);
+      const hasOhlc = Array.isArray(s.opens) && s.opens.length === s.prices.length && Array.isArray(s.highs) && Array.isArray(s.lows);
+      const ipOpens = hasOhlc ? s.opens.slice(-sliceN) : null;
+      const ipHighs = hasOhlc ? s.highs.slice(-sliceN) : null;
+      const ipLows = hasOhlc ? s.lows.slice(-sliceN) : null;
+      const ipVols = (Array.isArray(s.volumes) && s.volumes.length === s.prices.length) ? s.volumes.slice(-sliceN) : null;
       const ipMaS = a.maShortArr.slice(-sliceN);
       const ipMaM = a.maMidArr.slice(-sliceN);
       const ipMaL = a.maLongArr.slice(-sliceN);
-      const ipGrad = ipCtx.createLinearGradient(0, 0, 0, 220);
-      ipGrad.addColorStop(0, t.isDark ? 'rgba(41, 98, 255, 0.20)' : 'rgba(41, 98, 255, 0.12)');
-      ipGrad.addColorStop(1, 'rgba(41, 98, 255, 0)');
-      const ipMainColor = t.isDark ? '#eceef2' : '#131722';
-      if (!state.maHidden) state.maHidden = { 1: false, 2: false, 3: false };
-      let ipLastIdx = ipPrices.length - 1;
-      const fmtIndPriceBar = (idx) => {
-        const i = Math.max(0, Math.min(ipPrices.length - 1, idx));
-        ipLastIdx = i;
-        const fv = (v) => (typeof v === 'number' && !isNaN(v)) ? v.toFixed(1) : '--';
-        const maBtn = (dsIdx, label, val, clr) => {
-          const hid = Boolean(state.maHidden && state.maHidden[dsIdx]);
-          return `<button type="button" data-ma-ds="${dsIdx}" class="cursor-pointer hover:underline transition-opacity ${hid ? 'line-through opacity-40' : ''}" style="color:${clr}" title="點擊顯示／隱藏 ${label}">${label} ${fv(val)}</button>`;
-        };
-        setTvOhlcBar('tv-bar-indPrice', `<span>${ipLabels[i] || ''}</span> · <strong style="color:${ipMainColor}">收 ${fv(ipPrices[i])}</strong> · ${maBtn(1, '20MA', ipMaS[i], t.up)} · ${maBtn(2, '60MA', ipMaM[i], t.blue)} · ${maBtn(3, '240MA', ipMaL[i], t.warn)}`);
-      };
-      const ipBarEl = document.getElementById('tv-bar-indPrice');
-      if (ipBarEl) {
-        ipBarEl.onclick = (e) => {
-          const btn = e.target && e.target.closest ? e.target.closest('button[data-ma-ds]') : null;
-          if (!btn || !charts.indPrice) return;
-          const dsIdx = Number(btn.dataset.maDs);
-          const nextHidden = !Boolean(state.maHidden[dsIdx]);
-          state.maHidden[dsIdx] = nextHidden;
-          charts.indPrice.setDatasetVisibility(dsIdx, !nextHidden);
-          charts.indPrice.update('none');
-          fmtIndPriceBar(ipLastIdx);
-        };
-      }
-      fmtIndPriceBar(ipPrices.length - 1);
-      charts.indPrice = new Chart(ipCtx, {
-        type: 'line',
-        plugins: [tvCrosshairPlugin, tvLastPricePlugin],
-        data: {
-          labels: ipLabels,
-          datasets: [
-            { label: '收盤價', data: ipPrices, borderColor: ipMainColor, backgroundColor: ipGrad, fill: true, borderWidth: 1.8, pointRadius: 0, pointHoverRadius: 4, tension: 0.08 },
-            { label: s.isDaily ? '20MA(月線)' : 'MA3', data: ipMaS, borderColor: t.up, borderWidth: 1.3, pointRadius: 0, tension: 0.08, hidden: Boolean(state.maHidden[1]) },
-            { label: s.isDaily ? '60MA(季線)' : 'MA6', data: ipMaM, borderColor: t.blue, borderWidth: 1.3, pointRadius: 0, tension: 0.08, hidden: Boolean(state.maHidden[2]) },
-            { label: s.isDaily ? '240MA(年線)' : 'MA12', data: ipMaL, borderColor: t.warn, borderWidth: 1.3, borderDash: [4, 3], pointRadius: 0, tension: 0.08, hidden: Boolean(state.maHidden[3]) }
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          layout: { padding: { right: 52 } },
-          interaction: { mode: 'index', intersect: false },
-          onHover: (ev, els) => {
-            if (els && els.length) {
-              const idx = els[0].index;
-              fmtIndPriceBar(idx);
-              syncPeerChartHover('indOsc', idx);
-            }
-          },
-          plugins: {
-            tooltip: { enabled: false },
-            legend: t.legend,
-            tvCrosshair: { barId: 'tv-bar-indPrice', fmt: 'price1', syncPeer: 'indOsc' },
-            tvLastPrice: { datasetIndex: 0, color: t.blue, fmt: 'price1' }
-          },
-          scales: {
-            x: { grid: { color: t.gridColor, drawTicks: false }, border: { color: t.axisBorder }, ticks: tvXAxisTicks(t) },
-            y: { position: 'right', grid: { color: t.gridColor }, border: { color: t.axisBorder }, ticks: { color: t.textTick, font: t.tickFont } }
-          }
-        }
-      });
-      charts.indPrice.$tvFmtBar = fmtIndPriceBar;
-
       const rsi = calcRSI(s.prices, Math.min(6, Math.max(2, s.prices.length - 1))).slice(-sliceN);
       const { kArr, dArr } = calcKD(s.prices, 9, s.highs || null, s.lows || null);
       const kSlice = kArr.slice(-sliceN);
       const dSlice = dArr.slice(-sliceN);
-      const fmtOscBar = (idx) => {
-        const i = Math.max(0, Math.min(ipLabels.length - 1, idx));
-        const fv = (v) => (typeof v === 'number' && !isNaN(v)) ? v.toFixed(1) : '--';
-        setTvOhlcBar('tv-bar-indOsc', `<span>${ipLabels[i] || ''}</span> · <span style="color:${t.up}">K9 ${fv(kSlice[i])}</span> · <span style="color:${t.blue}">D9 ${fv(dSlice[i])}</span> · <span style="color:${t.purple}">RSI(6) ${fv(rsi[i])}</span>`);
+
+      // 建立嚴格遞增時間軸（lightweight-charts 必要條件）
+      const lwPoints = [];
+      const seenTime = new Set();
+      for (let i = 0; i < ipPrices.length; i++) {
+        let iso = rawFullDates ? String(rawFullDates[i] || '') : String(rawLabels[i] || '');
+        if (/^\d{2}-\d{2}-\d{2}$/.test(iso)) iso = '20' + iso;
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) continue;
+        if (seenTime.has(iso)) continue;
+        seenTime.add(iso);
+        lwPoints.push({
+          time: iso,
+          label: rawLabels[i] || iso.slice(2),
+          open: hasOhlc ? Number(ipOpens[i]) : Number(ipPrices[i]),
+          high: hasOhlc ? Number(ipHighs[i]) : Number(ipPrices[i]),
+          low: hasOhlc ? Number(ipLows[i]) : Number(ipPrices[i]),
+          close: Number(ipPrices[i]),
+          vol: ipVols ? Number(ipVols[i] || 0) : null,
+          maS: (typeof ipMaS[i] === 'number' && !isNaN(ipMaS[i])) ? ipMaS[i] : null,
+          maM: (typeof ipMaM[i] === 'number' && !isNaN(ipMaM[i])) ? ipMaM[i] : null,
+          maL: (typeof ipMaL[i] === 'number' && !isNaN(ipMaL[i])) ? ipMaL[i] : null,
+          k: (typeof kSlice[i] === 'number' && !isNaN(kSlice[i])) ? kSlice[i] : null,
+          d: (typeof dSlice[i] === 'number' && !isNaN(dSlice[i])) ? dSlice[i] : null,
+          rsi: (typeof rsi[i] === 'number' && !isNaN(rsi[i])) ? rsi[i] : null
+        });
+      }
+      lwPoints.sort((x, y) => x.time.localeCompare(y.time));
+      const lwByTime = new Map(lwPoints.map((pt, idx) => [pt.time, { pt, idx }]));
+
+      const ipMainColor = t.isDark ? '#e4e6eb' : '#131722';
+      if (!state.maHidden) state.maHidden = { 1: false, 2: false, 3: false };
+      let ipLastIdx = Math.max(0, lwPoints.length - 1);
+      const fv = (v) => (typeof v === 'number' && !isNaN(v)) ? v.toFixed(1) : '--';
+
+      const fmtIndPriceBar = (idx) => {
+        if (!lwPoints.length) return;
+        const i = Math.max(0, Math.min(lwPoints.length - 1, idx));
+        ipLastIdx = i;
+        const p = lwPoints[i];
+        const maBtn = (dsIdx, label, val, clr) => {
+          const hid = Boolean(state.maHidden && state.maHidden[dsIdx]);
+          return `<button type="button" data-ma-ds="${dsIdx}" class="cursor-pointer hover:underline transition-opacity ${hid ? 'line-through opacity-40' : ''}" style="color:${clr}" title="點擊顯示／隱藏 ${label}">${label} ${fv(val)}</button>`;
+        };
+        const ohlcHtml = hasOhlc
+          ? `開 ${fv(p.open)} 高 ${fv(p.high)} 低 ${fv(p.low)} <strong style="color:${p.close >= p.open ? t.up : t.down}">收 ${fv(p.close)}</strong>${p.vol !== null ? ` 量 ${Math.round(p.vol).toLocaleString('zh-TW')}張` : ''}`
+          : `<strong style="color:${ipMainColor}">收 ${fv(p.close)}</strong>`;
+        setTvOhlcBar('tv-bar-indPrice', `<span>${p.label}</span> · ${ohlcHtml} · ${maBtn(1, '20MA', p.maS, t.up)} · ${maBtn(2, '60MA', p.maM, t.blue)} · ${maBtn(3, '240MA', p.maL, t.warn)}`);
       };
-      fmtOscBar(ipLabels.length - 1);
-      if (charts.indOsc) charts.indOsc.destroy();
-      charts.indOsc = new Chart(document.getElementById('indOscChart').getContext('2d'), {
-        type: 'line',
-        plugins: [tvOscBandPlugin, tvCrosshairPlugin],
-        data: {
-          labels: ipLabels,
-          datasets: [
-            { label: 'K9', data: kSlice, borderColor: t.up, borderWidth: 1.6, pointRadius: 0, pointHoverRadius: 4, tension: 0.08 },
-            { label: 'D9', data: dSlice, borderColor: t.blue, borderWidth: 1.6, pointRadius: 0, pointHoverRadius: 4, tension: 0.08 },
-            { label: 'RSI(6)', data: rsi, borderColor: t.purple, borderWidth: 1.3, borderDash: [3, 3], pointRadius: 0, tension: 0.08 }
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          layout: { padding: { right: 52 } },
-          interaction: { mode: 'index', intersect: false },
-          onHover: (ev, els) => {
-            if (els && els.length) {
-              const idx = els[0].index;
-              fmtOscBar(idx);
-              syncPeerChartHover('indPrice', idx);
-            }
+      const fmtOscBar = (idx) => {
+        if (!lwPoints.length) return;
+        const i = Math.max(0, Math.min(lwPoints.length - 1, idx));
+        const p = lwPoints[i];
+        setTvOhlcBar('tv-bar-indOsc', `<span>${p.label}</span> · <span style="color:${t.up}">K9 ${fv(p.k)}</span> · <span style="color:${t.blue}">D9 ${fv(p.d)}</span> · <span style="color:${t.purple}">RSI(6) ${fv(p.rsi)}</span>`);
+      };
+      fmtIndPriceBar(lwPoints.length - 1);
+      fmtOscBar(lwPoints.length - 1);
+
+      if (window.LightweightCharts && ipEl && ioEl && lwPoints.length > 0) {
+        const makeLwOpts = (el) => ({
+          width: Math.max(300, el.clientWidth || 360),
+          height: Math.max(220, el.clientHeight || 288),
+          layout: {
+            background: { type: 'solid', color: t.paneBg },
+            textColor: t.textTick,
+            fontFamily: t.fontMono,
+            fontSize: 11
           },
-          plugins: {
-            tooltip: { enabled: false },
-            legend: t.legend,
-            tvOscBand: { enabled: true },
-            tvCrosshair: { barId: 'tv-bar-indOsc', fmt: 'intRaw', syncPeer: 'indPrice' }
+          grid: {
+            vertLines: { color: t.gridColor },
+            horzLines: { color: t.gridColor }
           },
-          scales: {
-            x: { grid: { color: t.gridColor, drawTicks: false }, border: { color: t.axisBorder }, ticks: tvXAxisTicks(t) },
-            y: { position: 'right', min: 0, max: 100, grid: { color: t.gridColor }, border: { color: t.axisBorder }, ticks: { stepSize: 20, color: t.textTick, font: t.tickFont } }
-          }
+          crosshair: {
+            mode: LightweightCharts.CrosshairMode.Normal,
+            vertLine: { color: t.crosshair, width: 1, style: 2, labelBackgroundColor: t.tagBg },
+            horzLine: { color: t.crosshair, width: 1, style: 2, labelBackgroundColor: t.tagBg }
+          },
+          rightPriceScale: { borderColor: t.axisBorder },
+          timeScale: { borderColor: t.axisBorder, timeVisible: false, rightOffset: 4 }
+        });
+
+        const priceChart = LightweightCharts.createChart(ipEl, makeLwOpts(ipEl));
+        const oscChart = LightweightCharts.createChart(ioEl, makeLwOpts(ioEl));
+        charts.indPrice = priceChart;
+        charts.indOsc = oscChart;
+
+        // 主圖：有 OHLC 畫真 K 線（台股紅漲綠跌），缺 OHLC 自動降級折線
+        let mainSeries;
+        if (hasOhlc) {
+          mainSeries = priceChart.addCandlestickSeries({
+            upColor: t.up,
+            downColor: t.down,
+            borderUpColor: t.up,
+            borderDownColor: t.down,
+            wickUpColor: t.up,
+            wickDownColor: t.down
+          });
+          mainSeries.setData(lwPoints.map(p => ({ time: p.time, open: p.open, high: p.high, low: p.low, close: p.close })));
+        } else {
+          mainSeries = priceChart.addAreaSeries({
+            lineColor: t.blue,
+            topColor: t.isDark ? 'rgba(41, 98, 255, 0.24)' : 'rgba(41, 98, 255, 0.16)',
+            bottomColor: 'rgba(41, 98, 255, 0)',
+            lineWidth: 2
+          });
+          mainSeries.setData(lwPoints.map(p => ({ time: p.time, value: p.close })));
         }
-      });
-      charts.indOsc.$tvFmtBar = fmtOscBar;
+
+        // 底部成交量柱狀（壓在下方 20%）
+        if (ipVols) {
+          const volSeries = priceChart.addHistogramSeries({
+            priceFormat: { type: 'volume' },
+            priceScaleId: 'vol'
+          });
+          priceChart.priceScale('vol').applyOptions({
+            scaleMargins: { top: 0.80, bottom: 0 }
+          });
+          volSeries.setData(lwPoints.map(p => ({
+            time: p.time,
+            value: p.vol || 0,
+            color: p.close >= p.open ? 'rgba(242, 54, 69, 0.28)' : 'rgba(8, 153, 129, 0.28)'
+          })));
+        }
+
+        // 三條均線 + 點擊開關連動
+        const maSeriesMap = {
+          1: priceChart.addLineSeries({ color: t.up, lineWidth: 1.3, priceLineVisible: false, lastValueVisible: false, visible: !state.maHidden[1] }),
+          2: priceChart.addLineSeries({ color: t.blue, lineWidth: 1.3, priceLineVisible: false, lastValueVisible: false, visible: !state.maHidden[2] }),
+          3: priceChart.addLineSeries({ color: t.warn, lineWidth: 1.3, lineStyle: 2, priceLineVisible: false, lastValueVisible: false, visible: !state.maHidden[3] })
+        };
+        maSeriesMap[1].setData(lwPoints.filter(p => p.maS !== null).map(p => ({ time: p.time, value: p.maS })));
+        maSeriesMap[2].setData(lwPoints.filter(p => p.maM !== null).map(p => ({ time: p.time, value: p.maM })));
+        maSeriesMap[3].setData(lwPoints.filter(p => p.maL !== null).map(p => ({ time: p.time, value: p.maL })));
+
+        const ipBarEl = document.getElementById('tv-bar-indPrice');
+        if (ipBarEl) {
+          ipBarEl.onclick = (e) => {
+            const btn = e.target && e.target.closest ? e.target.closest('button[data-ma-ds]') : null;
+            if (!btn) return;
+            const dsIdx = Number(btn.dataset.maDs);
+            const nextHidden = !Boolean(state.maHidden[dsIdx]);
+            state.maHidden[dsIdx] = nextHidden;
+            if (maSeriesMap[dsIdx]) maSeriesMap[dsIdx].applyOptions({ visible: !nextHidden });
+            fmtIndPriceBar(ipLastIdx);
+          };
+        }
+
+        // 副圖：K9 / D9 / RSI(6) + 20/80 參考虛線
+        const kSeries = oscChart.addLineSeries({ color: t.up, lineWidth: 1.6, priceLineVisible: false });
+        const dSeries = oscChart.addLineSeries({ color: t.blue, lineWidth: 1.6, priceLineVisible: false });
+        const rSeries = oscChart.addLineSeries({ color: t.purple, lineWidth: 1.3, lineStyle: 2, priceLineVisible: false });
+        kSeries.setData(lwPoints.filter(p => p.k !== null).map(p => ({ time: p.time, value: p.k })));
+        dSeries.setData(lwPoints.filter(p => p.d !== null).map(p => ({ time: p.time, value: p.d })));
+        rSeries.setData(lwPoints.filter(p => p.rsi !== null).map(p => ({ time: p.time, value: p.rsi })));
+        kSeries.createPriceLine({ price: 80, color: 'rgba(126, 87, 194, 0.45)', lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: '' });
+        kSeries.createPriceLine({ price: 20, color: 'rgba(126, 87, 194, 0.45)', lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: '' });
+        oscChart.priceScale('right').applyOptions({ autoScale: true, scaleMargins: { top: 0.08, bottom: 0.08 } });
+
+        priceChart.timeScale().fitContent();
+        oscChart.timeScale().fitContent();
+
+        // 雙圖同步縮放與平移
+        let syncingRange = false;
+        priceChart.timeScale().subscribeVisibleLogicalRangeChange((range) => {
+          if (syncingRange || !range) return;
+          syncingRange = true;
+          try { oscChart.timeScale().setVisibleLogicalRange(range); } catch (e) {}
+          syncingRange = false;
+        });
+        oscChart.timeScale().subscribeVisibleLogicalRangeChange((range) => {
+          if (syncingRange || !range) return;
+          syncingRange = true;
+          try { priceChart.timeScale().setVisibleLogicalRange(range); } catch (e) {}
+          syncingRange = false;
+        });
+
+        // 雙圖十字準線與讀數列同步
+        let syncingCross = false;
+        priceChart.subscribeCrosshairMove((param) => {
+          if (syncingCross) return;
+          syncingCross = true;
+          if (!param || !param.time) {
+            fmtIndPriceBar(lwPoints.length - 1);
+            fmtOscBar(lwPoints.length - 1);
+            try { oscChart.clearCrosshairPosition(); } catch (e) {}
+          } else {
+            const hit = lwByTime.get(String(param.time));
+            if (hit) {
+              fmtIndPriceBar(hit.idx);
+              fmtOscBar(hit.idx);
+              if (hit.pt.k !== null) {
+                try { oscChart.setCrosshairPosition(hit.pt.k, hit.pt.time, kSeries); } catch (e) {}
+              }
+            }
+          }
+          syncingCross = false;
+        });
+        oscChart.subscribeCrosshairMove((param) => {
+          if (syncingCross) return;
+          syncingCross = true;
+          if (!param || !param.time) {
+            fmtIndPriceBar(lwPoints.length - 1);
+            fmtOscBar(lwPoints.length - 1);
+            try { priceChart.clearCrosshairPosition(); } catch (e) {}
+          } else {
+            const hit = lwByTime.get(String(param.time));
+            if (hit) {
+              fmtIndPriceBar(hit.idx);
+              fmtOscBar(hit.idx);
+              try { priceChart.setCrosshairPosition(hit.pt.close, hit.pt.time, mainSeries); } catch (e) {}
+            }
+          }
+          syncingCross = false;
+        });
+
+        // 響應式 ResizeObserver（解決隱藏分頁與寬螢幕縮放）
+        if (typeof ResizeObserver !== 'undefined') {
+          const ro1 = new ResizeObserver(() => {
+            if (ipEl.clientWidth > 0 && ipEl.clientHeight > 0) {
+              priceChart.applyOptions({ width: ipEl.clientWidth, height: ipEl.clientHeight });
+            }
+          });
+          const ro2 = new ResizeObserver(() => {
+            if (ioEl.clientWidth > 0 && ioEl.clientHeight > 0) {
+              oscChart.applyOptions({ width: ioEl.clientWidth, height: ioEl.clientHeight });
+            }
+          });
+          ro1.observe(ipEl);
+          ro2.observe(ioEl);
+          charts.indPrice_ro = ro1;
+          charts.indOsc_ro = ro2;
+        }
+      }
 
       renderMarketChipsChart();
       renderChipsChart();
