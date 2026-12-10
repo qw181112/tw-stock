@@ -710,7 +710,7 @@
         <div class="splash-shimmer w-14 h-full rounded-full bg-slate-500/70"></div>
       </div>
     </div>
-    <div class="absolute bottom-8 text-[11px] opacity-40 tracking-wider font-mono">MERIDIAN · v6.0.3</div>
+    <div class="absolute bottom-8 text-[11px] opacity-40 tracking-wider font-mono">MERIDIAN · v6.0.4</div>
   </div>
 
   <!-- Toast -->
@@ -799,7 +799,7 @@
         </div>
         <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400 font-mono">
           <span>Meridian 子午線 · 台股盤後復盤與紀律系統</span>
-          <span>v6.0.3</span>
+          <span>v6.0.4</span>
         </div>
       </div>
     </div>
@@ -853,7 +853,7 @@
       </div>
       <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400 font-mono">
         <span>Meridian 子午線</span>
-        <span>v6.0.3</span>
+        <span>v6.0.4</span>
       </div>
     </div>
   </div>
@@ -4365,6 +4365,10 @@ function doPost(e) {
         const makeLwOpts = (el) => ({
           width: Math.max(300, el.clientWidth || 360),
           height: Math.max(220, el.clientHeight || 288),
+          localization: {
+            locale: 'zh-TW',
+            dateFormat: 'yy-MM-dd'
+          },
           layout: {
             background: { type: 'solid', color: t.paneBg },
             textColor: t.textTick,
