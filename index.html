@@ -2083,6 +2083,24 @@
       }
     };
 
+    function tvXAxisTicks(t) {
+      const isMob = typeof window !== 'undefined' && window.innerWidth < 640;
+      return {
+        color: t.textTick,
+        maxRotation: 0,
+        autoSkip: true,
+        autoSkipPadding: 16,
+        maxTicksLimit: isMob ? 4 : 6,
+        font: t.tickFont,
+        callback: function (val) {
+          const lbl = this.getLabelForValue(val);
+          if (typeof lbl !== 'string') return lbl;
+          const m = lbl.match(/^(?:\d{2,4}-)(\d{2}-\d{2})$/);
+          return m ? m[1] : lbl;
+        }
+      };
+    }
+
     function setTvOhlcBar(id, html, chartObj) {
       const el = document.getElementById(id);
       if (el) el.innerHTML = html;
@@ -4002,7 +4020,7 @@ function doPost(e) {
             tvLastPrice: { color: t.blue, fmt: 'price1' }
           },
           scales: {
-            x: { grid: { color: t.gridColor, drawTicks: false }, border: { color: t.axisBorder }, ticks: { color: t.textTick, maxRotation: 0, maxTicksLimit: 6, font: t.tickFont } },
+            x: { grid: { color: t.gridColor, drawTicks: false }, border: { color: t.axisBorder }, ticks: tvXAxisTicks(t) },
             y: { position: 'right', grid: { color: t.gridColor }, border: { color: t.axisBorder }, ticks: { color: t.textTick, font: t.tickFont } }
           }
         }
@@ -4115,7 +4133,7 @@ function doPost(e) {
             tvLastPrice: { datasetIndex: 0, yAxisID: 'y', color: txLineColor, fmt: 'int' }
           },
           scales: {
-            x: { grid: { color: t.gridColor, drawTicks: false }, border: { color: t.axisBorder }, ticks: { color: t.textTick, maxRotation: 0, font: t.tickFont } },
+            x: { grid: { color: t.gridColor, drawTicks: false }, border: { color: t.axisBorder }, ticks: tvXAxisTicks(t) },
             y: { position: 'right', grid: { color: t.gridColor }, border: { color: t.axisBorder }, ticks: { color: t.textTick, font: t.tickFont } },
             y1: { position: 'left', display: false, min: mMin - mRange * 0.4, max: mMax + mRange * 2.4, grid: { drawOnChartArea: false } }
           }
@@ -4170,7 +4188,7 @@ function doPost(e) {
             tvLastPrice: { datasetIndex: 0, color: t.blue, fmt: 'price1' }
           },
           scales: {
-            x: { grid: { color: t.gridColor, drawTicks: false }, border: { color: t.axisBorder }, ticks: { color: t.textTick, maxRotation: 0, maxTicksLimit: 6, font: t.tickFont } },
+            x: { grid: { color: t.gridColor, drawTicks: false }, border: { color: t.axisBorder }, ticks: tvXAxisTicks(t) },
             y: { position: 'right', grid: { color: t.gridColor }, border: { color: t.axisBorder }, ticks: { color: t.textTick, font: t.tickFont } }
           }
         }
@@ -4211,7 +4229,7 @@ function doPost(e) {
             tvCrosshair: { barId: 'tv-bar-indOsc', fmt: 'intRaw' }
           },
           scales: {
-            x: { grid: { color: t.gridColor, drawTicks: false }, border: { color: t.axisBorder }, ticks: { color: t.textTick, maxRotation: 0, maxTicksLimit: 6, font: t.tickFont } },
+            x: { grid: { color: t.gridColor, drawTicks: false }, border: { color: t.axisBorder }, ticks: tvXAxisTicks(t) },
             y: { position: 'right', min: 0, max: 100, grid: { color: t.gridColor }, border: { color: t.axisBorder }, ticks: { stepSize: 20, color: t.textTick, font: t.tickFont } }
           }
         }
@@ -4359,7 +4377,7 @@ function doPost(e) {
             tvCrosshair: { barId: 'tv-bar-marketChips', fmt: 'billion' }
           },
           scales: {
-            x: { grid: { color: t.gridColor, drawTicks: false }, border: { color: t.axisBorder }, ticks: { color: t.textTick, maxRotation: 0, font: t.tickFont } },
+            x: { grid: { color: t.gridColor, drawTicks: false }, border: { color: t.axisBorder }, ticks: tvXAxisTicks(t) },
             y: {
               position: 'right',
               grid: {
@@ -4438,7 +4456,7 @@ function doPost(e) {
             tvCrosshair: { barId: 'tv-bar-chips', fmt: 'intRaw' }
           },
           scales: {
-            x: { grid: { color: t.gridColor, drawTicks: false }, border: { color: t.axisBorder }, ticks: { color: t.textTick, maxRotation: 0, font: t.tickFont } },
+            x: { grid: { color: t.gridColor, drawTicks: false }, border: { color: t.axisBorder }, ticks: tvXAxisTicks(t) },
             y: {
               position: 'right',
               grid: {
