@@ -1872,6 +1872,14 @@
       ctx.restore();
     }
 
+    function formatTvAxisVal(v, kind) {
+      if (typeof v !== 'number' || isNaN(v)) return '';
+      if (kind === 'int') return Math.round(v).toLocaleString('zh-TW');
+      if (kind === 'intRaw') return String(Math.round(v));
+      if (kind === 'billion') return `${v.toFixed(0)}億`;
+      return v.toFixed(1);
+    }
+
     const tvCrosshairPlugin = {
       id: 'tvCrosshair',
       afterEvent(chart, args) {
@@ -1883,19 +1891,23 @@
         if (ev.type === 'mouseout') {
           if (chart.$tvCrosshair) {
             chart.$tvCrosshair = null;
-            if (typeof cfg.onLeave === 'function') cfg.onLeave();
+            if (cfg.barId && chart.$tvDefaultBarHtml !== undefined) setTvOhlcBar(cfg.barId, chart.$tvDefaultBarHtml);
             args.changed = true;
           }
           return;
         }
         if (ev.type === 'mousemove') {
+          if (cfg.barId && chart.$tvDefaultBarHtml === undefined) {
+            const bEl = document.getElementById(cfg.barId);
+            if (bEl) chart.$tvDefaultBarHtml = bEl.innerHTML;
+          }
           const inside = ev.x >= area.left && ev.x <= area.right && ev.y >= area.top && ev.y <= area.bottom;
           if (inside) {
             chart.$tvCrosshair = { x: ev.x, y: ev.y };
             args.changed = true;
           } else if (chart.$tvCrosshair) {
             chart.$tvCrosshair = null;
-            if (typeof cfg.onLeave === 'function') cfg.onLeave();
+            if (cfg.barId && chart.$tvDefaultBarHtml !== undefined) setTvOhlcBar(cfg.barId, chart.$tvDefaultBarHtml);
             args.changed = true;
           }
         }
@@ -1924,8 +1936,7 @@
         if (yScale) {
           const rawVal = yScale.getValueForPixel(pos.y);
           if (typeof rawVal === 'number' && !isNaN(rawVal)) {
-            const fmtVal = typeof cfg.formatY === 'function' ? cfg.formatY(rawVal) : rawVal.toFixed(1);
-            drawTvRightTag(ctx, area.right, pos.y, fmtVal, t.tagBg, t.fontMono);
+            drawTvRightTag(ctx, area.right, pos.y, formatTvAxisVal(rawVal, cfg.fmt), t.tagBg, t.fontMono);
           }
         }
       }
@@ -1963,8 +1974,7 @@
         ctx.lineTo(area.right, y);
         ctx.stroke();
         ctx.restore();
-        const label = typeof cfg.format === 'function' ? cfg.format(lastVal) : lastVal.toFixed(1);
-        drawTvRightTag(ctx, area.right, y, label, color, t.fontMono);
+        drawTvRightTag(ctx, area.right, y, formatTvAxisVal(lastVal, cfg.fmt), color, t.fontMono);
       }
     };
 
@@ -1996,9 +2006,10 @@
       }
     };
 
-    function setTvOhlcBar(id, html) {
+    function setTvOhlcBar(id, html, chartObj) {
       const el = document.getElementById(id);
       if (el) el.innerHTML = html;
+      if (chartObj) chartObj.$tvDefaultBarHtml = html;
     }
 
     const APPS_SCRIPT_TEMPLATE = `function doGet() {
@@ -3910,8 +3921,8 @@ function doPost(e) {
           plugins: {
             legend: { display: false },
             tooltip: { enabled: false },
-            tvCrosshair: { onLeave: () => fmtSearchBar(sPrices.length - 1), formatY: (v) => v.toFixed(1) },
-            tvLastPrice: { color: t.blue, format: (v) => v.toFixed(1) }
+            tvCrosshair: { barId: 'tv-bar-search', fmt: 'price1' },
+            tvLastPrice: { color: t.blue, fmt: 'price1' }
           },
           scales: {
             x: { grid: { color: t.gridColor, drawTicks: false }, border: { color: t.axisBorder }, ticks: { color: t.textTick, maxRotation: 0, maxTicksLimit: 6, font: t.tickFont } },
@@ -4023,8 +4034,8 @@ function doPost(e) {
           plugins: {
             tooltip: { enabled: false },
             legend: t.legend,
-            tvCrosshair: { yAxisID: 'y', onLeave: () => fmtTaiexBar(txCloses.length - 1), formatY: (v) => Math.round(v).toLocaleString('zh-TW') },
-            tvLastPrice: { datasetIndex: 0, yAxisID: 'y', color: txLineColor, format: (v) => Math.round(v).toLocaleString('zh-TW') }
+            tvCrosshair: { yAxisID: 'y', barId: 'tv-bar-taiex', fmt: 'int' },
+            tvLastPrice: { datasetIndex: 0, yAxisID: 'y', color: txLineColor, fmt: 'int' }
           },
           scales: {
             x: { grid: { color: t.gridColor, drawTicks: false }, border: { color: t.axisBorder }, ticks: { color: t.textTick, maxRotation: 0, font: t.tickFont } },
@@ -4078,8 +4089,8 @@ function doPost(e) {
           plugins: {
             tooltip: { enabled: false },
             legend: t.legend,
-            tvCrosshair: { onLeave: () => fmtIndPriceBar(ipPrices.length - 1), formatY: (v) => v.toFixed(1) },
-            tvLastPrice: { datasetIndex: 0, color: t.blue, format: (v) => v.toFixed(1) }
+            tvCrosshair: { barId: 'tv-bar-indPrice', fmt: 'price1' },
+            tvLastPrice: { datasetIndex: 0, color: t.blue, fmt: 'price1' }
           },
           scales: {
             x: { grid: { color: t.gridColor, drawTicks: false }, border: { color: t.axisBorder }, ticks: { color: t.textTick, maxRotation: 0, maxTicksLimit: 6, font: t.tickFont } },
@@ -4120,7 +4131,7 @@ function doPost(e) {
             tooltip: { enabled: false },
             legend: t.legend,
             tvOscBand: { enabled: true },
-            tvCrosshair: { onLeave: () => fmtOscBar(ipLabels.length - 1), formatY: (v) => v.toFixed(0) }
+            tvCrosshair: { barId: 'tv-bar-indOsc', fmt: 'intRaw' }
           },
           scales: {
             x: { grid: { color: t.gridColor, drawTicks: false }, border: { color: t.axisBorder }, ticks: { color: t.textTick, maxRotation: 0, maxTicksLimit: 6, font: t.tickFont } },
@@ -4268,7 +4279,7 @@ function doPost(e) {
           plugins: {
             legend: t.legend,
             tooltip: { enabled: false },
-            tvCrosshair: { onLeave: () => fmtMcBar(lastIdx), formatY: (v) => `${v.toFixed(0)}億` }
+            tvCrosshair: { barId: 'tv-bar-marketChips', fmt: 'billion' }
           },
           scales: {
             x: { grid: { color: t.gridColor, drawTicks: false }, border: { color: t.axisBorder }, ticks: { color: t.textTick, maxRotation: 0, font: t.tickFont } },
@@ -4347,7 +4358,7 @@ function doPost(e) {
           plugins: {
             tooltip: { enabled: false },
             legend: t.legend,
-            tvCrosshair: { onLeave: () => fmtChipsBar(chipData.labels.length - 1), formatY: (v) => `${Math.round(v)}` }
+            tvCrosshair: { barId: 'tv-bar-chips', fmt: 'intRaw' }
           },
           scales: {
             x: { grid: { color: t.gridColor, drawTicks: false }, border: { color: t.axisBorder }, ticks: { color: t.textTick, maxRotation: 0, font: t.tickFont } },
