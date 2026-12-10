@@ -370,11 +370,72 @@
     :root #mobile-tabs .m-nav-tab { min-height: 44px; color: var(--text-3); }
     :root #mobile-tabs .m-nav-tab.text-blue-600 { color: var(--accent-text); }
 
-    /* ==================== 溫度計、統計格與自選卡 ==================== */
+    /* ==================== 溫度計（4 段離散平坦軌道＋垂直細指針）、區間刻度條與即時數值條 ==================== */
     .thermo-spectrum {
-      background: linear-gradient(to right, var(--up), var(--warn), var(--down));
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 3px;
+      height: 8px;
+      background: transparent !important;
+      box-shadow: none !important;
+      border-radius: 0 !important;
     }
-    #thermo-bar { background-color: var(--bg-pane); border-color: var(--text-1); }
+    .thermo-seg {
+      height: 100%;
+      border-radius: 2px;
+    }
+    .thermo-seg-bear { background: rgba(242, 54, 69, 0.78); }
+    .thermo-seg-weak { background: rgba(245, 158, 11, 0.70); }
+    .thermo-seg-mid  { background: rgba(120, 123, 134, 0.42); }
+    .thermo-seg-bull { background: rgba(8, 153, 129, 0.78); }
+    #thermo-bar {
+      width: 4px !important;
+      height: 18px !important;
+      border-radius: 1.5px !important;
+      background-color: #131722 !important;
+      border: 0 !important;
+      box-shadow: 0 0 0 2px var(--bg-pane) !important;
+    }
+    html.dark #thermo-bar {
+      background-color: #f8fafc !important;
+    }
+    .tv-gauge-track {
+      position: relative;
+      height: 4px;
+      width: 100%;
+      border-radius: 2px;
+      background: var(--bg-subtle);
+      overflow: visible;
+    }
+    .tv-gauge-zone-buy { background: rgba(41, 98, 255, 0.45); border-radius: 2px; }
+    .tv-gauge-zone-add { background: rgba(8, 153, 129, 0.58); border-radius: 2px; }
+    .tv-gauge-pin {
+      position: absolute;
+      top: 50%;
+      width: 3px;
+      height: 13px;
+      border-radius: 1px;
+      transform: translate(-50%, -50%);
+      box-shadow: 0 0 0 1.5px var(--bg-pane);
+      transition: transform 0.15s ease, height 0.15s ease;
+    }
+    .hover\:bg-slate-50:hover .tv-gauge-pin,
+    .wcard:hover .tv-gauge-pin,
+    .rounded-xl:hover > div .tv-gauge-pin {
+      transform: translate(-50%, -50%) scaleY(1.18);
+    }
+    .tv-ohlc-bar {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+      font-size: 11px;
+      line-height: 1.4;
+      color: var(--text-2);
+      white-space: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+      min-height: 18px;
+    }
+    .tv-ohlc-bar::-webkit-scrollbar { display: none; }
     :root .thermo-card {
       background: var(--bg-pane);
       border-color: var(--border);
@@ -557,7 +618,7 @@
       <div class="space-y-1">
         <div class="flex items-center justify-center gap-2">
           <h2 class="text-lg sm:text-xl font-bold tracking-tight">台股智能策略助手</h2>
-          <span class="px-2 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-bold">v5.1</span>
+          <span class="px-2 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-bold">v5.2</span>
         </div>
         <p class="text-xs opacity-60">正在同步雲端持股與今日盤後數據...</p>
       </div>
@@ -784,7 +845,7 @@
         <div>
           <div class="flex items-center gap-1.5">
             <h1 class="text-sm sm:text-base font-bold text-slate-900 tracking-tight leading-tight">台股智能策略助手</h1>
-            <span class="px-2 py-0.5 rounded-full bg-slate-900 text-white text-[10px] font-bold tracking-wide">v5.1</span>
+            <span class="px-2 py-0.5 rounded-full bg-slate-900 text-white text-[10px] font-bold tracking-wide">v5.2</span>
           </div>
           <p id="sync-status-line" class="text-[11px] text-slate-500 mt-0.5">正在同步最新 1 年期日線與大盤數據...</p>
         </div>
@@ -852,8 +913,12 @@
         </div>
 
         <div class="space-y-1.5">
-          <div class="thermo-spectrum relative h-2.5 w-full rounded-full shadow-inner">
-            <div id="thermo-bar" class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-white ring-4 ring-amber-400/50 border border-slate-300 shadow-lg transition-all duration-300" style="left: 58%"></div>
+          <div class="thermo-spectrum relative w-full">
+            <span class="thermo-seg thermo-seg-bear"></span>
+            <span class="thermo-seg thermo-seg-weak"></span>
+            <span class="thermo-seg thermo-seg-mid"></span>
+            <span class="thermo-seg thermo-seg-bull"></span>
+            <div id="thermo-bar" class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 transition-all duration-300" style="left: 58%"></div>
           </div>
           <div class="flex items-center justify-between text-[10px] text-slate-400">
             <span>偏空防守</span>
@@ -1217,8 +1282,11 @@
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3" id="sr-analysis-grid"></div>
 
-        <div class="pt-2">
-          <h4 class="text-xs font-bold text-slate-700 mb-2">近期日線走勢圖</h4>
+        <div class="pt-2 space-y-1">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h4 class="text-xs font-bold text-slate-700">近期日線走勢圖</h4>
+            <div id="tv-bar-search" class="tv-ohlc-bar"></div>
+          </div>
           <div class="relative h-64">
             <canvas id="searchChart"></canvas>
           </div>
@@ -1288,6 +1356,7 @@
           </div>
         </div>
 
+        <div id="tv-bar-taiex" class="tv-ohlc-bar"></div>
         <div class="relative h-56">
           <canvas id="taiexChart"></canvas>
         </div>
@@ -1301,6 +1370,7 @@
           </div>
           <span id="market-chips-badge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600">載入中...</span>
         </div>
+        <div id="tv-bar-marketChips" class="tv-ohlc-bar"></div>
         <div class="relative h-60">
           <canvas id="marketChipsChart"></canvas>
         </div>
@@ -1334,20 +1404,22 @@
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <div class="border border-slate-100 rounded-xl p-3">
-            <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center justify-between mb-1">
               <span class="text-xs font-bold text-slate-800">收盤價與均線 (月/季/年線)</span>
               <span id="ind-ma-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100">--</span>
             </div>
+            <div id="tv-bar-indPrice" class="tv-ohlc-bar mb-1"></div>
             <div class="relative h-60">
               <canvas id="indPriceChart"></canvas>
             </div>
           </div>
 
           <div class="border border-slate-100 rounded-xl p-3">
-            <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center justify-between mb-1">
               <span class="text-xs font-bold text-slate-800">KD (K9/D9) 與 RSI 動能</span>
               <span id="ind-kd-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100">--</span>
             </div>
+            <div id="tv-bar-indOsc" class="tv-ohlc-bar mb-1"></div>
             <div class="relative h-60">
               <canvas id="indOscChart"></canvas>
             </div>
@@ -1359,6 +1431,7 @@
             <span class="text-xs font-bold text-slate-800">籌碼面：三大法人買賣超（外資 / 投信 / 自營商）</span>
             <span id="chips-status-text" class="text-[11px] text-slate-500">點擊上方「抓取三大法人買賣超」載入近 15 日籌碼</span>
           </div>
+          <div id="tv-bar-chips" class="tv-ohlc-bar"></div>
           <div class="relative h-60">
             <canvas id="chipsChart"></canvas>
           </div>
@@ -1705,54 +1778,227 @@
       );
     }
 
-    function getProChartTheme() {
+    const TV_PORTFOLIO_PALETTE = ['#2962ff', '#089981', '#f59e0b', '#f23645', '#787b86', '#7e57c2', '#00bcd4'];
+
+    function getTVChartTheme() {
       const root = document.documentElement;
       const isDark = root.classList.contains('dark');
       const uiStyle = root.getAttribute('data-ui-style') || 'pro';
-      const isMinimal = uiStyle === 'minimal';
       const cs = getComputedStyle(root);
-      const v = (name, fallback) => (cs.getPropertyValue(name) || '').trim() || fallback;
-      const text1 = v('--text-1', isDark ? '#eceef2' : '#131722');
-      const text2 = v('--text-2', isDark ? '#9ba1ae' : '#5d606b');
-      const text3 = v('--text-3', isDark ? '#646a78' : '#8c919e');
-      const border = v('--border', isDark ? '#242731' : '#e0e3eb');
-      const bgBar = v('--bg-bar', isDark ? '#16181e' : '#f8f9fb');
-      const upColor = v('--up', isDark ? '#f23645' : '#d92d3a');
-      const downColor = v('--down', isDark ? '#089981' : '#067a67');
+      const cssVar = (name, fb) => (cs.getPropertyValue(name) || '').trim() || fb;
+      const paneBg = isDark ? cssVar('--bg-pane', uiStyle === 'minimal' ? '#0a0a0c' : '#131722') : '#ffffff';
+      const gridColor = isDark ? '#1e222d' : '#f0f3fa';
+      const axisBorder = isDark ? '#2a2e39' : '#e0e3eb';
+      const zeroLine = isDark ? '#434651' : '#b2b5be';
+      const textTick = isDark ? '#787b86' : '#5d606b';
+      const crosshair = isDark ? '#758696' : '#9598a1';
+      const tagBg = isDark ? '#363a45' : '#131722';
+      const fontMono = "'JetBrains Mono', monospace";
       return {
         isDark,
         uiStyle,
-        upColor,
-        downColor,
-        textColor: text3,
-        gridColor: isMinimal ? (isDark ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.04)') : border,
+        paneBg,
+        gridColor,
+        axisBorder,
+        zeroLine,
+        textTick,
+        textColor: textTick,
+        crosshair,
+        tagBg,
+        blue: '#2962ff',
+        up: '#f23645',
+        down: '#089981',
+        warn: '#f59e0b',
+        purple: '#7e57c2',
+        slate: '#787b86',
+        fontMono,
+        tickFont: { family: fontMono, size: 11 },
         tooltip: {
           mode: 'index',
           intersect: false,
-          backgroundColor: bgBar,
-          titleColor: text1,
-          bodyColor: text2,
-          borderColor: border,
+          backgroundColor: isDark ? 'rgba(30, 34, 45, 0.96)' : 'rgba(19, 23, 34, 0.94)',
+          titleColor: '#f8fafc',
+          bodyColor: '#e2e8f0',
+          borderColor: isDark ? '#363a45' : 'rgba(255, 255, 255, 0.12)',
           borderWidth: 1,
           padding: 10,
-          cornerRadius: isMinimal ? 10 : 4,
+          cornerRadius: 4,
           usePointStyle: true,
-          titleFont: { size: 11, weight: '700' },
-          bodyFont: { size: 11 }
+          titleFont: { family: fontMono, size: 11, weight: '700' },
+          bodyFont: { family: fontMono, size: 11 }
         },
         legend: {
           align: 'start',
           labels: {
-            color: text2,
+            color: textTick,
             usePointStyle: true,
             pointStyle: 'circle',
             boxWidth: 6,
             boxHeight: 6,
-            padding: 14,
-            font: { size: 11, weight: '500' }
+            padding: 12,
+            font: { family: fontMono, size: 11, weight: '500' }
           }
         }
       };
+    }
+    function getProChartTheme() { return getTVChartTheme(); }
+
+    function drawTvRightTag(ctx, rightX, y, text, bgColor, fontMono) {
+      ctx.save();
+      ctx.font = `600 10px ${fontMono || "'JetBrains Mono', monospace"}`;
+      const padX = 5;
+      const w = Math.max(44, ctx.measureText(text).width + padX * 2);
+      const h = 17;
+      const rx = rightX + 3;
+      const ry = y - h / 2;
+      const r = 3;
+      ctx.fillStyle = bgColor;
+      ctx.beginPath();
+      ctx.moveTo(rx + r, ry);
+      ctx.lineTo(rx + w - r, ry);
+      ctx.quadraticCurveTo(rx + w, ry, rx + w, ry + r);
+      ctx.lineTo(rx + w, ry + h - r);
+      ctx.quadraticCurveTo(rx + w, ry + h, rx + w - r, ry + h);
+      ctx.lineTo(rx + r, ry + h);
+      ctx.quadraticCurveTo(rx, ry + h, rx, ry + h - r);
+      ctx.lineTo(rx, ry + r);
+      ctx.quadraticCurveTo(rx, ry, rx + r, ry);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, rx + padX, y + 0.5);
+      ctx.restore();
+    }
+
+    const tvCrosshairPlugin = {
+      id: 'tvCrosshair',
+      afterEvent(chart, args) {
+        const ev = args.event;
+        const cfg = chart.options.plugins && chart.options.plugins.tvCrosshair;
+        if (!cfg || cfg.enabled === false) return;
+        const area = chart.chartArea;
+        if (!area) return;
+        if (ev.type === 'mouseout') {
+          if (chart.$tvCrosshair) {
+            chart.$tvCrosshair = null;
+            if (typeof cfg.onLeave === 'function') cfg.onLeave();
+            args.changed = true;
+          }
+          return;
+        }
+        if (ev.type === 'mousemove') {
+          const inside = ev.x >= area.left && ev.x <= area.right && ev.y >= area.top && ev.y <= area.bottom;
+          if (inside) {
+            chart.$tvCrosshair = { x: ev.x, y: ev.y };
+            args.changed = true;
+          } else if (chart.$tvCrosshair) {
+            chart.$tvCrosshair = null;
+            if (typeof cfg.onLeave === 'function') cfg.onLeave();
+            args.changed = true;
+          }
+        }
+      },
+      afterDatasetsDraw(chart) {
+        const pos = chart.$tvCrosshair;
+        if (!pos) return;
+        const cfg = chart.options.plugins && chart.options.plugins.tvCrosshair;
+        if (!cfg || cfg.enabled === false) return;
+        const area = chart.chartArea;
+        if (!area) return;
+        const t = getTVChartTheme();
+        const ctx = chart.ctx;
+        ctx.save();
+        ctx.strokeStyle = t.crosshair;
+        ctx.lineWidth = 1;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(pos.x, area.top);
+        ctx.lineTo(pos.x, area.bottom);
+        ctx.moveTo(area.left, pos.y);
+        ctx.lineTo(area.right, pos.y);
+        ctx.stroke();
+        ctx.restore();
+        const yScale = chart.scales[cfg.yAxisID || 'y'];
+        if (yScale) {
+          const rawVal = yScale.getValueForPixel(pos.y);
+          if (typeof rawVal === 'number' && !isNaN(rawVal)) {
+            const fmtVal = typeof cfg.formatY === 'function' ? cfg.formatY(rawVal) : rawVal.toFixed(1);
+            drawTvRightTag(ctx, area.right, pos.y, fmtVal, t.tagBg, t.fontMono);
+          }
+        }
+      }
+    };
+
+    const tvLastPricePlugin = {
+      id: 'tvLastPrice',
+      afterDatasetsDraw(chart) {
+        const cfg = chart.options.plugins && chart.options.plugins.tvLastPrice;
+        if (!cfg || cfg.enabled === false) return;
+        const area = chart.chartArea;
+        const ds = chart.data.datasets && chart.data.datasets[cfg.datasetIndex || 0];
+        if (!area || !ds || !Array.isArray(ds.data)) return;
+        let lastVal = null;
+        for (let i = ds.data.length - 1; i >= 0; i--) {
+          if (typeof ds.data[i] === 'number' && !isNaN(ds.data[i])) {
+            lastVal = ds.data[i];
+            break;
+          }
+        }
+        if (lastVal === null) return;
+        const yScale = chart.scales[cfg.yAxisID || 'y'];
+        if (!yScale) return;
+        const y = yScale.getPixelForValue(lastVal);
+        if (y < area.top - 2 || y > area.bottom + 2) return;
+        const t = getTVChartTheme();
+        const color = cfg.color || t.blue;
+        const ctx = chart.ctx;
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1;
+        ctx.setLineDash([2, 2]);
+        ctx.beginPath();
+        ctx.moveTo(area.left, y);
+        ctx.lineTo(area.right, y);
+        ctx.stroke();
+        ctx.restore();
+        const label = typeof cfg.format === 'function' ? cfg.format(lastVal) : lastVal.toFixed(1);
+        drawTvRightTag(ctx, area.right, y, label, color, t.fontMono);
+      }
+    };
+
+    const tvOscBandPlugin = {
+      id: 'tvOscBand',
+      beforeDatasetsDraw(chart) {
+        const cfg = chart.options.plugins && chart.options.plugins.tvOscBand;
+        if (!cfg || cfg.enabled === false) return;
+        const area = chart.chartArea;
+        const yScale = chart.scales.y;
+        if (!area || !yScale) return;
+        const y80 = yScale.getPixelForValue(80);
+        const y20 = yScale.getPixelForValue(20);
+        const t = getTVChartTheme();
+        const ctx = chart.ctx;
+        ctx.save();
+        ctx.fillStyle = t.isDark ? 'rgba(126, 87, 194, 0.08)' : 'rgba(126, 87, 194, 0.06)';
+        ctx.fillRect(area.left, y80, area.right - area.left, y20 - y80);
+        ctx.strokeStyle = t.isDark ? 'rgba(126, 87, 194, 0.45)' : 'rgba(126, 87, 194, 0.35)';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(area.left, y80);
+        ctx.lineTo(area.right, y80);
+        ctx.moveTo(area.left, y20);
+        ctx.lineTo(area.right, y20);
+        ctx.stroke();
+        ctx.restore();
+      }
+    };
+
+    function setTvOhlcBar(id, html) {
+      const el = document.getElementById(id);
+      if (el) el.innerHTML = html;
     }
 
     const APPS_SCRIPT_TEMPLATE = `function doGet() {
@@ -2652,7 +2898,7 @@ function doPost(e) {
 
       if (isBuyZone) {
         let statusNote = '';
-        let dotColor = 'bg-emerald-500 ring-emerald-200';
+        let pinColor = '#089981';
         if (curr <= highBound && curr >= lowBound) {
           statusNote = `<span class="text-emerald-600 font-semibold">現價 ${curr}（已進入加碼區！）</span>`;
         } else if (curr < lowBound) {
@@ -2660,17 +2906,17 @@ function doPost(e) {
         } else {
           const diffPct = (((curr - highBound) / highBound) * 100).toFixed(1);
           statusNote = `<span class="text-amber-600 font-semibold">現價 ${curr}（高於加碼區 +${diffPct}%，先觀望）</span>`;
-          dotColor = 'bg-amber-400 ring-amber-200';
+          pinColor = '#f59e0b';
         }
         return `
-          <div class="pt-1 space-y-1">
+          <div class="pt-1 space-y-1.5">
             <div class="flex flex-wrap items-center justify-between gap-1 text-[10px] text-slate-500 tabular-nums">
-              <span>綠色為加碼區 (${lowBound}～${highBound})</span>
+              <span>加碼區 (${lowBound}～${highBound})</span>
               ${statusNote}
             </div>
-            <div class="relative h-1.5 w-full rounded-full bg-slate-500/20 overflow-visible">
-              <div class="absolute top-0 bottom-0 rounded-full bg-emerald-400/55" style="left:${zoneLeft.toFixed(1)}%;width:${zoneWidth.toFixed(1)}%"></div>
-              <div class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-2.5 h-2.5 rounded-full ${dotColor} ring-2 shadow-xs" style="left:${pct.toFixed(1)}%" title="現價 ${curr}"></div>
+            <div class="tv-gauge-track">
+              <div class="absolute top-0 bottom-0 tv-gauge-zone-add" style="left:${zoneLeft.toFixed(1)}%;width:${zoneWidth.toFixed(1)}%"></div>
+              <div class="tv-gauge-pin" style="left:${pct.toFixed(1)}%;background:${pinColor}" title="現價 ${curr}"></div>
             </div>
             <div class="flex items-center justify-between text-[10px] text-slate-400 tabular-nums">
               <span>${lowBound} (${leftLabel})</span>
@@ -2686,17 +2932,17 @@ function doPost(e) {
         : (curr <= lowBound
           ? `<span class="text-red-500 font-semibold">已跌破防守價</span>`
           : `<span>距目標還有 +${toTargetPct}%</span>`);
-      const dotColor = curr >= highBound * 0.97 ? 'bg-red-500 ring-red-200' : (curr <= lowBound * 1.02 ? 'bg-amber-500 ring-amber-200' : 'bg-blue-600 ring-blue-200');
+      const pinColor = curr >= highBound * 0.97 ? '#f23645' : (curr <= lowBound * 1.02 ? '#f59e0b' : '#2962ff');
 
       return `
-        <div class="pt-1 space-y-1">
+        <div class="pt-1 space-y-1.5">
           <div class="flex items-center justify-between text-[10px] text-slate-500 tabular-nums">
             <span>現價位階：<b class="text-slate-900">${curr}</b></span>
             ${topRight}
           </div>
-          <div class="relative h-1.5 w-full rounded-full bg-slate-500/20 overflow-visible">
-            <div class="absolute top-0 bottom-0 rounded-full bg-gradient-to-r from-emerald-400/50 via-blue-400/40 to-rose-400/50" style="left:${zoneLeft.toFixed(1)}%;width:${zoneWidth.toFixed(1)}%"></div>
-            <div class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-2.5 h-2.5 rounded-full ${dotColor} ring-2 shadow-xs" style="left:${pct.toFixed(1)}%" title="現價 ${curr}"></div>
+          <div class="tv-gauge-track">
+            <div class="absolute top-0 bottom-0 tv-gauge-zone-buy" style="left:${zoneLeft.toFixed(1)}%;width:${zoneWidth.toFixed(1)}%"></div>
+            <div class="tv-gauge-pin" style="left:${pct.toFixed(1)}%;background:${pinColor}" title="現價 ${curr}"></div>
           </div>
           <div class="flex items-center justify-between text-[10px] text-slate-400 tabular-nums">
             <span>${leftLabel} ${lowBound}</span>
@@ -2733,8 +2979,8 @@ function doPost(e) {
         emerald: 'ring-emerald-400/60'
       };
       badgeEl.className = badgeStyles[th.tone] || badgeStyles.blue;
-      barEl.style.left = `${Math.min(88, Math.max(12, Math.round((th.low + th.high) / 2)))}%`;
-      barEl.className = `absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-white ring-4 ${ringStyles[th.tone] || ringStyles.blue} border border-slate-300 shadow-lg transition-all duration-300`;
+      barEl.style.left = `${Math.min(92, Math.max(8, Math.round((th.low + th.high) / 2)))}%`;
+      barEl.className = 'absolute top-1/2 -translate-y-1/2 -translate-x-1/2 transition-all duration-300';
 
       const spreadLabel = isTxSpreadSynced() ? `${marketState.txSpread >= 0 ? '+' : ''}${marketState.txSpread}` : '待大盤同步';
       document.getElementById('thermo-taiex-note').textContent = `市加權 ${marketState.taiexClose.toLocaleString('zh-TW')} · 台指價差 ${spreadLabel}`;
@@ -3145,7 +3391,7 @@ function doPost(e) {
           });
         }
       } else {
-        const pfPalette = ['#6366f1', '#10b981', '#f59e0b', '#f43f5e', '#38bdf8', '#8b5cf6', '#ec4899'];
+        const pfPalette = TV_PORTFOLIO_PALETTE;
         const pfTotalMarketVal = state.portfolio.reduce((acc, item) => {
           const st = STOCK_DB[item.code];
           const cp = st ? st.price : item.avgCost;
@@ -3190,6 +3436,7 @@ function doPost(e) {
                 </button>
                 <div>
                   <div class="flex items-center gap-2 flex-wrap">
+                    <span class="w-2 h-2 rounded-full shrink-0" style="background:${barColor}"></span>
                     <span class="font-bold text-slate-900">${h.code} ${stock ? stock.name : (meta.name || '')}</span>
                     <span class="text-xs text-slate-500">${state.privacyMode ? '**** 股' : `${h.shares.toLocaleString('zh-TW')} 股`}</span>
                     <span class="nav-ghost-btn px-1.5 py-0.5 rounded-md text-[10px] font-semibold">佔比 ${weightPct}%</span>
@@ -3315,6 +3562,25 @@ function doPost(e) {
         // Native HTML5 Drag & Drop on entire card (desktop) + Touch fallback on handle (mobile)
         let dragFromIdx = null;
         container.querySelectorAll('.pf-card').forEach(cardEl => {
+          cardEl.addEventListener('mouseenter', () => {
+            const idx = Number(cardEl.dataset.pfIdx);
+            if (charts.portfolio && !isNaN(idx)) {
+              charts.portfolio.setActiveElements([{ datasetIndex: 0, index: idx }]);
+              if (charts.portfolio.tooltip && typeof charts.portfolio.tooltip.setActiveElements === 'function') {
+                charts.portfolio.tooltip.setActiveElements([{ datasetIndex: 0, index: idx }], { x: 0, y: 0 });
+              }
+              charts.portfolio.update('none');
+            }
+          });
+          cardEl.addEventListener('mouseleave', () => {
+            if (charts.portfolio) {
+              charts.portfolio.setActiveElements([]);
+              if (charts.portfolio.tooltip && typeof charts.portfolio.tooltip.setActiveElements === 'function') {
+                charts.portfolio.tooltip.setActiveElements([], { x: 0, y: 0 });
+              }
+              charts.portfolio.update('none');
+            }
+          });
           cardEl.addEventListener('dragstart', (e) => {
             dragFromIdx = Number(cardEl.dataset.pfIdx);
             cardEl.classList.add('opacity-50', 'ring-2', 'ring-blue-500');
@@ -3420,14 +3686,14 @@ function doPost(e) {
         emptyNote.classList.remove('hidden');
       } else {
         emptyNote.classList.add('hidden');
-        const pfPaletteChart = ['#6366f1', '#10b981', '#f59e0b', '#f43f5e', '#38bdf8', '#8b5cf6', '#ec4899'];
+        const pfPaletteChart = TV_PORTFOLIO_PALETTE;
         const labels = state.portfolio.map(h => {
           const st = STOCK_DB[h.code];
           const mt = STOCK_META[h.code] || {};
           return `${h.code} ${st ? st.name : (mt.name || '')}`.trim();
         });
         const values = state.portfolio.map(h => Math.round(h.shares * (STOCK_DB[h.code] ? STOCK_DB[h.code].price : h.avgCost)));
-        const t = getProChartTheme();
+        const t = getTVChartTheme();
         charts.portfolio = new Chart(document.getElementById('portfolioChart').getContext('2d'), {
           type: 'doughnut',
           data: {
@@ -3435,37 +3701,30 @@ function doPost(e) {
             datasets: [{
               data: values,
               backgroundColor: state.portfolio.map((_, i) => pfPaletteChart[i % pfPaletteChart.length]),
-              borderWidth: 0,
-              borderRadius: 5,
-              spacing: 3,
-              hoverOffset: 6
+              borderColor: t.paneBg,
+              borderWidth: 2,
+              hoverOffset: 7
             }]
           },
           options: {
             responsive: true,
             maintainAspectRatio: false,
-            cutout: '74%',
+            cutout: '76%',
             plugins: {
               legend: {
                 position: 'bottom',
                 labels: {
-                  color: t.textColor,
+                  color: t.textTick,
                   usePointStyle: true,
                   pointStyle: 'circle',
                   boxWidth: 6,
                   boxHeight: 6,
                   padding: 12,
-                  font: { size: 11 }
+                  font: t.tickFont
                 }
               },
               tooltip: {
-                backgroundColor: 'rgba(15, 23, 42, 0.95)',
-                titleColor: '#f8fafc',
-                bodyColor: '#e2e8f0',
-                borderColor: 'rgba(255, 255, 255, 0.14)',
-                borderWidth: 1,
-                padding: 10,
-                cornerRadius: 10,
+                ...t.tooltip,
                 callbacks: {
                   label: (ctx) => {
                     const v = Number(ctx.parsed || 0);
@@ -3608,35 +3867,55 @@ function doPost(e) {
         return;
       }
       const sliceN = Math.min(60, s.prices.length);
-      const t = getProChartTheme();
+      const t = getTVChartTheme();
+      const sLabels = s.labels.slice(-sliceN);
+      const sPrices = s.prices.slice(-sliceN);
       const sCtx = document.getElementById('searchChart').getContext('2d');
       const sGrad = sCtx.createLinearGradient(0, 0, 0, 240);
-      sGrad.addColorStop(0, t.isDark ? 'rgba(56, 189, 248, 0.18)' : 'rgba(37, 99, 235, 0.14)');
-      sGrad.addColorStop(1, 'rgba(37, 99, 235, 0)');
+      sGrad.addColorStop(0, t.isDark ? 'rgba(41, 98, 255, 0.24)' : 'rgba(41, 98, 255, 0.16)');
+      sGrad.addColorStop(1, 'rgba(41, 98, 255, 0)');
+      const fmtSearchBar = (idx) => {
+        const i = Math.max(0, Math.min(sPrices.length - 1, idx));
+        const px = Number(sPrices[i]);
+        const prev = i > 0 ? Number(sPrices[i - 1]) : px;
+        const diff = px - prev;
+        const pct = prev > 0 ? (diff / prev * 100) : 0;
+        const clr = diff > 0 ? t.up : (diff < 0 ? t.down : t.textTick);
+        setTvOhlcBar('tv-bar-search', `<span>${sLabels[i]}</span> · <strong style="color:${t.isDark ? '#eceef2' : '#131722'}">${s.code} ${px.toFixed(2)}</strong> <span style="color:${clr}">(${diff >= 0 ? '+' : ''}${diff.toFixed(2)} / ${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%)</span>`);
+      };
+      fmtSearchBar(sPrices.length - 1);
       charts.search = new Chart(sCtx, {
         type: 'line',
+        plugins: [tvCrosshairPlugin, tvLastPricePlugin],
         data: {
-          labels: s.labels.slice(-sliceN),
+          labels: sLabels,
           datasets: [{
             label: `${s.code} 收盤價`,
-            data: s.prices.slice(-sliceN),
-            borderColor: t.isDark ? '#e2e8f0' : '#0f172a',
+            data: sPrices,
+            borderColor: t.blue,
             backgroundColor: sGrad,
-            borderWidth: 2,
-            pointRadius: s.isDaily ? 0 : 3,
+            borderWidth: 1.8,
+            pointRadius: 0,
             pointHoverRadius: 4,
             fill: true,
-            tension: 0.25
+            tension: 0.08
           }]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          layout: { padding: { right: 52 } },
           interaction: { mode: 'index', intersect: false },
-          plugins: { legend: { display: false }, tooltip: t.tooltip },
+          onHover: (ev, els) => { if (els && els.length) fmtSearchBar(els[0].index); },
+          plugins: {
+            legend: { display: false },
+            tooltip: { enabled: false },
+            tvCrosshair: { onLeave: () => fmtSearchBar(sPrices.length - 1), formatY: (v) => v.toFixed(1) },
+            tvLastPrice: { color: t.blue, format: (v) => v.toFixed(1) }
+          },
           scales: {
-            x: { grid: { display: false }, border: { display: false }, ticks: { color: t.textColor, maxRotation: 0, maxTicksLimit: 6, font: { size: 10 } } },
-            y: { position: 'right', grid: { color: t.gridColor }, border: { display: false }, ticks: { color: t.textColor, font: { size: 10 } } }
+            x: { grid: { color: t.gridColor, drawTicks: false }, border: { color: t.axisBorder }, ticks: { color: t.textTick, maxRotation: 0, maxTicksLimit: 6, font: t.tickFont } },
+            y: { position: 'right', grid: { color: t.gridColor }, border: { color: t.axisBorder }, ticks: { color: t.textTick, font: t.tickFont } }
           }
         }
       });
@@ -3705,25 +3984,52 @@ function doPost(e) {
       const taiexSrc = (marketState.taiexSeries && Array.isArray(marketState.taiexSeries.labels) && marketState.taiexSeries.labels.length > 0)
         ? marketState.taiexSeries
         : TAIEX_SERIES;
-      const t = getProChartTheme();
+      const t = getTVChartTheme();
       if (charts.taiex) charts.taiex.destroy();
-      charts.taiex = new Chart(document.getElementById('taiexChart').getContext('2d'), {
+      const txCtx = document.getElementById('taiexChart').getContext('2d');
+      const txCloses = taiexSrc.closes || [];
+      const txMargins = taiexSrc.marginBillion || [];
+      const validMargins = txMargins.filter(v => typeof v === 'number' && !isNaN(v) && v > 0);
+      const mMin = validMargins.length ? Math.min(...validMargins) : 0;
+      const mMax = validMargins.length ? Math.max(...validMargins) : 100;
+      const mRange = Math.max(1, mMax - mMin);
+      const txGrad = txCtx.createLinearGradient(0, 0, 0, 220);
+      txGrad.addColorStop(0, t.isDark ? 'rgba(242, 54, 69, 0.22)' : 'rgba(41, 98, 255, 0.16)');
+      txGrad.addColorStop(1, 'rgba(41, 98, 255, 0)');
+      const txLineColor = t.isDark ? t.up : t.blue;
+      const fmtTaiexBar = (idx) => {
+        const i = Math.max(0, Math.min(txCloses.length - 1, idx));
+        const c = Number(txCloses[i] || 0);
+        const m = txMargins[i];
+        const mTxt = (typeof m === 'number' && !isNaN(m)) ? ` · <span style="color:${t.slate}">融資 ${m.toLocaleString('zh-TW')} 億</span>` : '';
+        setTvOhlcBar('tv-bar-taiex', `<span>${taiexSrc.labels[i] || ''}</span> · <strong style="color:${txLineColor}">加權 ${c.toLocaleString('zh-TW')}</strong>${mTxt}`);
+      };
+      fmtTaiexBar(txCloses.length - 1);
+      charts.taiex = new Chart(txCtx, {
+        plugins: [tvCrosshairPlugin, tvLastPricePlugin],
         data: {
           labels: taiexSrc.labels,
           datasets: [
-            { type: 'line', label: '市加權指數', data: taiexSrc.closes, borderColor: 'rgba(244, 63, 94, 0.9)', borderWidth: 2.2, pointRadius: 2, pointHoverRadius: 4, tension: 0.25, yAxisID: 'y' },
-            { type: 'bar', label: '上市融資餘額(億)', data: taiexSrc.marginBillion, backgroundColor: t.isDark ? 'rgba(99, 102, 241, 0.28)' : 'rgba(59, 130, 246, 0.22)', borderRadius: 4, yAxisID: 'y1' }
+            { type: 'line', label: '市加權指數', data: txCloses, borderColor: txLineColor, backgroundColor: txGrad, fill: true, borderWidth: 1.8, pointRadius: 0, pointHoverRadius: 4, tension: 0.08, yAxisID: 'y', order: 0 },
+            { type: 'bar', label: '上市融資餘額(億)', data: txMargins, backgroundColor: 'rgba(120, 123, 134, 0.22)', borderRadius: 2, maxBarThickness: 22, yAxisID: 'y1', order: 1 }
           ]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          layout: { padding: { right: 52 } },
           interaction: { mode: 'index', intersect: false },
-          plugins: { tooltip: t.tooltip, legend: t.legend },
+          onHover: (ev, els) => { if (els && els.length) fmtTaiexBar(els[0].index); },
+          plugins: {
+            tooltip: { enabled: false },
+            legend: t.legend,
+            tvCrosshair: { yAxisID: 'y', onLeave: () => fmtTaiexBar(txCloses.length - 1), formatY: (v) => Math.round(v).toLocaleString('zh-TW') },
+            tvLastPrice: { datasetIndex: 0, yAxisID: 'y', color: txLineColor, format: (v) => Math.round(v).toLocaleString('zh-TW') }
+          },
           scales: {
-            x: { grid: { display: false }, border: { display: false }, ticks: { color: t.textColor, maxRotation: 0, font: { size: 10 } } },
-            y: { position: 'left', grid: { color: t.gridColor }, border: { display: false }, ticks: { color: t.textColor, font: { size: 10 } } },
-            y1: { position: 'right', grid: { drawOnChartArea: false }, border: { display: false }, ticks: { color: t.textColor, font: { size: 10 } } }
+            x: { grid: { color: t.gridColor, drawTicks: false }, border: { color: t.axisBorder }, ticks: { color: t.textTick, maxRotation: 0, font: t.tickFont } },
+            y: { position: 'right', grid: { color: t.gridColor }, border: { color: t.axisBorder }, ticks: { color: t.textTick, font: t.tickFont } },
+            y1: { position: 'left', display: false, min: mMin - mRange * 0.4, max: mMax + mRange * 2.4, grid: { drawOnChartArea: false } }
           }
         }
       });
@@ -3736,53 +4042,89 @@ function doPost(e) {
       const sliceN = Math.min(90, s.prices.length);
       if (charts.indPrice) charts.indPrice.destroy();
       const ipCtx = document.getElementById('indPriceChart').getContext('2d');
+      const ipLabels = s.labels.slice(-sliceN);
+      const ipPrices = s.prices.slice(-sliceN);
+      const ipMaS = a.maShortArr.slice(-sliceN);
+      const ipMaM = a.maMidArr.slice(-sliceN);
+      const ipMaL = a.maLongArr.slice(-sliceN);
       const ipGrad = ipCtx.createLinearGradient(0, 0, 0, 220);
-      ipGrad.addColorStop(0, t.isDark ? 'rgba(56, 189, 248, 0.16)' : 'rgba(37, 99, 235, 0.12)');
-      ipGrad.addColorStop(1, 'rgba(37, 99, 235, 0)');
+      ipGrad.addColorStop(0, t.isDark ? 'rgba(41, 98, 255, 0.20)' : 'rgba(41, 98, 255, 0.12)');
+      ipGrad.addColorStop(1, 'rgba(41, 98, 255, 0)');
+      const ipMainColor = t.isDark ? '#eceef2' : '#131722';
+      const fmtIndPriceBar = (idx) => {
+        const i = Math.max(0, Math.min(ipPrices.length - 1, idx));
+        const fv = (v) => (typeof v === 'number' && !isNaN(v)) ? v.toFixed(1) : '--';
+        setTvOhlcBar('tv-bar-indPrice', `<span>${ipLabels[i] || ''}</span> · <strong style="color:${ipMainColor}">收 ${fv(ipPrices[i])}</strong> · <span style="color:${t.up}">20MA ${fv(ipMaS[i])}</span> · <span style="color:${t.blue}">60MA ${fv(ipMaM[i])}</span> · <span style="color:${t.warn}">240MA ${fv(ipMaL[i])}</span>`);
+      };
+      fmtIndPriceBar(ipPrices.length - 1);
       charts.indPrice = new Chart(ipCtx, {
         type: 'line',
+        plugins: [tvCrosshairPlugin, tvLastPricePlugin],
         data: {
-          labels: s.labels.slice(-sliceN),
+          labels: ipLabels,
           datasets: [
-            { label: '收盤價', data: s.prices.slice(-sliceN), borderColor: t.isDark ? '#e2e8f0' : '#0f172a', backgroundColor: ipGrad, fill: true, borderWidth: 2, pointRadius: 0, pointHoverRadius: 4, tension: 0.25 },
-            { label: s.isDaily ? '20MA(月線)' : 'MA3', data: a.maShortArr.slice(-sliceN), borderColor: 'rgba(244, 63, 94, 0.85)', borderWidth: 1.4, pointRadius: 0, tension: 0.25 },
-            { label: s.isDaily ? '60MA(季線)' : 'MA6', data: a.maMidArr.slice(-sliceN), borderColor: 'rgba(56, 189, 248, 0.85)', borderWidth: 1.4, pointRadius: 0, tension: 0.25 },
-            { label: s.isDaily ? '240MA(年線)' : 'MA12', data: a.maLongArr.slice(-sliceN), borderColor: 'rgba(245, 158, 11, 0.85)', borderWidth: 1.4, borderDash: [4, 3], pointRadius: 0, tension: 0.25 }
+            { label: '收盤價', data: ipPrices, borderColor: ipMainColor, backgroundColor: ipGrad, fill: true, borderWidth: 1.8, pointRadius: 0, pointHoverRadius: 4, tension: 0.08 },
+            { label: s.isDaily ? '20MA(月線)' : 'MA3', data: ipMaS, borderColor: t.up, borderWidth: 1.3, pointRadius: 0, tension: 0.08 },
+            { label: s.isDaily ? '60MA(季線)' : 'MA6', data: ipMaM, borderColor: t.blue, borderWidth: 1.3, pointRadius: 0, tension: 0.08 },
+            { label: s.isDaily ? '240MA(年線)' : 'MA12', data: ipMaL, borderColor: t.warn, borderWidth: 1.3, borderDash: [4, 3], pointRadius: 0, tension: 0.08 }
           ]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          layout: { padding: { right: 52 } },
           interaction: { mode: 'index', intersect: false },
-          plugins: { tooltip: t.tooltip, legend: t.legend },
+          onHover: (ev, els) => { if (els && els.length) fmtIndPriceBar(els[0].index); },
+          plugins: {
+            tooltip: { enabled: false },
+            legend: t.legend,
+            tvCrosshair: { onLeave: () => fmtIndPriceBar(ipPrices.length - 1), formatY: (v) => v.toFixed(1) },
+            tvLastPrice: { datasetIndex: 0, color: t.blue, format: (v) => v.toFixed(1) }
+          },
           scales: {
-            x: { grid: { display: false }, border: { display: false }, ticks: { color: t.textColor, maxRotation: 0, maxTicksLimit: 6, font: { size: 10 } } },
-            y: { position: 'right', grid: { color: t.gridColor }, border: { display: false }, ticks: { color: t.textColor, font: { size: 10 } } }
+            x: { grid: { color: t.gridColor, drawTicks: false }, border: { color: t.axisBorder }, ticks: { color: t.textTick, maxRotation: 0, maxTicksLimit: 6, font: t.tickFont } },
+            y: { position: 'right', grid: { color: t.gridColor }, border: { color: t.axisBorder }, ticks: { color: t.textTick, font: t.tickFont } }
           }
         }
       });
 
       const rsi = calcRSI(s.prices, Math.min(6, Math.max(2, s.prices.length - 1))).slice(-sliceN);
       const { kArr, dArr } = calcKD(s.prices, 9, s.highs || null, s.lows || null);
+      const kSlice = kArr.slice(-sliceN);
+      const dSlice = dArr.slice(-sliceN);
+      const fmtOscBar = (idx) => {
+        const i = Math.max(0, Math.min(ipLabels.length - 1, idx));
+        const fv = (v) => (typeof v === 'number' && !isNaN(v)) ? v.toFixed(1) : '--';
+        setTvOhlcBar('tv-bar-indOsc', `<span>${ipLabels[i] || ''}</span> · <span style="color:${t.up}">K9 ${fv(kSlice[i])}</span> · <span style="color:${t.blue}">D9 ${fv(dSlice[i])}</span> · <span style="color:${t.purple}">RSI(6) ${fv(rsi[i])}</span>`);
+      };
+      fmtOscBar(ipLabels.length - 1);
       if (charts.indOsc) charts.indOsc.destroy();
       charts.indOsc = new Chart(document.getElementById('indOscChart').getContext('2d'), {
         type: 'line',
+        plugins: [tvOscBandPlugin, tvCrosshairPlugin],
         data: {
-          labels: s.labels.slice(-sliceN),
+          labels: ipLabels,
           datasets: [
-            { label: 'K9', data: kArr.slice(-sliceN), borderColor: 'rgba(244, 63, 94, 0.9)', borderWidth: 1.7, pointRadius: 0, pointHoverRadius: 4, tension: 0.25 },
-            { label: 'D9', data: dArr.slice(-sliceN), borderColor: 'rgba(56, 189, 248, 0.9)', borderWidth: 1.7, pointRadius: 0, pointHoverRadius: 4, tension: 0.25 },
-            { label: 'RSI(6)', data: rsi, borderColor: 'rgba(168, 85, 247, 0.85)', borderWidth: 1.3, borderDash: [3, 3], pointRadius: 0, tension: 0.25 }
+            { label: 'K9', data: kSlice, borderColor: t.up, borderWidth: 1.6, pointRadius: 0, pointHoverRadius: 4, tension: 0.08 },
+            { label: 'D9', data: dSlice, borderColor: t.blue, borderWidth: 1.6, pointRadius: 0, pointHoverRadius: 4, tension: 0.08 },
+            { label: 'RSI(6)', data: rsi, borderColor: t.purple, borderWidth: 1.3, borderDash: [3, 3], pointRadius: 0, tension: 0.08 }
           ]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          layout: { padding: { right: 52 } },
           interaction: { mode: 'index', intersect: false },
-          plugins: { tooltip: t.tooltip, legend: t.legend },
+          onHover: (ev, els) => { if (els && els.length) fmtOscBar(els[0].index); },
+          plugins: {
+            tooltip: { enabled: false },
+            legend: t.legend,
+            tvOscBand: { enabled: true },
+            tvCrosshair: { onLeave: () => fmtOscBar(ipLabels.length - 1), formatY: (v) => v.toFixed(0) }
+          },
           scales: {
-            x: { grid: { display: false }, border: { display: false }, ticks: { color: t.textColor, maxRotation: 0, maxTicksLimit: 6, font: { size: 10 } } },
-            y: { position: 'right', min: 0, max: 100, grid: { color: t.gridColor }, border: { display: false }, ticks: { stepSize: 20, color: t.textColor, font: { size: 10 } } }
+            x: { grid: { color: t.gridColor, drawTicks: false }, border: { color: t.axisBorder }, ticks: { color: t.textTick, maxRotation: 0, maxTicksLimit: 6, font: t.tickFont } },
+            y: { position: 'right', min: 0, max: 100, grid: { color: t.gridColor }, border: { color: t.axisBorder }, ticks: { stepSize: 20, color: t.textTick, font: t.tickFont } }
           }
         }
       });
@@ -3885,9 +4227,18 @@ function doPost(e) {
         }`;
       }
 
-      const t = getProChartTheme();
+      const t = getTVChartTheme();
+      const fmtMcBar = (idx) => {
+        const i = Math.max(0, Math.min(mc.labels.length - 1, idx));
+        const d = (mc.dates && mc.dates[i]) ? mc.dates[i] : mc.labels[i];
+        const tot = Number(mc.total[i] || 0);
+        const totClr = tot > 0 ? t.up : (tot < 0 ? t.down : t.textTick);
+        setTvOhlcBar('tv-bar-marketChips', `<span>${d}</span> · <strong style="color:${totClr}">合計 ${fmt(tot)}億</strong> · <span style="color:${t.up}">外資 ${fmt(mc.foreign[i])}</span> · <span style="color:${t.blue}">投信 ${fmt(mc.trust[i])}</span> · <span style="color:${t.slate}">自營 ${fmt(mc.dealer[i])}</span>`);
+      };
+      fmtMcBar(lastIdx);
       charts.marketChips = new Chart(canvas.getContext('2d'), {
         type: 'bar',
+        plugins: [tvCrosshairPlugin],
         data: {
           labels: mc.labels,
           datasets: [
@@ -3895,43 +4246,40 @@ function doPost(e) {
               type: 'line',
               label: '三大法人合計(億)',
               data: mc.total,
-              borderColor: t.isDark ? '#e2e8f0' : '#0f172a',
-              backgroundColor: t.isDark ? '#e2e8f0' : '#0f172a',
-              borderWidth: 2,
-              pointRadius: 2.5,
+              borderColor: t.isDark ? '#eceef2' : '#131722',
+              backgroundColor: t.isDark ? '#eceef2' : '#131722',
+              borderWidth: 1.5,
+              pointRadius: 0,
               pointHoverRadius: 4,
-              tension: 0.2,
+              tension: 0.08,
               order: 0
             },
-            { type: 'bar', label: '外資(億)', data: mc.foreign, backgroundColor: 'rgba(244, 63, 94, 0.82)', borderRadius: 4, barPercentage: 0.72, order: 1 },
-            { type: 'bar', label: '投信(億)', data: mc.trust, backgroundColor: 'rgba(99, 102, 241, 0.85)', borderRadius: 4, barPercentage: 0.72, order: 1 },
-            { type: 'bar', label: '自營商(億)', data: mc.dealer, backgroundColor: 'rgba(245, 158, 11, 0.78)', borderRadius: 4, barPercentage: 0.72, order: 1 }
+            { type: 'bar', label: '外資(億)', data: mc.foreign, backgroundColor: t.up, borderRadius: 2, maxBarThickness: 14, order: 1 },
+            { type: 'bar', label: '投信(億)', data: mc.trust, backgroundColor: t.blue, borderRadius: 2, maxBarThickness: 14, order: 1 },
+            { type: 'bar', label: '自營商(億)', data: mc.dealer, backgroundColor: t.slate, borderRadius: 2, maxBarThickness: 14, order: 1 }
           ]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          layout: { padding: { right: 52 } },
           interaction: { mode: 'index', intersect: false },
+          onHover: (ev, els) => { if (els && els.length) fmtMcBar(els[0].index); },
           plugins: {
             legend: t.legend,
-            tooltip: {
-              ...t.tooltip,
-              callbacks: {
-                label: (ctx) => {
-                  const v = Number(ctx.parsed.y || 0);
-                  const sign = v > 0 ? '+' : '';
-                  return `${ctx.dataset.label}: ${sign}${v.toFixed(2)} 億元`;
-                }
-              }
-            }
+            tooltip: { enabled: false },
+            tvCrosshair: { onLeave: () => fmtMcBar(lastIdx), formatY: (v) => `${v.toFixed(0)}億` }
           },
           scales: {
-            x: { grid: { display: false }, border: { display: false }, ticks: { color: t.textColor, maxRotation: 0, font: { size: 10 } } },
+            x: { grid: { color: t.gridColor, drawTicks: false }, border: { color: t.axisBorder }, ticks: { color: t.textTick, maxRotation: 0, font: t.tickFont } },
             y: {
               position: 'right',
-              grid: { color: t.gridColor },
-              border: { display: false },
-              ticks: { color: t.textColor, font: { size: 10 }, callback: (val) => `${val} 億` }
+              grid: {
+                color: (ctx) => (ctx.tick && ctx.tick.value === 0 ? t.zeroLine : t.gridColor),
+                lineWidth: (ctx) => (ctx.tick && ctx.tick.value === 0 ? 1.3 : 1)
+              },
+              border: { color: t.axisBorder },
+              ticks: { color: t.textTick, font: t.tickFont, callback: (val) => `${val}億` }
             }
           }
         }
@@ -3972,25 +4320,46 @@ function doPost(e) {
 
       const srcNote = chipData.source === 'top100' ? '（每日自動掃描免流量 · 點上方按鈕可抓15日）' : '';
       statusEl.textContent = `已載入 ${state.activeCode} 近 ${chipData.labels.length} 日三大法人買賣超（張）${srcNote}`;
-      const t = getProChartTheme();
+      const t = getTVChartTheme();
+      const fmtChipsBar = (idx) => {
+        const i = Math.max(0, Math.min(chipData.labels.length - 1, idx));
+        const fv = (v) => { const n = Math.round(Number(v || 0)); return `${n > 0 ? '+' : ''}${n.toLocaleString('zh-TW')}`; };
+        setTvOhlcBar('tv-bar-chips', `<span>${chipData.labels[i]}</span> · <span style="color:${t.up}">外資 ${fv(chipData.foreign[i])}張</span> · <span style="color:${t.blue}">投信 ${fv(chipData.trust[i])}張</span> · <span style="color:${t.slate}">自營 ${fv(chipData.dealer[i])}張</span>`);
+      };
+      fmtChipsBar(chipData.labels.length - 1);
       charts.chips = new Chart(document.getElementById('chipsChart').getContext('2d'), {
         type: 'bar',
+        plugins: [tvCrosshairPlugin],
         data: {
           labels: chipData.labels,
           datasets: [
-            { label: '外資(張)', data: chipData.foreign, backgroundColor: 'rgba(244, 63, 94, 0.82)', borderRadius: 4, barPercentage: 0.72 },
-            { label: '投信(張)', data: chipData.trust, backgroundColor: 'rgba(99, 102, 241, 0.85)', borderRadius: 4, barPercentage: 0.72 },
-            { label: '自營商(張)', data: chipData.dealer, backgroundColor: 'rgba(245, 158, 11, 0.78)', borderRadius: 4, barPercentage: 0.72 }
+            { label: '外資(張)', data: chipData.foreign, backgroundColor: t.up, borderRadius: 2, maxBarThickness: 16 },
+            { label: '投信(張)', data: chipData.trust, backgroundColor: t.blue, borderRadius: 2, maxBarThickness: 16 },
+            { label: '自營商(張)', data: chipData.dealer, backgroundColor: t.slate, borderRadius: 2, maxBarThickness: 16 }
           ]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          layout: { padding: { right: 52 } },
           interaction: { mode: 'index', intersect: false },
-          plugins: { tooltip: t.tooltip, legend: t.legend },
+          onHover: (ev, els) => { if (els && els.length) fmtChipsBar(els[0].index); },
+          plugins: {
+            tooltip: { enabled: false },
+            legend: t.legend,
+            tvCrosshair: { onLeave: () => fmtChipsBar(chipData.labels.length - 1), formatY: (v) => `${Math.round(v)}` }
+          },
           scales: {
-            x: { grid: { display: false }, border: { display: false }, ticks: { color: t.textColor, maxRotation: 0, font: { size: 10 } } },
-            y: { position: 'right', grid: { color: t.gridColor }, border: { display: false }, ticks: { color: t.textColor, font: { size: 10 } } }
+            x: { grid: { color: t.gridColor, drawTicks: false }, border: { color: t.axisBorder }, ticks: { color: t.textTick, maxRotation: 0, font: t.tickFont } },
+            y: {
+              position: 'right',
+              grid: {
+                color: (ctx) => (ctx.tick && ctx.tick.value === 0 ? t.zeroLine : t.gridColor),
+                lineWidth: (ctx) => (ctx.tick && ctx.tick.value === 0 ? 1.3 : 1)
+              },
+              border: { color: t.axisBorder },
+              ticks: { color: t.textTick, font: t.tickFont }
+            }
           }
         }
       });
@@ -5885,9 +6254,10 @@ function doPost(e) {
 
       const syncChartDefaults = () => {
         if (!window.Chart) return;
-        const cs = getComputedStyle(document.documentElement);
-        Chart.defaults.color = (cs.getPropertyValue('--text-2') || '').trim() || '#64748b';
-        Chart.defaults.borderColor = (cs.getPropertyValue('--border') || '').trim() || 'rgba(15,23,42,0.08)';
+        const tv = getTVChartTheme();
+        Chart.defaults.color = tv.textTick;
+        Chart.defaults.borderColor = tv.gridColor;
+        Chart.defaults.font.family = tv.fontMono;
       };
 
       const applyTheme = (dark) => {
