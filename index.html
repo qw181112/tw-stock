@@ -702,7 +702,7 @@
         <div class="splash-shimmer w-14 h-full rounded-full bg-slate-500/70"></div>
       </div>
     </div>
-    <div class="absolute bottom-8 text-[11px] opacity-40 tracking-wider font-mono">MERIDIAN · v6.0</div>
+    <div class="absolute bottom-8 text-[11px] opacity-40 tracking-wider font-mono">MERIDIAN · v6.0.1</div>
   </div>
 
   <!-- Toast -->
@@ -791,7 +791,7 @@
         </div>
         <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400 font-mono">
           <span>Meridian 子午線 · 台股盤後復盤與紀律系統</span>
-          <span>v6.0</span>
+          <span>v6.0.1</span>
         </div>
       </div>
     </div>
@@ -845,7 +845,7 @@
       </div>
       <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400 font-mono">
         <span>Meridian 子午線</span>
-        <span>v6.0</span>
+        <span>v6.0.1</span>
       </div>
     </div>
   </div>
@@ -1481,9 +1481,15 @@
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <div class="border border-slate-100 rounded-xl p-3">
-            <div class="flex items-center justify-between mb-1">
+            <div class="flex items-center justify-between gap-2 mb-1">
               <span class="text-xs font-bold text-slate-800">收盤價與均線 (月/季/年線)</span>
-              <span id="ind-ma-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100">--</span>
+              <div class="flex items-center gap-1.5">
+                <button id="lw-crosshair-mode-btn" type="button" class="lg:hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-slate-300 bg-slate-50 text-[10.5px] font-semibold text-slate-600 transition-colors" title="切換單指滑動查價／拖曳看圖">
+                  <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/></svg>
+                  <span id="lw-crosshair-mode-lbl">查價</span>
+                </button>
+                <span id="ind-ma-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100">--</span>
+              </div>
             </div>
             <div id="tv-bar-indPrice" class="tv-ohlc-bar mb-1"></div>
             <div class="relative h-72">
@@ -3626,35 +3632,41 @@ function doPost(e) {
           const card = document.createElement('div');
           card.dataset.pfIdx = String(idx);
           card.draggable = true;
-          card.className = 'pf-card cursor-grab active:cursor-grabbing rounded-xl border border-slate-200 p-3.5 space-y-2.5 hover:bg-slate-50 transition-all select-none';
+          card.className = 'pf-card cursor-grab active:cursor-grabbing rounded-xl border border-slate-200 p-3 sm:p-3.5 space-y-2 hover:bg-slate-50 transition-all select-none';
           card.innerHTML = `
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <div class="flex items-center gap-2.5">
-                <button type="button" class="pf-drag-handle cursor-grab active:cursor-grabbing p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 touch-none inline-flex items-center justify-center" title="按住拖曳調整順序" aria-label="拖曳排序">
-                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="5" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="19" r="1"/></svg>
-                </button>
-                <div>
-                  <div class="flex items-center gap-2 flex-wrap">
-                    <span class="w-2 h-2 rounded-full shrink-0" style="background:${barColor}"></span>
-                    <span class="font-bold text-slate-900">${h.code} ${stock ? stock.name : (meta.name || '')}</span>
-                    <span class="text-xs text-slate-500">${state.privacyMode ? '**** 股' : `${h.shares.toLocaleString('zh-TW')} 股`}</span>
-                    <span class="nav-ghost-btn px-1.5 py-0.5 rounded-md text-[10px] font-semibold">佔比 ${weightPct}%</span>
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-3">
+              <div class="flex items-start sm:items-center justify-between gap-2 flex-1 min-w-0">
+                <div class="flex items-center gap-2 min-w-0">
+                  <button type="button" class="pf-drag-handle hidden sm:inline-flex cursor-grab active:cursor-grabbing p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 touch-none items-center justify-center shrink-0" title="按住拖曳調整順序" aria-label="拖曳排序">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="5" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="19" r="1"/></svg>
+                  </button>
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1.5">
+                      <span class="w-2 h-2 rounded-full shrink-0" style="background:${barColor}"></span>
+                      <span class="font-semibold text-sm text-slate-900 truncate">${h.code} ${stock ? stock.name : (meta.name || '')}</span>
+                      <span class="hidden sm:inline text-xs text-slate-500 shrink-0">${state.privacyMode ? '**** 股' : `${h.shares.toLocaleString('zh-TW')} 股`}</span>
+                      <span class="hidden sm:inline nav-ghost-btn px-1.5 py-0.5 rounded-md text-[10px] font-semibold shrink-0">佔比 ${weightPct}%</span>
+                    </div>
+                    <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5 tabular-nums truncate"><span class="sm:hidden">${state.privacyMode ? '**** 股' : `${h.shares.toLocaleString('zh-TW')}股`} · 佔${weightPct}% · </span>均 ${h.avgCost.toLocaleString('zh-TW')} / 現 ${currPrice.toLocaleString('zh-TW')}</p>
                   </div>
-                  <p class="text-xs text-slate-500 mt-0.5 tabular-nums">均價 ${h.avgCost.toLocaleString('zh-TW')} · 現價 ${currPrice.toLocaleString('zh-TW')} <span class="text-[11px] text-slate-400">(${stock && stock.lastDate ? stock.lastDate : '基準價'})</span></p>
+                </div>
+                <div class="text-right shrink-0">
+                  <p class="text-sm font-semibold tabular-nums leading-tight ${pnlCls}">${state.privacyMode ? '*** 元' : `${sign}${Math.round(pnl).toLocaleString('zh-TW')} 元`}</p>
+                  <p class="text-[11px] font-semibold tabular-nums mt-0.5 ${pnlCls}">${sign}${roi.toFixed(2)}%</p>
                 </div>
               </div>
-              <div class="flex items-center gap-2 sm:gap-3">
-                <div class="text-right mr-1">
-                  <p class="text-sm font-bold tabular-nums ${pnlCls}">${state.privacyMode ? '*** 元' : `${sign}${Math.round(pnl).toLocaleString('zh-TW')} 元`}</p>
-                  <p class="text-xs font-semibold tabular-nums ${pnlCls}">${sign}${roi.toFixed(2)}%</p>
-                </div>
-                <div class="flex items-center gap-1 opacity-80 hover:opacity-100 transition-opacity">
-                  <button type="button" data-edit-idx="${idx}" class="pf-edit-btn nav-ghost-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold">
+              <div class="flex items-center justify-between sm:justify-end gap-1 pt-1.5 sm:pt-0 border-t sm:border-t-0 border-slate-100">
+                <button type="button" class="pf-drag-handle sm:hidden cursor-grab active:cursor-grabbing p-1 rounded-md text-slate-400 touch-none inline-flex items-center gap-1 text-[10px]" title="按住拖曳調整順序" aria-label="拖曳排序">
+                  <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="5" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="19" r="1"/></svg>
+                  <span>排序</span>
+                </button>
+                <div class="flex items-center gap-1 opacity-85 hover:opacity-100 transition-opacity">
+                  <button type="button" data-edit-idx="${idx}" class="pf-edit-btn nav-ghost-btn px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-md text-[11px] font-medium">
                     編輯
                   </button>
-                  <button type="button" data-up-idx="${idx}" ${idx === 0 ? 'disabled' : ''} class="pf-up-btn nav-ghost-btn px-1.5 py-1 rounded-lg disabled:opacity-30 text-[11px]" title="上移">▲</button>
-                  <button type="button" data-down-idx="${idx}" ${idx === state.portfolio.length - 1 ? 'disabled' : ''} class="pf-down-btn nav-ghost-btn px-1.5 py-1 rounded-lg disabled:opacity-30 text-[11px]" title="下移">▼</button>
-                  <button type="button" data-del-idx="${idx}" class="pf-del-btn nav-ghost-btn px-2 py-1 rounded-lg hover:text-red-500 text-[11px]">
+                  <button type="button" data-up-idx="${idx}" ${idx === 0 ? 'disabled' : ''} class="pf-up-btn nav-ghost-btn px-1.5 py-0.5 sm:py-1 rounded-md disabled:opacity-30 text-[10px]" title="上移">▲</button>
+                  <button type="button" data-down-idx="${idx}" ${idx === state.portfolio.length - 1 ? 'disabled' : ''} class="pf-down-btn nav-ghost-btn px-1.5 py-0.5 sm:py-1 rounded-md disabled:opacity-30 text-[10px]" title="下移">▼</button>
+                  <button type="button" data-del-idx="${idx}" class="pf-del-btn nav-ghost-btn px-2 py-0.5 sm:py-1 rounded-md hover:text-red-500 text-[11px]">
                     刪除
                   </button>
                 </div>
@@ -4488,6 +4500,62 @@ function doPost(e) {
           }
           syncingCross = false;
         });
+
+        // 單指點擊立即釘住雙圖十字準線查價（免長按）
+        const pinAtTime = (timeVal) => {
+          if (!timeVal) return;
+          const hit = lwByTime.get(String(timeVal));
+          if (!hit) return;
+          fmtIndPriceBar(hit.idx);
+          fmtOscBar(hit.idx);
+          try { priceChart.setCrosshairPosition(hit.pt.close, hit.pt.time, mainSeries); } catch (e) {}
+          if (hit.pt.k !== null) {
+            try { oscChart.setCrosshairPosition(hit.pt.k, hit.pt.time, kSeries); } catch (e) {}
+          }
+        };
+        priceChart.subscribeClick((param) => { if (param && param.time) pinAtTime(param.time); });
+        oscChart.subscribeClick((param) => { if (param && param.time) pinAtTime(param.time); });
+
+        // 手機「查價（十字準線）」一鍵模式：開啟後單指左右滑直接拉動雙圖十字線逐根查價
+        if (typeof state.lwCrosshairInspect !== 'boolean') state.lwCrosshairInspect = false;
+        const applyLwTouchMode = () => {
+          const inspect = Boolean(state.lwCrosshairInspect);
+          const scrollOpt = { mouseWheel: true, pressedMouseMove: true, horzTouchDrag: !inspect, vertTouchDrag: false };
+          priceChart.applyOptions({ handleScroll: scrollOpt });
+          oscChart.applyOptions({ handleScroll: scrollOpt });
+          const cBtn = document.getElementById('lw-crosshair-mode-btn');
+          const cLbl = document.getElementById('lw-crosshair-mode-lbl');
+          if (cBtn && cLbl) {
+            cLbl.textContent = inspect ? '查價中' : '查價';
+            cBtn.className = inspect
+              ? 'lg:hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-blue-500 bg-blue-600 text-[10.5px] font-semibold text-white transition-colors'
+              : 'lg:hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-slate-300 bg-slate-50 text-[10.5px] font-semibold text-slate-600 transition-colors';
+          }
+        };
+        applyLwTouchMode();
+        const cModeBtn = document.getElementById('lw-crosshair-mode-btn');
+        if (cModeBtn) {
+          cModeBtn.onclick = () => {
+            state.lwCrosshairInspect = !state.lwCrosshairInspect;
+            applyLwTouchMode();
+            showToast(state.lwCrosshairInspect ? '已開啟查價模式：單指左右滑可直接拉動十字準線' : '已恢復滑動模式：可拖曳與雙指縮放 K 線');
+          };
+        }
+        const bindTouchInspect = (el, chartInst) => {
+          const handleTouch = (e) => {
+            if (!state.lwCrosshairInspect || !e.touches || e.touches.length !== 1) return;
+            const rect = el.getBoundingClientRect();
+            const x = e.touches[0].clientX - rect.left;
+            const logical = chartInst.timeScale().coordinateToLogical(x);
+            if (logical === null || logical === undefined) return;
+            const idx = Math.max(0, Math.min(lwPoints.length - 1, Math.round(logical)));
+            if (lwPoints[idx]) pinAtTime(lwPoints[idx].time);
+          };
+          el.ontouchstart = handleTouch;
+          el.ontouchmove = handleTouch;
+        };
+        bindTouchInspect(ipEl, priceChart);
+        bindTouchInspect(ioEl, oscChart);
 
         // 響應式 ResizeObserver（解決隱藏分頁與寬螢幕縮放）
         if (typeof ResizeObserver !== 'undefined') {
