@@ -651,7 +651,7 @@
               <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>
               大盤風險溫度計
             </span>
-            <h2 id="thermo-title" class="text-lg sm:text-xl font-bold text-slate-900 mt-1 tracking-tight">震盪警戒 · 建議控管持股比例 (50%–65%)</h2>
+            <h2 id="thermo-title" class="text-lg sm:text-xl font-bold text-slate-900 mt-1 tracking-tight">建議持股比例計算中…</h2>
           </div>
           <span id="thermo-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200 shadow-xs">
             中性偏謹慎
@@ -2326,11 +2326,11 @@ function doPost(e) {
 
       let adviceTone = 'bg-amber-50 border-amber-200 text-amber-900';
       let adviceTitle = '🟡 震盪控管建議';
-      let adviceBody = `市場站上月線比例 ${aboveMa20Count}/${total} 檔，搭配 USD/TWD ${marketState.usdTwd.toFixed(3)}，建議維持 50%–65% 適中水位；個股嚴守停損與支撐區間分批操作，不追高。`;
+      let adviceBody = `市場站上月線比例 ${aboveMa20Count}/${total} 檔，搭配 USD/TWD ${marketState.usdTwd.toFixed(3)}，建議持股比例 ${getCopilotThermoInfo().label}；個股嚴守停損與支撐區間分批操作，不追高。`;
       if (ma20Ratio < 0.2 || (nightPct !== null && nightPct <= -1.5)) {
         adviceTone = 'bg-red-50 border-red-200 text-red-900';
         adviceTitle = '🔴 保守觀望建議';
-        adviceBody = `目前僅 ${aboveMa20Count}/${total} 檔站上月線${nightPct !== null ? `、夜盤變動 ${nightPct >= 0 ? '+' : ''}${nightPct}%` : ''}，短線賣壓偏重。建議空手或低水位觀望、不急著接刀，等開盤消化賣壓並出現止跌訊號後再分批評估。`;
+        adviceBody = `目前僅 ${aboveMa20Count}/${total} 檔站上月線${nightPct !== null ? `、夜盤變動 ${nightPct >= 0 ? '+' : ''}${nightPct}%` : ''}，短線賣壓偏重。建議持股比例 ${getCopilotThermoInfo().label}、不急著接刀，等開盤消化賣壓並出現止跌訊號後再分批評估。`;
       } else if (ma20Ratio >= 0.55 && (nightPct === null || nightPct >= 0)) {
         adviceTone = 'bg-emerald-50 border-emerald-200 text-emerald-900';
         adviceTitle = '🟢 順勢布局建議';
