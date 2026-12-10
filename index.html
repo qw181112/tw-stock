@@ -131,38 +131,38 @@
     }
 
     html[data-ui-style="minimal"].dark {
-      --bg-root: #000000;
-      --bg-pane: #000000;
-      --bg-bar: #000000;
-      --bg-subtle: #141416;
-      --bg-hover: #141416;
-      --bg-active: #1c1c1f;
-      --bg-input: #141416;
-      --border: #222225;
-      --border-strong: #323236;
-      --text-1: #f5f5f7;
-      --text-2: #a1a1a6;
-      --text-3: #6e6e73;
-      --accent: #f5f5f7;
-      --accent-text: #f5f5f7;
-      --up: #ff453a;
-      --down: #30d158;
-      --warn: #ffd60a;
-      --ticker-bg: #000000;
-      --ticker-text: #f5f5f7;
-      --ticker-muted: #86868b;
-      --ticker-border: #222225;
-      --badge-up-bg: rgba(255, 69, 58, 0.16);
-      --badge-up-border: rgba(255, 69, 58, 0.32);
-      --badge-down-bg: rgba(48, 209, 88, 0.16);
-      --badge-down-border: rgba(48, 209, 88, 0.32);
-      --badge-warn-bg: rgba(255, 214, 10, 0.14);
-      --badge-warn-border: rgba(255, 214, 10, 0.32);
-      --badge-accent-bg: #141416;
-      --badge-accent-border: #323236;
-      --badge-purple-bg: rgba(191, 90, 242, 0.16);
-      --badge-purple-border: rgba(191, 90, 242, 0.34);
-      --badge-purple-text: #e0aaff;
+      --bg-root: #0c0d10;
+      --bg-pane: #13151a;
+      --bg-bar: #0c0d10;
+      --bg-subtle: #1b1e25;
+      --bg-hover: #21252e;
+      --bg-active: #252a35;
+      --bg-input: #1b1e25;
+      --border: #252830;
+      --border-strong: #323744;
+      --text-1: #e4e6eb;
+      --text-2: #9aa0ac;
+      --text-3: #6b7280;
+      --accent: #2962ff;
+      --accent-text: #5b8cff;
+      --up: #f23645;
+      --down: #089981;
+      --warn: #f59e0b;
+      --ticker-bg: #0c0d10;
+      --ticker-text: #e4e6eb;
+      --ticker-muted: #6b7280;
+      --ticker-border: #252830;
+      --badge-up-bg: rgba(242, 54, 69, 0.14);
+      --badge-up-border: rgba(242, 54, 69, 0.30);
+      --badge-down-bg: rgba(8, 153, 129, 0.14);
+      --badge-down-border: rgba(8, 153, 129, 0.30);
+      --badge-warn-bg: rgba(245, 158, 11, 0.14);
+      --badge-warn-border: rgba(245, 158, 11, 0.30);
+      --badge-accent-bg: rgba(41, 98, 255, 0.14);
+      --badge-accent-border: rgba(91, 140, 255, 0.32);
+      --badge-purple-bg: rgba(168, 85, 247, 0.14);
+      --badge-purple-border: rgba(192, 132, 252, 0.30);
+      --badge-purple-text: #d8b4fe;
     }
 
     /* ==================== 基礎排版與精品字型分層 ==================== */
@@ -228,8 +228,8 @@
       color: #ffffff;
     }
     html.dark .meridian-logo-box {
-      background-color: #eceef2;
-      color: #111318;
+      background-color: #d5d9e0;
+      color: #0c0d10;
     }
     :root .meridian-vsep {
       width: 1px;
@@ -271,8 +271,8 @@
       box-shadow: none;
     }
     html.dark #refresh-all-eod-btn {
-      background-color: #eceef2;
-      color: #111318;
+      background-color: #d5d9e0;
+      color: #0c0d10;
     }
     :root #refresh-all-eod-btn:hover { opacity: 0.88; }
     :root #smart-time-pill {
@@ -372,12 +372,12 @@
     }
     :root .bg-indigo-600, :root .bg-blue-600 {
       background-color: var(--accent);
-      color: #ffffff;
+      color: #f1f5f9;
     }
     html[data-ui-style="minimal"].dark .bg-indigo-600,
     html[data-ui-style="minimal"].dark .bg-blue-600 {
-      background-color: #f5f5f7;
-      color: #000000;
+      background-color: #2962ff;
+      color: #f1f5f9;
     }
     :root [class*="from-rose-50"], :root [class*="from-blue-50"],
     :root [class*="from-purple-50"], :root [class*="from-amber-50"],
@@ -701,7 +701,7 @@
         <div class="splash-shimmer w-14 h-full rounded-full bg-slate-500/70"></div>
       </div>
     </div>
-    <div class="absolute bottom-8 text-[11px] opacity-40 tracking-wider font-mono">MERIDIAN · v5.4.1</div>
+    <div class="absolute bottom-8 text-[11px] opacity-40 tracking-wider font-mono">MERIDIAN · v5.5</div>
   </div>
 
   <!-- Toast -->
@@ -731,11 +731,11 @@
             <p class="text-[11px] text-slate-600 mt-1 leading-relaxed">GitHub 每日自動掃描＋Google Sheets 跨裝置同步＋下午自動寄送彩色日報。</p>
           </div>
           <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3">
-            <div class="font-bold text-slate-900">📊 免限流籌碼＋年線</div>
+            <div class="font-bold text-slate-900"><svg class="w-3.5 h-3.5 inline-block align-[-2px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg> 免限流籌碼＋年線</div>
             <p class="text-[11px] text-slate-600 mt-1 leading-relaxed">內建證交所 T86 近 5 日全市場三大法人買賣超，搭配 240MA 年線與 KD/RSI。</p>
           </div>
           <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3">
-            <div class="font-bold text-slate-900">✨ 省 Token AI 教練</div>
+            <div class="font-bold text-slate-900"><svg class="w-3.5 h-3.5 inline-block align-[-2px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg> 省 Token AI 教練</div>
             <p class="text-[11px] text-slate-600 mt-1 leading-relaxed">同日快取不重複扣額度，內建模型自動偵測與 45 秒逾時切換備援。</p>
           </div>
         </div>
@@ -752,7 +752,7 @@
             </div>
             <div class="rounded-xl border border-slate-200 p-3 space-y-1">
               <div class="font-bold text-indigo-600">3. 盤中助手（原個股搜尋）</div>
-              <p class="text-[11px] text-slate-600 leading-relaxed">🧭 下單前檢查哨（免 AI Key 秒算零股、手續費與最大虧損）、今日帶我走三路首選，以及快速查價與買點線圖。</p>
+              <p class="text-[11px] text-slate-600 leading-relaxed"><svg class="w-3.5 h-3.5 inline-block align-[-2px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg> 下單前檢查哨（免 AI Key 秒算零股、手續費與最大虧損）、今日帶我走三路首選，以及快速查價與買點線圖。</p>
             </div>
             <div class="rounded-xl border border-slate-200 p-3 space-y-1">
               <div class="font-bold text-indigo-600">4. 大盤・匯率・指標</div>
@@ -786,11 +786,11 @@
           </div>
         </div>
         <div class="rounded-xl bg-indigo-50/70 border border-indigo-200/80 p-3 text-[11px] text-slate-700 leading-relaxed">
-          <span class="font-bold">🔒 資料安全與免責提醒：</span>Google AI Studio Key 僅儲存於本機瀏覽器，絕不上傳雲端或試算表；本工具所有指標與 AI 解讀僅供盤後復盤學習參考，不構成任何投資買賣建議。
+          <span class="font-bold"><svg class="w-3.5 h-3.5 inline-block align-[-2px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> 資料安全與免責提醒：</span>Google AI Studio Key 僅儲存於本機瀏覽器，絕不上傳雲端或試算表；本工具所有指標與 AI 解讀僅供盤後復盤學習參考，不構成任何投資買賣建議。
         </div>
         <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400 font-mono">
           <span>Meridian 子午線 · 台股盤後復盤與紀律系統</span>
-          <span>v5.4.1</span>
+          <span>v5.5</span>
         </div>
       </div>
     </div>
@@ -816,7 +816,7 @@
         </div>
         <div class="pt-1">
           <button id="copy-mobile-link-btn" type="button" class="w-full px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 text-emerald-800 text-xs font-semibold">
-            🔗 一鍵複製「手機專屬同步連結」（手機開啟免重貼網址）
+            <svg class="w-3.5 h-3.5 inline-block align-[-2px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg> 一鍵複製「手機專屬同步連結」（手機開啟免重貼網址）
           </button>
         </div>
         <p id="gs-status" class="text-xs text-slate-500 hidden"></p>
@@ -824,7 +824,7 @@
 
       <div class="border-t border-slate-200/80 pt-3.5 space-y-2.5">
         <div class="flex items-center justify-between">
-          <label for="gemini-key-input" class="block text-xs font-bold text-slate-800">✨ Google AI Studio API Key（本機安全儲存）</label>
+          <label for="gemini-key-input" class="block text-xs font-bold text-slate-800"><svg class="w-3.5 h-3.5 inline-block align-[-2px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg> Google AI Studio API Key（本機安全儲存）</label>
           <span class="text-[10px] text-emerald-600 font-semibold">絕不上傳雲端</span>
         </div>
         <input id="gemini-key-input" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" placeholder="AIzaSy...（貼上後僅存於此瀏覽器本機）" class="secret-masked w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
@@ -839,12 +839,12 @@
         <p class="font-bold text-slate-800">提醒：設定後異動會自動同步</p>
         <p>只要儲存好網址，以後新增／刪除持股或自選股時都會自動上傳至 Google Sheets；打開網頁時也會自動從試算表拉取最新清單。</p>
         <button id="copy-apps-script-btn" type="button" class="mt-1 px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-xs font-semibold text-slate-800">
-          📋 複製 Apps Script 同步腳本
+          <svg class="w-3.5 h-3.5 inline-block align-[-2px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg> 複製 Apps Script 同步腳本
         </button>
       </div>
       <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400 font-mono">
         <span>Meridian 子午線</span>
-        <span>v5.4.1</span>
+        <span>v5.5</span>
       </div>
     </div>
   </div>
@@ -1025,7 +1025,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <div class="flex items-center gap-2">
-              <span class="text-xs font-bold text-indigo-600">📋 盤後戰報摘要（三則速覽）</span>
+              <span class="text-xs font-bold text-indigo-600"><svg class="w-3.5 h-3.5 inline-block align-[-2px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg> 盤後戰報摘要（三則速覽）</span>
               <span id="brief-source-badge" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600">自動生成</span>
             </div>
             <p class="text-[11px] text-slate-500 mt-0.5">依 BUY（≥80分且無警示）/ WATCH（60–79分）/ SKIP（&lt;60分）自動彙整</p>
@@ -1042,7 +1042,7 @@
         <div id="strategy-brief-body" class="space-y-3"></div>
         <div id="ai-coach-box" class="rounded-xl bg-indigo-50/70 border border-indigo-200/80 p-3.5 text-xs space-y-1.5">
           <div class="flex items-center justify-between gap-2">
-            <span class="font-bold text-indigo-900">✨ AI 盤後總教練</span>
+            <span class="font-bold text-indigo-900"><svg class="w-3.5 h-3.5 inline-block align-[-2px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg> AI 盤後總教練</span>
             <button id="ai-coach-btn" type="button" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-semibold">重新生成</button>
           </div>
           <p id="ai-coach-text" class="text-slate-700 leading-relaxed whitespace-pre-line">尚未設定 Google AI Studio Key（點右上角「雲端同步」設定即可每天自動生成白話總結）。</p>
@@ -1062,7 +1062,7 @@
             </div>
             <div class="flex flex-wrap items-center gap-1.5">
               <button id="open-top100-btn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold whitespace-nowrap">
-                📋 查看完整 Top 120
+                <svg class="w-3.5 h-3.5 inline-block align-[-2px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg> 查看完整 Top 120
               </button>
               <button id="scan-hot-pool-btn" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-medium whitespace-nowrap" title="僅於 Top 100 未載入時備用">
                 備用：掃描 28 檔
@@ -1084,8 +1084,9 @@
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <span id="strat-mode-hint" class="text-[11px] text-slate-500">目前篩選：回測支撐分批・買黑不買紅</span>
-              <button id="strat-import-watch-btn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 text-[11px] font-semibold transition-colors whitespace-nowrap" title="自動建立或覆蓋為今日全分類前 10 檔">
-                ↻ 同步「穩健低接」自選 (前10)
+              <button id="strat-import-watch-btn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 text-[11px] font-semibold transition-colors whitespace-nowrap" title="自動建立或覆蓋為今日全分類前 10 檔">
+                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+                <span>同步「穩健低接」自選 (前10)</span>
               </button>
             </div>
           </div>
@@ -1181,7 +1182,7 @@
 
           <div id="pf-ai-box" class="rounded-xl bg-indigo-50/70 border border-indigo-200/80 p-3.5 text-xs space-y-1.5">
             <div class="flex items-center justify-between gap-2">
-              <span class="font-bold text-indigo-900">✨ AI 持股組合體檢師（整包配置分析）</span>
+              <span class="font-bold text-indigo-900"><svg class="w-3.5 h-3.5 inline-block align-[-2px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg> AI 持股組合體檢師（整包配置分析）</span>
               <button id="pf-ai-btn" type="button" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-semibold">分析整包持股</button>
             </div>
             <p id="pf-ai-text" class="text-slate-700 leading-relaxed whitespace-pre-line hidden"></p>
@@ -1206,15 +1207,15 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <div class="flex items-center gap-2 flex-wrap">
-              <span class="text-sm sm:text-base font-bold text-slate-900">🧭 盤中檢查哨 ＆ 今日帶我走</span>
+              <span class="text-sm sm:text-base font-bold text-slate-900"><svg class="w-3.5 h-3.5 inline-block align-[-2px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg> 盤中檢查哨 ＆ 今日帶我走</span>
               <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-50 text-indigo-700">AI 預設 lite (500次/天)</span>
             </div>
             <p class="text-[11px] text-slate-500 mt-0.5">免 AI Key 即可秒算零股、手續費與防守最大虧損；可輸入券商當下零股現價即時檢核</p>
           </div>
           <div class="flex items-center gap-1.5">
             <div class="inline-flex items-center rounded-xl bg-slate-100 p-0.5 border border-slate-200/80 text-xs">
-              <button id="cp-tab-check" type="button" class="px-2.5 py-1 rounded-lg bg-white text-slate-900 font-semibold shadow-xs transition-all">🚦 下單前檢查哨</button>
-              <button id="cp-tab-guide" type="button" class="px-2.5 py-1 rounded-lg text-slate-600 font-medium transition-all">🧭 今日帶我走</button>
+              <button id="cp-tab-check" type="button" class="px-2.5 py-1 rounded-lg bg-white text-slate-900 font-semibold shadow-xs transition-all"><svg class="w-3.5 h-3.5 inline-block align-[-2px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg> 下單前檢查哨</button>
+              <button id="cp-tab-guide" type="button" class="px-2.5 py-1 rounded-lg text-slate-600 font-medium transition-all"><svg class="w-3.5 h-3.5 inline-block align-[-2px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg> 今日帶我走</button>
             </div>
             <button id="copilot-toggle-btn" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-medium whitespace-nowrap">收合</button>
           </div>
@@ -1247,9 +1248,9 @@
                 <span class="text-[11px] font-semibold text-slate-600">檢核策略</span>
                 <select id="cp-strat-select" class="w-full rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500">
                   <option value="AUTO">自動偵測</option>
-                  <option value="穩健">🛡️ 穩健低接</option>
-                  <option value="強勢">🔥 強勢突破</option>
-                  <option value="ETF">🏛️ ETF 長抱</option>
+                  <option value="穩健"><svg class="w-3.5 h-3.5 inline-block align-[-2px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/></svg> 穩健低接</option>
+                  <option value="強勢"><svg class="w-3.5 h-3.5 inline-block align-[-2px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg> 強勢突破</option>
+                  <option value="ETF"><svg class="w-3.5 h-3.5 inline-block align-[-2px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="22" x2="21" y2="22"/><line x1="6" y1="18" x2="6" y2="11"/><line x1="10" y1="18" x2="10" y2="11"/><line x1="14" y1="18" x2="14" y2="11"/><line x1="18" y1="18" x2="18" y2="11"/><polygon points="12 2 20 7 4 7"/></svg> ETF 長抱</option>
                 </select>
               </label>
             </div>
@@ -1269,7 +1270,7 @@
 
             <div id="cp-verdict-box" class="rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
               <span id="cp-verdict-text" class="font-bold text-slate-700">請選擇上方標的或輸入代號開始檢核</span>
-              <button id="cp-ai-check-btn" type="button" class="px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold transition-colors">✨ AI 白話點評</button>
+              <button id="cp-ai-check-btn" type="button" class="px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold transition-colors"><svg class="w-3.5 h-3.5 inline-block align-[-2px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg> AI 白話點評</button>
             </div>
 
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
@@ -1303,7 +1304,7 @@
           <div id="copilot-panel-guide" class="hidden space-y-3 text-xs">
             <div class="rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
               <span id="cp-guide-macro" class="text-slate-700 font-medium">正在彙整大盤溫度計與美股風向...</span>
-              <button id="cp-ai-guide-btn" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold transition-colors">✨ AI 今日帶我走</button>
+              <button id="cp-ai-guide-btn" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold transition-colors"><svg class="w-3.5 h-3.5 inline-block align-[-2px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg> AI 今日帶我走</button>
             </div>
             <div id="cp-guide-ai-box" class="hidden rounded-xl bg-indigo-50/80 border border-indigo-200/80 p-3.5 text-xs text-slate-800 leading-relaxed whitespace-pre-line"></div>
             <div id="cp-guide-cards" class="grid grid-cols-1 md:grid-cols-3 gap-2.5"></div>
@@ -1376,16 +1377,16 @@
       <div id="global-brief-card" class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-[0_4px_20px_rgba(15,23,42,0.05)] space-y-3.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 class="text-sm sm:text-base font-bold text-slate-900">🌍 國際總經・美股半導體與財經快訊</h2>
+            <h2 class="text-sm sm:text-base font-bold text-slate-900"><svg class="w-3.5 h-3.5 inline-block align-[-2px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg> 國際總經・美股半導體與財經快訊</h2>
             <p id="gb-updated-meta" class="text-xs text-slate-500">平日 08:15（盤前美股收盤）／ 16:15（台股盤後）自動更新</p>
           </div>
           <div class="flex flex-wrap items-center gap-1.5">
             <button id="gb-ai-btn" type="button" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition-colors">
-              ✨ AI 1分鐘懶人包
+              <svg class="w-3.5 h-3.5 inline-block align-[-2px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg> AI 1分鐘懶人包
             </button>
             <div class="inline-flex items-center rounded-xl bg-slate-100 p-0.5 border border-slate-200/80 text-xs">
-              <button id="gb-tab-news" type="button" class="px-2.5 py-1 rounded-lg bg-white text-slate-900 font-semibold shadow-xs transition-all">🔴 財經快訊</button>
-              <button id="gb-tab-sbl" type="button" class="px-2.5 py-1 rounded-lg text-slate-600 font-medium transition-all">📉 外資借券</button>
+              <button id="gb-tab-news" type="button" class="px-2.5 py-1 rounded-lg bg-white text-slate-900 font-semibold shadow-xs transition-all"><span class="inline-block w-1.5 h-1.5 rounded-full bg-rose-500 align-middle mr-1"></span>財經快訊</button>
+              <button id="gb-tab-sbl" type="button" class="px-2.5 py-1 rounded-lg text-slate-600 font-medium transition-all"><svg class="w-3.5 h-3.5 inline-block align-[-2px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 17 13.5 8.5 8.5 13.5 2 7"/><polyline points="16 17 22 17 22 11"/></svg> 外資借券</button>
             </div>
           </div>
         </div>
@@ -1471,7 +1472,7 @@
               抓取三大法人買賣超
             </button>
             <button id="ind-ai-btn" type="button" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold">
-              ✨ AI 白話解讀
+              <svg class="w-3.5 h-3.5 inline-block align-[-2px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg> AI 白話解讀
             </button>
           </div>
         </div>
@@ -1526,7 +1527,7 @@
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button id="wl-sync-strategy-groups-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 text-xs font-semibold transition-colors" title="自動建立並覆蓋為今日全分類「穩健低接」與「強勢飆股」前 10 檔">
-              <span>⚡ 同步今日穩健 / 飆股</span>
+              <span><svg class="w-3.5 h-3.5 inline-block align-[-2px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> 同步今日穩健 / 飆股</span>
             </button>
             <button id="wl-fetch-all-btn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">
               <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
@@ -1559,7 +1560,7 @@
           </div>
           <div class="flex items-center gap-3">
             <button id="wl-detail-to-ind-btn" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition-colors whitespace-nowrap">
-              📊 前往個股指標 / AI解讀
+              <svg class="w-3.5 h-3.5 inline-block align-[-2px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg> 前往個股指標 / AI解讀
             </button>
             <div class="text-right">
               <p id="wl-detail-price" class="text-xl font-bold text-slate-900 tabular-nums">--</p>
@@ -1578,7 +1579,7 @@
 
         <div id="wl-odd-lot-box" class="rounded-2xl bg-emerald-50/70 border border-emerald-200 p-4 space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="text-xs font-bold text-emerald-900">🧮 零股 / 分批買進試算</span>
+            <span class="text-xs font-bold text-emerald-900"><svg class="w-3.5 h-3.5 inline-block align-[-2px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="16" y1="14" x2="16" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/></svg> 零股 / 分批買進試算</span>
             <div class="flex flex-wrap items-center gap-1.5">
               <button type="button" data-amt="10000" class="odd-quick-amt nav-ghost-btn px-2 py-0.5 rounded-lg text-[11px] font-semibold">1萬</button>
               <button type="button" data-amt="30000" class="odd-quick-amt nav-ghost-btn px-2 py-0.5 rounded-lg text-[11px] font-semibold">3萬</button>
@@ -2885,15 +2886,15 @@ function doPost(e) {
       const topList = (focusPool.length > 0 ? focusPool : [...pool].sort((a, b) => b.score - a.score)).slice(0, 6);
 
       let adviceTone = 'bg-amber-50 border-amber-200 text-amber-900';
-      let adviceTitle = '🟡 震盪控管建議';
+      let adviceTitle = '震盪控管建議';
       let adviceBody = `市場站上月線比例 ${aboveMa20Count}/${total} 檔，搭配 USD/TWD ${marketState.usdTwd.toFixed(3)}，建議持股比例 ${getCopilotThermoInfo().label}；個股嚴守停損與支撐區間分批操作，不追高。`;
       if (ma20Ratio < 0.2 || (nightPct !== null && nightPct <= -1.5)) {
         adviceTone = 'bg-red-50 border-red-200 text-red-900';
-        adviceTitle = '🔴 保守觀望建議';
+        adviceTitle = '保守觀望建議';
         adviceBody = `目前僅 ${aboveMa20Count}/${total} 檔站上月線${nightPct !== null ? `、夜盤變動 ${nightPct >= 0 ? '+' : ''}${nightPct}%` : ''}，短線賣壓偏重。建議持股比例 ${getCopilotThermoInfo().label}、不急著接刀，等開盤消化賣壓並出現止跌訊號後再分批評估。`;
       } else if (ma20Ratio >= 0.55 && (nightPct === null || nightPct >= 0)) {
         adviceTone = 'bg-emerald-50 border-emerald-200 text-emerald-900';
-        adviceTitle = '🟢 順勢布局建議';
+        adviceTitle = '順勢布局建議';
         adviceBody = `站上月線達 ${aboveMa20Count}/${total} 檔且均漲 ${avgSign}${avgChgPct}%，多方結構穩健。可優先從 BUY / WATCH 清單中挑選無量價警示標的，依建議區間分批進場。`;
       }
 
@@ -3127,13 +3128,14 @@ function doPost(e) {
           hintNode.textContent = '目前篩選：回測支撐分批・買黑不買紅';
         }
       }
+      const _syncIconSvg = '<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>';
       if (importBtn) {
         if (isBreakoutMode) {
-          importBtn.textContent = '↻ 同步「強勢飆股」自選 (前10)';
-          importBtn.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-[11px] font-semibold transition-colors whitespace-nowrap';
+          importBtn.innerHTML = `${_syncIconSvg}<span>同步「強勢飆股」自選 (前10)</span>`;
+          importBtn.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-[11px] font-semibold transition-colors whitespace-nowrap';
         } else {
-          importBtn.textContent = '↻ 同步「穩健低接」自選 (前10)';
-          importBtn.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 text-[11px] font-semibold transition-colors whitespace-nowrap';
+          importBtn.innerHTML = `${_syncIconSvg}<span>同步「穩健低接」自選 (前10)</span>`;
+          importBtn.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 text-[11px] font-semibold transition-colors whitespace-nowrap';
         }
       }
 
@@ -3174,8 +3176,8 @@ function doPost(e) {
                 ? '<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-purple-100 text-purple-700">上櫃</span>'
                 : '';
               const eventBadges = [
-                item.isDisposition ? '<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700">⚠️ 處置股</span>' : '',
-                item.isExDivToday ? '<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">📅 今日除息</span>' : ''
+                item.isDisposition ? '<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700"><svg class="w-3.5 h-3.5 inline-block align-[-2px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> 處置股</span>' : '',
+                item.isExDivToday ? '<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800"><svg class="w-3.5 h-3.5 inline-block align-[-2px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> 今日除息</span>' : ''
               ].join('');
               const revBadge = (!item.etfMode && typeof item.revYoY === 'number')
                 ? `<span class="px-2 py-0.5 rounded-full font-semibold ${item.revYoY >= 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'}">營收 ${item.revYoY >= 0 ? '+' : ''}${item.revYoY.toFixed(1)}%${item.revYoY > 0 ? ' ✅' : ''}</span>`
@@ -3237,8 +3239,8 @@ function doPost(e) {
               ? '<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-purple-100 text-purple-700">上櫃</span>'
               : '';
             const eventBadges = [
-              item.isDisposition ? '<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700">⚠️ 處置股</span>' : '',
-              item.isExDivToday ? '<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">📅 今日除息</span>' : ''
+              item.isDisposition ? '<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700"><svg class="w-3.5 h-3.5 inline-block align-[-2px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> 處置股</span>' : '',
+              item.isExDivToday ? '<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800"><svg class="w-3.5 h-3.5 inline-block align-[-2px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> 今日除息</span>' : ''
             ].join('');
             const revBadge = (!item.etfMode && typeof item.revYoY === 'number')
               ? `<span class="px-2 py-0.5 rounded-full font-semibold ${item.revYoY >= 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'}">營收 ${item.revYoY >= 0 ? '+' : ''}${item.revYoY.toFixed(1)}%${item.revYoY > 0 ? ' ✅' : ''}</span>`
@@ -3537,8 +3539,8 @@ function doPost(e) {
           card.innerHTML = `
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div class="flex items-center gap-2.5">
-                <button type="button" class="pf-drag-handle cursor-grab active:cursor-grabbing p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 touch-none" title="按住拖曳調整順序" aria-label="拖曳排序">
-                  ⋮⋮
+                <button type="button" class="pf-drag-handle cursor-grab active:cursor-grabbing p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 touch-none inline-flex items-center justify-center" title="按住拖曳調整順序" aria-label="拖曳排序">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="5" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="19" r="1"/></svg>
                 </button>
                 <div>
                   <div class="flex items-center gap-2 flex-wrap">
@@ -3808,14 +3810,17 @@ function doPost(e) {
               data: values,
               backgroundColor: state.portfolio.map((_, i) => pfPaletteChart[i % pfPaletteChart.length]),
               borderColor: t.paneBg,
-              borderWidth: 2,
-              hoverOffset: 7
+              borderWidth: state.portfolio.length > 1 ? 2 : 0,
+              hoverOffset: state.portfolio.length > 1 ? 7 : 0
             }]
           },
           options: {
             responsive: true,
             maintainAspectRatio: false,
             cutout: '76%',
+            circumference: 360,
+            rotation: 0,
+            animation: { animateRotate: true, animateScale: false },
             plugins: {
               legend: {
                 position: 'bottom',
@@ -3948,7 +3953,7 @@ function doPost(e) {
         </div>
         <div id="sr-odd-lot-box" class="rounded-xl bg-emerald-50/70 border border-emerald-200 p-3.5 md:col-span-2 space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="text-xs font-bold text-emerald-900">🧮 零股 / 分批買進試算（依建議買點 ${a.safeBuyLow}–${a.safeBuyHigh} 元）</span>
+            <span class="text-xs font-bold text-emerald-900"><svg class="w-3.5 h-3.5 inline-block align-[-2px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="16" y1="14" x2="16" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/></svg> 零股 / 分批買進試算（依建議買點 ${a.safeBuyLow}–${a.safeBuyHigh} 元）</span>
             <div class="flex flex-wrap items-center gap-1.5">
               <button type="button" data-amt="10000" class="odd-quick-amt nav-ghost-btn px-2 py-0.5 rounded-lg text-[11px] font-semibold">1萬</button>
               <button type="button" data-amt="30000" class="odd-quick-amt nav-ghost-btn px-2 py-0.5 rounded-lg text-[11px] font-semibold">3萬</button>
@@ -4054,8 +4059,8 @@ function doPost(e) {
             const pbTxt = (!isEtf && typeof topIt.pb === 'number') ? `${topIt.pb.toFixed(2)}` : '--';
             const peakTxt = typeof topIt.volPeak60 === 'number' ? `${topIt.volPeak60.toLocaleString('zh-TW')} 元` : '--';
             const badges = [
-              topIt.isDisposition ? '<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700">⚠️ 處置股</span>' : '',
-              topIt.isExDivToday ? '<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">📅 今日除息</span>' : ''
+              topIt.isDisposition ? '<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700"><svg class="w-3.5 h-3.5 inline-block align-[-2px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> 處置股</span>' : '',
+              topIt.isExDivToday ? '<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800"><svg class="w-3.5 h-3.5 inline-block align-[-2px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> 今日除息</span>' : ''
             ].filter(Boolean).join(' ');
             valBar.innerHTML = [
               badges,
@@ -4273,7 +4278,7 @@ function doPost(e) {
 
       box.innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-1.5 mb-2">
-          <span class="text-xs font-bold text-slate-800">📋 ${escapeHtmlGlobal(detail.date || '')} 三大法人買賣金額明細（單位：億元）</span>
+          <span class="text-xs font-bold text-slate-800"><svg class="w-3.5 h-3.5 inline-block align-[-2px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg> ${escapeHtmlGlobal(detail.date || '')} 三大法人買賣金額明細（單位：億元）</span>
           <span class="text-[11px] text-slate-400">證交所 BFI82U · 自營商拆自行買賣與避險</span>
         </div>
         <div class="overflow-x-auto">
@@ -4852,7 +4857,7 @@ function doPost(e) {
           </div>
           <div class="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between gap-2 text-[11px] text-slate-400">
             <span class="truncate">${s && s.latestVolLots ? '量 ' + s.latestVolLots.toLocaleString('zh-TW') + ' 張' : (s && s.lastDate ? s.lastDate : '')}</span>
-            <button type="button" data-ind-watch="${code}" class="wl-ind-btn shrink-0 px-2 py-0.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold transition-colors">📊 個股指標 / AI</button>
+            <button type="button" data-ind-watch="${code}" class="wl-ind-btn shrink-0 px-2 py-0.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold transition-colors"><svg class="w-3.5 h-3.5 inline-block align-[-2px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg> 個股指標 / AI</button>
           </div>
         `;
         card.addEventListener('click', (e) => {
@@ -5467,7 +5472,7 @@ function doPost(e) {
         } else if (!aiInFlight.globalBrief) {
           aiBox.classList.add('hidden');
           aiBox.textContent = '';
-          aiBtn.textContent = '✨ AI 1分鐘懶人包';
+          aiBtn.textContent = '<svg class="w-3.5 h-3.5 inline-block align-[-2px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg> AI 1分鐘懶人包';
         }
       }
 
@@ -5541,7 +5546,7 @@ function doPost(e) {
         }).join('');
         contentEl.innerHTML = `
           <div class="flex items-center justify-between text-[11px] text-slate-500">
-            <span>🔴 重大財經 <strong class="text-red-600">${redCnt}</strong> 則 · 共 ${items.length} 則最新繁中快訊</span>
+            <span><span class="inline-block w-1.5 h-1.5 rounded-full bg-rose-500 align-middle mr-1"></span>重大財經 <strong class="text-red-600">${redCnt}</strong> 則 · 共 ${items.length} 則最新繁中快訊</span>
             <span class="hidden sm:inline">點任一列可開新分頁閱讀原文 ↗</span>
           </div>
           <div class="max-h-72 overflow-y-auto divide-y divide-slate-100 rounded-xl border border-slate-200/80">
@@ -5746,8 +5751,8 @@ function doPost(e) {
       if (quickEl) {
         const chips = [
           picks.breakout ? { it: picks.breakout, tag: '🔥 強勢首選', cls: 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100' } : null,
-          picks.steady ? { it: picks.steady, tag: '🛡️ 穩健首選', cls: 'bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100' } : null,
-          picks.etf ? { it: picks.etf, tag: '🏛️ 核心ETF', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100' } : null
+          picks.steady ? { it: picks.steady, tag: '<svg class="w-3.5 h-3.5 inline-block align-[-2px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/></svg> 穩健首選', cls: 'bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100' } : null,
+          picks.etf ? { it: picks.etf, tag: '<svg class="w-3.5 h-3.5 inline-block align-[-2px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="22" x2="21" y2="22"/><line x1="6" y1="18" x2="6" y2="11"/><line x1="10" y1="18" x2="10" y2="11"/><line x1="14" y1="18" x2="14" y2="11"/><line x1="18" y1="18" x2="18" y2="11"/><polygon points="12 2 20 7 4 7"/></svg> 核心ETF', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100' } : null
         ].filter(Boolean);
         if (chips.length > 0) {
           quickEl.innerHTML = `<span class="text-slate-400">快速帶入：</span>` + chips.map(ch =>
@@ -5785,13 +5790,13 @@ function doPost(e) {
         if (gMap['TSM']) gBits.push(`台積ADR ${Number(gMap['TSM'].chgPct) >= 0 ? '+' : ''}${gMap['TSM'].chgPct}%`);
         if (gMap['NVDA']) gBits.push(`輝達 ${Number(gMap['NVDA'].chgPct) >= 0 ? '+' : ''}${gMap['NVDA'].chgPct}%`);
         const brPct = thermo.ma20Ratio !== null ? ` · 站上月線 ${Math.round(thermo.ma20Ratio * 100)}%` : '';
-        macroEl.textContent = `🌡️ 建議持股 ${thermo.label}${brPct}${gBits.length ? ' ｜ ' + gBits.join(' · ') : ''}`;
+        macroEl.textContent = `建議持股 ${thermo.label}${brPct}${gBits.length ? ' ｜ ' + gBits.join(' · ') : ''}`;
       }
 
       const guideCardsEl = document.getElementById('cp-guide-cards');
       if (guideCardsEl) {
         const cardDefs = [
-          { title: '🏛️ 核心 ETF', item: picks.etf, sub: it => `現價 ${it.price}｜加碼區 ${it.safeBuyLow}–${it.safeBuyHigh}｜長抱不設短線停損` },
+          { title: '<svg class="w-3.5 h-3.5 inline-block align-[-2px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="22" x2="21" y2="22"/><line x1="6" y1="18" x2="6" y2="11"/><line x1="10" y1="18" x2="10" y2="11"/><line x1="14" y1="18" x2="14" y2="11"/><line x1="18" y1="18" x2="18" y2="11"/><polygon points="12 2 20 7 4 7"/></svg> 核心 ETF', item: picks.etf, sub: it => `現價 ${it.price}｜加碼區 ${it.safeBuyLow}–${it.safeBuyHigh}｜長抱不設短線停損` },
           { title: '🛡️ 穩健低接', item: picks.steady, sub: it => `現價 ${it.price}｜買點 ${it.safeBuyLow}–${it.safeBuyHigh}｜防守 ${it.stopLoss}${typeof it.revYoY === 'number' ? `｜營收 ${it.revYoY >= 0 ? '+' : ''}${it.revYoY.toFixed(1)}%` : ''}` },
           { title: '🔥 強勢試單', item: picks.breakout, sub: it => `現價 ${it.price}｜10日防守 ${it.breakoutStop}｜量比 ${Number(it.volRatio || 1).toFixed(1)}x｜強度 ${it.momentumScore || 0} 分` }
         ];
@@ -5915,7 +5920,7 @@ function doPost(e) {
           document.getElementById('cp-kpi-loss').textContent = '請參考 10 日線設防守';
         }
         if (typeof item.revYoY === 'number') {
-          if (item.revYoY >= 10) greens.push(`月營收年增 +${item.revYoY.toFixed(1)}% ✅（基本面有撐）`);
+          if (item.revYoY >= 10) greens.push(`月營收年增 +${item.revYoY.toFixed(1)}%（基本面有撐）`);
           else if (item.revYoY <= -20) yellows.push(`月營收年減 ${item.revYoY.toFixed(1)}%（基本面偏弱）`);
         }
         if (typeof item.chipNet5 === 'number') {
@@ -5945,7 +5950,7 @@ function doPost(e) {
           verdictText.textContent = '🟡 建議掛限價等回測，或小額分批試單';
           verdictBox.className = 'rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-800';
         } else {
-          verdictText.textContent = '🟢 符合系統紀律，可依零股五檔限價分批進場';
+          verdictText.textContent = '<span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500 align-middle mr-1"></span>符合系統紀律，可依零股五檔限價分批進場';
           verdictBox.className = 'rounded-xl bg-emerald-50 border border-emerald-200 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-emerald-800';
         }
       }
@@ -6112,7 +6117,7 @@ function doPost(e) {
       }
       if (aiInFlight.coach) return;
       aiInFlight.coach = true;
-      boxText.textContent = '✨ AI 盤後總教練正在統整今日行情...';
+      boxText.textContent = '<svg class="w-3.5 h-3.5 inline-block align-[-2px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg> AI 盤後總教練正在統整今日行情...';
       try {
         const mc = marketState.marketChips;
         let mcLatest = '無資料';
