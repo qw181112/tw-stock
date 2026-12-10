@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>台股智能策略助手</title>
+  <title>Meridian 子午線 · 台股盤後復盤與紀律系統</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231e1b4b'/%3E%3Cpath d='M14 20H30M22 20V44' fill='none' stroke='%23ffffff' stroke-width='4.6' stroke-linecap='round'/%3E%3Cpath d='M30 28L36 44L42 30L48 44L53 22' fill='none' stroke='%23f43f5e' stroke-width='4.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='53' cy='22' r='3' fill='%23fbbf24'/%3E%3C/svg%3E" />
   <script>try{if(localStorage.getItem('tw_v4_theme')==='dark')document.documentElement.classList.add('dark');var _st=localStorage.getItem('tw_v5_ui_style');document.documentElement.setAttribute('data-ui-style',_st==='minimal'?'minimal':'pro');}catch(e){document.documentElement.setAttribute('data-ui-style','pro');}</script>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
@@ -179,20 +179,95 @@
     }
 
     /* ==================== 語意表面、文字與邊框映射（取代舊版 !important 硬覆蓋） ==================== */
+    /* ==================== Vercel / Geist 精密極簡 Header 與行情列 ==================== */
     :root header {
-      background-color: var(--bg-bar);
+      background-color: var(--bg-pane);
       border-color: var(--border);
       box-shadow: none;
     }
-    :root header > div:first-child {
-      background-color: var(--ticker-bg);
-      color: var(--ticker-text);
-      border-color: var(--ticker-border);
+    :root .meridian-ticker {
+      min-height: 32px;
+      background-color: var(--bg-bar);
+      color: var(--text-2);
+      border-bottom: 1px solid var(--border);
     }
-    :root header > div:first-child .text-white { color: var(--ticker-text); }
-    :root header > div:first-child .text-slate-400 { color: var(--ticker-muted); }
-    :root header > div:first-child .text-red-400 { color: var(--up); }
-    :root header > div:first-child .text-emerald-400 { color: var(--down); }
+    :root .meridian-ticker .ticker-val { color: var(--text-1); font-family: 'JetBrains Mono', monospace; }
+    :root .meridian-ticker .ticker-lbl { color: var(--text-3); }
+    :root .meridian-ticker .ticker-sep { width: 1px; height: 11px; background-color: var(--border); display: inline-block; flex-shrink: 0; }
+    :root .meridian-ticker .text-red-400 { color: var(--up); }
+    :root .meridian-ticker .text-emerald-400 { color: var(--down); }
+    :root .meridian-navbar {
+      min-height: 56px;
+      background-color: var(--bg-pane);
+    }
+    :root .meridian-logo-box {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      background-color: #111318;
+      color: #ffffff;
+    }
+    html.dark .meridian-logo-box {
+      background-color: #eceef2;
+      color: #111318;
+    }
+    :root .meridian-vsep {
+      width: 1px;
+      height: 16px;
+      background-color: var(--border);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    :root .meridian-icon-btn {
+      min-width: 30px;
+      height: 30px;
+      border: 0;
+      border-radius: 6px;
+      background-color: transparent;
+      color: var(--text-2);
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    :root .meridian-icon-btn:hover,
+    :root .meridian-icon-btn.privacy-active {
+      background-color: var(--bg-subtle);
+      color: var(--text-1);
+    }
+    :root .meridian-sync-btn {
+      height: 30px;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      background-color: transparent;
+      color: var(--text-1);
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    :root .meridian-sync-btn:hover {
+      background-color: var(--bg-subtle);
+    }
+    :root #refresh-all-eod-btn {
+      height: 30px;
+      border-radius: 6px;
+      background-color: #111318;
+      color: #ffffff;
+      border: 0;
+      box-shadow: none;
+    }
+    html.dark #refresh-all-eod-btn {
+      background-color: #eceef2;
+      color: #111318;
+    }
+    :root #refresh-all-eod-btn:hover { opacity: 0.88; }
+    :root #smart-time-pill {
+      background: transparent !important;
+      border: 0 !important;
+      padding: 0 !important;
+      color: var(--text-3) !important;
+    }
+    :root #smart-time-pill:hover { color: var(--text-1) !important; }
+    :root .meridian-watch-badge {
+      background-color: var(--bg-subtle);
+      color: var(--text-2);
+      border-radius: 9999px;
+    }
 
     :root .bg-white,
     :root [class*="bg-white/"] {
@@ -313,25 +388,46 @@
       border: 0;
       padding: 0;
       gap: 4px;
+      height: 56px;
+      align-items: stretch;
     }
-    :root .nav-tab {
+    :root #desktop-tabs .nav-tab {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 56px;
       border-radius: 0;
-      border-bottom: 2px solid transparent;
+      border: 0;
       background-color: transparent;
       color: var(--text-2);
       box-shadow: none;
-      padding: 6px 10px;
+      padding: 0 10px;
     }
-    :root .nav-tab:hover {
+    :root #desktop-tabs .nav-tab:hover {
       color: var(--text-1);
-      background-color: var(--bg-hover);
+      background-color: transparent;
     }
-    :root .nav-tab.bg-white {
+    :root #desktop-tabs .nav-tab.meridian-tab-active,
+    :root #desktop-tabs .nav-tab.bg-white {
       background-color: transparent;
       color: var(--text-1);
-      border-bottom-color: var(--accent);
       font-weight: 600;
       box-shadow: none;
+    }
+    :root #desktop-tabs .nav-tab.meridian-tab-active::after,
+    :root #desktop-tabs .nav-tab.bg-white::after {
+      content: '';
+      position: absolute;
+      left: 6px;
+      right: 6px;
+      bottom: 0;
+      height: 2px;
+      background-color: #111318;
+    }
+    html.dark #desktop-tabs .nav-tab.meridian-tab-active::after,
+    html.dark #desktop-tabs .nav-tab.bg-white::after {
+      background-color: #eceef2;
     }
     :root .nav-ghost-btn {
       background-color: var(--bg-subtle);
@@ -349,18 +445,6 @@
       border-color: var(--badge-accent-border);
       color: var(--accent-text);
     }
-    :root #refresh-all-eod-btn {
-      background-color: var(--accent);
-      color: #ffffff;
-      border-radius: var(--radius-ctrl);
-      box-shadow: none;
-    }
-    html[data-ui-style="minimal"].dark #refresh-all-eod-btn {
-      background-color: #f5f5f7;
-      color: #000000;
-    }
-    :root #refresh-all-eod-btn:hover { opacity: 0.9; }
-    :root #smart-time-pill { color: var(--warn); }
 
     :root #mobile-tabs {
       background-color: var(--bg-bar);
@@ -486,18 +570,6 @@
       border-radius: 9999px;
     }
     @media (min-width: 1024px) {
-      html[data-ui-style="pro"] header > div:nth-of-type(2) {
-        padding-top: 6px;
-        padding-bottom: 6px;
-        min-height: 44px;
-      }
-      html[data-ui-style="pro"] header > div:first-child {
-        padding-top: 4px;
-        padding-bottom: 4px;
-      }
-      html[data-ui-style="pro"] header > div:first-child span {
-        white-space: nowrap;
-      }
       html[data-ui-style="pro"] main {
         padding-top: 12px;
         padding-bottom: 24px;
@@ -596,37 +668,21 @@
   <!-- Splash Screen -->
   <div id="splash-overlay" class="fixed inset-0 z-50 flex flex-col items-center justify-center transition-all duration-500">
     <div class="splash-logo-anim flex flex-col items-center text-center space-y-5 px-6">
-      <div class="relative">
-        <div class="absolute -inset-3 rounded-3xl bg-gradient-to-tr from-indigo-500/25 via-rose-500/20 to-amber-400/20 blur-xl"></div>
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="relative w-20 h-20 drop-shadow-2xl">
-          <defs>
-            <linearGradient id="splashBg6" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#1e1b4b"/>
-              <stop offset="100%" stop-color="#090d16"/>
-            </linearGradient>
-            <linearGradient id="splashTwGrad" x1="0" y1="1" x2="1" y2="0">
-              <stop offset="0%" stop-color="#ffffff"/>
-              <stop offset="100%" stop-color="#cbd5e1"/>
-            </linearGradient>
-          </defs>
-          <rect width="64" height="64" rx="16" fill="url(#splashBg6)" stroke="rgba(255,255,255,0.16)" stroke-width="1.2"/>
-          <path d="M14 20 H30 M22 20 V44" fill="none" stroke="url(#splashTwGrad)" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M30 28 L36 44 L42 30 L48 44 L53 22" fill="none" stroke="#f43f5e" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
-          <circle cx="53" cy="22" r="2.6" fill="#fbbf24"/>
-        </svg>
+      <div class="w-14 h-14 rounded-xl flex items-center justify-center meridian-logo-box" style="width:56px;height:56px;border-radius:12px;">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="2" x2="12" y2="22" opacity="0.45"/><path d="M5 19V6l7 7 7-7v13"/></svg>
       </div>
       <div class="space-y-1">
-        <div class="flex items-center justify-center gap-2">
-          <h2 class="text-lg sm:text-xl font-bold tracking-tight">台股智能策略助手</h2>
-          <span class="px-2 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-bold">v5.2</span>
+        <div class="flex items-baseline justify-center gap-2">
+          <h2 class="text-lg sm:text-xl font-bold tracking-tight">Meridian</h2>
+          <span class="text-xs opacity-60">子午線</span>
         </div>
         <p class="text-xs opacity-60">正在同步雲端持股與今日盤後數據...</p>
       </div>
-      <div class="w-40 h-1 rounded-full bg-slate-500/20 overflow-hidden">
-        <div class="splash-shimmer w-16 h-full rounded-full bg-gradient-to-r from-indigo-500 via-rose-500 to-amber-400"></div>
+      <div class="w-36 h-0.5 rounded-full bg-slate-500/20 overflow-hidden">
+        <div class="splash-shimmer w-14 h-full rounded-full bg-slate-500/70"></div>
       </div>
     </div>
-    <div class="absolute bottom-8 text-[11px] opacity-40 tracking-wider uppercase">TW-Stock Strategy Terminal</div>
+    <div class="absolute bottom-8 text-[11px] opacity-40 tracking-wider font-mono">MERIDIAN · v5.3</div>
   </div>
 
   <!-- Toast -->
@@ -713,6 +769,10 @@
         <div class="rounded-xl bg-indigo-50/70 border border-indigo-200/80 p-3 text-[11px] text-slate-700 leading-relaxed">
           <span class="font-bold">🔒 資料安全與免責提醒：</span>Google AI Studio Key 僅儲存於本機瀏覽器，絕不上傳雲端或試算表；本工具所有指標與 AI 解讀僅供盤後復盤學習參考，不構成任何投資買賣建議。
         </div>
+        <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400 font-mono">
+          <span>Meridian 子午線 · 台股盤後復盤與紀律系統</span>
+          <span>v5.3</span>
+        </div>
       </div>
     </div>
   </div>
@@ -763,6 +823,10 @@
           📋 複製 Apps Script 同步腳本
         </button>
       </div>
+      <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400 font-mono">
+        <span>Meridian 子午線</span>
+        <span>v5.3</span>
+      </div>
     </div>
   </div>
 
@@ -790,94 +854,87 @@
     </div>
   </div>
 
-  <!-- Top Header + Slim Live Ticker -->
-  <header class="bg-white/90 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-30 shadow-[0_1px_12px_rgba(15,23,42,0.04)]">
-    <!-- Slim Dark Ticker Strip -->
-    <div class="bg-[#060911] text-slate-300 px-3 sm:px-4 py-1.5 border-b border-white/10 text-[11px]">
-      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-center sm:justify-between gap-x-4 gap-y-1.5">
-        <div class="flex flex-wrap items-center justify-center sm:justify-start gap-x-5 gap-y-1">
-          <span class="inline-flex items-center gap-1.5">
-            <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
-            <span class="text-slate-400">市加權</span>
-            <b id="ticker-taiex-price" class="text-white tabular-nums">39,308.08</b>
+  <!-- Top Header + Ultra-Slim Meridian Ticker (Vercel / Geist Style) -->
+  <header class="sticky top-0 z-30 border-b">
+    <!-- Ultra-Slim 32px Market Ticker Strip -->
+    <div class="meridian-ticker px-3 sm:px-6 flex items-center text-[11px]">
+      <div class="max-w-7xl w-full mx-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-1">
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-0.5">
+          <span class="inline-flex items-center gap-1.5 whitespace-nowrap">
+            <span class="ticker-lbl">市加權</span>
+            <b id="ticker-taiex-price" class="ticker-val font-semibold tabular-nums">39,308.08</b>
             <span id="ticker-taiex-chg" class="text-red-400 font-semibold tabular-nums">+156.27</span>
           </span>
-          <span class="inline-flex items-center gap-1.5">
-            <span class="w-1.5 h-1.5 rounded-full bg-blue-400"></span>
-            <span class="text-slate-400">台指近(日)</span>
-            <b id="ticker-tx-price" class="text-white tabular-nums">39,363</b>
+          <span class="ticker-sep hidden sm:inline-block" aria-hidden="true"></span>
+          <span class="inline-flex items-center gap-1.5 whitespace-nowrap">
+            <span class="ticker-lbl">台指近(日)</span>
+            <b id="ticker-tx-price" class="ticker-val font-semibold tabular-nums">39,363</b>
             <span id="ticker-tx-chg" class="text-emerald-400 font-semibold tabular-nums">-129</span>
           </span>
-          <span class="inline-flex items-center gap-1.5">
-            <span class="w-1.5 h-1.5 rounded-full bg-purple-400"></span>
-            <span class="text-slate-400">台指近全(夜)</span>
-            <b id="ticker-tx-night-price" class="text-white tabular-nums">--</b>
-            <span id="ticker-tx-night-chg" class="text-slate-400 font-semibold tabular-nums">更新中</span>
+          <span class="ticker-sep hidden sm:inline-block" aria-hidden="true"></span>
+          <span class="inline-flex items-center gap-1.5 whitespace-nowrap">
+            <span class="ticker-lbl">台指近全(夜)</span>
+            <b id="ticker-tx-night-price" class="ticker-val font-semibold tabular-nums">--</b>
+            <span id="ticker-tx-night-chg" class="ticker-lbl font-medium tabular-nums">更新中</span>
           </span>
-          <span class="inline-flex items-center gap-1.5">
-            <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
-            <span class="text-slate-400">USD/TWD</span>
-            <b id="ticker-fx-rate" class="text-white tabular-nums">32.963</b>
+          <span class="ticker-sep hidden sm:inline-block" aria-hidden="true"></span>
+          <span class="inline-flex items-center gap-1.5 whitespace-nowrap">
+            <span class="ticker-lbl">USD/TWD</span>
+            <b id="ticker-fx-rate" class="ticker-val font-semibold tabular-nums">32.963</b>
           </span>
         </div>
-        <button id="smart-time-pill" type="button" class="hidden inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-400/35 hover:bg-amber-500/25 transition-colors cursor-pointer whitespace-nowrap" title="點擊查看完整盤後資料更新時間表">
-          <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+        <button id="smart-time-pill" type="button" class="hidden inline-flex items-center gap-1.5 text-[11px] font-medium transition-colors cursor-pointer whitespace-nowrap" title="點擊查看完整盤後資料更新時間表">
+          <span class="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0"></span>
           <span id="smart-time-text"></span>
         </button>
       </div>
     </div>
 
-    <!-- Unified Navbar -->
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
-      <div class="flex items-center gap-2.5">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="w-9 h-9 rounded-xl shadow-sm shrink-0">
-          <defs>
-            <linearGradient id="navBg6" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#1e1b4b"/>
-              <stop offset="100%" stop-color="#090d16"/>
-            </linearGradient>
-          </defs>
-          <rect width="64" height="64" rx="16" fill="url(#navBg6)" stroke="rgba(255,255,255,0.14)" stroke-width="1.5"/>
-          <path d="M14 20 H30 M22 20 V44" fill="none" stroke="#f8fafc" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M30 28 L36 44 L42 30 L48 44 L53 22" fill="none" stroke="#f43f5e" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
-          <circle cx="53" cy="22" r="2.8" fill="#fbbf24"/>
-        </svg>
-        <div>
-          <div class="flex items-center gap-1.5">
-            <h1 class="text-sm sm:text-base font-bold text-slate-900 tracking-tight leading-tight">台股智能策略助手</h1>
-            <span class="px-2 py-0.5 rounded-full bg-slate-900 text-white text-[10px] font-bold tracking-wide">v5.2</span>
+    <!-- Main 56px Geist Navbar -->
+    <div class="meridian-navbar px-3 sm:px-6 flex items-center">
+      <div class="max-w-7xl w-full mx-auto h-14 flex items-center justify-between gap-3">
+        <!-- Left Brand -->
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="meridian-logo-box inline-flex items-center justify-center shrink-0" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="2" x2="12" y2="22" opacity="0.45"/><path d="M5 19V6l7 7 7-7v13"/></svg>
           </div>
-          <p id="sync-status-line" class="text-[11px] text-slate-500 mt-0.5">正在同步最新 1 年期日線與大盤數據...</p>
+          <div class="flex items-baseline gap-1.5 whitespace-nowrap">
+            <h1 class="text-[15px] font-bold text-slate-900 tracking-tight leading-none">Meridian</h1>
+            <span class="text-[12px] text-slate-500 font-medium leading-none">子午線</span>
+          </div>
+          <span class="meridian-vsep hidden xl:inline-block mx-0.5" aria-hidden="true"></span>
+          <span id="sync-status-line" class="hidden xl:inline-block text-[11px] font-mono text-slate-400 truncate max-w-[140px] cursor-default" title="正在同步最新 1 年期日線與大盤數據...">同步中...</span>
         </div>
-      </div>
 
-      <!-- Desktop Tabs (Segmented Control) -->
-      <nav class="hidden lg:flex items-center gap-1 bg-slate-100/90 p-1 rounded-xl border border-slate-200/70" id="desktop-tabs">
-        <button type="button" data-tab="strategy" class="nav-tab px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-blue-600 shadow-xs transition-all">明日策略總表</button>
-        <button type="button" data-tab="portfolio" class="nav-tab px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition-all">我的持股</button>
-        <button type="button" data-tab="search" class="nav-tab px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition-all">盤中助手</button>
-        <button type="button" data-tab="indicators" class="nav-tab px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition-all">大盤 · 匯率 · 指標</button>
-        <button type="button" data-tab="watchlist" class="nav-tab px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition-all">自選追蹤 (<span id="desktop-watch-count">5</span>)</button>
-      </nav>
+        <!-- Center Desktop Tabs (Full 56px Height, Bottom-Pinned 2px Active Line) -->
+        <nav class="hidden lg:flex items-stretch gap-1 h-14" id="desktop-tabs">
+          <button type="button" data-tab="strategy" class="nav-tab meridian-tab-active h-14 px-2.5 text-xs font-semibold whitespace-nowrap transition-colors">明日策略總表</button>
+          <button type="button" data-tab="portfolio" class="nav-tab h-14 px-2.5 text-xs font-medium whitespace-nowrap transition-colors">我的持股</button>
+          <button type="button" data-tab="search" class="nav-tab h-14 px-2.5 text-xs font-medium whitespace-nowrap transition-colors">盤中助手</button>
+          <button type="button" data-tab="indicators" class="nav-tab h-14 px-2.5 text-xs font-medium whitespace-nowrap transition-colors">大盤 · 匯率 · 指標</button>
+          <button type="button" data-tab="watchlist" class="nav-tab h-14 px-2.5 text-xs font-medium whitespace-nowrap transition-colors"><span>自選追蹤</span><span id="desktop-watch-count" class="meridian-watch-badge font-mono text-[10.5px] px-1.5 py-0.5 rounded-full leading-none">5</span></button>
+        </nav>
 
-      <!-- Action Buttons -->
-      <div class="flex items-center gap-1.5">
-        <button id="open-help-btn" type="button" class="nav-ghost-btn inline-flex items-center justify-center w-8 h-8 rounded-xl text-[11px] font-medium transition-colors focus:outline-none" title="工具使用說明與功能指南"><svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg></button>
-        <button id="privacy-toggle-btn" type="button" class="nav-ghost-btn inline-flex items-center justify-center w-8 h-8 rounded-xl text-[11px] font-medium transition-colors focus:outline-none" title="隱私模式：隱藏持股金額與股數"></button>
-        <button id="ui-style-toggle-btn" type="button" class="nav-ghost-btn inline-flex items-center gap-1 px-2 h-8 rounded-xl text-[11px] font-semibold transition-colors focus:outline-none whitespace-nowrap" title="切換介面風格：看盤風（TradingView） / 極簡風（Apple 股市）">
-          <span id="ui-style-toggle-label">看盤風</span>
-        </button>
-        <button id="theme-toggle-btn" type="button" class="nav-ghost-btn inline-flex items-center justify-center w-8 h-8 rounded-xl text-[11px] font-medium transition-colors focus:outline-none" title="切換淺色 / 暗黑看盤模式">
-          <span id="theme-toggle-icon" class="inline-flex items-center justify-center"></span>
-        </button>
-        <button id="open-settings-btn" type="button" class="nav-ghost-btn inline-flex items-center gap-1.5 px-2.5 h-8 rounded-xl text-[11px] font-medium transition-colors focus:outline-none">
-          <i data-lucide="cloud" class="w-3.5 h-3.5"></i>
-          <span class="hidden sm:inline">雲端同步</span>
-        </button>
-        <button id="refresh-all-eod-btn" type="button" class="inline-flex items-center gap-1.5 px-3 h-8 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-semibold shadow-sm transition-all focus:outline-none">
-          <i data-lucide="refresh-cw" class="w-3 h-3"></i>
-          <span>盤後更新</span>
-        </button>
+        <!-- Right Action Controls (De-noised Grouping) -->
+        <div class="flex items-center gap-1">
+          <button id="open-help-btn" type="button" class="meridian-icon-btn inline-flex items-center justify-center focus:outline-none" title="工具使用說明與功能指南"><svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg></button>
+          <button id="privacy-toggle-btn" type="button" class="meridian-icon-btn inline-flex items-center justify-center focus:outline-none" title="隱私模式：隱藏持股金額與股數"></button>
+          <button id="ui-style-toggle-btn" type="button" class="meridian-icon-btn inline-flex items-center justify-center px-2 text-[11px] font-medium focus:outline-none whitespace-nowrap" title="切換介面風格：看盤風（TradingView） / 極簡風（Apple 股市）">
+            <span id="ui-style-toggle-label">看盤風</span>
+          </button>
+          <button id="theme-toggle-btn" type="button" class="meridian-icon-btn inline-flex items-center justify-center focus:outline-none" title="切換淺色 / 暗黑看盤模式">
+            <span id="theme-toggle-icon" class="inline-flex items-center justify-center"></span>
+          </button>
+          <span class="meridian-vsep mx-1.5" aria-hidden="true"></span>
+          <button id="open-settings-btn" type="button" class="meridian-sync-btn inline-flex items-center gap-1.5 px-2.5 text-[11px] font-medium focus:outline-none whitespace-nowrap">
+            <i data-lucide="cloud" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">同步</span>
+          </button>
+          <button id="refresh-all-eod-btn" type="button" class="inline-flex items-center gap-1.5 px-3 text-[11px] font-semibold transition-opacity focus:outline-none whitespace-nowrap ml-1">
+            <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+            <span>盤後更新</span>
+          </button>
+        </div>
       </div>
     </div>
 
@@ -4837,9 +4894,15 @@ function doPost(e) {
       state.activeTab = tabName;
       document.querySelectorAll('.nav-tab').forEach(btn => {
         const active = btn.dataset.tab === tabName;
-        btn.className = `nav-tab px-3 py-1.5 rounded-lg text-xs whitespace-nowrap transition-all ${
-          active ? 'font-semibold bg-white text-blue-600 shadow-xs' : 'font-medium text-slate-600 hover:text-slate-900'
-        }`;
+        if (btn.closest('#desktop-tabs')) {
+          btn.classList.toggle('meridian-tab-active', active);
+          btn.classList.toggle('font-semibold', active);
+          btn.classList.toggle('font-medium', !active);
+        } else {
+          btn.className = `nav-tab px-3 py-1.5 rounded-lg text-xs whitespace-nowrap transition-all ${
+            active ? 'font-semibold bg-white text-blue-600 shadow-xs' : 'font-medium text-slate-600 hover:text-slate-900'
+          }`;
+        }
       });
       document.querySelectorAll('.m-nav-tab').forEach(btn => {
         const active = btn.dataset.tab === tabName;
@@ -5089,9 +5152,12 @@ function doPost(e) {
 
     async function runFullEodSync(showNotification = false, includeAllHot = false) {
       const statusLine = document.getElementById('sync-status-line');
-      statusLine.textContent = includeAllHot
-        ? '正在掃描 28 檔熱門股 1 年期日線並計算評分...'
-        : '正在更新持股／自選最新日線（優先使用雲端快取省額度）...';
+      if (statusLine) {
+        statusLine.textContent = '同步中...';
+        statusLine.title = includeAllHot
+          ? '正在掃描 28 檔熱門股 1 年期日線並計算評分...'
+          : '正在更新持股／自選最新日線（優先使用雲端快取省額度）...';
+      }
 
       if (Object.keys(STOCK_META).length < 100) {
         await fetchTaiwanStockInfo();
@@ -5121,7 +5187,11 @@ function doPost(e) {
       }
 
       saveMarketCache();
-      statusLine.textContent = `已同步 ${okCount} 檔最新日線並快取於本機（基準日：${marketState.latestMarketDate}）`;
+      if (statusLine) {
+        const shortDt = String(marketState.latestMarketDate || '').slice(5);
+        statusLine.textContent = shortDt ? `${shortDt} 已同步` : '已同步';
+        statusLine.title = `已同步 ${okCount} 檔最新日線並快取於本機（基準日：${marketState.latestMarketDate}）`;
+      }
       switchTab(state.activeTab);
       if (showNotification) showToast(`更新完成！共載入 ${okCount} 檔最新日線（今日重開免重複抓）`);
     }
@@ -6399,10 +6469,10 @@ function doPost(e) {
         const day = tw.getDay();
         const mins = tw.getHours() * 60 + tw.getMinutes();
         if (day >= 1 && day <= 5 && mins >= 540 && mins < 810) {
-          txt.textContent = '盤中交易時段 · 17:00 後盤後資料最齊全';
+          txt.textContent = '盤中時段 · 17:00齊全';
           pill.classList.remove('hidden');
         } else if (day >= 1 && day <= 5 && mins >= 810 && mins < 990) {
-          txt.textContent = '盤後資料陸續結算中 · 17:00 後最齊全';
+          txt.textContent = '盤後結算中 · 17:00齊全';
           pill.classList.remove('hidden');
         } else {
           pill.classList.add('hidden');
@@ -7118,7 +7188,12 @@ function doPost(e) {
       }
       // Use today's local cache if available to save FinMind quota
       if (loadMarketCacheIfToday()) {
-        document.getElementById('sync-status-line').textContent = `已載入今日快取（省流量模式 · 基準日：${marketState.latestMarketDate}）`;
+        const stEl = document.getElementById('sync-status-line');
+        if (stEl) {
+          const shortDt = String(marketState.latestMarketDate || '').slice(5);
+          stEl.textContent = shortDt ? `${shortDt} 快取` : '今日快取';
+          stEl.title = `已載入今日快取（省流量模式 · 基準日：${marketState.latestMarketDate}）`;
+        }
         document.getElementById('ticker-taiex-price').textContent = marketState.taiexClose.toLocaleString('zh-TW');
         document.getElementById('ticker-fx-rate').textContent = marketState.usdTwd.toFixed(3);
         switchTab(state.activeTab);
