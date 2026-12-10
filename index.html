@@ -5468,11 +5468,11 @@ function doPost(e) {
         if (cached && cached.updatedAt === gb.updatedAt && cached.text) {
           aiBox.textContent = cleanAiText(cached.text);
           aiBox.classList.remove('hidden');
-          aiBtn.textContent = '✨ 重新生成懶人包';
+          aiBtn.innerHTML = '<svg class="w-3.5 h-3.5 inline-block align-[-2px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg> 重新生成懶人包';
         } else if (!aiInFlight.globalBrief) {
           aiBox.classList.add('hidden');
           aiBox.textContent = '';
-          aiBtn.textContent = '<svg class="w-3.5 h-3.5 inline-block align-[-2px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg> AI 1分鐘懶人包';
+          aiBtn.innerHTML = '<svg class="w-3.5 h-3.5 inline-block align-[-2px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg> AI 1分鐘懶人包';
         }
       }
 
@@ -5944,23 +5944,23 @@ function doPost(e) {
 
       if (verdictBox && verdictText) {
         if (reds.length > 0) {
-          verdictText.textContent = '🔴 不建議現在進場（觸發高風險紅燈）';
+          verdictText.innerHTML = '<span class="inline-block w-1.5 h-1.5 rounded-full bg-rose-500 align-middle mr-1.5"></span>不建議現在進場（觸發高風險紅燈）';
           verdictBox.className = 'rounded-xl bg-red-50 border border-red-200 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-red-800';
         } else if (yellows.length > 0) {
-          verdictText.textContent = '🟡 建議掛限價等回測，或小額分批試單';
+          verdictText.innerHTML = '<span class="inline-block w-1.5 h-1.5 rounded-full bg-amber-500 align-middle mr-1.5"></span>建議掛限價等回測，或小額分批試單';
           verdictBox.className = 'rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-800';
         } else {
-          verdictText.textContent = '<span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500 align-middle mr-1"></span>符合系統紀律，可依零股五檔限價分批進場';
+          verdictText.innerHTML = '<span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500 align-middle mr-1.5"></span>符合系統紀律，可依零股五檔限價分批進場';
           verdictBox.className = 'rounded-xl bg-emerald-50 border border-emerald-200 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-emerald-800';
         }
       }
 
       if (checklistEl) {
         const lines = [
-          ...reds.map(t => `<div class="text-red-700 font-medium">🔴 ${escapeHtmlGlobal(t)}</div>`),
-          ...yellows.map(t => `<div class="text-amber-800">🟡 ${escapeHtmlGlobal(t)}</div>`),
-          ...greens.map(t => `<div class="text-emerald-700">🟢 ${escapeHtmlGlobal(t)}</div>`),
-          `<div class="text-[11px] text-slate-400 pt-1">ℹ️ 盤中零股每 5 秒撮合，請看券商 App「零股五檔」掛限價單，09:00–09:15 切勿市價追高。</div>`
+          ...reds.map(t => `<div class="text-red-700 font-medium flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0"></span><span>${escapeHtmlGlobal(t)}</span></div>`),
+          ...yellows.map(t => `<div class="text-amber-800 flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0"></span><span>${escapeHtmlGlobal(t)}</span></div>`),
+          ...greens.map(t => `<div class="text-emerald-700 flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span><span>${escapeHtmlGlobal(t)}</span></div>`),
+          `<div class="text-[11px] text-slate-400 pt-1 flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-slate-400 shrink-0"></span><span>盤中零股每 5 秒撮合，請看券商 App「零股五檔」掛限價單，09:00–09:15 切勿市價追高。</span></div>`
         ];
         checklistEl.innerHTML = lines.join('');
       }
@@ -6117,7 +6117,7 @@ function doPost(e) {
       }
       if (aiInFlight.coach) return;
       aiInFlight.coach = true;
-      boxText.textContent = '<svg class="w-3.5 h-3.5 inline-block align-[-2px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg> AI 盤後總教練正在統整今日行情...';
+      boxText.textContent = 'AI 盤後總教練正在統整今日行情...';
       try {
         const mc = marketState.marketChips;
         let mcLatest = '無資料';
