@@ -11,7 +11,7 @@
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     /* ==================== v5.1 語意化 Design Tokens（雙風格 × 深淺雙主題 = 4 組合） ==================== */
     :root,
@@ -35,8 +35,9 @@
       --warn: #b45309;
       --radius-pane: 4px;
       --radius-ctrl: 3px;
-      --font-body: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
-      --font-num: 'JetBrains Mono', 'Inter', monospace;
+      --font-sans: 'Geist', 'PingFang TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-body: var(--font-sans);
+      --font-num: 'Geist Mono', ui-monospace, SFMono-Regular, monospace;
       --ticker-bg: #13151a;
       --ticker-text: #d1d4dc;
       --ticker-muted: #8c919e;
@@ -109,8 +110,9 @@
       --warn: #c77700;
       --radius-pane: 10px;
       --radius-ctrl: 8px;
-      --font-body: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Noto Sans TC', sans-serif;
-      --font-num: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', sans-serif;
+      --font-sans: 'Geist', 'PingFang TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-body: var(--font-sans);
+      --font-num: 'Geist Mono', ui-monospace, SFMono-Regular, monospace;
       --ticker-bg: #f5f5f7;
       --ticker-text: #111111;
       --ticker-muted: #6e6e73;
@@ -163,17 +165,28 @@
       --badge-purple-text: #e0aaff;
     }
 
-    /* ==================== 基礎排版與等寬數字 ==================== */
+    /* ==================== 基礎排版與精品字型分層 ==================== */
     body {
-      font-family: var(--font-body);
+      font-family: var(--font-sans);
       background-color: var(--bg-root);
       background-image: none;
       color: var(--text-1);
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
       transition: background-color 0.18s ease, color 0.18s ease;
     }
+    h1, h2, h3, h4 {
+      letter-spacing: -0.015em;
+      font-weight: 600;
+    }
     .tabular-nums {
+      font-family: var(--font-sans);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+    .font-mono,
+    .meridian-watch-badge {
       font-family: var(--font-num);
       font-variant-numeric: tabular-nums;
     }
@@ -191,7 +204,7 @@
       color: var(--text-2);
       border-bottom: 1px solid var(--border);
     }
-    :root .meridian-ticker .ticker-val { color: var(--text-1); font-family: 'JetBrains Mono', monospace; }
+    :root .meridian-ticker .ticker-val { color: var(--text-1); font-family: var(--font-sans); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
     :root .meridian-ticker .ticker-lbl { color: var(--text-3); }
     :root .meridian-ticker .ticker-sep { width: 1px; height: 11px; background-color: var(--border); display: inline-block; flex-shrink: 0; }
     :root .meridian-ticker .text-red-400 { color: var(--up); }
@@ -509,7 +522,7 @@
       transform: translate(-50%, -50%) scaleY(1.18);
     }
     .tv-ohlc-bar {
-      font-family: 'JetBrains Mono', monospace;
+      font-family: var(--font-num);
       font-variant-numeric: tabular-nums;
       font-size: 11px;
       line-height: 1.4;
@@ -682,7 +695,7 @@
         <div class="splash-shimmer w-14 h-full rounded-full bg-slate-500/70"></div>
       </div>
     </div>
-    <div class="absolute bottom-8 text-[11px] opacity-40 tracking-wider font-mono">MERIDIAN · v5.3</div>
+    <div class="absolute bottom-8 text-[11px] opacity-40 tracking-wider font-mono">MERIDIAN · v5.4</div>
   </div>
 
   <!-- Toast -->
@@ -771,7 +784,7 @@
         </div>
         <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400 font-mono">
           <span>Meridian 子午線 · 台股盤後復盤與紀律系統</span>
-          <span>v5.3</span>
+          <span>v5.4</span>
         </div>
       </div>
     </div>
@@ -825,7 +838,7 @@
       </div>
       <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400 font-mono">
         <span>Meridian 子午線</span>
-        <span>v5.3</span>
+        <span>v5.4</span>
       </div>
     </div>
   </div>
@@ -1850,7 +1863,7 @@
       const textTick = isDark ? '#787b86' : '#5d606b';
       const crosshair = isDark ? '#758696' : '#9598a1';
       const tagBg = isDark ? '#363a45' : '#131722';
-      const fontMono = "'JetBrains Mono', monospace";
+      const fontMono = "'Geist Mono', ui-monospace, SFMono-Regular, monospace";
       return {
         isDark,
         uiStyle,
@@ -1902,7 +1915,7 @@
 
     function drawTvRightTag(ctx, rightX, y, text, bgColor, fontMono) {
       ctx.save();
-      ctx.font = `600 10px ${fontMono || "'JetBrains Mono', monospace"}`;
+      ctx.font = `600 10px ${fontMono || "'Geist Mono', ui-monospace, SFMono-Regular, monospace"}`;
       const padX = 5;
       const w = Math.max(44, ctx.measureText(text).width + padX * 2);
       const h = 17;
