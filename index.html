@@ -651,7 +651,7 @@
               <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>
               大盤風險溫度計
             </span>
-            <h2 id="thermo-title" class="text-lg sm:text-xl font-bold text-slate-900 mt-1 tracking-tight">震盪警戒 · 建議分批控管水位 (50%–65%)</h2>
+            <h2 id="thermo-title" class="text-lg sm:text-xl font-bold text-slate-900 mt-1 tracking-tight">震盪警戒 · 建議控管持股比例 (50%–65%)</h2>
           </div>
           <span id="thermo-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200 shadow-xs">
             中性偏謹慎
@@ -663,7 +663,7 @@
             <div id="thermo-bar" class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-white ring-4 ring-amber-400/50 border border-slate-300 shadow-lg transition-all duration-300" style="left: 58%"></div>
           </div>
           <div class="flex items-center justify-between text-[10px] text-slate-400">
-            <span>偏空低水位</span>
+            <span>偏空防守</span>
             <span>中性震盪</span>
             <span>偏多積極</span>
           </div>
@@ -5456,11 +5456,7 @@ function doPost(e) {
             ? `夜盤：目前交易時段波動中（15:00–05:00尚未收盤），上一盤結算參考 ${marketState.txNightClose}(${nSp >= 0 ? '+' : ''}${nSp}/${nPct}%)`
             : `夜盤已收盤：${marketState.txNightClose}(${nSp >= 0 ? '+' : ''}${nSp}/${nPct}%)`;
         }
-        const ma20RatioNow = (state.top100 && state.top100.breadth && state.top100.breadth.total > 0)
-          ? (state.top100.breadth.aboveMa20Count / state.top100.breadth.total) : null;
-        const thermoRange = (ma20RatioNow !== null && ma20RatioNow < 0.2) ? '20%–30%（低水位觀望）'
-          : (marketState.usdTwd >= 32.9 ? '50%–65%（適中控管）'
-          : (isTxSpreadSynced() && marketState.txSpread > 30 ? '70%–85%（偏多配置）' : '60%–70%（區間操作）'));
+        const thermoRange = getCopilotThermoInfo().label;
         let breakoutCoachStr = '強勢突破名單尚未載入';
         if (state.top100 && Array.isArray(state.top100.items) && state.top100.items.length > 0) {
           const brSorted = state.top100.items
