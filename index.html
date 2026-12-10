@@ -5,77 +5,503 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>台股智能策略助手</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231e1b4b'/%3E%3Cpath d='M14 20H30M22 20V44' fill='none' stroke='%23ffffff' stroke-width='4.6' stroke-linecap='round'/%3E%3Cpath d='M30 28L36 44L42 30L48 44L53 22' fill='none' stroke='%23f43f5e' stroke-width='4.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='53' cy='22' r='3' fill='%23fbbf24'/%3E%3C/svg%3E" />
-  <script>try{if(localStorage.getItem('tw_v4_theme')==='dark')document.documentElement.classList.add('dark');}catch(e){}</script>
+  <script>try{if(localStorage.getItem('tw_v4_theme')==='dark')document.documentElement.classList.add('dark');var _st=localStorage.getItem('tw_v5_ui_style');document.documentElement.setAttribute('data-ui-style',_st==='minimal'?'minimal':'pro');}catch(e){document.documentElement.setAttribute('data-ui-style','pro');}</script>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
+    /* ==================== v5.1 語意化 Design Tokens（雙風格 × 深淺雙主題 = 4 組合） ==================== */
+    :root,
+    html[data-ui-style="pro"] {
+      --bg-root: #ffffff;
+      --bg-pane: #ffffff;
+      --bg-bar: #f8f9fb;
+      --bg-subtle: #f4f5f8;
+      --bg-hover: #f2f4f7;
+      --bg-active: #edf2ff;
+      --bg-input: #f4f5f8;
+      --border: #e0e3eb;
+      --border-strong: #c8cdd9;
+      --text-1: #131722;
+      --text-2: #5d606b;
+      --text-3: #8c919e;
+      --accent: #2962ff;
+      --accent-text: #1e53e5;
+      --up: #d92d3a;
+      --down: #067a67;
+      --warn: #b45309;
+      --radius-pane: 4px;
+      --radius-ctrl: 3px;
+      --font-body: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-num: 'JetBrains Mono', 'Inter', monospace;
+      --ticker-bg: #13151a;
+      --ticker-text: #d1d4dc;
+      --ticker-muted: #8c919e;
+      --ticker-border: #242731;
+      --badge-up-bg: rgba(217, 45, 58, 0.10);
+      --badge-up-border: rgba(217, 45, 58, 0.28);
+      --badge-down-bg: rgba(6, 122, 103, 0.10);
+      --badge-down-border: rgba(6, 122, 103, 0.28);
+      --badge-warn-bg: rgba(180, 83, 9, 0.10);
+      --badge-warn-border: rgba(180, 83, 9, 0.28);
+      --badge-accent-bg: rgba(41, 98, 255, 0.10);
+      --badge-accent-border: rgba(41, 98, 255, 0.28);
+      --badge-purple-bg: rgba(126, 34, 206, 0.10);
+      --badge-purple-border: rgba(126, 34, 206, 0.28);
+      --badge-purple-text: #7e22ce;
+    }
+
+    html[data-ui-style="pro"].dark {
+      --bg-root: #0d0e11;
+      --bg-pane: #13151a;
+      --bg-bar: #16181e;
+      --bg-subtle: #181b22;
+      --bg-hover: #1c1f27;
+      --bg-active: #222631;
+      --bg-input: #0e1014;
+      --border: #242731;
+      --border-strong: #323644;
+      --text-1: #eceef2;
+      --text-2: #9ba1ae;
+      --text-3: #646a78;
+      --accent: #2962ff;
+      --accent-text: #5b8cff;
+      --up: #f23645;
+      --down: #089981;
+      --warn: #f59e0b;
+      --ticker-bg: #0a0b0e;
+      --ticker-text: #eceef2;
+      --ticker-muted: #787d8a;
+      --ticker-border: #1e212a;
+      --badge-up-bg: rgba(242, 54, 69, 0.16);
+      --badge-up-border: rgba(242, 54, 69, 0.34);
+      --badge-down-bg: rgba(8, 153, 129, 0.16);
+      --badge-down-border: rgba(8, 153, 129, 0.34);
+      --badge-warn-bg: rgba(245, 158, 11, 0.16);
+      --badge-warn-border: rgba(245, 158, 11, 0.34);
+      --badge-accent-bg: rgba(41, 98, 255, 0.18);
+      --badge-accent-border: rgba(91, 140, 255, 0.36);
+      --badge-purple-bg: rgba(168, 85, 247, 0.18);
+      --badge-purple-border: rgba(192, 132, 252, 0.34);
+      --badge-purple-text: #d8b4fe;
+    }
+
+    html[data-ui-style="minimal"] {
+      --bg-root: #ffffff;
+      --bg-pane: #ffffff;
+      --bg-bar: #ffffff;
+      --bg-subtle: #f5f5f7;
+      --bg-hover: #f5f5f7;
+      --bg-active: #f0f0f3;
+      --bg-input: #f5f5f7;
+      --border: #e8e8ed;
+      --border-strong: #d2d2d7;
+      --text-1: #111111;
+      --text-2: #55555a;
+      --text-3: #86868b;
+      --accent: #111111;
+      --accent-text: #111111;
+      --up: #e52535;
+      --down: #00a86b;
+      --warn: #c77700;
+      --radius-pane: 10px;
+      --radius-ctrl: 8px;
+      --font-body: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Noto Sans TC', sans-serif;
+      --font-num: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', sans-serif;
+      --ticker-bg: #f5f5f7;
+      --ticker-text: #111111;
+      --ticker-muted: #6e6e73;
+      --ticker-border: #e8e8ed;
+      --badge-up-bg: rgba(229, 37, 53, 0.10);
+      --badge-up-border: rgba(229, 37, 53, 0.24);
+      --badge-down-bg: rgba(0, 168, 107, 0.10);
+      --badge-down-border: rgba(0, 168, 107, 0.24);
+      --badge-warn-bg: rgba(199, 119, 0, 0.10);
+      --badge-warn-border: rgba(199, 119, 0, 0.26);
+      --badge-accent-bg: #f5f5f7;
+      --badge-accent-border: #d2d2d7;
+      --badge-purple-bg: rgba(126, 34, 206, 0.08);
+      --badge-purple-border: rgba(126, 34, 206, 0.22);
+      --badge-purple-text: #6b21a8;
+    }
+
+    html[data-ui-style="minimal"].dark {
+      --bg-root: #000000;
+      --bg-pane: #000000;
+      --bg-bar: #000000;
+      --bg-subtle: #141416;
+      --bg-hover: #141416;
+      --bg-active: #1c1c1f;
+      --bg-input: #141416;
+      --border: #222225;
+      --border-strong: #323236;
+      --text-1: #f5f5f7;
+      --text-2: #a1a1a6;
+      --text-3: #6e6e73;
+      --accent: #f5f5f7;
+      --accent-text: #f5f5f7;
+      --up: #ff453a;
+      --down: #30d158;
+      --warn: #ffd60a;
+      --ticker-bg: #000000;
+      --ticker-text: #f5f5f7;
+      --ticker-muted: #86868b;
+      --ticker-border: #222225;
+      --badge-up-bg: rgba(255, 69, 58, 0.16);
+      --badge-up-border: rgba(255, 69, 58, 0.32);
+      --badge-down-bg: rgba(48, 209, 88, 0.16);
+      --badge-down-border: rgba(48, 209, 88, 0.32);
+      --badge-warn-bg: rgba(255, 214, 10, 0.14);
+      --badge-warn-border: rgba(255, 214, 10, 0.32);
+      --badge-accent-bg: #141416;
+      --badge-accent-border: #323236;
+      --badge-purple-bg: rgba(191, 90, 242, 0.16);
+      --badge-purple-border: rgba(191, 90, 242, 0.34);
+      --badge-purple-text: #e0aaff;
+    }
+
+    /* ==================== 基礎排版與等寬數字 ==================== */
     body {
-      font-family: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: #f6f7fb;
-      background-image: radial-gradient(at 20% 0%, rgba(37, 99, 235, 0.05) 0px, transparent 45%),
-                        radial-gradient(at 85% 5%, rgba(15, 23, 42, 0.03) 0px, transparent 40%);
-      color: #0f172a;
+      font-family: var(--font-body);
+      background-color: var(--bg-root);
+      background-image: none;
+      color: var(--text-1);
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
-      transition: background-color 0.2s ease, color 0.2s ease;
+      transition: background-color 0.18s ease, color 0.18s ease;
     }
-    html.dark body {
-      background-color: #090d16;
-      background-image: radial-gradient(at 20% 0%, rgba(37, 99, 235, 0.12) 0px, transparent 50%),
-                        radial-gradient(at 85% 10%, rgba(99, 102, 241, 0.08) 0px, transparent 45%);
-      color: #f1f5f9;
+    .tabular-nums {
+      font-family: var(--font-num);
+      font-variant-numeric: tabular-nums;
     }
-    html.dark header {
-      background-color: rgba(15, 23, 42, 0.88) !important;
-      border-color: rgba(255, 255, 255, 0.08) !important;
+
+    /* ==================== 語意表面、文字與邊框映射（取代舊版 !important 硬覆蓋） ==================== */
+    :root header {
+      background-color: var(--bg-bar);
+      border-color: var(--border);
+      box-shadow: none;
     }
-    html.dark #desktop-tabs {
-      background-color: rgba(30, 41, 59, 0.85) !important;
-      border-color: rgba(255, 255, 255, 0.08) !important;
+    :root header > div:first-child {
+      background-color: var(--ticker-bg);
+      color: var(--ticker-text);
+      border-color: var(--ticker-border);
     }
-    html.dark .nav-tab.bg-white {
-      background-color: #2563eb !important;
-      color: #ffffff !important;
+    :root header > div:first-child .text-white { color: var(--ticker-text); }
+    :root header > div:first-child .text-slate-400 { color: var(--ticker-muted); }
+    :root header > div:first-child .text-red-400 { color: var(--up); }
+    :root header > div:first-child .text-emerald-400 { color: var(--down); }
+
+    :root .bg-white {
+      background-color: var(--bg-pane);
+      border-color: var(--border);
     }
-    html.dark .nav-tab:not(.bg-white) {
-      color: #94a3b8 !important;
+    :root .bg-slate-50,
+    :root .bg-slate-100 {
+      background-color: var(--bg-subtle);
+      border-color: var(--border);
     }
-    html.dark .bg-white {
-      background-color: #111827 !important;
-      border-color: rgba(255, 255, 255, 0.08) !important;
+    :root .bg-slate-200 {
+      background-color: var(--border);
     }
-    html.dark .bg-slate-50, html.dark .bg-slate-100 {
-      background-color: #1e293b !important;
-      border-color: rgba(255, 255, 255, 0.08) !important;
+    :root .bg-slate-900 {
+      background-color: var(--accent);
+      color: var(--bg-root);
+      border: 1px solid var(--border-strong);
     }
-    html.dark .text-slate-900, html.dark .text-slate-800 {
-      color: #f1f5f9 !important;
+    html[data-ui-style="pro"] .bg-slate-900 {
+      background-color: var(--bg-active);
+      color: var(--text-1);
     }
-    html.dark .text-slate-700, html.dark .text-slate-600 {
-      color: #cbd5e1 !important;
+    :root .text-slate-900,
+    :root .text-slate-800 { color: var(--text-1); }
+    :root .text-slate-700,
+    :root .text-slate-600 { color: var(--text-2); }
+    :root .text-slate-500,
+    :root .text-slate-400 { color: var(--text-3); }
+    :root .border-slate-100,
+    :root .border-slate-200,
+    :root .border-slate-300 { border-color: var(--border); }
+
+    :root input,
+    :root select {
+      background-color: var(--bg-input);
+      color: var(--text-1);
+      border-color: var(--border-strong);
+      border-radius: var(--radius-ctrl);
     }
-    html.dark .text-slate-500, html.dark .text-slate-400 {
-      color: #94a3b8 !important;
+    :root input::placeholder { color: var(--text-3); }
+
+    /* 語意訊號色（紅漲綠跌＋高對比） */
+    :root .text-red-900, :root .text-red-800, :root .text-red-700, :root .text-red-600,
+    :root .text-rose-900, :root .text-rose-800, :root .text-rose-700, :root .text-rose-600 {
+      color: var(--up);
     }
-    html.dark .border-slate-200, html.dark .border-slate-100, html.dark .border-slate-300 {
-      border-color: rgba(255, 255, 255, 0.09) !important;
+    :root .text-emerald-900, :root .text-emerald-800, :root .text-emerald-700, :root .text-emerald-600 {
+      color: var(--down);
     }
-    html.dark input, html.dark select {
-      background-color: #0f172a !important;
-      color: #f1f5f9 !important;
-      border-color: rgba(255, 255, 255, 0.14) !important;
+    :root .text-amber-900, :root .text-amber-800, :root .text-amber-700, :root .text-amber-600 {
+      color: var(--warn);
     }
-    html.dark #splash-overlay {
-      background: radial-gradient(circle at 50% 42%, #131c33 0%, #070b14 70%);
-      color: #f8fafc;
+    :root .text-blue-900, :root .text-blue-800, :root .text-blue-700, :root .text-blue-600,
+    :root .text-indigo-900, :root .text-indigo-700, :root .text-indigo-600 {
+      color: var(--accent-text);
     }
-    html:not(.dark) #splash-overlay {
-      background: radial-gradient(circle at 50% 42%, #ffffff 0%, #f1f5f9 80%);
-      color: #0f172a;
+    :root .text-purple-700 { color: var(--badge-purple-text); }
+
+    :root .bg-rose-50, :root .bg-rose-100, :root .bg-red-50, :root .bg-red-100 {
+      background-color: var(--badge-up-bg);
+      border-color: var(--badge-up-border);
+    }
+    :root .bg-emerald-50, :root .bg-emerald-100 {
+      background-color: var(--badge-down-bg);
+      border-color: var(--badge-down-border);
+    }
+    :root .bg-amber-50, :root .bg-amber-100 {
+      background-color: var(--badge-warn-bg);
+      border-color: var(--badge-warn-border);
+    }
+    :root .bg-blue-50, :root .bg-blue-100,
+    :root .bg-indigo-50, :root .bg-indigo-100 {
+      background-color: var(--badge-accent-bg);
+      border-color: var(--badge-accent-border);
+    }
+    :root .bg-purple-50, :root .bg-purple-100 {
+      background-color: var(--badge-purple-bg);
+      border-color: var(--badge-purple-border);
+    }
+    :root .bg-indigo-600, :root .bg-blue-600 {
+      background-color: var(--accent);
+      color: #ffffff;
+    }
+    html[data-ui-style="minimal"].dark .bg-indigo-600,
+    html[data-ui-style="minimal"].dark .bg-blue-600 {
+      background-color: #f5f5f7;
+      color: #000000;
+    }
+    :root [class*="from-rose-50"], :root [class*="from-blue-50"],
+    :root [class*="from-purple-50"], :root [class*="from-amber-50"],
+    :root [class*="from-emerald-50"], :root [class*="from-slate-50"] {
+      background-image: none;
+      background-color: var(--bg-subtle);
+    }
+    :root .border-rose-200, :root .border-red-200 { border-color: var(--badge-up-border); }
+    :root .border-emerald-200, :root .border-emerald-300 { border-color: var(--badge-down-border); }
+    :root .border-amber-200 { border-color: var(--badge-warn-border); }
+    :root .border-blue-100, :root .border-blue-200, :root .border-indigo-200 { border-color: var(--badge-accent-border); }
+    :root .border-purple-200 { border-color: var(--badge-purple-border); }
+
+    :root .hover\:bg-slate-50:hover,
+    :root .hover\:bg-slate-100:hover,
+    :root .hover\:bg-slate-100\/70:hover,
+    :root .hover\:bg-slate-200:hover {
+      background-color: var(--bg-hover);
+    }
+    :root .hover\:bg-rose-100:hover { background-color: var(--badge-up-bg); }
+    :root .hover\:bg-indigo-100:hover, :root .hover\:bg-blue-100:hover { background-color: var(--badge-accent-bg); }
+    :root .hover\:bg-emerald-100:hover { background-color: var(--badge-down-bg); }
+
+    /* ==================== 導覽列、分頁與工具按鈕 ==================== */
+    :root #desktop-tabs {
+      background-color: transparent;
+      border: 0;
+      padding: 0;
+      gap: 4px;
+    }
+    :root .nav-tab {
+      border-radius: 0;
+      border-bottom: 2px solid transparent;
+      background-color: transparent;
+      color: var(--text-2);
+      box-shadow: none;
+      padding: 6px 10px;
+    }
+    :root .nav-tab:hover {
+      color: var(--text-1);
+      background-color: var(--bg-hover);
+    }
+    :root .nav-tab.bg-white {
+      background-color: transparent;
+      color: var(--text-1);
+      border-bottom-color: var(--accent);
+      font-weight: 600;
+      box-shadow: none;
+    }
+    :root .nav-ghost-btn {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-2);
+      border-radius: var(--radius-ctrl);
+    }
+    :root .nav-ghost-btn:hover {
+      background-color: var(--bg-hover);
+      color: var(--text-1);
+      border-color: var(--border-strong);
+    }
+    :root .nav-ghost-btn.privacy-active {
+      background-color: var(--badge-accent-bg);
+      border-color: var(--badge-accent-border);
+      color: var(--accent-text);
+    }
+    :root #refresh-all-eod-btn {
+      background-color: var(--accent);
+      color: #ffffff;
+      border-radius: var(--radius-ctrl);
+      box-shadow: none;
+    }
+    html[data-ui-style="minimal"].dark #refresh-all-eod-btn {
+      background-color: #f5f5f7;
+      color: #000000;
+    }
+    :root #refresh-all-eod-btn:hover { opacity: 0.9; }
+    :root #smart-time-pill { color: var(--warn); }
+
+    :root #mobile-tabs {
+      background-color: var(--bg-bar);
+      border-color: var(--border);
+      box-shadow: none;
+    }
+    :root #mobile-tabs .m-nav-tab { min-height: 44px; color: var(--text-3); }
+    :root #mobile-tabs .m-nav-tab.text-blue-600 { color: var(--accent-text); }
+
+    /* ==================== 溫度計、統計格與自選卡 ==================== */
+    .thermo-spectrum {
+      background: linear-gradient(to right, var(--up), var(--warn), var(--down));
+    }
+    #thermo-bar { background-color: var(--bg-pane); border-color: var(--text-1); }
+    :root .thermo-card {
+      background: var(--bg-pane);
+      border-color: var(--border);
+      color: var(--text-1);
+      box-shadow: none;
+    }
+    :root .thermo-tile {
+      background: var(--bg-subtle);
+      border-color: var(--border);
+    }
+    :root .stat-buy { background: var(--badge-up-bg); border-color: var(--badge-up-border); color: var(--up); }
+    :root .stat-watch { background: var(--badge-warn-bg); border-color: var(--badge-warn-border); color: var(--warn); }
+    :root .stat-skip { background: var(--bg-subtle); border-color: var(--border); color: var(--text-2); }
+
+    :root .wcard {
+      background: var(--bg-pane);
+      border-color: var(--border);
+      border-radius: var(--radius-pane);
+    }
+    :root .wcard:hover { background: var(--bg-hover); }
+    :root .wcard-active {
+      background: var(--bg-active);
+      border-color: var(--accent);
+      border-left: 3px solid var(--accent);
+      box-shadow: none;
+    }
+
+    /* ==================== 方案 A：看盤風 (pro) 專屬細節（TradingView / 富途桌面端） ==================== */
+    html[data-ui-style="pro"] main .rounded-2xl,
+    html[data-ui-style="pro"] main .rounded-xl,
+    html[data-ui-style="pro"] #help-modal > div,
+    html[data-ui-style="pro"] #settings-modal > div,
+    html[data-ui-style="pro"] #top100-modal > div {
+      border-radius: var(--radius-pane);
+      box-shadow: none;
+    }
+    html[data-ui-style="pro"] main button,
+    html[data-ui-style="pro"] header button {
+      border-radius: var(--radius-ctrl);
+      box-shadow: none;
+    }
+    html[data-ui-style="pro"] header .rounded-full,
+    html[data-ui-style="pro"] main .rounded-full {
+      border-radius: 3px;
+    }
+    html[data-ui-style="pro"] .thermo-spectrum,
+    html[data-ui-style="pro"] #thermo-bar {
+      border-radius: 9999px;
+    }
+    @media (min-width: 1024px) {
+      html[data-ui-style="pro"] header > div:nth-of-type(2) {
+        padding-top: 6px;
+        padding-bottom: 6px;
+        min-height: 44px;
+      }
+      html[data-ui-style="pro"] header > div:first-child {
+        padding-top: 4px;
+        padding-bottom: 4px;
+      }
+      html[data-ui-style="pro"] header > div:first-child span {
+        white-space: nowrap;
+      }
+      html[data-ui-style="pro"] main {
+        padding-top: 12px;
+        padding-bottom: 24px;
+      }
+    }
+
+    /* ==================== 方案 B：極簡風 (minimal) 專屬細節（Apple 股市 / Robinhood） ==================== */
+    html[data-ui-style="minimal"] main {
+      max-width: 72rem;
+    }
+    @media (min-width: 1024px) {
+      html[data-ui-style="minimal"] main {
+        padding-top: 28px;
+        padding-bottom: 40px;
+      }
+      html[data-ui-style="minimal"] main > section.tab-panel {
+        display: flex;
+        flex-direction: column;
+        gap: 28px;
+      }
+      html[data-ui-style="minimal"] main > section.tab-panel.hidden {
+        display: none;
+      }
+    }
+    html[data-ui-style="minimal"] main .rounded-2xl.bg-white,
+    html[data-ui-style="minimal"] main .thermo-card {
+      border: 0;
+      border-bottom: 1px solid var(--border);
+      border-radius: 0;
+      box-shadow: none;
+      padding-left: 0;
+      padding-right: 0;
+      background-color: transparent;
+    }
+    html[data-ui-style="minimal"] main .thermo-tile {
+      background-color: transparent;
+      border: 0;
+      border-left: 1px solid var(--border);
+      border-radius: 0;
+      padding-top: 4px;
+      padding-bottom: 4px;
+    }
+    html[data-ui-style="minimal"] main .thermo-tile:first-child {
+      border-left: 0;
+      padding-left: 0;
+    }
+    html[data-ui-style="minimal"] #ind-price,
+    html[data-ui-style="minimal"] #wl-detail-price {
+      font-size: 2.25rem;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+    }
+    html[data-ui-style="minimal"] #help-modal > div,
+    html[data-ui-style="minimal"] #settings-modal > div,
+    html[data-ui-style="minimal"] #top100-modal > div {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+    }
+    html[data-ui-style="minimal"] #toast {
+      background-color: var(--text-1);
+      color: var(--bg-root);
+      border-color: var(--border-strong);
+    }
+
+    /* ==================== Splash、動畫、捲軸與隱私遮蔽 ==================== */
+    #splash-overlay {
+      background: var(--bg-root);
+      color: var(--text-1);
     }
     @keyframes logoPop {
       0% { opacity: 0; transform: scale(0.88) translateY(8px); }
@@ -87,257 +513,22 @@
     }
     .splash-logo-anim { animation: logoPop 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
     .splash-shimmer { animation: splashShimmer 1.05s ease-in-out infinite; }
-    .thermo-spectrum {
-      background: linear-gradient(to right, #f43f5e, #fbbf24, #10b981) !important;
-    }
-    #thermo-bar {
-      background-color: #ffffff !important;
-    }
-    html.dark .thermo-card {
-      background: linear-gradient(135deg, #0f172a 0%, #0f172a 50%, #1e1b4b 100%);
-      border-color: #1e293b;
-      color: #ffffff;
-    }
-    html:not(.dark) .thermo-card {
-      background: linear-gradient(135deg, #ffffff 0%, #f8fafc 55%, #eff6ff 100%);
-      border-color: #dbeafe;
-      color: #0f172a;
-    }
-    html.dark .thermo-tile {
-      background: rgba(255,255,255,0.06);
-      border-color: rgba(255,255,255,0.1);
-    }
-    html:not(.dark) .thermo-tile {
-      background: rgba(255,255,255,0.85);
-      border-color: #e2e8f0;
-    }
-    html.dark .stat-buy { background: rgba(244,63,94,0.14); border-color: rgba(244,63,94,0.28); color: #fda4af; }
-    html:not(.dark) .stat-buy { background: #fff1f2; border-color: #fecdd3; color: #be123c; }
-    html.dark .stat-watch { background: rgba(245,158,11,0.14); border-color: rgba(245,158,11,0.28); color: #fcd34d; }
-    html:not(.dark) .stat-watch { background: #fffbeb; border-color: #fde68a; color: #b45309; }
-    html.dark .stat-skip { background: rgba(148,163,184,0.1); border-color: rgba(148,163,184,0.2); color: #cbd5e1; }
-    html:not(.dark) .stat-skip { background: #f1f5f9; border-color: #cbd5e1; color: #475569; }
-    .wcard {
-      background: #ffffff;
-      border-color: rgba(15, 23, 42, 0.09);
-    }
-    html.dark .wcard {
-      background: rgba(255, 255, 255, 0.025);
-      border-color: rgba(255, 255, 255, 0.08);
-    }
-    .wcard-active {
-      background: linear-gradient(135deg, rgba(239, 246, 255, 0.9), #ffffff);
-      border-color: #2563eb;
-      box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.15), 0 8px 20px rgba(37, 99, 235, 0.08);
-    }
-    html.dark .wcard-active {
-      background: linear-gradient(135deg, rgba(37, 99, 235, 0.18), rgba(17, 24, 39, 0.95));
-      border-color: rgba(59, 130, 246, 0.75);
-      box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.25), 0 8px 24px rgba(37, 99, 235, 0.12);
-    }
-    .nav-ghost-btn {
-      background: #f1f5f9;
-      border: 1px solid #e2e8f0;
-      color: #334155;
-    }
-    .nav-ghost-btn:hover { background: #e2e8f0; }
-    html.dark .nav-ghost-btn {
-      background: rgba(255, 255, 255, 0.07);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      color: #e2e8f0;
-    }
-    html.dark .nav-ghost-btn:hover { background: rgba(255, 255, 255, 0.14); }
-    .nav-ghost-btn.privacy-active {
-      background: rgba(99, 102, 241, 0.12);
-      border-color: rgba(99, 102, 241, 0.45);
-      color: #4f46e5;
-    }
-    html.dark #smart-time-pill { color: #fcd34d; }
-    html.dark .text-emerald-700 { color: #34d399; }
-    html.dark .nav-ghost-btn.privacy-active {
-      background: rgba(99, 102, 241, 0.22);
-      border-color: rgba(129, 140, 248, 0.55);
-      color: #a5b4fc;
-    }
-    html.dark #mobile-tabs {
-      background-color: rgba(15, 23, 42, 0.92) !important;
-      border-color: rgba(255, 255, 255, 0.08) !important;
-    }
-    html.dark [class*="from-rose-50"] {
-      background-image: linear-gradient(to bottom, rgba(244, 63, 94, 0.20), rgba(17, 24, 39, 0.96)) !important;
-    }
-    html.dark [class*="from-blue-50"] {
-      background-image: linear-gradient(to bottom, rgba(59, 130, 246, 0.20), rgba(17, 24, 39, 0.96)) !important;
-    }
-    html.dark [class*="from-purple-50"] {
-      background-image: linear-gradient(to bottom, rgba(168, 85, 247, 0.20), rgba(17, 24, 39, 0.96)) !important;
-    }
-    html.dark [class*="from-amber-50"] {
-      background-image: linear-gradient(to bottom, rgba(245, 158, 11, 0.20), rgba(17, 24, 39, 0.96)) !important;
-    }
-    html.dark [class*="from-emerald-50"] {
-      background-image: linear-gradient(to bottom, rgba(16, 185, 129, 0.20), rgba(17, 24, 39, 0.96)) !important;
-    }
-    html.dark [class*="from-slate-50"] {
-      background-image: linear-gradient(to right, rgba(30, 41, 59, 0.85), rgba(17, 24, 39, 0.96)) !important;
-    }
-    html.dark [class*="bg-blue-50"] {
-      background-color: rgba(37, 99, 235, 0.14) !important;
-    }
-    html.dark [class*="bg-emerald-50"] {
-      background-color: rgba(16, 185, 129, 0.12) !important;
-    }
-    html.dark [class*="bg-indigo-50"] {
-      background-color: rgba(99, 102, 241, 0.14) !important;
-      border-color: rgba(129, 140, 248, 0.25) !important;
-    }
-    html.dark .text-indigo-900 { color: #c7d2fe !important; }
-    html.dark .text-indigo-700,
-    html.dark .text-indigo-600 { color: #a5b4fc !important; }
-    html.dark [class*="bg-amber-50"] {
-      background-color: rgba(245, 158, 11, 0.14) !important;
-    }
-    html.dark [class*="bg-red-50"] {
-      background-color: rgba(239, 68, 68, 0.14) !important;
-    }
-    html.dark .bg-rose-50 {
-      background-color: rgba(244, 63, 94, 0.16) !important;
-      border-color: rgba(244, 63, 94, 0.35) !important;
-    }
-    html.dark .bg-rose-100 {
-      background-color: rgba(244, 63, 94, 0.24) !important;
-    }
-    html.dark .bg-indigo-100 {
-      background-color: rgba(99, 102, 241, 0.24) !important;
-    }
-    html.dark .bg-purple-50 {
-      background-color: rgba(168, 85, 247, 0.16) !important;
-      border-color: rgba(168, 85, 247, 0.32) !important;
-    }
-    html.dark .bg-purple-100 {
-      background-color: rgba(168, 85, 247, 0.24) !important;
-    }
-    html.dark .bg-slate-200 {
-      background-color: #334155 !important;
-    }
-    html.dark .border-rose-200,
-    html.dark .border-red-200 {
-      border-color: rgba(244, 63, 94, 0.35) !important;
-    }
-    html.dark .border-blue-200 {
-      border-color: rgba(59, 130, 246, 0.35) !important;
-    }
-    html.dark .border-emerald-200 {
-      border-color: rgba(16, 185, 129, 0.35) !important;
-    }
-    html.dark .border-indigo-200 {
-      border-color: rgba(129, 140, 248, 0.35) !important;
-    }
-    html.dark .border-amber-200 {
-      border-color: rgba(245, 158, 11, 0.35) !important;
-    }
-    html.dark .border-purple-200 {
-      border-color: rgba(168, 85, 247, 0.35) !important;
-    }
-    html.dark .border-blue-100 {
-      border-color: rgba(59, 130, 246, 0.28) !important;
-    }
-    html.dark .border-emerald-300 {
-      border-color: rgba(16, 185, 129, 0.40) !important;
-    }
-    html.dark .hover\:bg-rose-100:hover {
-      background-color: rgba(244, 63, 94, 0.32) !important;
-    }
-    html.dark .hover\:bg-indigo-100:hover {
-      background-color: rgba(99, 102, 241, 0.32) !important;
-    }
-    html.dark .hover\:bg-blue-100:hover {
-      background-color: rgba(37, 99, 235, 0.32) !important;
-    }
-    html.dark .hover\:bg-emerald-100:hover {
-      background-color: rgba(16, 185, 129, 0.32) !important;
-    }
-    html.dark .hover\:bg-slate-50:hover,
-    html.dark .hover\:bg-slate-100:hover,
-    html.dark .hover\:bg-slate-100\/70:hover,
-    html.dark .hover\:bg-slate-200:hover {
-      background-color: #1e293b !important;
-    }
-    html.dark .bg-slate-900 {
-      background-color: #1e293b !important;
-      border: 1px solid rgba(255, 255, 255, 0.14) !important;
-    }
-    html.dark .text-blue-900,
-    html.dark .text-blue-800,
-    html.dark .text-blue-700,
-    html.dark .text-blue-600 {
-      color: #93c5fd !important;
-    }
-    html.dark .text-emerald-900,
-    html.dark .text-emerald-800,
-    html.dark .text-emerald-700,
-    html.dark .text-emerald-600 {
-      color: #6ee7b7 !important;
-    }
-    html.dark .text-amber-900,
-    html.dark .text-amber-800,
-    html.dark .text-amber-700,
-    html.dark .text-amber-600 {
-      color: #fcd34d !important;
-    }
-    html.dark .text-red-900,
-    html.dark .text-red-800,
-    html.dark .text-red-700,
-    html.dark .text-red-600,
-    html.dark .text-rose-900,
-    html.dark .text-rose-800,
-    html.dark .text-rose-700,
-    html.dark .text-rose-600 {
-      color: #fecaca !important;
-    }
-    html.dark .text-purple-700 {
-      color: #d8b4fe !important;
-    }
-    html.dark [class*="bg-blue-100"] {
-      background-color: rgba(37, 99, 235, 0.24) !important;
-    }
-    html.dark [class*="bg-emerald-100"] {
-      background-color: rgba(16, 185, 129, 0.22) !important;
-    }
-    html.dark [class*="bg-amber-100"] {
-      background-color: rgba(245, 158, 11, 0.22) !important;
-    }
-    html.dark [class*="bg-red-100"] {
-      background-color: rgba(239, 68, 68, 0.22) !important;
-    }
-    input[type="range"] {
-      accent-color: #2563eb;
-    }
+    input[type="range"] { accent-color: var(--accent); }
     .secret-masked {
       -webkit-text-security: disc;
       text-security: disc;
     }
     .tab-panel:not(.hidden) {
-      animation: panelFadeIn 0.22s ease-out;
+      animation: panelFadeIn 0.2s ease-out;
     }
     @keyframes panelFadeIn {
-      from { opacity: 0; transform: translateY(4px); }
+      from { opacity: 0; transform: translateY(3px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: transparent;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #cbd5e1;
-      border-radius: 9999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #94a3b8;
-    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--text-3); }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -367,7 +558,7 @@
       <div class="space-y-1">
         <div class="flex items-center justify-center gap-2">
           <h2 class="text-lg sm:text-xl font-bold tracking-tight">台股智能策略助手</h2>
-          <span class="px-2 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-bold">v5.0</span>
+          <span class="px-2 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-bold">v5.1</span>
         </div>
         <p class="text-xs opacity-60">正在同步雲端持股與今日盤後數據...</p>
       </div>
@@ -594,7 +785,7 @@
         <div>
           <div class="flex items-center gap-1.5">
             <h1 class="text-sm sm:text-base font-bold text-slate-900 tracking-tight leading-tight">台股智能策略助手</h1>
-            <span class="px-2 py-0.5 rounded-full bg-slate-900 text-white text-[10px] font-bold tracking-wide">v5.0</span>
+            <span class="px-2 py-0.5 rounded-full bg-slate-900 text-white text-[10px] font-bold tracking-wide">v5.1</span>
           </div>
           <p id="sync-status-line" class="text-[11px] text-slate-500 mt-0.5">正在同步最新 1 年期日線與大盤數據...</p>
         </div>
@@ -613,6 +804,9 @@
       <div class="flex items-center gap-1.5">
         <button id="open-help-btn" type="button" class="nav-ghost-btn inline-flex items-center justify-center w-8 h-8 rounded-xl text-[11px] font-medium transition-colors focus:outline-none" title="工具使用說明與功能指南"><svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg></button>
         <button id="privacy-toggle-btn" type="button" class="nav-ghost-btn inline-flex items-center justify-center w-8 h-8 rounded-xl text-[11px] font-medium transition-colors focus:outline-none" title="隱私模式：隱藏持股金額與股數"></button>
+        <button id="ui-style-toggle-btn" type="button" class="nav-ghost-btn inline-flex items-center gap-1 px-2 h-8 rounded-xl text-[11px] font-semibold transition-colors focus:outline-none whitespace-nowrap" title="切換介面風格：看盤風（TradingView） / 極簡風（Apple 股市）">
+          <span id="ui-style-toggle-label">看盤風</span>
+        </button>
         <button id="theme-toggle-btn" type="button" class="nav-ghost-btn inline-flex items-center justify-center w-8 h-8 rounded-xl text-[11px] font-medium transition-colors focus:outline-none" title="切換淺色 / 暗黑看盤模式">
           <span id="theme-toggle-icon" class="inline-flex items-center justify-center"></span>
         </button>
@@ -1513,21 +1707,36 @@
     }
 
     function getProChartTheme() {
-      const isDark = document.documentElement.classList.contains('dark');
+      const root = document.documentElement;
+      const isDark = root.classList.contains('dark');
+      const uiStyle = root.getAttribute('data-ui-style') || 'pro';
+      const isMinimal = uiStyle === 'minimal';
+      const cs = getComputedStyle(root);
+      const v = (name, fallback) => (cs.getPropertyValue(name) || '').trim() || fallback;
+      const text1 = v('--text-1', isDark ? '#eceef2' : '#131722');
+      const text2 = v('--text-2', isDark ? '#9ba1ae' : '#5d606b');
+      const text3 = v('--text-3', isDark ? '#646a78' : '#8c919e');
+      const border = v('--border', isDark ? '#242731' : '#e0e3eb');
+      const bgBar = v('--bg-bar', isDark ? '#16181e' : '#f8f9fb');
+      const upColor = v('--up', isDark ? '#f23645' : '#d92d3a');
+      const downColor = v('--down', isDark ? '#089981' : '#067a67');
       return {
         isDark,
-        textColor: isDark ? '#64748b' : '#94a3b8',
-        gridColor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(15,23,42,0.05)',
+        uiStyle,
+        upColor,
+        downColor,
+        textColor: text3,
+        gridColor: isMinimal ? (isDark ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.04)') : border,
         tooltip: {
           mode: 'index',
           intersect: false,
-          backgroundColor: isDark ? 'rgba(15, 23, 42, 0.96)' : 'rgba(255, 255, 255, 0.98)',
-          titleColor: isDark ? '#f8fafc' : '#0f172a',
-          bodyColor: isDark ? '#cbd5e1' : '#334155',
-          borderColor: isDark ? 'rgba(255,255,255,0.14)' : 'rgba(15,23,42,0.1)',
+          backgroundColor: bgBar,
+          titleColor: text1,
+          bodyColor: text2,
+          borderColor: border,
           borderWidth: 1,
           padding: 10,
-          cornerRadius: 10,
+          cornerRadius: isMinimal ? 10 : 4,
           usePointStyle: true,
           titleFont: { size: 11, weight: '700' },
           bodyFont: { size: 11 }
@@ -1535,7 +1744,7 @@
         legend: {
           align: 'start',
           labels: {
-            color: isDark ? '#94a3b8' : '#64748b',
+            color: text2,
             usePointStyle: true,
             pointStyle: 'circle',
             boxWidth: 6,
@@ -5675,6 +5884,13 @@ function doPost(e) {
         showToast(state.privacyMode ? '已開啟隱私模式（隱藏金額與股數）' : '已關閉隱私模式（顯示完整金額）');
       });
 
+      const syncChartDefaults = () => {
+        if (!window.Chart) return;
+        const cs = getComputedStyle(document.documentElement);
+        Chart.defaults.color = (cs.getPropertyValue('--text-2') || '').trim() || '#64748b';
+        Chart.defaults.borderColor = (cs.getPropertyValue('--border') || '').trim() || 'rgba(15,23,42,0.08)';
+      };
+
       const applyTheme = (dark) => {
         document.documentElement.classList.toggle('dark', dark);
         const iconEl = document.getElementById('theme-toggle-icon');
@@ -5683,12 +5899,28 @@ function doPost(e) {
             ? '<svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>'
             : '<svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-slate-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
         }
-        if (window.Chart) {
-          Chart.defaults.color = dark ? '#94a3b8' : '#64748b';
-          Chart.defaults.borderColor = dark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.08)';
-        }
+        syncChartDefaults();
       };
+      const applyUiStyle = (styleName) => {
+        const nextStyle = styleName === 'minimal' ? 'minimal' : 'pro';
+        document.documentElement.setAttribute('data-ui-style', nextStyle);
+        const lbl = document.getElementById('ui-style-toggle-label');
+        if (lbl) lbl.textContent = nextStyle === 'minimal' ? '極簡風' : '看盤風';
+        syncChartDefaults();
+      };
+      applyUiStyle(localStorage.getItem('tw_v5_ui_style') || 'pro');
       applyTheme(localStorage.getItem('tw_v4_theme') === 'dark');
+      const uiStyleBtn = document.getElementById('ui-style-toggle-btn');
+      if (uiStyleBtn) {
+        uiStyleBtn.addEventListener('click', () => {
+          const cur = document.documentElement.getAttribute('data-ui-style') || 'pro';
+          const next = cur === 'pro' ? 'minimal' : 'pro';
+          try { localStorage.setItem('tw_v5_ui_style', next); } catch (e) {}
+          applyUiStyle(next);
+          switchTab(state.activeTab);
+          showToast(next === 'minimal' ? '已切換為極簡風（Apple 股市 / Robinhood）' : '已切換為看盤風（TradingView / 富途）');
+        });
+      }
       const themeBtn = document.getElementById('theme-toggle-btn');
       if (themeBtn) {
         themeBtn.addEventListener('click', () => {
