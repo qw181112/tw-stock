@@ -223,13 +223,22 @@ def get_thermometer_info(top100_data, macro):
     tx_spread = safe_float((macro or {}).get("txSpread"), 0.0) or 0.0
     tx_synced = bool((macro or {}).get("txDayDate") and (macro or {}).get("txDayDate") == (macro or {}).get("latestMarketDate"))
 
-    if ratio is not None and ratio < 0.20:
-        return "20%–30%（低水位觀望）", 0.30, ratio
+    r = ratio if ratio is not None else 0.5
+    if r < 0.20:
+        low, high, regime = 15, 30, "偏空防守"
+    elif r < 0.40:
+        low, high, regime = 35, 50, "弱勢整理"
+    elif r < 0.60:
+        low, high, regime = 55, 70, "中性震盪"
+    else:
+        low, high, regime = 70, 85, "偏多順勢"
     if usd_twd >= 32.9:
-        return "50%–65%（適中控管）", 0.65, ratio
-    if tx_synced and tx_spread > 30:
-        return "70%–85%（偏多配置）", 0.85, ratio
-    return "60%–70%（區間操作）", 0.70, ratio
+        low = max(10, low - 10)
+        high = max(20, high - 10)
+    elif tx_synced and tx_spread > 30:
+        low = min(75, low + 5)
+        high = min(85, high + 5)
+    return f"{low}%–{high}%（{regime}）", high / 100.0, ratio
 
 
 def fetch_yahoo_quote(code, market_hint=None):

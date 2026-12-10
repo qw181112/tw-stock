@@ -513,6 +513,15 @@ def analyze_stock(code, fallback_name, meta, start_date, market="TWSE", rev_map=
         elif rev_yoy <= -20.0:
             score -= 5
 
+    # 策略 A 止跌承接濾網：當日收紅 K (收 > 開) 或 長下影線 >= 0.4，給予 +5 分
+    curr_open = opens[-1]
+    curr_high = highs[-1]
+    curr_low = lows[-1]
+    lower_shadow_ratio = ((min(curr_open, curr) - curr_low) / (curr_high - curr_low)) if curr_high > curr_low else 0.0
+    has_support_candle = (curr > curr_open) or (lower_shadow_ratio >= 0.4)
+    if has_support_candle:
+        score += 5
+
     score = min(100, max(10, round(score)))
     if low_liquidity or vol_drought:
         score = min(score, 59)
@@ -523,6 +532,8 @@ def analyze_stock(code, fallback_name, meta, start_date, market="TWSE", rev_map=
     if ma60:
         reasons.append(f"守住季線 ({ma60}) 支撐" if curr >= ma60 else f"回測季線 ({ma60}) 下方")
     reasons.append(f"KD 黃金交叉 ({k_val}/{d_val})" if k_val > d_val else f"KD 偏弱整理 ({k_val}/{d_val})")
+    if has_support_candle:
+        reasons.append("K棒止跌承接")
     if vol_signal:
         reasons.append(vol_signal)
     elif rsi is not None:
@@ -681,8 +692,10 @@ def apply_t86_chip_filter(results, chips_by_code):
             if "法人近5日賣超" not in item.get("reasonText", ""):
                 item["reasonText"] = (item.get("reasonText", "") + f" · ⚠️ 法人近5日賣超 ({net5}張)").strip(" ·")
 
-        # 2) 強勢突破法人順風評分（重賣超直接取消；轉強候補強制要求達實質買超門檻）
-        meaningful_buy = net5 >= max(200, int(vol_lots * 0.015))
+        # 2) 強勢突破法人順風評分（重賣超直接取消；金額制 >= 3,000 萬元且達當日量 1.5% 占比門檻）
+        curr_px = float(item.get("price") or 0)
+        net5_amt = net5 * 1000.0 * curr_px
+        meaningful_buy = (net5_amt >= 30_000_000) and (net5 >= max(10, int(vol_lots * 0.015)))
         if item.get("isBreakout"):
             if heavy_sell or (item.get("breakoutTier") == "CANDIDATE" and not meaningful_buy):
                 item["isBreakout"] = False

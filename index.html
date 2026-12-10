@@ -367,7 +367,7 @@
       <div class="space-y-1">
         <div class="flex items-center justify-center gap-2">
           <h2 class="text-lg sm:text-xl font-bold tracking-tight">台股智能策略助手</h2>
-          <span class="px-2 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-bold">v4.9</span>
+          <span class="px-2 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-bold">v5.0</span>
         </div>
         <p class="text-xs opacity-60">正在同步雲端持股與今日盤後數據...</p>
       </div>
@@ -594,7 +594,7 @@
         <div>
           <div class="flex items-center gap-1.5">
             <h1 class="text-sm sm:text-base font-bold text-slate-900 tracking-tight leading-tight">台股智能策略助手</h1>
-            <span class="px-2 py-0.5 rounded-full bg-slate-900 text-white text-[10px] font-bold tracking-wide">v4.9</span>
+            <span class="px-2 py-0.5 rounded-full bg-slate-900 text-white text-[10px] font-bold tracking-wide">v5.0</span>
           </div>
           <p id="sync-status-line" class="text-[11px] text-slate-500 mt-0.5">正在同步最新 1 年期日線與大盤數據...</p>
         </div>
@@ -2507,33 +2507,26 @@ function doPost(e) {
       const barEl = document.getElementById('thermo-bar');
 
       const br = state.top100 && state.top100.breadth ? state.top100.breadth : null;
-      const ma20Ratio = br && br.total > 0 ? br.aboveMa20Count / br.total : null;
-
-      if (ma20Ratio !== null && ma20Ratio < 0.2) {
-        titleEl.textContent = `市場偏空 · 站上月線僅 ${br.aboveMa20Count}/${br.total} 檔，建議觀望不接刀`;
-        badgeEl.textContent = '空手 / 低水位警戒';
-        badgeEl.className = 'px-3 py-1 rounded-full text-xs font-bold bg-red-100 text-red-800 border border-red-200';
-        barEl.style.left = '18%';
-        barEl.className = 'absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-white ring-4 ring-rose-400/60 border border-slate-300 shadow-lg transition-all duration-300';
-      } else if (marketState.usdTwd >= 32.9) {
-        titleEl.textContent = '震盪警戒 · 建議控管個股水位 (50%–65%)';
-        badgeEl.textContent = '台幣逼近 33 元警戒';
-        badgeEl.className = 'px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200';
-        barEl.style.left = '52%';
-        barEl.className = 'absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-white ring-4 ring-amber-400/60 border border-slate-300 shadow-lg transition-all duration-300';
-      } else if (isTxSpreadSynced() && marketState.txSpread > 30) {
-        titleEl.textContent = '偏多穩健 · 可維持積極配置 (70%–85%)';
-        badgeEl.textContent = '正價差偏多';
-        badgeEl.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200';
-        barEl.style.left = '82%';
-        barEl.className = 'absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-white ring-4 ring-emerald-400/60 border border-slate-300 shadow-lg transition-all duration-300';
-      } else {
-        titleEl.textContent = '區間整理 · 汰弱留強 (60%–70%)';
-        badgeEl.textContent = '中性整理';
-        badgeEl.className = 'px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-800 border border-blue-200';
-        barEl.style.left = '58%';
-        barEl.className = 'absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-white ring-4 ring-blue-400/60 border border-slate-300 shadow-lg transition-all duration-300';
-      }
+      const th = getCopilotThermoInfo();
+      const rangeTxt = `${th.low}%–${th.high}%`;
+      const fxTag = th.fxPenalty ? '（台幣 ≥32.9 扣減 10%）' : (th.spreadBoost ? '（正價差 +5%）' : '');
+      titleEl.textContent = `${th.regime} · 建議持股比例 ${rangeTxt}${fxTag}`;
+      badgeEl.textContent = th.badgeText;
+      const badgeStyles = {
+        red: 'px-3 py-1 rounded-full text-xs font-bold bg-red-100 text-red-800 border border-red-200',
+        amber: 'px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200',
+        blue: 'px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-800 border border-blue-200',
+        emerald: 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200'
+      };
+      const ringStyles = {
+        red: 'ring-rose-400/60',
+        amber: 'ring-amber-400/60',
+        blue: 'ring-blue-400/60',
+        emerald: 'ring-emerald-400/60'
+      };
+      badgeEl.className = badgeStyles[th.tone] || badgeStyles.blue;
+      barEl.style.left = `${Math.min(88, Math.max(12, Math.round((th.low + th.high) / 2)))}%`;
+      barEl.className = `absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-white ring-4 ${ringStyles[th.tone] || ringStyles.blue} border border-slate-300 shadow-lg transition-all duration-300`;
 
       const spreadLabel = isTxSpreadSynced() ? `${marketState.txSpread >= 0 ? '+' : ''}${marketState.txSpread}` : '待大盤同步';
       document.getElementById('thermo-taiex-note').textContent = `市加權 ${marketState.taiexClose.toLocaleString('zh-TW')} · 台指價差 ${spreadLabel}`;
@@ -4958,10 +4951,39 @@ function doPost(e) {
     function getCopilotThermoInfo() {
       const br = state.top100 && state.top100.breadth ? state.top100.breadth : null;
       const ma20Ratio = br && br.total > 0 ? br.aboveMa20Count / br.total : null;
-      if (ma20Ratio !== null && ma20Ratio < 0.2) return { label: '20%–30%（低水位觀望）', max: 0.30, ma20Ratio };
-      if (marketState.usdTwd >= 32.9) return { label: '50%–65%（適中控管）', max: 0.65, ma20Ratio };
-      if (isTxSpreadSynced() && marketState.txSpread > 30) return { label: '70%–85%（偏多配置）', max: 0.85, ma20Ratio };
-      return { label: '60%–70%（區間操作）', max: 0.70, ma20Ratio };
+      const r = ma20Ratio !== null ? ma20Ratio : 0.5;
+      let low, high, regime, tone;
+      if (r < 0.2) {
+        low = 15; high = 30; regime = '偏空防守'; tone = 'red';
+      } else if (r < 0.4) {
+        low = 35; high = 50; regime = '弱勢整理'; tone = 'amber';
+      } else if (r < 0.6) {
+        low = 55; high = 70; regime = '中性震盪'; tone = 'blue';
+      } else {
+        low = 70; high = 85; regime = '偏多順勢'; tone = 'emerald';
+      }
+      const fxPenalty = marketState.usdTwd >= 32.9;
+      const spreadBoost = !fxPenalty && isTxSpreadSynced() && marketState.txSpread > 30;
+      if (fxPenalty) {
+        low = Math.max(10, low - 10);
+        high = Math.max(20, high - 10);
+      } else if (spreadBoost) {
+        low = Math.min(75, low + 5);
+        high = Math.min(85, high + 5);
+      }
+      const badgeText = fxPenalty ? `${regime} · 匯率扣分` : (spreadBoost ? `${regime} · 正價差` : regime);
+      return {
+        label: `${low}%–${high}%（${regime}）`,
+        low,
+        high,
+        max: high / 100,
+        regime,
+        tone,
+        badgeText,
+        fxPenalty,
+        spreadBoost,
+        ma20Ratio
+      };
     }
 
     function getCopilotPicks() {

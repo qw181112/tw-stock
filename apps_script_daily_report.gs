@@ -280,8 +280,9 @@ function sendDailyStockReport() {
 
   // 6.5 AI 盤後總教練與持股點評（保留時間預算，避免接近 360 秒上限時影響寄信）
   var aiSummary = "";
-  if (Date.now() - runStartMs < 240000) {
+  if (Date.now() - runStartMs < 150000) {
     aiSummary = fetchGeminiDailySummary_({
+      runStartMs: runStartMs,
       todayStr: todayStr,
       taiex: taiex,
       marketChips: marketChips,
@@ -838,6 +839,28 @@ function esc_(str) {
     .replace(/"/g, "&quot;");
 }
 
+function calcThermoRangeGs_(ma20Ratio, usdTwd, txSpread, txSynced) {
+  var r = (ma20Ratio !== null && ma20Ratio !== undefined && !isNaN(ma20Ratio)) ? Number(ma20Ratio) : 0.5;
+  var low, high, regime;
+  if (r < 0.2) {
+    low = 15; high = 30; regime = "偏空防守";
+  } else if (r < 0.4) {
+    low = 35; high = 50; regime = "弱勢整理";
+  } else if (r < 0.6) {
+    low = 55; high = 70; regime = "中性震盪";
+  } else {
+    low = 70; high = 85; regime = "偏多順勢";
+  }
+  if (Number(usdTwd || 0) >= 32.9) {
+    low = Math.max(10, low - 10);
+    high = Math.max(20, high - 10);
+  } else if (txSynced && Number(txSpread || 0) > 30) {
+    low = Math.min(75, low + 5);
+    high = Math.min(85, high + 5);
+  }
+  return low + "%–" + high + "%（" + regime + "）";
+}
+
 function fetchGeminiDailySummary_(ctx) {
   var props = PropertiesService.getScriptProperties();
   var apiKey = props.getProperty("GEMINI_API_KEY");
@@ -867,9 +890,7 @@ function fetchGeminiDailySummary_(ctx) {
   var txSpread = Number(macro.txSpread || 0);
   var txSynced = Boolean(macro.txDayDate && macro.latestMarketDate && String(macro.txDayDate).slice(0, 10) === String(macro.latestMarketDate).slice(0, 10));
   var fxStr = usdTwd > 0 ? ("USD/TWD " + usdTwd.toFixed(3)) : "";
-  var thermoRange = (ma20Ratio !== null && ma20Ratio < 0.2) ? "20%–30%（低水位觀望）"
-    : (usdTwd >= 32.9 ? "50%–65%（適中控管）"
-    : (txSynced && txSpread > 30 ? "70%–85%（偏多配置）" : "60%–70%（區間操作）"));
+  var thermoRange = calcThermoRangeGs_(ma20Ratio, usdTwd, txSpread, txSynced);
 
   var breakoutStr = "";
   if (ctx.top100 && Array.isArray(ctx.top100.items) && ctx.top100.items.length > 0) {
@@ -898,9 +919,10 @@ function fetchGeminiDailySummary_(ctx) {
 
   var saw404 = false;
   var aiStartMs = Date.now();
+  var totalStartMs = ctx.runStartMs || aiStartMs;
   for (var i = 0; i < queue.length; i++) {
-    if (Date.now() - aiStartMs > 240000) {
-      Logger.log("Gemini 總耗時超過 240 秒，略過剩餘備援模型以優先寄信");
+    if (Date.now() - totalStartMs > 150000 || Date.now() - aiStartMs > 120000) {
+      Logger.log("總耗時或 AI 耗時達安全上限，略過剩餘備援模型以優先寄信");
       return "";
     }
     var r = callGeminiGsOnce_(queue[i], apiKey, prompt);
@@ -909,9 +931,9 @@ function fetchGeminiDailySummary_(ctx) {
     if (r.status === 404) saw404 = true;
   }
 
-  if (saw404) {
+  if (saw404 && Date.now() - totalStartMs <= 150000) {
     var nextModel = detectLatestGeminiModelGs_(apiKey);
-    if (nextModel) {
+    if (nextModel && Date.now() - totalStartMs <= 150000) {
       props.setProperty("GEMINI_DETECTED_MODEL", nextModel);
       var r2 = callGeminiGsOnce_(nextModel, apiKey, prompt);
       if (r2.text) return r2.text;
@@ -1281,10 +1303,7 @@ function sendIntradayStockAlert_(forceSend) {
   var usdTwd = Number(macro.usdTwd || 32.0);
   var txSpread = Number(macro.txSpread || 0);
   var txSynced = Boolean(macro.txDayDate && macro.latestMarketDate && String(macro.txDayDate).slice(0, 10) === String(macro.latestMarketDate).slice(0, 10));
-  var thermoRange = "60%–70%（區間操作）";
-  if (above20Pct < 20) thermoRange = "20%–30%（低水位觀望）";
-  else if (usdTwd >= 32.9) thermoRange = "50%–65%（適中控管）";
-  else if (txSynced && txSpread > 30) thermoRange = "70%–85%（偏多配置）";
+  var thermoRange = calcThermoRangeGs_(above20Pct / 100, usdTwd, txSpread, txSynced);
 
   var esc = function (s) {
     return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");

@@ -83,13 +83,20 @@ def get_thermometer_label(top100):
     tx_synced = bool(tx_day and mkt_day and tx_day == mkt_day)
 
     if pct_above20 < 20:
-        rec = "20%–30%（低水位觀望）"
-    elif usd_twd >= 32.9:
-        rec = "50%–65%（適中控管）"
-    elif tx_synced and tx_spread > 30:
-        rec = "70%–85%（偏多配置）"
+        low, high, regime = 15, 30, "偏空防守"
+    elif pct_above20 < 40:
+        low, high, regime = 35, 50, "弱勢整理"
+    elif pct_above20 < 60:
+        low, high, regime = 55, 70, "中性震盪"
     else:
-        rec = "60%–70%（區間操作）"
+        low, high, regime = 70, 85, "偏多順勢"
+    if usd_twd >= 32.9:
+        low = max(10, low - 10)
+        high = max(20, high - 10)
+    elif tx_synced and tx_spread > 30:
+        low = min(75, low + 5)
+        high = min(85, high + 5)
+    rec = f"{low}%–{high}%（{regime}）"
     return rec, pct_above20, usd_twd, tx_spread
 
 
