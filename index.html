@@ -540,6 +540,14 @@
       min-height: 18px;
     }
     .tv-ohlc-bar::-webkit-scrollbar { display: none; }
+    .tv-ohlc-bar.tv-ohlc-wrap {
+      white-space: normal;
+      overflow-x: visible;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 2px 10px;
+    }
     :root .thermo-card {
       background: var(--bg-pane);
       border-color: var(--border);
@@ -702,7 +710,7 @@
         <div class="splash-shimmer w-14 h-full rounded-full bg-slate-500/70"></div>
       </div>
     </div>
-    <div class="absolute bottom-8 text-[11px] opacity-40 tracking-wider font-mono">MERIDIAN · v6.0.1</div>
+    <div class="absolute bottom-8 text-[11px] opacity-40 tracking-wider font-mono">MERIDIAN · v6.0.2</div>
   </div>
 
   <!-- Toast -->
@@ -791,7 +799,7 @@
         </div>
         <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400 font-mono">
           <span>Meridian 子午線 · 台股盤後復盤與紀律系統</span>
-          <span>v6.0.1</span>
+          <span>v6.0.2</span>
         </div>
       </div>
     </div>
@@ -845,7 +853,7 @@
       </div>
       <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400 font-mono">
         <span>Meridian 子午線</span>
-        <span>v6.0.1</span>
+        <span>v6.0.2</span>
       </div>
     </div>
   </div>
@@ -1491,7 +1499,7 @@
                 <span id="ind-ma-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100">--</span>
               </div>
             </div>
-            <div id="tv-bar-indPrice" class="tv-ohlc-bar mb-1"></div>
+            <div id="tv-bar-indPrice" class="tv-ohlc-bar tv-ohlc-wrap mb-1"></div>
             <div class="relative h-72">
               <div id="indPriceChart" class="w-full h-full" style="touch-action: pan-y;"></div>
             </div>
@@ -4325,12 +4333,12 @@ function doPost(e) {
         const p = lwPoints[i];
         const maBtn = (dsIdx, label, val, clr) => {
           const hid = Boolean(state.maHidden && state.maHidden[dsIdx]);
-          return `<button type="button" data-ma-ds="${dsIdx}" class="cursor-pointer hover:underline transition-opacity ${hid ? 'line-through opacity-40' : ''}" style="color:${clr}" title="點擊顯示／隱藏 ${label}">${label} ${fv(val)}</button>`;
+          return `<button type="button" data-ma-ds="${dsIdx}" class="cursor-pointer select-none hover:underline transition-opacity ${hid ? 'line-through opacity-40' : ''}" style="color:${clr}" title="點擊顯示／隱藏 ${label}">${label} ${fv(val)}</button>`;
         };
         const ohlcHtml = hasOhlc
-          ? `開 ${fv(p.open)} 高 ${fv(p.high)} 低 ${fv(p.low)} <strong style="color:${p.close >= p.open ? t.up : t.down}">收 ${fv(p.close)}</strong>${p.vol !== null ? ` 量 ${Math.round(p.vol).toLocaleString('zh-TW')}張` : ''}`
+          ? `<span>開 ${fv(p.open)} 高 ${fv(p.high)} 低 ${fv(p.low)} <strong style="color:${p.close >= p.open ? t.up : t.down}">收 ${fv(p.close)}</strong>${p.vol !== null ? ` 量 ${Math.round(p.vol).toLocaleString('zh-TW')}張` : ''}</span>`
           : `<strong style="color:${ipMainColor}">收 ${fv(p.close)}</strong>`;
-        setTvOhlcBar('tv-bar-indPrice', `<span>${p.label}</span> · ${ohlcHtml} · ${maBtn(1, '20MA', p.maS, t.up)} · ${maBtn(2, '60MA', p.maM, t.blue)} · ${maBtn(3, '240MA', p.maL, t.warn)}`);
+        setTvOhlcBar('tv-bar-indPrice', `<span>${p.label}</span>${ohlcHtml}<span class="inline-flex flex-wrap items-center gap-x-2.5 gap-y-0.5">${maBtn(1, 'MA20', p.maS, t.up)}${maBtn(2, 'MA60', p.maM, t.blue)}${maBtn(3, 'MA240', p.maL, t.warn)}</span>`);
       };
       const fmtOscBar = (idx) => {
         if (!lwPoints.length) return;
