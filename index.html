@@ -194,12 +194,15 @@
     :root header > div:first-child .text-red-400 { color: var(--up); }
     :root header > div:first-child .text-emerald-400 { color: var(--down); }
 
-    :root .bg-white {
+    :root .bg-white,
+    :root [class*="bg-white/"] {
       background-color: var(--bg-pane);
       border-color: var(--border);
     }
     :root .bg-slate-50,
-    :root .bg-slate-100 {
+    :root [class*="bg-slate-50/"],
+    :root .bg-slate-100,
+    :root [class*="bg-slate-100/"] {
       background-color: var(--bg-subtle);
       border-color: var(--border);
     }
@@ -251,24 +254,25 @@
     }
     :root .text-purple-700 { color: var(--badge-purple-text); }
 
-    :root .bg-rose-50, :root .bg-rose-100, :root .bg-red-50, :root .bg-red-100 {
+    :root .bg-rose-50, :root [class*="bg-rose-50/"], :root .bg-rose-100, :root [class*="bg-rose-100/"],
+    :root .bg-red-50, :root [class*="bg-red-50/"], :root .bg-red-100, :root [class*="bg-red-100/"] {
       background-color: var(--badge-up-bg);
       border-color: var(--badge-up-border);
     }
-    :root .bg-emerald-50, :root .bg-emerald-100 {
+    :root .bg-emerald-50, :root [class*="bg-emerald-50/"], :root .bg-emerald-100, :root [class*="bg-emerald-100/"] {
       background-color: var(--badge-down-bg);
       border-color: var(--badge-down-border);
     }
-    :root .bg-amber-50, :root .bg-amber-100 {
+    :root .bg-amber-50, :root [class*="bg-amber-50/"], :root .bg-amber-100, :root [class*="bg-amber-100/"] {
       background-color: var(--badge-warn-bg);
       border-color: var(--badge-warn-border);
     }
-    :root .bg-blue-50, :root .bg-blue-100,
-    :root .bg-indigo-50, :root .bg-indigo-100 {
+    :root .bg-blue-50, :root [class*="bg-blue-50/"], :root .bg-blue-100, :root [class*="bg-blue-100/"],
+    :root .bg-indigo-50, :root [class*="bg-indigo-50/"], :root .bg-indigo-100, :root [class*="bg-indigo-100/"] {
       background-color: var(--badge-accent-bg);
       border-color: var(--badge-accent-border);
     }
-    :root .bg-purple-50, :root .bg-purple-100 {
+    :root .bg-purple-50, :root [class*="bg-purple-50/"], :root .bg-purple-100, :root [class*="bg-purple-100/"] {
       background-color: var(--badge-purple-bg);
       border-color: var(--badge-purple-border);
     }
@@ -439,19 +443,24 @@
       }
     }
 
-    /* ==================== 方案 B：極簡風 (minimal) 專屬細節（Apple 股市 / Robinhood） ==================== */
-    html[data-ui-style="minimal"] main {
-      max-width: 72rem;
+    /* ==================== 寬螢幕自適應展開（減少兩側無意義空白） ==================== */
+    @media (min-width: 1280px) {
+      :root header .max-w-7xl,
+      :root main.max-w-7xl {
+        max-width: 1600px;
+      }
     }
+
+    /* ==================== 方案 B：極簡風 (minimal) 專屬細節（Apple 股市 / Robinhood） ==================== */
     @media (min-width: 1024px) {
       html[data-ui-style="minimal"] main {
-        padding-top: 28px;
-        padding-bottom: 40px;
+        padding-top: 20px;
+        padding-bottom: 36px;
       }
       html[data-ui-style="minimal"] main > section.tab-panel {
         display: flex;
         flex-direction: column;
-        gap: 28px;
+        gap: 20px;
       }
       html[data-ui-style="minimal"] main > section.tab-panel.hidden {
         display: none;
@@ -459,25 +468,15 @@
     }
     html[data-ui-style="minimal"] main .rounded-2xl.bg-white,
     html[data-ui-style="minimal"] main .thermo-card {
-      border: 0;
-      border-bottom: 1px solid var(--border);
-      border-radius: 0;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-pane);
       box-shadow: none;
-      padding-left: 0;
-      padding-right: 0;
-      background-color: transparent;
+      background-color: var(--bg-pane);
     }
     html[data-ui-style="minimal"] main .thermo-tile {
-      background-color: transparent;
-      border: 0;
-      border-left: 1px solid var(--border);
-      border-radius: 0;
-      padding-top: 4px;
-      padding-bottom: 4px;
-    }
-    html[data-ui-style="minimal"] main .thermo-tile:first-child {
-      border-left: 0;
-      padding-left: 0;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-ctrl);
     }
     html[data-ui-style="minimal"] #ind-price,
     html[data-ui-style="minimal"] #wl-detail-price {
