@@ -142,7 +142,7 @@ def backup_journal_to_cloud(journal, quiet=True):
             headers={"Content-Type": "application/json; charset=utf-8", "User-Agent": "Mozilla/5.0"},
             method="POST",
         )
-        with urllib.request.urlopen(req, timeout=15, context=_SSL_CTX) as resp:
+        with urllib.request.urlopen(req, timeout=15, context=SSL_CONTEXT) as resp:
             res = json.loads(resp.read().decode("utf-8"))
         if isinstance(res, dict) and res.get("ok") and res.get("sheet") == "TradeJournal":
             if not quiet:
