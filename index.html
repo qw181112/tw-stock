@@ -1487,7 +1487,7 @@
             </div>
             <div id="tv-bar-indPrice" class="tv-ohlc-bar mb-1"></div>
             <div class="relative h-72">
-              <div id="indPriceChart" class="w-full h-full"></div>
+              <div id="indPriceChart" class="w-full h-full" style="touch-action: pan-y;"></div>
             </div>
           </div>
 
@@ -1498,7 +1498,7 @@
             </div>
             <div id="tv-bar-indOsc" class="tv-ohlc-bar mb-1"></div>
             <div class="relative h-72">
-              <div id="indOscChart" class="w-full h-full"></div>
+              <div id="indOscChart" class="w-full h-full" style="touch-action: pan-y;"></div>
             </div>
           </div>
         </div>
@@ -4349,7 +4349,10 @@ function doPost(e) {
             horzLine: { color: t.crosshair, width: 1, style: 2, labelBackgroundColor: t.tagBg }
           },
           rightPriceScale: { borderColor: t.axisBorder },
-          timeScale: { borderColor: t.axisBorder, timeVisible: false, rightOffset: 4 }
+          timeScale: { borderColor: t.axisBorder, timeVisible: false, rightOffset: 4 },
+          handleScroll: { mouseWheel: true, pressedMouseMove: true, horzTouchDrag: true, vertTouchDrag: false },
+          handleScale: { axisPressedMouseMove: true, mouseWheel: true, pinch: true },
+          kineticScroll: { touch: true, mouse: false }
         });
 
         const priceChart = LightweightCharts.createChart(ipEl, makeLwOpts(ipEl));
