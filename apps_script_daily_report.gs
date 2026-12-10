@@ -1,15 +1,25 @@
-function doGet() {
+function doGet(e) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var sheet = ss.getSheetByName("SyncData") || ss.insertSheet("SyncData");
+  var target = (e && e.parameter && e.parameter.target) ? String(e.parameter.target).trim().toLowerCase() : "";
+  if (target === "journal_ping") {
+    return ContentService.createTextOutput(JSON.stringify({ ok: true, supportsJournal: true })).setMimeType(ContentService.MimeType.JSON);
+  }
+  var sheetName = (target === "journal") ? "TradeJournal" : "SyncData";
+  var sheet = ss.getSheetByName(sheetName) || ss.insertSheet(sheetName);
   var val = sheet.getRange("A1").getValue() || "{}";
   return ContentService.createTextOutput(val).setMimeType(ContentService.MimeType.JSON);
 }
 
 function doPost(e) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var sheet = ss.getSheetByName("SyncData") || ss.insertSheet("SyncData");
+  var target = (e && e.parameter && e.parameter.target) ? String(e.parameter.target).trim().toLowerCase() : "";
+  var sheetName = (target === "journal") ? "TradeJournal" : "SyncData";
+  var sheet = ss.getSheetByName(sheetName) || ss.insertSheet(sheetName);
   sheet.getRange("A1").setValue(e.postData.contents);
-  return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
+  if (sheetName === "TradeJournal") {
+    sheet.getRange("B1").setValue(Utilities.formatDate(new Date(), "Asia/Taipei", "yyyy-MM-dd HH:mm:ss"));
+  }
+  return ContentService.createTextOutput(JSON.stringify({ ok: true, sheet: sheetName })).setMimeType(ContentService.MimeType.JSON);
 }
 
 // 每日 17:00–18:00 設定觸發條件執行此函式，寄送彩色 HTML 盤後戰報與持股健檢日報

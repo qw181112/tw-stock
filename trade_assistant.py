@@ -105,9 +105,104 @@ def load_journal():
         return None
 
 
-def save_journal(journal):
+def get_sync_url():
+    p = os.path.join(SCRIPT_DIR, ".sync_url")
+    if not os.path.exists(p):
+        return ""
+    try:
+        with open(p, "r", encoding="utf-8") as f:
+            u = f.read().strip()
+        return u if u.startswith("http") else ""
+    except Exception:
+        return ""
+
+
+def _append_query(url, key, val):
+    sep = "&" if "?" in url else "?"
+    return f"{url}{sep}{urllib.parse.quote(str(key))}={urllib.parse.quote(str(val))}"
+
+
+def backup_journal_to_cloud(journal, quiet=True):
+    """安全備份 20 萬實測帳本至 Google Sheets 獨立 TradeJournal 分頁（先 ping 確認支援，絕不覆蓋 SyncData）"""
+    url = get_sync_url()
+    if not url:
+        if not quiet:
+            print("⚠️ 尚未設定本機 .sync_url（請將 GAS Web App 網址存入專案根目錄 .sync_url）。")
+        return False
+    try:
+        ping = http_get_json(_append_query(url, "target", "journal_ping"), timeout=10)
+        if not isinstance(ping, dict) or not ping.get("supportsJournal"):
+            msg = "⚠️ 雲端 GAS 尚未部署含 TradeJournal 分頁的新版本，已略過雲端備份（避免影響 SyncData）。請至 GAS 編輯器按「部署 → 管理部署作業 → 編輯 → 新版本 → 部署」。"
+            print(msg)
+            return False
+        body = json.dumps(journal, ensure_ascii=False).encode("utf-8")
+        req = urllib.request.Request(
+            _append_query(url, "target", "journal"),
+            data=body,
+            headers={"Content-Type": "application/json; charset=utf-8", "User-Agent": "Mozilla/5.0"},
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=15, context=_SSL_CTX) as resp:
+            res = json.loads(resp.read().decode("utf-8"))
+        if isinstance(res, dict) and res.get("ok") and res.get("sheet") == "TradeJournal":
+            if not quiet:
+                print("✅ 已成功將 20 萬實測帳本備份至 Google Sheets（TradeJournal 分頁）。")
+            else:
+                print("☁️ 已自動同步備份帳本至雲端 Google Sheets（TradeJournal 分頁）。")
+            return True
+        if not quiet:
+            print(f"⚠️ 雲端備份回傳異常：{res}")
+        return False
+    except Exception as e:
+        if not quiet:
+            print(f"⚠️ 雲端備份失敗（不影響本機帳本）：{e}")
+        return False
+
+
+def cmd_backup(args):
+    journal = load_journal()
+    if not journal:
+        print("❌ 本機尚未建立 trade_journal.json，無法備份。")
+        return
+    backup_journal_to_cloud(journal, quiet=False)
+
+
+def cmd_restore(args):
+    url = get_sync_url()
+    if not url:
+        print("❌ 尚未設定本機 .sync_url（請先將 Google Apps Script Web App 網址存入專案根目錄 .sync_url）。")
+        return
+    if os.path.exists(JOURNAL_PATH) and not args.force:
+        print("⚠️ 本機已存在 trade_journal.json。為避免誤蓋現有紀錄，若確定要從雲端還原，請加 --force：")
+        print("   python trade_assistant.py restore --force")
+        return
+    try:
+        ping = http_get_json(_append_query(url, "target", "journal_ping"), timeout=10)
+        if not isinstance(ping, dict) or not ping.get("supportsJournal"):
+            print("❌ 雲端 GAS 尚未部署支援 TradeJournal 分頁的新版本，無法還原。")
+            return
+        data = http_get_json(_append_query(url, "target", "journal"), timeout=15)
+        if not isinstance(data, dict) or "initialCapital" not in data:
+            print("❌ 雲端 TradeJournal 分頁尚無有效的帳本備份資料。")
+            return
+        if os.path.exists(JOURNAL_PATH):
+            bak_path = os.path.join(SCRIPT_DIR, "trade_journal.before_restore.json")
+            with open(JOURNAL_PATH, "r", encoding="utf-8") as src, open(bak_path, "w", encoding="utf-8") as dst:
+                dst.write(src.read())
+            print(f"📦 已先將原本機帳本另存為 {os.path.basename(bak_path)}")
+        save_journal(data, auto_backup=False)
+        tx_cnt = len(data.get("trades") or [])
+        pos_cnt = len(data.get("positions") or {})
+        print(f"✅ 還原成功！已從 Google Sheets（TradeJournal）救回帳本（持股 {pos_cnt} 檔、歷史成交 {tx_cnt} 筆）。")
+    except Exception as e:
+        print(f"❌ 從雲端還原失敗：{e}")
+
+
+def save_journal(journal, auto_backup=True):
     with open(JOURNAL_PATH, "w", encoding="utf-8") as f:
         json.dump(journal, f, ensure_ascii=False, indent=2)
+    if auto_backup:
+        backup_journal_to_cloud(journal, quiet=True)
 
 
 def calc_fee(amount, fee_discount=0.6, min_fee=1):
@@ -1222,6 +1317,9 @@ def main():
 
     sub.add_parser("summary", help="顯示目前 20 萬實測帳戶即時狀態")
     sub.add_parser("weekly", help="產生每週 20 萬實測週報")
+    sub.add_parser("backup", help="立即將 20 萬實測帳本備份至 Google Sheets（TradeJournal 分頁）")
+    p_rst = sub.add_parser("restore", help="從 Google Sheets（TradeJournal 分頁）還原 20 萬實測帳本")
+    p_rst.add_argument("--force", action="store_true", help="覆蓋現有本機帳本（會先自動另存備份）")
 
     args = parser.parse_args()
     if args.cmd == "init":
@@ -1244,6 +1342,10 @@ def main():
         print_report(weekly_mode=False)
     elif args.cmd == "weekly":
         print_report(weekly_mode=True)
+    elif args.cmd == "backup":
+        cmd_backup(args)
+    elif args.cmd == "restore":
+        cmd_restore(args)
     else:
         parser.print_help()
 
