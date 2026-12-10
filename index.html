@@ -710,7 +710,7 @@
         <div class="splash-shimmer w-14 h-full rounded-full bg-slate-500/70"></div>
       </div>
     </div>
-    <div class="absolute bottom-8 text-[11px] opacity-40 tracking-wider font-mono">MERIDIAN · v6.0.2</div>
+    <div class="absolute bottom-8 text-[11px] opacity-40 tracking-wider font-mono">MERIDIAN · v6.0.3</div>
   </div>
 
   <!-- Toast -->
@@ -799,7 +799,7 @@
         </div>
         <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400 font-mono">
           <span>Meridian 子午線 · 台股盤後復盤與紀律系統</span>
-          <span>v6.0.2</span>
+          <span>v6.0.3</span>
         </div>
       </div>
     </div>
@@ -853,7 +853,7 @@
       </div>
       <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400 font-mono">
         <span>Meridian 子午線</span>
-        <span>v6.0.2</span>
+        <span>v6.0.3</span>
       </div>
     </div>
   </div>
@@ -2325,15 +2325,21 @@ function doPost(e) {
     }
 
     function saveMarketCache() {
-      try {
+      const buildPayload = (keepN) => {
         const trimmedDb = {};
+        const trimArr = (arr) => Array.isArray(arr) ? arr.slice(-keepN) : arr;
         Object.keys(STOCK_DB).forEach(code => {
           const item = STOCK_DB[code];
           if (item && item.isDaily) {
             trimmedDb[code] = {
               ...item,
-              labels: item.labels.slice(-360),
-              prices: item.prices.slice(-360)
+              labels: trimArr(item.labels),
+              fullDates: trimArr(item.fullDates),
+              opens: trimArr(item.opens),
+              prices: trimArr(item.prices),
+              highs: trimArr(item.highs),
+              lows: trimArr(item.lows),
+              volumes: trimArr(item.volumes)
             };
           }
         });
@@ -2342,7 +2348,8 @@ function doPost(e) {
           const ch = state.chipsByCode[code];
           if (ch && ch.source !== 'top100') customChips[code] = ch;
         });
-        localStorage.setItem('tw_v4_market_cache', JSON.stringify({
+        return JSON.stringify({
+          cacheSchema: 2,
           cacheDate: getTodayStr(),
           cacheFetchedAt: Date.now(),
           top100UpdatedAt: (state.top100 && state.top100.updatedAt) || '',
@@ -2351,8 +2358,13 @@ function doPost(e) {
           meta: STOCK_META,
           chipsByCode: customChips,
           aiStockByKey: state.aiStockByKey
-        }));
-      } catch (e) {}
+        });
+      };
+      try {
+        localStorage.setItem('tw_v4_market_cache', buildPayload(280));
+      } catch (e) {
+        try { localStorage.setItem('tw_v4_market_cache', buildPayload(250)); } catch (e2) {}
+      }
     }
 
     function loadMarketCacheIfToday() {
@@ -2361,7 +2373,7 @@ function doPost(e) {
         if (!raw) return false;
         const parsed = JSON.parse(raw);
         const todayStr = getTodayStr();
-        if (parsed.cacheDate !== todayStr || !parsed.stocks) return false;
+        if (parsed.cacheSchema !== 2 || parsed.cacheDate !== todayStr || !parsed.stocks) return false;
 
         // If top100.json updated after this cache was saved, invalidate cache so stocks refresh
         const liveTop100At = (state.top100 && state.top100.updatedAt) || '';
@@ -4278,13 +4290,13 @@ function doPost(e) {
       if (ioEl) ioEl.innerHTML = '';
 
       const rawLabels = s.labels.slice(-sliceN);
-      const rawFullDates = Array.isArray(s.fullDates) && s.fullDates.length === s.prices.length ? s.fullDates.slice(-sliceN) : null;
+      const rawFullDates = Array.isArray(s.fullDates) && s.fullDates.length >= sliceN ? s.fullDates.slice(-sliceN) : null;
       const ipPrices = s.prices.slice(-sliceN);
-      const hasOhlc = Array.isArray(s.opens) && s.opens.length === s.prices.length && Array.isArray(s.highs) && Array.isArray(s.lows);
+      const hasOhlc = Array.isArray(s.opens) && s.opens.length >= sliceN && Array.isArray(s.highs) && s.highs.length >= sliceN && Array.isArray(s.lows) && s.lows.length >= sliceN;
       const ipOpens = hasOhlc ? s.opens.slice(-sliceN) : null;
       const ipHighs = hasOhlc ? s.highs.slice(-sliceN) : null;
       const ipLows = hasOhlc ? s.lows.slice(-sliceN) : null;
-      const ipVols = (Array.isArray(s.volumes) && s.volumes.length === s.prices.length) ? s.volumes.slice(-sliceN) : null;
+      const ipVols = (Array.isArray(s.volumes) && s.volumes.length >= sliceN) ? s.volumes.slice(-sliceN) : null;
       const ipMaS = a.maShortArr.slice(-sliceN);
       const ipMaM = a.maMidArr.slice(-sliceN);
       const ipMaL = a.maLongArr.slice(-sliceN);
