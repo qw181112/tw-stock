@@ -1,4 +1,4 @@
-# Meridian 子午線 · 台股盤後復盤與紀律系統（v6.0.1）
+# Meridian 子午線 · 台股盤後復盤與紀律系統（v6.0.4）
 
 🔗 **線上直接使用**：[https://qw181112.github.io/tw-stock/](https://qw181112.github.io/tw-stock/)
 
@@ -8,7 +8,7 @@
 
 ## 核心特色
 
-* **完全免費、無伺服器架構**：前端託管於 GitHub Pages，每日盤前／盤後自動掃描由 GitHub Actions 執行，個人持股與實測帳本雲端備份使用 Google Sheets / Apps Script，AI 解析採 BYOK 模式串接個人 Google AI Studio 免費層級金鑰。
+* **完全免費、無伺服器架構**：前端託管於 GitHub Pages，每日盤前／盤後自動掃描由 GitHub Actions 執行，個人持股與交易帳本雲端備份使用 Google Sheets / Apps Script，AI 解析採 BYOK 模式串接個人 Google AI Studio 免費層級金鑰。
 
 * **雙策略選股架構（v5.0 核心升級・上市 100 ＋ 上櫃 20）**：
   * **策略 A｜穩健低接（買黑不買紅）**：依支撐、均線（跌破 60MA 季線加重扣分防接刀）、KD/RSI、官方月營收年增率、流動性、近 5 日三大法人籌碼，以及 **v5.0 止跌承接濾網**（收紅 K 或長下影線 `>= 0.4` 加 5 分）綜合評分；單日急漲或 5 日累計大漲 `> +15%` 標記警示排後。
@@ -50,7 +50,7 @@
 
 * **Google Sheets 跨裝置同步與自動帳本備份**：
   * 透過個人專屬 Apps Script 網址雙向同步網頁正式持股與自選組合（`SyncData` 分頁），支援一鍵複製手機專屬同步連結；API Key 與本機快取絕不上傳雲端。
-  * **20 萬實測帳本自動雲端備份（`TradeJournal` 分頁）**：每次記帳（`buy`/`sell`/`dividend`/`undo`/`config`）自動安全備份至獨立 `TradeJournal` 分頁（先 `journal_ping` 驗證，絕不影響 `SyncData`），搭配 `python trade_assistant.py backup / restore` 與 [RECOVERY_GUIDE.md](RECOVERY_GUIDE.md) 換機 5 分鐘即可完整復原。
+  * **個人交易帳本自動雲端備份（`TradeJournal` 分頁）**：每次記帳（`buy`/`sell`/`dividend`/`undo`/`config`）自動安全備份至獨立 `TradeJournal` 分頁（先 `journal_ping` 驗證，絕不影響 `SyncData`），搭配 `python trade_assistant.py backup / restore` 與 [RECOVERY_GUIDE.md](RECOVERY_GUIDE.md) 換機 5 分鐘即可完整復原。
 * **每日雙時段彩色 Email 戰報與雙保險排程（Apps Script ＋ GitHub Actions）**：
   * **07:50 / 08:15 盤前國際總經刷新（`morning_global_brief.yml` ＋ GAS `triggerGithubMorningBrief` 雙保險）**：開盤前更新輕量 `global_brief.json`（約 6 KB）。
   * **11:00 盤中戰情速報（`sendIntradayStockAlert`）**：透過證交所 MIS ＋ Yahoo Finance 並行即時報價比對持股與雙策略前 10。
@@ -59,7 +59,7 @@
 * **電腦端旗艦三維自動化（Python 標準庫，免安裝套件）**：
   * **`macro_news_brief.py`（平日 10:00）**：彙整國際財經快訊、美股半導體報價與 `TWT93U` 借券餘額並存為 `latest_macro_brief.md`。
   * **`intraday_check.py`（平日 11:00／13:00）**：盤中即時報價整合近 5 日法人、10MA 正乖離率過熱提醒與近 20 日關鍵長紅 K 低點，並自動存檔 `latest_intraday_brief.md` / `latest_close_brief.md`。
-  * **`trade_assistant.py`（20 萬實測盤中帶你走／檢查哨與週報）**：提供 `guide`（含權值雙大哥 `2330`/`2454`、10MA 乖離與關鍵紅 K 低點）、`check <代號> <預算> [--price]`（0 延遲手動價、零股試算與 `-5%` 降速／`-10%` 熔斷紅綠燈檢核）、私密記帳與自動雲端備份（`backup`/`restore`）及每週五對比 `0050` 大盤之策略勝率週報。
+  * **`trade_assistant.py`（盤中帶你走／檢查哨與週報）**：提供 `guide`（含權值雙大哥 `2330`/`2454`、10MA 乖離與關鍵紅 K 低點）、`check <代號> <預算> [--price]`（0 延遲手動價、零股試算與 `-5%` 降速／`-10%` 熔斷紅綠燈檢核）、私密記帳與自動雲端備份（`backup`/`restore`）及每週五對比 `0050` 大盤之策略勝率週報。
 * **Gemini AI 模型與省額度機制**：
   * 預設優先順序為 **`gemini-3.5-flash-lite`（免費 500 次/天、約 4 秒快速回覆） → `gemini-3.8-flash` → `gemini-4-hydrogen`（備援）**，嚴禁退回舊世代（`1.5/2.0/2.5`）；同交易日、同標的與同持股組合自動讀取本機快取（0 重複呼叫）。
 

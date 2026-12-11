@@ -1,4 +1,4 @@
-# 《台股智能策略助手》新電腦 5 分鐘完整復原指南
+# 《Meridian 子午線》新電腦 5 分鐘完整復原指南
 
 > 本指南不含任何密碼、API Key 或私密網址，安全存放於 GitHub，換新電腦或硬碟故障時照著做即可 100% 滿血復活。
 
@@ -8,7 +8,7 @@
 以下資料全部在雲端，電腦壞掉期間系統依然每天照常運作、照常寄日報信：
 - **所有程式碼與網頁版**：GitHub（`https://github.com/qw181112/tw-stock`）
 - **網頁版正式持股 & 自選清單**：你的私人 Google Sheets（`SyncData` 分頁）
-- **20 萬實測帳戶交易帳本**：每次記帳已自動備份在同一個 Google Sheets（`TradeJournal` 分頁）
+- **個人交易帳本**：每次記帳已自動備份在同一個 Google Sheets（`TradeJournal` 分頁）
 - **盤前快訊、盤後掃描、日報寄信**：GitHub Actions ＋ Google Apps Script 全自動雲端執行
 
 ---
@@ -34,7 +34,7 @@ cd 股票追蹤
 2. 上方選單點 **擴充功能 → Apps Script** → 右上角 **部署 → 管理部署作業** → 複製「**網頁應用程式網址**」（`https://script.google.com/macros/s/.../exec`）。
 3. 在專案根目錄建立一個純文字檔 `.sync_url`，把剛剛複製的網址貼進去存檔（只貼這一行網址即可）。
 
-### 步驟 4：一行指令救回 20 萬實測帳本！
+### 步驟 4：一行指令救回個人交易帳本！
 在專案資料夾的 PowerShell 執行：
 ```powershell
 python trade_assistant.py restore
@@ -78,11 +78,11 @@ clasp.cmd clone <你的指令碼ID>
 > 1. 週一至週五 10:00：跑 `python macro_news_brief.py` 產出 1 分鐘懶人包
 > 2. 週一至週五 11:00：跑 `python intraday_check.py` 與 `python trade_assistant.py summary`，並將戰報存成 `latest_intraday_brief.md`
 > 3. 週一至週五 13:00：跑 `python intraday_check.py` 與 `python trade_assistant.py summary`，並將戰報存成 `latest_close_brief.md`
-> 4. 每週五 17:30：跑 `python trade_assistant.py weekly` 產出 20 萬實測週報」
+> 4. 每週五 17:30：跑 `python trade_assistant.py weekly` 產出每週復盤週報」
 
-### 4. 重建「台股 20 萬盤中專屬分析師」對話
-在 Antigravity 開一個新對話、釘選並改名為「台股 20 萬盤中專屬分析師」，第一句跟它說：
-> 「請先讀取根目錄的 `GEMINI.md` 與 `PROJECT_MEMORY.md`，你是我的台股 20 萬實測盤中專屬分析師，請執行 `python trade_assistant.py summary` 確認我目前的帳本狀態。」
+### 4. 重建「台股盤中專屬分析師」對話
+在 Antigravity 開一個新對話、釘選並改名為「台股盤中專屬分析師」，第一句跟它說：
+> 「請先讀取根目錄的 `GEMINI.md` 與 `PROJECT_MEMORY.md`，你是我的台股盤中專屬分析師，請執行 `python trade_assistant.py summary` 確認我目前的帳本狀態。」
 
 ---
 
