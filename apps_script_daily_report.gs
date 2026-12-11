@@ -1,3 +1,4 @@
+// Meridian 子午線 · Google Sheets 雙向同步（SyncData / TradeJournal）與每日盤中／盤後日報腳本
 function doGet(e) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var target = (e && e.parameter && e.parameter.target) ? String(e.parameter.target).trim().toLowerCase() : "";
