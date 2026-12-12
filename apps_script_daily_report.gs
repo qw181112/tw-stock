@@ -1663,3 +1663,352 @@ function fetchIntradayQuotesGs_(codes) {
   return quotes;
 }
 
+// =========================================================================
+// 元大證券「台股定期定額扣款結果通知」全自動讀信入帳（唯讀 Gmail，不刪改信件）
+// 建議在 Apps Script 觸發條件設定：每日 21:00–22:00 執行 syncYuantaDcaFromGmail
+// =========================================================================
+function syncYuantaDcaFromGmail() {
+  var tz = "Asia/Taipei";
+  var DCA_START_DATE = "2026-12-12"; // 只自動入帳此日期（含）之後的扣款，避免重複計入先前已手動更新之紀錄
+  var QUERY = 'from:webmaster@mhu.yuanta.com.tw subject:"元大證券台股定期定額扣款結果通知" newer_than:14d';
+
+  var props = PropertiesService.getScriptProperties();
+  var processedIds = [];
+  try {
+    processedIds = JSON.parse(props.getProperty("YUANTA_DCA_PROCESSED_IDS") || "[]");
+    if (!Array.isArray(processedIds)) processedIds = [];
+  } catch (e) {
+    processedIds = [];
+  }
+  var processedSet = {};
+  processedIds.forEach(function (id) { processedSet[id] = true; });
+
+  var threads = GmailApp.search(QUERY, 0, 10);
+  if (!threads || threads.length === 0) {
+    Logger.log("近期無元大定期定額扣款結果通知信。");
+    return;
+  }
+
+  // 收集尚未處理之信件（由舊到新排序，確保均價計算順序正確）
+  var pendingMsgs = [];
+  threads.forEach(function (th) {
+    th.getMessages().forEach(function (msg) {
+      var id = msg.getId();
+      if (!processedSet[id]) pendingMsgs.push(msg);
+    });
+  });
+  if (pendingMsgs.length === 0) {
+    Logger.log("所有近期元大定期定額通知信皆已處理過，略過。");
+    return;
+  }
+  pendingMsgs.sort(function (a, b) { return a.getDate().getTime() - b.getDate().getTime(); });
+
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var syncSheet = ss.getSheetByName("SyncData") || ss.insertSheet("SyncData");
+  var rawSync = syncSheet.getRange("A1").getValue() || "{}";
+  var syncObj = {};
+  try {
+    syncObj = JSON.parse(rawSync);
+  } catch (e) {
+    Logger.log("SyncData JSON 解析失敗，中止自動入帳以保護原資料：" + e);
+    return;
+  }
+  if (!Array.isArray(syncObj.portfolio)) syncObj.portfolio = [];
+
+  var nameToCode = buildYuantaNameMap_(syncObj.portfolio);
+  var appliedLogs = [];
+  var unmatchedLogs = [];
+  var newlyProcessed = [];
+  var portfolioChanged = false;
+
+  pendingMsgs.forEach(function (msg) {
+    var msgId = msg.getId();
+    var html = msg.getBody() || "";
+    var rows = parseYuantaDcaRows_(html);
+    if (rows.length === 0) {
+      Logger.log("信件 " + msgId + " 未解析到有效成交列（可能全部未成交），略過。");
+      newlyProcessed.push(msgId);
+      return;
+    }
+
+    var anyEligible = false;
+    var msgAllMatched = true;
+
+    rows.forEach(function (row) {
+      if (row.tradeDate < DCA_START_DATE) {
+        Logger.log("扣款日 " + row.tradeDate + " 早於起始日 " + DCA_START_DATE + "，略過：" + row.stockName);
+        return;
+      }
+      anyEligible = true;
+      var normName = normalizeStockName_(row.stockName);
+      var code = nameToCode[normName] || "";
+
+      // 若名稱對照不到，再嘗試模糊包含比對既有持股
+      if (!code) {
+        for (var i = 0; i < syncObj.portfolio.length; i++) {
+          var pn = normalizeStockName_(syncObj.portfolio[i].name || "");
+          if (pn && (pn === normName || pn.indexOf(normName) >= 0 || normName.indexOf(pn) >= 0)) {
+            code = String(syncObj.portfolio[i].code || "").trim().toUpperCase();
+            break;
+          }
+        }
+      }
+
+      if (!code) {
+        msgAllMatched = false;
+        unmatchedLogs.push({
+          tradeDate: row.tradeDate,
+          stockName: row.stockName,
+          shares: row.shares,
+          price: row.price,
+          msgId: msgId
+        });
+        return;
+      }
+
+      // 尋找或新增持股項目並重算加權平均成本
+      var target = null;
+      for (var j = 0; j < syncObj.portfolio.length; j++) {
+        if (String(syncObj.portfolio[j].code || "").trim().toUpperCase() === code) {
+          target = syncObj.portfolio[j];
+          break;
+        }
+      }
+
+      var oldShares = target ? Number(target.shares || 0) : 0;
+      var oldAvg = target ? Number(target.avgCost || 0) : 0;
+      var newShares = oldShares + row.shares;
+      var newAvg = newShares > 0
+        ? Math.round(((oldShares * oldAvg + row.shares * row.price) / newShares) * 100) / 100
+        : row.price;
+
+      if (target) {
+        target.shares = newShares;
+        target.avgCost = newAvg;
+        if (!target.name) target.name = row.stockName;
+      } else {
+        syncObj.portfolio.push({
+          code: code,
+          name: row.stockName,
+          shares: newShares,
+          avgCost: newAvg
+        });
+      }
+
+      portfolioChanged = true;
+      appliedLogs.push({
+        processedAt: Utilities.formatDate(new Date(), tz, "yyyy-MM-dd HH:mm:ss"),
+        tradeDate: row.tradeDate,
+        code: code,
+        stockName: row.stockName,
+        buyShares: row.shares,
+        buyPrice: row.price,
+        oldShares: oldShares,
+        oldAvg: oldAvg,
+        newShares: newShares,
+        newAvg: newAvg,
+        msgId: msgId
+      });
+    });
+
+    // 只有當整封信皆無未辨識標的時才標記為已處理；若早於起始日亦直接標記避免每次重掃
+    if (!anyEligible || msgAllMatched) {
+      newlyProcessed.push(msgId);
+    }
+  });
+
+  if (portfolioChanged) {
+    syncObj.updatedAt = Utilities.formatDate(new Date(), tz, "yyyy-MM-dd HH:mm:ss");
+    syncSheet.getRange("A1").setValue(JSON.stringify(syncObj));
+    appendYuantaDcaLog_(ss, appliedLogs);
+  }
+
+  if (newlyProcessed.length > 0) {
+    newlyProcessed.forEach(function (id) {
+      if (!processedSet[id]) {
+        processedIds.push(id);
+        processedSet[id] = true;
+      }
+    });
+    if (processedIds.length > 120) {
+      processedIds = processedIds.slice(processedIds.length - 120);
+    }
+    props.setProperty("YUANTA_DCA_PROCESSED_IDS", JSON.stringify(processedIds));
+  }
+
+  // 有實際入帳或未辨識標的時，寄送簡短確認信（沒扣款的日子完全靜默）
+  if (appliedLogs.length > 0 || unmatchedLogs.length > 0) {
+    sendYuantaDcaNotifyMail_(appliedLogs, unmatchedLogs, tz);
+  } else {
+    Logger.log("元大定期定額巡邏完成：無須入帳之新扣款紀錄。");
+  }
+}
+
+function normalizeStockName_(name) {
+  return String(name || "")
+    .replace(/&nbsp;/gi, "")
+    .replace(/[\s　\-－（）()]/g, "")
+    .trim();
+}
+
+function parseYuantaDcaRows_(html) {
+  var rows = [];
+  if (!html) return rows;
+  var trMatches = html.match(/<tr[\s\S]*?<\/tr>/gi) || [];
+  var colIdx = null;
+
+  for (var i = 0; i < trMatches.length; i++) {
+    var tr = trMatches[i];
+    var tdMatches = tr.match(/<t[dh][^>]*>[\s\S]*?<\/t[dh]>/gi) || [];
+    if (tdMatches.length < 5) continue;
+
+    var cells = tdMatches.map(function (cell) {
+      return cell
+        .replace(/<[^>]+>/g, " ")
+        .replace(/&nbsp;/gi, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    });
+
+    // 偵測表頭列
+    if (cells.join("|").indexOf("標的名稱") >= 0 && cells.join("|").indexOf("買進股數") >= 0) {
+      colIdx = { date: -1, name: -1, shares: -1, price: -1 };
+      for (var c = 0; c < cells.length; c++) {
+        if (cells[c].indexOf("實際扣款日期") >= 0) colIdx.date = c;
+        else if (cells[c].indexOf("標的名稱") >= 0) colIdx.name = c;
+        else if (cells[c].indexOf("買進股數") >= 0) colIdx.shares = c;
+        else if (cells[c].indexOf("成交單價") >= 0) colIdx.price = c;
+      }
+      continue;
+    }
+
+    if (!colIdx || colIdx.name < 0 || colIdx.shares < 0 || colIdx.price < 0) continue;
+
+    var rawDate = colIdx.date >= 0 ? (cells[colIdx.date] || "") : "";
+    var dateMatch = rawDate.match(/(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
+    if (!dateMatch) continue;
+    var tradeDate = dateMatch[1] + "-" + ("0" + dateMatch[2]).slice(-2) + "-" + ("0" + dateMatch[3]).slice(-2);
+
+    var stockName = String(cells[colIdx.name] || "").trim();
+    var shares = parseFloat(String(cells[colIdx.shares] || "").replace(/,/g, ""));
+    var price = parseFloat(String(cells[colIdx.price] || "").replace(/,/g, ""));
+    if (!stockName || isNaN(shares) || shares <= 0 || isNaN(price) || price <= 0) continue;
+
+    rows.push({
+      tradeDate: tradeDate,
+      stockName: stockName,
+      shares: Math.round(shares),
+      price: price
+    });
+  }
+  return rows;
+}
+
+function buildYuantaNameMap_(portfolio) {
+  var map = {};
+  var put = function (name, code) {
+    var k = normalizeStockName_(name);
+    if (k && code && !map[k]) map[k] = String(code).trim().toUpperCase();
+  };
+
+  // 第 1 層：優先使用使用者既有持股清單中的名稱對應
+  (portfolio || []).forEach(function (h) {
+    if (h && h.code && h.name) put(h.name, h.code);
+  });
+
+  // 第 2 層：常見定期定額 ETF 與權值股對照表
+  var builtin = {
+    "元大台灣50": "0050",
+    "元大高股息": "0056",
+    "國泰永續高股息": "00878",
+    "群益台灣精選高息": "00919",
+    "元大台灣高息低波": "00713",
+    "富邦台50": "006208",
+    "復華台灣科技優息": "00929",
+    "元大台灣價值高息": "00940",
+    "國泰台灣領袖50": "00922",
+    "群益台ESG低碳50": "00923",
+    "元大臺灣ESG永續": "00850",
+    "富邦公司治理": "00692",
+    "統一FANG+": "00757",
+    "國泰費城半導體": "00830",
+    "凱基優選高股息30": "00915",
+    "大華優利高填息30": "00918",
+    "統一台灣高息動能": "00939",
+    "元大台灣50正2": "00631L",
+    "台積電": "2330",
+    "鴻海": "2317",
+    "聯發科": "2454",
+    "台達電": "2308",
+    "中華電": "2412",
+    "富邦金": "2881",
+    "國泰金": "2882",
+    "玉山金": "2884",
+    "兆豐金": "2886",
+    "中信金": "2891",
+    "第一金": "2892"
+  };
+  Object.keys(builtin).forEach(function (k) { put(k, builtin[k]); });
+
+  // 第 3 層：從 top100.json 補充其餘熱門股名稱
+  try {
+    var resp = UrlFetchApp.fetch("https://qw181112.github.io/tw-stock/top100.json", { muteHttpExceptions: true });
+    if (resp.getResponseCode() === 200) {
+      var top = JSON.parse(resp.getContentText());
+      (top.items || []).forEach(function (it) {
+        if (it && it.code && it.name) put(it.name, it.code);
+      });
+    }
+  } catch (e) {}
+
+  return map;
+}
+
+function appendYuantaDcaLog_(ss, logs) {
+  if (!logs || logs.length === 0) return;
+  var logSheet = ss.getSheetByName("DcaLog") || ss.insertSheet("DcaLog");
+  if (logSheet.getLastRow() === 0) {
+    logSheet.appendRow(["處理時間", "扣款日期", "代號", "標的名稱", "買進股數", "成交單價", "舊股數", "舊均價", "新股數", "新均價", "信件ID"]);
+  }
+  logs.forEach(function (x) {
+    logSheet.appendRow([
+      x.processedAt, x.tradeDate, x.code, x.stockName,
+      x.buyShares, x.buyPrice, x.oldShares, x.oldAvg,
+      x.newShares, x.newAvg, x.msgId
+    ]);
+  });
+}
+
+function sendYuantaDcaNotifyMail_(appliedLogs, unmatchedLogs, tz) {
+  var email = Session.getActiveUser().getEmail();
+  if (!email) return;
+  var todayStr = Utilities.formatDate(new Date(), tz, "yyyy-MM-dd");
+  var lines = ["Meridian 子午線已自動同步元大定期定額成交明細至 Google Sheets（SyncData）：\n"];
+
+  if (appliedLogs.length > 0) {
+    lines.push("【已自動入帳並重算均價】");
+    appliedLogs.forEach(function (x) {
+      lines.push(
+        "• " + x.tradeDate + "｜" + x.code + " " + x.stockName +
+        "：+" + x.buyShares + " 股 @ " + x.buyPrice +
+        "（" + x.oldShares + " 股/" + x.oldAvg + " → " + x.newShares + " 股/" + x.newAvg + "）"
+      );
+    });
+    lines.push("\n下次開啟 Meridian 網頁版將自動同步最新股數與均價，詳細稽核記錄已存入試算表 DcaLog 分頁。");
+  }
+
+  if (unmatchedLogs.length > 0) {
+    lines.push("\n【以下標的暫無法自動對應代號，請手動補入帳一次】");
+    unmatchedLogs.forEach(function (u) {
+      lines.push("• " + u.tradeDate + "｜" + u.stockName + "：+" + u.shares + " 股 @ " + u.price);
+    });
+  }
+
+  MailApp.sendEmail({
+    to: email,
+    subject: "【Meridian 定期定額自動入帳】" + todayStr + " 共更新 " + appliedLogs.length + " 筆持股",
+    body: lines.join("\n")
+  });
+}
+
+
