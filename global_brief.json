@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-12 09:31",
+  "updatedAt": "2026-12-12 09:57",
   "globalQuotes": [
     {
       "sym": "NQ=F",
@@ -67,6 +67,13 @@
   ],
   "news": [
     {
+      "source": "Yahoo 國際財經",
+      "title": "國價油價大幅下跌！美股費半勁揚4.24％、道瓊收跌 台積電ADR上漲2.07％",
+      "pubDate": "Sat, 12 Dec 2026 01:14:41 GMT",
+      "link": "https://tw.news.yahoo.com/%E5%9C%8B%E5%83%B9%E6%B2%B9%E5%83%B9%E5%A4%A7%E5%B9%85%E4%B8%8B%E8%B7%8C-%E7%BE%8E%E8%82%A1%E8%B2%BB%E5%8D%8A%E5%8B%81%E6%8F%9A4-24-%E9%81%93%E7%93%8A%E6%94%B6%E8%B7%8C-%E5%8F%B0%E7%A9%8D%E9%9B%BBadr%E4%B8%8A%E6%BC%B22-011441393.html",
+      "isRed": true
+    },
+    {
       "source": "商傳媒",
       "title": "聯準會重啟升息引發震盪 MicroStrategy單月崩跌49%",
       "pubDate": "Sat, 12 Dec 2026 01:14:41 GMT",
@@ -74,24 +81,10 @@
       "isRed": true
     },
     {
-      "source": "CMoney投資網誌",
-      "title": "【即時新聞】輝達(NVDA)股價重挫47%！川普介入黃仁勳復職引發SEC調查危機",
-      "pubDate": "Sat, 12 Dec 2026 00:33:12 GMT",
-      "link": "https://news.google.com/rss/articles/CBMikAFBVV95cUxQTVBveVlkV09JQXZMT2VYWi1uY1FKNDlONUdYQnRRUTlwMWJiTWNWRTg3M051TkYzQnAtN1pZSW9fU0paS3B0VUttM0tPVHFlZjJVUmFyc0Z6bnJWT1VUU3RzOGhON2tYZmJoRkhDenRfdWdiUElPTlhXb0NNT0huVkpscGNkRHhMZFlFaHBJazU?oc=5",
-      "isRed": true
-    },
-    {
       "source": "Yahoo 國際財經",
       "title": "市場預期中東局勢降溫油價下挫、通膨緩解 美股三指數收紅",
       "pubDate": "Sat, 12 Dec 2026 00:21:20 GMT",
       "link": "https://tw.news.yahoo.com/%E5%B8%82%E5%A0%B4%E9%A0%90%E6%9C%9F%E4%B8%AD%E6%9D%B1%E5%B1%80%E5%8B%A2%E9%99%8D%E6%BA%AB%E6%B2%B9%E5%83%B9%E4%B8%8B%E6%8C%AB-%E9%80%9A%E8%86%A8%E7%B7%A9%E8%A7%A3-%E7%BE%8E%E8%82%A1%E4%B8%89%E6%8C%87%E6%95%B8%E6%94%B6%E7%B4%85-002120232.html",
-      "isRed": true
-    },
-    {
-      "source": "Yahoo 台股新聞",
-      "title": "台股單週崩逾4千點、下週還有3大魔王關！日本央行恐升息至31年新高 專家憂2024年暴跌劇本重演",
-      "pubDate": "Fri, 11 Dec 2026 23:05:30 GMT",
-      "link": "https://tw.stock.yahoo.com/news/%E5%8F%B0%E8%82%A1%E5%96%AE%E9%80%B1%E5%B4%A9%E9%80%BE4%E5%8D%83%E9%BB%9E-%E4%B8%8B%E9%80%B1%E9%82%84%E6%9C%893%E5%A4%A7%E9%AD%94%E7%8E%8B%E9%97%9C-%E6%97%A5%E6%9C%AC%E5%A4%AE%E8%A1%8C%E6%81%90%E5%8D%87%E6%81%AF%E8%87%B331%E5%B9%B4%E6%96%B0%E9%AB%98-%E5%B0%88%E5%AE%B6%E6%86%822024%E5%B9%B4%E6%9A%B4%E8%B7%8C%E5%8A%87%E6%9C%AC%E9%87%8D%E6%BC%94-230530274.html",
       "isRed": true
     },
     {
@@ -107,6 +100,41 @@
       "pubDate": "Fri, 11 Dec 2026 22:22:52 GMT",
       "link": "https://news.google.com/rss/articles/CBMipwJBVV95cUxQd2dVeXFQc1RTc3lFYy1maGNyX2NybFZIWE8tMTBuRFRDMXMzQkctQ2RNaWxGSGNWRnpWbjZ2MnZrWV9wc3lWWHhDNlg5T0xlRFpvMWNZWkdqWVVtZmp6WFE0Tks5ZW9CLUVNclBGSG1IQ3dDeWJYTWl2TlB4UGswUVRJR1hoQnpqTlVIaE5fTDR4bkVYZktBUlBiSkRLckxORFlCVFBJWHhkcWR2bWZ4d2VkaFJTOElTYmpQX1Bzb21YSmRBSzFzdm8tbUFJYnhFUi1BeTdHcXN3YlR0b2tYNzNuS2M2RnNJV1loc2h1RnVseHhtdUd6VElOdTVWS1E3TV9Kd1RaMk5KM0tYeWFzRXFfQ3VjZk00dHRsOUtPcEVwZWZzZm1r?oc=5",
       "isRed": true
+    },
+    {
+      "source": "UDN",
+      "title": "美股周四為何暴跌？華爾街大多頭指「買家4顧慮罷工」場邊伺機而動| 全球財經| 全球",
+      "pubDate": "Fri, 11 Dec 2026 13:37:49 GMT",
+      "link": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE56enVpZThkWEkxQVpTeC1VTHF3U1IwUDV3RWZLVktNdElyTUFVTEpIb3JfS3NYdWVMZjh4aGRTcVh4blRGUmV1OU1KNUl3NHNh?oc=5",
+      "isRed": true
+    },
+    {
+      "source": "Yahoo 國際財經",
+      "title": "黃仁勳赴國會遭轟太天真！美議員嗆不適任 余茂春點名他接輝達CEO",
+      "pubDate": "Sat, 12 Dec 2026 01:41:00 GMT",
+      "link": "https://tw.news.yahoo.com/%E9%BB%83%E4%BB%81%E5%8B%B3%E8%B5%B4%E5%9C%8B%E6%9C%83%E9%81%AD%E8%BD%9F%E5%A4%AA%E5%A4%A9%E7%9C%9F-%E7%BE%8E%E8%AD%B0%E5%93%A1%E5%97%86%E4%B8%8D%E9%81%A9%E4%BB%BB-%E4%BD%99%E8%8C%82%E6%98%A5%E9%BB%9E%E5%90%8D%E4%BB%96%E6%8E%A5%E8%BC%9D%E9%81%94ceo-014100310.html",
+      "isRed": false
+    },
+    {
+      "source": "Yahoo 台股新聞",
+      "title": "年前先卡位 台積電明年1月辦3場招募說明會",
+      "pubDate": "Sat, 12 Dec 2026 01:33:13 GMT",
+      "link": "https://tw.news.yahoo.com/%E5%B9%B4%E5%89%8D%E5%85%88%E5%8D%A1%E4%BD%8D-%E5%8F%B0%E7%A9%8D%E9%9B%BB%E6%98%8E%E5%B9%B41%E6%9C%88%E8%BE%A63%E5%A0%B4%E6%8B%9B%E5%8B%9F%E8%AA%AA%E6%98%8E%E6%9C%83-013313700.html",
+      "isRed": false
+    },
+    {
+      "source": "Yahoo 國際財經",
+      "title": "輝達風暴燒進白宮！盧特尼克17日赴國會聽證 傳甩鍋貝森特",
+      "pubDate": "Sat, 12 Dec 2026 01:17:30 GMT",
+      "link": "https://tw.news.yahoo.com/%E8%BC%9D%E9%81%94%E9%A2%A8%E6%9A%B4%E7%87%92%E9%80%B2%E7%99%BD%E5%AE%AE-%E7%9B%A7%E7%89%B9%E5%B0%BC%E5%85%8B17%E6%97%A5%E8%B5%B4%E5%9C%8B%E6%9C%83%E8%81%BD%E8%AD%89-%E5%82%B3%E7%94%A9%E9%8D%8B%E8%B2%9D%E6%A3%AE%E7%89%B9-011730179.html",
+      "isRed": false
+    },
+    {
+      "source": "經濟日報",
+      "title": "輝達晶片流入中國誰負責？盧特尼克備戰國會聽證 試圖反咬貝森特 | 國際焦點 | 國際",
+      "pubDate": "Sat, 12 Dec 2026 01:14:41 GMT",
+      "link": "https://news.google.com/rss/articles/CBMiWkFVX3lxTFBER1pzYVJGUHQxNWpKRnRTTHNTTVlvZ0w5VGRaenVGMVRTd3hmWW9FYjU1ZnB4NFcyR0FDdEJlR1E3eW9ZNktTUGZaQWI1dGk2bjFmbVUwaklhdw?oc=5",
+      "isRed": false
     },
     {
       "source": "Yahoo 國際財經",
@@ -130,45 +158,17 @@
       "isRed": false
     },
     {
+      "source": "Yahoo 國際財經",
+      "title": "才獲美銀力挺 輝達報告為CoreWeave潑冷水",
+      "pubDate": "Sat, 12 Dec 2026 00:40:03 GMT",
+      "link": "https://tw.stock.yahoo.com/news/%E6%89%8D%E7%8D%B2%E7%BE%8E%E9%8A%80%E5%8A%9B%E6%8C%BA-%E8%BC%9D%E9%81%94%E5%A0%B1%E5%91%8A%E7%82%BAcoreweave%E6%BD%91%E5%86%B7%E6%B0%B4-004003453.html",
+      "isRed": false
+    },
+    {
       "source": "Yahoo 台股新聞",
       "title": "台股百家公司掀庫藏股潮！欣興買回金額上限1581億居冠 榮成豪買2萬張、鴻勁也入列",
       "pubDate": "Sat, 12 Dec 2026 00:33:00 GMT",
       "link": "https://tw.stock.yahoo.com/news/%E5%8F%B0%E8%82%A1%E7%99%BE%E5%AE%B6%E5%85%AC%E5%8F%B8%E6%8E%80%E5%BA%AB%E8%97%8F%E8%82%A1%E6%BD%AE-%E6%AC%A3%E8%88%88%E8%B2%B7%E5%9B%9E%E9%87%91%E9%A1%8D%E4%B8%8A%E9%99%901581%E5%84%84%E5%B1%85%E5%86%A0-%E6%A6%AE%E6%88%90%E8%B1%AA%E8%B2%B72%E8%90%AC%E5%BC%B5-%E9%B4%BB%E5%8B%81%E4%B9%9F%E5%85%A5%E5%88%97-003300047.html",
-      "isRed": false
-    },
-    {
-      "source": "Yahoo 台股新聞",
-      "title": "台積電2027徵才鳴槍 元月5日起展開一對一面談 鎖定副工程師與技術員",
-      "pubDate": "Sat, 12 Dec 2026 00:30:03 GMT",
-      "link": "https://tw.stock.yahoo.com/news/%E5%8F%B0%E7%A9%8D%E9%9B%BB2027%E5%BE%B5%E6%89%8D%E9%B3%B4%E6%A7%8D-%E5%85%83%E6%9C%885%E6%97%A5%E8%B5%B7%E5%B1%95%E9%96%8B-%E5%B0%8D-%E9%9D%A2%E8%AB%87-%E9%8E%96%E5%AE%9A%E5%89%AF%E5%B7%A5%E7%A8%8B%E5%B8%AB%E8%88%87%E6%8A%80%E8%A1%93%E5%93%A1-003003281.html",
-      "isRed": false
-    },
-    {
-      "source": "Facebook",
-      "title": "【台股狂瀉逾2000點！ 金管會喊話了】 錢錢快回來QQ。 （#起啵）",
-      "pubDate": "Sat, 12 Dec 2026 00:21:40 GMT",
-      "link": "https://news.google.com/rss/articles/CBMi2AJBVV95cUxPRlFWeV90QmVaZE10UngxS29zdWNFMFRybFJJdVBJZDl4Q19pWndTTU5Vd3N1M1p2b3loVVlYLVVzY3ZvNk5ZZnlOeTJRQ1dva3c3MlVFZ254anhOYmdKdUhNY3NFQTZDVVZ2dlctOU5mczhTdUxDWm5KZ3ptbFE5MXUtZTBmTXV6eWd2akpOSVhleWpmczBsMzU2UGFscXk2WjFMSURTb2NzbGh1Rmg2cWc0emhqUXNLWm00aXlwSC1iOHZiNUpxcDcxaHV5dEZNSE9FeU5XRFY0cnpjaXYzekx5Q3lSV3RMQ3hCVEZLanZzR3QwdTlyQk5xMXpfYVBXQmlqVDItVVh5djlRa3MxWlh4ejhzbWR1TU0wVHZxWmRXeVZfYjlqZnFyX3VSRW5KeDZhWFRkYVFNMnkzN0xuMl9YWTkwQWRFMURDck1yMTNha1l2OTFFaA?oc=5",
-      "isRed": false
-    },
-    {
-      "source": "Yahoo 國際財經",
-      "title": "股價因黃仁勳醜聞大跌逾3成 輝達為新進員工加股留人",
-      "pubDate": "Sat, 12 Dec 2026 00:04:47 GMT",
-      "link": "https://tw.news.yahoo.com/%E8%82%A1%E5%83%B9%E5%9B%A0%E9%BB%83%E4%BB%81%E5%8B%B3%E9%86%9C%E8%81%9E%E5%A4%A7%E8%B7%8C%E9%80%BE3%E6%88%90-%E8%BC%9D%E9%81%94%E7%82%BA%E6%96%B0%E9%80%B2%E5%93%A1%E5%B7%A5%E5%8A%A0%E8%82%A1%E7%95%99%E4%BA%BA-000447460.html",
-      "isRed": false
-    },
-    {
-      "source": "Yahoo 國際財經",
-      "title": "馬斯克爭2歲兒監護權「臉色鐵青」步出法院！ 28歲孩子媽昔拒13億封口費「如今笑了」",
-      "pubDate": "Sat, 12 Dec 2026 00:02:00 GMT",
-      "link": "https://tw.news.yahoo.com/%E9%A6%AC%E6%96%AF%E5%85%8B%E7%88%AD2%E6%AD%B2%E5%85%92%E7%9B%A3%E8%AD%B7%E6%AC%8A-%E8%87%89%E8%89%B2%E9%90%B5%E9%9D%92-%E6%AD%A5%E5%87%BA%E6%B3%95%E9%99%A2-28%E6%AD%B2%E5%AD%A9%E5%AD%90%E5%AA%BD%E6%98%94%E6%8B%9213%E5%84%84%E5%B0%81%E5%8F%A3%E8%B2%BB-%E5%A6%82%E4%BB%8A%E7%AC%91%E4%BA%86-000200216.html",
-      "isRed": false
-    },
-    {
-      "source": "Yahoo 台股新聞",
-      "title": "台股盤前／科技股回血費半飆4.2%！台積電期貨盤後漲35元 台股拚止跌",
-      "pubDate": "Fri, 11 Dec 2026 23:50:00 GMT",
-      "link": "https://tw.news.yahoo.com/%E5%8F%B0%E8%82%A1%E7%9B%A4%E5%89%8D-%E7%A7%91%E6%8A%80%E8%82%A1%E5%9B%9E%E8%A1%80%E8%B2%BB%E5%8D%8A%E9%A3%864-2-%E5%8F%B0%E7%A9%8D%E9%9B%BB%E6%9C%9F%E8%B2%A8%E7%9B%A4%E5%BE%8C%E6%BC%B235%E5%85%83-%E5%8F%B0%E8%82%A1%E6%8B%9A%E6%AD%A2%E8%B7%8C-235000286.html",
       "isRed": false
     }
   ],
