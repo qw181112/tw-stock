@@ -1,0 +1,563 @@
+#!/usr/bin/env python3
+"""
+Meridian 子午線 · 選股成績單（Pick Tracker）
+純 Python 標準庫、零額外 API、不含任何個人帳本隱私。
+
+用法：
+  python pick_tracker.py record            # 將目前 top100.json 記錄進 pick_history.json
+  python pick_tracker.py backfill          # 從 git 歷史回補所有過去的 top100.json 快照
+  python pick_tracker.py report            # 印出雙軌（選股日收盤 / 隔日收盤）選股成績單
+  python pick_tracker.py report --detail   # 加印個股 5 日表現前 5 強與後 5 弱明細
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import subprocess
+import sys
+from datetime import datetime, timedelta, timezone
+from typing import Any, Dict, List, Optional, Tuple
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+TOP100_PATH = os.path.join(BASE_DIR, "top100.json")
+HISTORY_PATH = os.path.join(BASE_DIR, "pick_history.json")
+TZ_TW = timezone(timedelta(hours=8))
+
+# 確保 Windows 終端機正確輸出繁體中文
+if hasattr(sys.stdout, "reconfigure"):
+    try:
+        sys.stdout.reconfigure(encoding="utf-8")
+    except Exception:
+        pass
+
+
+def calc_thermo_range(above_ma20_pct: float, usd_twd: float, tx_spread: float) -> Tuple[int, int, str]:
+    """同步 v5.0 大盤溫度計（廣度為底＋匯率扣分制，最低鎖 10%-20%）。"""
+    if above_ma20_pct < 20.0:
+        lo, hi, regime = 15, 30, "偏空防守"
+    elif above_ma20_pct < 40.0:
+        lo, hi, regime = 35, 50, "弱勢整理"
+    elif above_ma20_pct < 60.0:
+        lo, hi, regime = 55, 70, "中性震盪"
+    else:
+        lo, hi, regime = 70, 85, "偏多積極"
+
+    if usd_twd >= 32.9:
+        lo = max(10, lo - 10)
+        hi = max(20, hi - 10)
+    elif usd_twd > 0 and usd_twd < 32.8 and tx_spread > 30:
+        lo = min(80, lo + 5)
+        hi = min(90, hi + 5)
+
+    return lo, hi, regime
+
+
+def extract_warnings(item: Dict[str, Any], for_breakout: bool = False) -> List[str]:
+    """統整該標的之警示標籤（供警示避雷分組驗證）。"""
+    warns: List[str] = []
+    if item.get("isDisposition"):
+        warns.append("處置")
+    if item.get("isExDivToday"):
+        warns.append("除息")
+    chg5 = item.get("chg5Pct")
+    if isinstance(chg5, (int, float)) and chg5 > 15:
+        warns.append("5日大漲")
+    sig_text = str(item.get("breakoutReasons" if for_breakout else "volSignal") or "")
+    if "⚠️" in sig_text:
+        if "急漲" in sig_text or "追高" in sig_text:
+            warns.append("急漲")
+        elif "5日" in sig_text and "5日大漲" not in warns:
+            warns.append("5日大漲")
+        elif "爆量" in sig_text:
+            warns.append("爆量")
+        else:
+            warns.append("警示")
+    # 去重保序
+    seen = set()
+    out: List[str] = []
+    for w in warns:
+        if w not in seen:
+            seen.add(w)
+            out.append(w)
+    return out
+
+
+def is_etf_item(item: Dict[str, Any]) -> bool:
+    code = str(item.get("code") or "")
+    return bool(item.get("etfMode")) or code.startswith("00")
+
+
+def pack_pick(item: Dict[str, Any], for_breakout: bool = False) -> Dict[str, Any]:
+    tier = ""
+    if for_breakout:
+        raw_tier = str(item.get("breakoutTier") or "").upper()
+        tier = "CANDIDATE" if raw_tier == "CANDIDATE" else "MAIN"
+    warnings = extract_warnings(item, for_breakout=for_breakout)
+    return {
+        "code": str(item.get("code") or ""),
+        "name": str(item.get("name") or ""),
+        "price": round(float(item.get("price") or 0), 2),
+        "isEtf": is_etf_item(item),
+        "score": int(item.get("score") or 0),
+        "momentumScore": int(item.get("momentumScore") or 0),
+        "breakoutTier": tier,
+        "warnings": warnings,
+        "hasWarning": len(warnings) > 0,
+    }
+
+
+def build_snapshot_from_top100(data: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    """從單份 top100.json 建立當日快照。"""
+    items = data.get("items") or []
+    if not items:
+        return None
+
+    macro = data.get("macro") or {}
+    breadth = data.get("breadth") or {}
+    market_date = str(macro.get("latestMarketDate") or "").strip()[:10]
+    if not market_date:
+        # 退而求其次取 items 中最多出現的 lastDate
+        dates = [str(it.get("lastDate") or "")[:10] for it in items if it.get("lastDate")]
+        if not dates:
+            return None
+        market_date = max(set(dates), key=dates.count)
+
+    # 全 Top120 收盤價對照表（供後續算報酬）
+    price_map: Dict[str, float] = {}
+    for it in items:
+        code = str(it.get("code") or "").strip()
+        px = it.get("price")
+        if code and isinstance(px, (int, float)) and px > 0:
+            price_map[code] = round(float(px), 2)
+
+    bench_0050 = price_map.get("0050")
+    if bench_0050 is None:
+        # 若 0050 當日剛好不在前 100，嘗試從其歷史（若無則為 None）
+        bench_0050 = None
+
+    total = int(breadth.get("total") or len(items) or 1)
+    above20_cnt = int(breadth.get("aboveMa20Count") or sum(1 for it in items if it.get("aboveMa20")))
+    above20_pct = round(above20_cnt / max(1, total) * 100.0, 1)
+    usd_twd = float(macro.get("usdTwd") or 0)
+    tx_spread = float(macro.get("txSpread") or 0)
+    t_lo, t_hi, t_regime = calc_thermo_range(above20_pct, usd_twd, tx_spread)
+
+    # 策略 A 排序：無 ⚠️ 排前，再按 score 由高到低，取前 10
+    strat_a_sorted = sorted(
+        items,
+        key=lambda it: (
+            1 if "⚠️" in str(it.get("volSignal") or "") else 0,
+            -int(it.get("score") or 0),
+            int(it.get("volumeRank") or 999),
+        ),
+    )
+    strat_a_top10 = [pack_pick(it, for_breakout=False) for it in strat_a_sorted[:10]]
+
+    # 策略 B 排序：isBreakout=True，無 ⚠️ 排前，MAIN 排前、CANDIDATE 排後，再按 momentumScore 由高到低，取前 10
+    breakout_pool = [it for it in items if it.get("isBreakout")]
+    strat_b_sorted = sorted(
+        breakout_pool,
+        key=lambda it: (
+            1 if "⚠️" in str(it.get("breakoutReasons") or "") else 0,
+            1 if str(it.get("breakoutTier") or "").upper() == "CANDIDATE" else 0,
+            -int(it.get("momentumScore") or 0),
+            int(it.get("volumeRank") or 999),
+        ),
+    )
+    strat_b_top10 = [pack_pick(it, for_breakout=True) for it in strat_b_sorted[:10]]
+
+    # 高分警示對照組：score >= 70（或 isBreakout）且具備任何警示者（用於獨立驗證警示避雷效果）
+    warned_pool: List[Dict[str, Any]] = []
+    seen_warn = set()
+    for it in sorted(items, key=lambda x: -int(x.get("score") or 0)):
+        code = str(it.get("code") or "")
+        if not code or code in seen_warn or is_etf_item(it):
+            continue
+        w_a = extract_warnings(it, for_breakout=False)
+        w_b = extract_warnings(it, for_breakout=True) if it.get("isBreakout") else []
+        merged_w = list(dict.fromkeys(w_a + w_b))
+        if merged_w and (int(it.get("score") or 0) >= 70 or it.get("isBreakout")):
+            seen_warn.add(code)
+            p = pack_pick(it, for_breakout=bool(it.get("isBreakout")))
+            p["warnings"] = merged_w
+            p["hasWarning"] = True
+            warned_pool.append(p)
+            if len(warned_pool) >= 10:
+                break
+
+    return {
+        "date": market_date,
+        "updatedAt": str(data.get("updatedAt") or ""),
+        "benchmark0050": bench_0050,
+        "taiexClose": macro.get("taiexClose"),
+        "usdTwd": round(usd_twd, 3) if usd_twd else None,
+        "aboveMa20Pct": above20_pct,
+        "thermoLow": t_lo,
+        "thermoHigh": t_hi,
+        "thermoRegime": t_regime,
+        "strategyA": strat_a_top10,
+        "strategyB": strat_b_top10,
+        "warnedHighScore": warned_pool,
+        "priceMap": price_map,
+    }
+
+
+def load_history() -> Dict[str, Any]:
+    if os.path.exists(HISTORY_PATH):
+        try:
+            with open(HISTORY_PATH, "r", encoding="utf-8") as f:
+                h = json.load(f)
+            if isinstance(h, dict) and isinstance(h.get("days"), dict):
+                return h
+        except Exception:
+            pass
+    return {"schemaVersion": 1, "updatedAt": "", "tradingDates": [], "days": {}}
+
+
+def save_history(history: Dict[str, Any]) -> None:
+    days = history.get("days") or {}
+    history["tradingDates"] = sorted(days.keys())
+    history["updatedAt"] = datetime.now(TZ_TW).strftime("%Y-%m-%d %H:%M")
+    with open(HISTORY_PATH, "w", encoding="utf-8") as f:
+        json.dump(history, f, ensure_ascii=False, indent=2)
+
+
+def cmd_record() -> int:
+    if not os.path.exists(TOP100_PATH):
+        print("❌ 找不到 top100.json，無法記錄今日選股快照。")
+        return 1
+    with open(TOP100_PATH, "r", encoding="utf-8") as f:
+        data = json.load(f)
+    snap = build_snapshot_from_top100(data)
+    if not snap:
+        print("⚠️ top100.json 無有效選股資料，略過記錄。")
+        return 0
+    history = load_history()
+    history["days"][snap["date"]] = snap
+    save_history(history)
+    print(
+        f"✅ 已記錄 {snap['date']} 選股快照｜策略 A：{len(snap['strategyA'])} 檔、"
+        f"策略 B：{len(snap['strategyB'])} 檔、警示對照：{len(snap['warnedHighScore'])} 檔、"
+        f"累計交易日：{len(history['tradingDates'])} 天"
+    )
+    return 0
+
+
+def cmd_backfill() -> int:
+    """從 git 歷史讀取過去所有 top100.json commit，依最新交易日去重回補。"""
+    proc = subprocess.run(
+        ["git", "log", "--reverse", "--format=%H", "--", "top100.json"],
+        cwd=BASE_DIR,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+    )
+    if proc.returncode != 0:
+        print(f"❌ 讀取 git 歷史失敗：{proc.stderr.strip()}")
+        return 1
+
+    commits = [line.strip() for line in proc.stdout.splitlines() if line.strip()]
+    history = load_history()
+    added_dates = set()
+    ok_commits = 0
+
+    for sha in commits:
+        show = subprocess.run(
+            ["git", "show", f"{sha}:top100.json"],
+            cwd=BASE_DIR,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+        )
+        if show.returncode != 0 or not show.stdout.strip():
+            continue
+        try:
+            data = json.loads(show.stdout)
+        except Exception:
+            continue
+        snap = build_snapshot_from_top100(data)
+        if not snap:
+            continue
+        history["days"][snap["date"]] = snap
+        added_dates.add(snap["date"])
+        ok_commits += 1
+
+    # 最後也把工作區目前的 top100.json 補上（避免未 commit 的最新一天漏掉）
+    if os.path.exists(TOP100_PATH):
+        try:
+            with open(TOP100_PATH, "r", encoding="utf-8") as f:
+                snap = build_snapshot_from_top100(json.load(f))
+            if snap:
+                history["days"][snap["date"]] = snap
+                added_dates.add(snap["date"])
+        except Exception:
+            pass
+
+    save_history(history)
+    dates = history["tradingDates"]
+    span = f"{dates[0]} ~ {dates[-1]}" if dates else "無"
+    print(
+        f"✅ 歷史回補完成！解析 {ok_commits}/{len(commits)} 筆 commit，"
+        f"共收錄 {len(dates)} 個交易日（{span}），已存至 pick_history.json。"
+    )
+    return 0
+
+
+def build_price_lookup(history: Dict[str, Any]) -> Tuple[List[str], Dict[str, Dict[str, float]]]:
+    """
+    建立「全交易日收盤價查詢表」：
+    1. 來自 pick_history.json 每日 priceMap
+    2. 補強來自目前 top100.json 內每檔股票近 90 日的 historyDates / historyCloses（零額外 API）
+    """
+    prices_by_code: Dict[str, Dict[str, float]] = {}
+    all_dates = set(history.get("tradingDates") or [])
+
+    for d_str, snap in (history.get("days") or {}).items():
+        all_dates.add(d_str)
+        for code, px in (snap.get("priceMap") or {}).items():
+            if isinstance(px, (int, float)) and px > 0:
+                prices_by_code.setdefault(code, {})[d_str] = float(px)
+
+    # 讀取現行 top100.json 的 historyDates / historyCloses 補齊掉出前 120 檔或中途缺價
+    if os.path.exists(TOP100_PATH):
+        try:
+            with open(TOP100_PATH, "r", encoding="utf-8") as f:
+                top_now = json.load(f)
+            for it in top_now.get("items") or []:
+                code = str(it.get("code") or "").strip()
+                h_dates = it.get("historyDates") or []
+                h_closes = it.get("historyCloses") or []
+                if not code or len(h_dates) != len(h_closes):
+                    continue
+                bucket = prices_by_code.setdefault(code, {})
+                for dt, cl in zip(h_dates, h_closes):
+                    ds = str(dt or "").strip()
+                    if len(ds) == 8 and ds[2] == "-":
+                        ds = "20" + ds
+                    if len(ds) == 10 and isinstance(cl, (int, float)) and cl > 0:
+                        bucket.setdefault(ds, float(cl))
+                        all_dates.add(ds)
+        except Exception:
+            pass
+
+    sorted_dates = sorted(all_dates)
+    return sorted_dates, prices_by_code
+
+
+def eval_records(
+    records: List[Dict[str, Any]],
+    trading_dates: List[str],
+    date_to_idx: Dict[str, int],
+    prices_by_code: Dict[str, Dict[str, float]],
+    horizons: List[int],
+    entry_offset: int,
+) -> Dict[int, Dict[str, Any]]:
+    """
+    計算一組選股紀錄在各持有天數（5/10/20 交易日）的報酬統計。
+    entry_offset = 0：選股日收盤（主基準）
+    entry_offset = 1：隔一交易日收盤（保守參考，貼近 13:05 尾盤進場）
+    """
+    out: Dict[int, Dict[str, Any]] = {}
+    for h in horizons:
+        rets: List[float] = []
+        excess_list: List[float] = []
+        bench_rets: List[float] = []
+        details: List[Dict[str, Any]] = []
+        for rec in records:
+            d0 = rec["date"]
+            code = rec["code"]
+            if d0 not in date_to_idx:
+                continue
+            i0 = date_to_idx[d0]
+            i_entry = i0 + entry_offset
+            i_exit = i_entry + h
+            if i_entry >= len(trading_dates) or i_exit >= len(trading_dates):
+                continue
+            d_entry = trading_dates[i_entry]
+            d_exit = trading_dates[i_exit]
+
+            px_entry = rec["price"] if entry_offset == 0 else prices_by_code.get(code, {}).get(d_entry)
+            px_exit = prices_by_code.get(code, {}).get(d_exit)
+            if not px_entry or not px_exit or px_entry <= 0:
+                continue
+
+            ret = (px_exit / px_entry - 1.0) * 100.0
+            rets.append(ret)
+
+            b_entry = prices_by_code.get("0050", {}).get(d_entry)
+            b_exit = prices_by_code.get("0050", {}).get(d_exit)
+            excess = None
+            if b_entry and b_exit and b_entry > 0:
+                b_ret = (b_exit / b_entry - 1.0) * 100.0
+                bench_rets.append(b_ret)
+                excess = ret - b_ret
+                excess_list.append(excess)
+
+            details.append(
+                {
+                    "date": d0,
+                    "entryDate": d_entry,
+                    "exitDate": d_exit,
+                    "code": code,
+                    "name": rec["name"],
+                    "ret": ret,
+                    "excess": excess,
+                    "warnings": rec.get("warnings") or [],
+                }
+            )
+
+        n = len(rets)
+        if n == 0:
+            out[h] = {"n": 0}
+        else:
+            avg_ret = sum(rets) / n
+            win_pos = sum(1 for r in rets if r > 0) / n * 100.0
+            avg_ex = (sum(excess_list) / len(excess_list)) if excess_list else None
+            win_ex = (sum(1 for e in excess_list if e > 0) / len(excess_list) * 100.0) if excess_list else None
+            avg_bench = (sum(bench_rets) / len(bench_rets)) if bench_rets else None
+            out[h] = {
+                "n": n,
+                "avgRet": avg_ret,
+                "winPos": win_pos,
+                "avgBench": avg_bench,
+                "avgExcess": avg_ex,
+                "winExcess": win_ex,
+                "details": details,
+            }
+    return out
+
+
+def fmt_stat_cell(stat: Dict[str, Any]) -> str:
+    n = stat.get("n", 0)
+    if n == 0:
+        return "樣本不足"
+    avg_r = stat["avgRet"]
+    ex = stat.get("avgExcess")
+    w_ex = stat.get("winExcess")
+    if ex is not None and w_ex is not None:
+        return f"n={n:<3d} 均{avg_r:+5.2f}% 超額{ex:+5.2f}% 勝率{w_ex:4.0f}%"
+    return f"n={n:<3d} 均{avg_r:+5.2f}% 正報酬{stat['winPos']:4.0f}%"
+
+
+def cmd_report(horizons: List[int], show_detail: bool = False) -> int:
+    history = load_history()
+    snap_dates = history.get("tradingDates") or []
+    if not snap_dates:
+        print("❌ pick_history.json 尚無資料，請先執行：python pick_tracker.py backfill")
+        return 1
+
+    all_dates, prices_by_code = build_price_lookup(history)
+    date_to_idx = {d: idx for idx, d in enumerate(all_dates)}
+    days = history["days"]
+
+    # 收集各分組樣本
+    groups: Dict[str, List[Dict[str, Any]]] = {
+        "策略 A｜個股全體前 10": [],
+        "策略 A｜個股 BUY(>=80無警示)": [],
+        "策略 A｜ETF (00開頭獨立)": [],
+        "策略 B｜全體前 10": [],
+        "策略 B｜正統突破 (MAIN)": [],
+        "策略 B｜轉強候補 (CANDIDATE)": [],
+        "策略 B｜高動能 (>=80分)": [],
+        "警示避雷驗證｜有警示高分股": [],
+        "大盤環境｜偏多/中性 (建議>50%)": [],
+        "大盤環境｜弱勢/偏空 (建議<=50%)": [],
+    }
+
+    for d_str in snap_dates:
+        snap = days[d_str]
+        is_weak_mkt = int(snap.get("thermoHigh") or 50) <= 50
+
+        for p in snap.get("strategyA") or []:
+            rec = {**p, "date": d_str}
+            if p.get("isEtf"):
+                groups["策略 A｜ETF (00開頭獨立)"].append(rec)
+            else:
+                groups["策略 A｜個股全體前 10"].append(rec)
+                if int(p.get("score") or 0) >= 80 and not p.get("hasWarning"):
+                    groups["策略 A｜個股 BUY(>=80無警示)"].append(rec)
+                if is_weak_mkt:
+                    groups["大盤環境｜弱勢/偏空 (建議<=50%)"].append(rec)
+                else:
+                    groups["大盤環境｜偏多/中性 (建議>50%)"].append(rec)
+
+        for p in snap.get("strategyB") or []:
+            rec = {**p, "date": d_str}
+            groups["策略 B｜全體前 10"].append(rec)
+            if p.get("breakoutTier") == "CANDIDATE":
+                groups["策略 B｜轉強候補 (CANDIDATE)"].append(rec)
+            else:
+                groups["策略 B｜正統突破 (MAIN)"].append(rec)
+            if int(p.get("momentumScore") or 0) >= 80:
+                groups["策略 B｜高動能 (>=80分)"].append(rec)
+
+        for p in snap.get("warnedHighScore") or []:
+            groups["警示避雷驗證｜有警示高分股"].append({**p, "date": d_str})
+
+    print("=" * 92)
+    print(f"📊 Meridian 子午線 · 選股成績單（Pick Tracker）")
+    print(f"   收錄期間：{snap_dates[0]} ～ {snap_dates[-1]}（共 {len(snap_dates)} 個交易日快照）")
+    print(f"   進場基準：雙軌並排【主：選股日收盤 T+0】vs【保守參考：隔日收盤 T+1，貼近 13:05 尾盤】")
+    print(f"   比較基準：0050 元大台灣50 同期間報酬（超額 = 個股報酬 - 0050 報酬；勝率 = 超額 > 0 比例）")
+    if len(snap_dates) < 20:
+        print(f"   ⚠️ 早期樣本提醒：目前僅累積 {len(snap_dates)} 個交易日，數字僅供觀察，切勿據此微調策略門檻！")
+    print("=" * 92)
+
+    for h in horizons:
+        print(f"\n▶ 持有 {h} 個交易日表現（不含手續費與滑價）")
+        print(f"  {'分組名稱':<26} | {'主基準（選股日收盤）':<34} | {'保守參考（隔日收盤）'}")
+        print("  " + "-" * 88)
+        for g_name, recs in groups.items():
+            s0 = eval_records(recs, all_dates, date_to_idx, prices_by_code, [h], entry_offset=0)[h]
+            s1 = eval_records(recs, all_dates, date_to_idx, prices_by_code, [h], entry_offset=1)[h]
+            print(f"  {g_name:<26} | {fmt_stat_cell(s0):<34} | {fmt_stat_cell(s1)}")
+
+    if show_detail:
+        print("\n" + "=" * 92)
+        print("🔎 5 個交易日代表性個股明細（依「隔日收盤進場」統計，未滿 5 日者自動略過）")
+        for g_key in ("策略 A｜個股 BUY(>=80無警示)", "策略 B｜正統突破 (MAIN)", "警示避雷驗證｜有警示高分股"):
+            res = eval_records(groups[g_key], all_dates, date_to_idx, prices_by_code, [5], entry_offset=1)[5]
+            det = res.get("details") or []
+            if not det:
+                continue
+            det_sorted = sorted(det, key=lambda x: x["ret"], reverse=True)
+            print(f"\n  【{g_key}】（有效樣本 {len(det)} 筆）")
+            top3 = det_sorted[:3]
+            bot3 = det_sorted[-3:] if len(det_sorted) > 3 else []
+            for tag, subset in (("前 3 強", top3), ("後 3 弱", bot3)):
+                if not subset:
+                    continue
+                parts = []
+                for x in subset:
+                    ex_s = f"超額{x['excess']:+.1f}%" if x["excess"] is not None else ""
+                    w_s = f"[{'/'.join(x['warnings'])}]" if x["warnings"] else ""
+                    parts.append(f"{x['date'][5:]} {x['code']}{x['name']}{w_s} {x['ret']:+.1f}%({ex_s})")
+                print(f"    {tag}：{' ｜ '.join(parts)}")
+    print()
+    return 0
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Meridian 選股成績單（Pick Tracker）")
+    sub = parser.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("record", help="記錄目前 top100.json 為當日快照")
+    sub.add_parser("backfill", help="從 git 歷史回補所有過去的 top100.json")
+    p_rep = sub.add_parser("report", help="輸出雙軌選股成績單")
+    p_rep.add_argument("--horizons", default="5,10,20", help="持有交易日數（逗號分隔，預設 5,10,20）")
+    p_rep.add_argument("--detail", action="store_true", help="顯示 5 日代表性個股明細")
+
+    args = parser.parse_args()
+    if args.cmd == "record":
+        return cmd_record()
+    if args.cmd == "backfill":
+        return cmd_backfill()
+    if args.cmd == "report":
+        horizons = [int(x.strip()) for x in args.horizons.split(",") if x.strip().isdigit()]
+        return cmd_report(horizons or [5, 10, 20], show_detail=args.detail)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
