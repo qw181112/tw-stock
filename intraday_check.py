@@ -389,22 +389,58 @@ def main():
                 tags.append("極小零股（獨立看待）")
             elif weight > 40.0:
                 tags.append("⚠️ 單一佔比>40%")
+            raw_strat = str(h.get("strategy") or "").strip().upper()
+            is_brk_h = raw_strat in ("BREAKOUT", "強勢")
+            half_sold = bool(h.get("halfSold"))
+            price_roi = ((price - cost) / cost * 100.0) if (cost > 0 and price) else 0.0
+            is_proto_etf = is_etf and not c.endswith(("L", "R"))
             if it:
-                if is_etf:
-                    ref = f"加碼區 {it.get('safeBuyLow')}–{it.get('safeBuyHigh')}"
+                if is_proto_etf:
+                    ref = f"[ETF] 加碼區 {it.get('safeBuyLow')}–{it.get('safeBuyHigh')}"
                     if safe_float(it.get("safeBuyHigh")) and price <= safe_float(it.get("safeBuyHigh")):
                         tags.append("🟢 進入ETF加碼區")
                     else:
                         tags.append("長期續抱")
+                elif is_brk_h:
+                    hc = it.get("historyCloses") or []
+                    ma5 = safe_float(it.get("ma5")) or (round(sum(float(x) for x in hc[-5:]) / 5.0, 2) if len(hc) >= 5 else None)
+                    ma10 = safe_float(it.get("ma10"))
+                    b_stop = safe_float(it.get("breakoutStop"))
+                    bull_low = safe_float(it.get("keyBullLow20"))
+                    bias10 = (((price - ma10) / ma10) * 100.0) if (ma10 and ma10 > 0) else None
+                    ref = f"[突破] 5MA {ma5 or '--'} / 10MA {ma10 or '--'} / 守 {b_stop or '--'}"
+                    if (ma10 and price < ma10) or (b_stop and price <= b_stop) or (bull_low and price < bull_low):
+                        tags.append("🔴 跌破10MA/紅K(全出)")
+                    elif half_sold and cost > 0 and price <= cost:
+                        tags.append("🔴 觸及成本保本線")
+                    elif bias10 is not None and bias10 >= 15.0:
+                        tags.append("🔥 乖離≥15%(過熱停利)")
+                    elif ma5 and price < ma5:
+                        tags.append("🟡 跌破5MA(減碼50%+拉保本)")
+                    elif half_sold or price_roi >= 8.0:
+                        tags.append(f"🛡️ 守成本保本({cost})")
                 else:
-                    ref = f"停利 {it.get('targetSell')} / 防守 {it.get('stopLoss')}"
-                    if safe_float(it.get("stopLoss")) and price < safe_float(it.get("stopLoss")):
-                        tags.append("⚠️ 跌破防守價")
-                    elif safe_float(it.get("targetSell")) and price >= safe_float(it.get("targetSell")):
-                        tags.append("🎯 達停利目標區")
+                    base_stop = safe_float(it.get("stopLoss"))
+                    atr_s = safe_float(it.get("atrStop"))
+                    tgt = safe_float(it.get("targetSell"))
+                    peak60 = safe_float(it.get("volPeak60"))
+                    ma10 = safe_float(it.get("ma10"))
+                    bias10 = (((price - ma10) / ma10) * 100.0) if (ma10 and ma10 > 0) else None
+                    eff_s = cost if (half_sold or price_roi >= 8.0) else base_stop
+                    ref = f"[穩健] 停利 {tgt} / 防守 {eff_s}{' (保本)' if eff_s == cost else ''}{f' (ATR {atr_s})' if atr_s else ''}"
+                    if base_stop and price <= base_stop * 0.98:
+                        tags.append("🚨 急殺安全閥(破防逾2%)")
+                    elif base_stop and price <= base_stop:
+                        tags.append("🔴 跌破防守價")
+                    elif half_sold and cost > 0 and price <= cost * 1.002:
+                        tags.append("🟡 回測成本保本線")
+                    elif not half_sold and ((tgt and price >= tgt * 0.985) or (peak60 and price_roi > 0 and cost < peak60 and price >= peak60 * 0.99) or (bias10 is not None and bias10 >= 8.0 and price_roi > 0)):
+                        tags.append("🎯 減碼50%落袋(拉保本)")
+                    elif half_sold or price_roi >= 8.0:
+                        tags.append(f"🛡️ 防守移至成本保本({cost})")
             else:
-                ref = "非Top100（僅監控現價）"
-            aux_str = fmt_aux_indicators(price, it, is_momentum=bool(it and it.get("isBreakout")))
+                ref = f"[{'ETF' if is_proto_etf else ('突破' if is_brk_h else '穩健')}] 非Top120（僅監控現價）"
+            aux_str = fmt_aux_indicators(price, it, is_momentum=bool(is_brk_h or (it and it.get("isBreakout"))))
             print(f"| {c} {name} | {price:.2f} ({chg:+.2f}%) | {int(qty):,}股 ({weight:.1f}%) | {roi:+.1f}% | {ref} | {aux_str} | {'；'.join(tags) or '續抱觀察'} |")
         print()
     else:

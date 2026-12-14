@@ -484,6 +484,7 @@ def analyze_stock(code, fallback_name, meta, start_date, market="TWSE", rev_map=
     elif chg5_pct > 15.0 and "⚠️" not in vol_signal:
         vol_signal = f"⚠️ 5日已大漲 (+{chg5_pct:.1f}%)"
 
+    ma5 = calc_ma(closes, 5)
     ma10 = calc_ma(closes, 10)
     ma20 = calc_ma(closes, 20)
     ma60 = calc_ma(closes, 60)
@@ -726,6 +727,7 @@ def analyze_stock(code, fallback_name, meta, start_date, market="TWSE", rev_map=
         "lastDate": rows[-1]["date"],
         "historyDates": [r["date"] for r in rows[-90:]],
         "historyCloses": [round(float(r["close"]), 2) for r in rows[-90:]],
+        "ma5": ma5,
         "ma10": ma10,
         "ma20": ma20,
         "ma60": ma60,

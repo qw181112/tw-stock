@@ -286,6 +286,8 @@ def rebuild_journal_from_trades(journal):
                 pos["totalFee"] = round(max(0.0, pos.get("totalFee", 0.0) * (1.0 - ratio)), 2)
                 if pos["shares"] <= 0:
                     del positions[code]
+                else:
+                    pos["halfSold"] = True
         elif act == "DIVIDEND":
             cash += float(tr.get("amount") or 0.0)
     journal["cashBalance"] = round(cash, 2)
@@ -603,15 +605,13 @@ def cmd_guide(args):
         mv_total = 0.0
         pos_alerts = []
         for c, pos in positions.items():
+            it_pos = by_code.get(c) or {}
             q = quotes.get(c)
-            curr = (q["price"] if q else None) or safe_float((by_code.get(c) or {}).get("price")) or pos["avgCost"]
+            curr = (q["price"] if q else None) or safe_float(it_pos.get("price")) or pos["avgCost"]
             mv_total += pos["shares"] * curr
-            stop_p = pos.get("stopLoss")
-            target_p = pos.get("targetSell")
-            if not c.startswith("00") and stop_p and curr <= stop_p:
-                pos_alerts.append(f"🔴 {c} {pos.get('name', c)} 現價 {curr} 已破防守價 {stop_p}")
-            elif not c.startswith("00") and target_p and curr >= target_p:
-                pos_alerts.append(f"🎯 {c} {pos.get('name', c)} 現價 {curr} 已達停利目標 {target_p}")
+            ev_lvl, ev_status, ev_hint = evaluate_position_health(c, pos, it_pos, curr)
+            if ev_lvl in ("ALERT", "ACTION"):
+                pos_alerts.append(f"{ev_status}｜{c} {pos.get('name', c)}（現價 {curr} / 均價 {pos['avgCost']}）：{ev_hint}")
         eq = cash_bal + mv_total
         hr = (mv_total / eq * 100.0) if eq > 0 else 0.0
         target_invest_max = eq * thermo_max
@@ -1100,6 +1100,8 @@ def cmd_sell(args):
     pos["totalFee"] = round(max(0.0, pos.get("totalFee", 0.0) - buy_fee_share), 2)
     if pos["shares"] <= 0:
         del journal["positions"][code]
+    else:
+        pos["halfSold"] = True
 
     journal["trades"].append({
         "time": datetime.now(TZ_TW).strftime("%Y-%m-%d %H:%M"),
@@ -1176,6 +1178,83 @@ def cmd_config(args):
     print(f"✅ 已更新帳本券商設定：手續費折數 {journal.get('feeDiscount')} 折｜低消 {journal.get('minFee')} 元")
 
 
+def _is_proto_etf(code, name=""):
+    c = str(code or "").strip().upper()
+    n = str(name or "").upper()
+    if not c.startswith("00"):
+        return False
+    if c.endswith(("L", "R")) or any(k in n for k in ("正2", "反1", "槓桿", "反向")):
+        return False
+    return True
+
+
+def evaluate_position_health(code, pos, item, curr):
+    """v6.2 持股健檢分流與移動停利保本階梯（與 index.html / .gs 100% 對齊）
+    回傳：(level: 'OK'|'ACTION'|'ALERT', status_text, detail_hint)
+    """
+    c = str(code or "").strip().upper()
+    name = (pos or {}).get("name") or (item or {}).get("name") or c
+    avg_cost = safe_float((pos or {}).get("avgCost"), 0.0) or 0.0
+    half_sold = bool((pos or {}).get("halfSold"))
+    raw_strat = str((pos or {}).get("strategy") or "").strip().upper()
+    is_breakout = raw_strat in ("強勢", "BREAKOUT")
+    price_roi = ((curr - avg_cost) / avg_cost * 100.0) if (avg_cost > 0 and curr > 0) else 0.0
+
+    if _is_proto_etf(c, name):
+        s_high = safe_float((item or {}).get("safeBuyHigh"))
+        s_low = safe_float((item or {}).get("safeBuyLow"))
+        if s_high and curr <= s_high:
+            return "OK", "🟢 ETF進入加碼區", f"原型ETF永不停損（加碼區 {s_low}–{s_high}）"
+        return "OK", "ETF 長期續抱", "原型ETF長期配置不設短線停損"
+
+    hc = (item or {}).get("historyCloses") or []
+    ma5 = safe_float((item or {}).get("ma5"))
+    if ma5 is None and len(hc) >= 5:
+        ma5 = round(sum(float(x) for x in hc[-5:]) / 5.0, 2)
+    ma10 = safe_float((item or {}).get("ma10"))
+    ma20 = safe_float((item or {}).get("ma20"))
+    bias10 = (((curr - ma10) / ma10) * 100.0) if (ma10 and ma10 > 0 and curr > 0) else None
+    atr_stop = safe_float((item or {}).get("atrStop"))
+    peak60 = safe_float((item or {}).get("volPeak60"))
+    bull_low = safe_float((item or {}).get("keyBullLow20"))
+    target_p = safe_float((pos or {}).get("targetSell")) or safe_float((item or {}).get("targetSell"))
+
+    if is_breakout:
+        b_stop = safe_float((pos or {}).get("stopLoss")) or safe_float((item or {}).get("breakoutStop"))
+        if (ma10 and curr < ma10) or (b_stop and curr <= b_stop) or (bull_low and curr < bull_low):
+            return "ALERT", "🔴 跌破10MA/紅K（全出）", f"跌破突破核心防線（10MA {ma10 or '--'} / 守 {b_stop or '--'} / 紅K低 {bull_low or '--'}），建議全出"
+        if half_sold and avg_cost > 0 and curr <= avg_cost:
+            return "ALERT", "🔴 觸及成本保本線", f"剩餘部位回落至成本保本價 {avg_cost}，建議保本出場"
+        if bias10 is not None and bias10 >= 15.0:
+            return "ACTION", "🔥 乖離≥15%（過熱停利）", f"10MA正乖離 {bias10:+.1f}% 過熱，建議分批停利"
+        if ma5 and curr < ma5:
+            return "ACTION", "🟡 跌破5MA（減碼50%+保本）", f"跌破 5MA ({ma5}) 未破 10MA：先減碼 50%，剩餘拉成本 {avg_cost} 保本"
+        if half_sold or price_roi >= 8.0:
+            return "OK", "🛡️ 強勢續抱（守成本保本）", f"防守上移至成本 {avg_cost} 與 10MA {ma10 or '--'}"
+        return "OK", "守穩5MA/10MA續抱", f"突破防守 {b_stop or ma10 or '--'}"
+
+    # 預設：策略 A（穩健單）
+    base_stop = safe_float((pos or {}).get("stopLoss")) or safe_float((item or {}).get("stopLoss")) or (round(avg_cost * 0.93, 1) if avg_cost > 0 else None)
+    atr_txt = f"（ATR參考 {atr_stop}）" if atr_stop else ""
+    if base_stop and curr <= base_stop * 0.98:
+        return "ALERT", "🚨 急殺安全閥（破防逾2%）", f"跌破防守價 {base_stop} 逾 2%{atr_txt}，嚴禁攤平、優先控管本金"
+    if base_stop and curr <= base_stop:
+        return "ALERT", "🔴 已跌破防守價", f"跌破防守價 {base_stop}{atr_txt}"
+    if half_sold and avg_cost > 0 and curr <= avg_cost * 1.002:
+        return "ALERT", "🟡 回測成本保本線", f"已減碼部位回測成本保本價 {avg_cost}，嚴守不讓獲利變虧損"
+    hit_target = bool(target_p and curr >= target_p * 0.985)
+    hit_peak60 = bool(peak60 and price_roi > 0 and avg_cost < peak60 and curr >= peak60 * 0.99)
+    hit_bias8 = bool(bias10 is not None and bias10 >= 8.0 and price_roi > 0)
+    if not half_sold and (hit_target or hit_peak60 or hit_bias8):
+        trig = f"觸及目標 {target_p}" if hit_target else (f"觸及60日大量壓力 {peak60}" if hit_peak60 else f"10MA乖離 {bias10:+.1f}%")
+        return "ACTION", "🎯 減碼50%落袋（拉保本）", f"{trig}：先減碼 50% 獲利落袋，剩餘防守上移至成本 {avg_cost} 保本"
+    if half_sold or price_roi >= 8.0:
+        return "OK", "🛡️ 防守上移成本保本", f"獲利≥8%/已減碼：防守上移至成本 {avg_cost} 保本"
+    if ma20 and curr < ma20:
+        return "OK", "🟡 跌破月線警戒", f"月線 ({ma20}) 下整理 · 防守 {base_stop or '--'}{atr_txt}"
+    return "OK", "站穩月線續抱", f"防守 {base_stop or '--'}{atr_txt}"
+
+
 def print_report(weekly_mode=False):
     journal = load_journal()
     now_tw = datetime.now(TZ_TW)
@@ -1212,29 +1291,24 @@ def print_report(weekly_mode=False):
         total_mv += mv
         total_unrealized += net_pnl
 
-        status = "正常續抱"
-        stop_p = pos.get("stopLoss")
-        target_p = pos.get("targetSell")
-        if code.startswith("00"):
-            status = "ETF 長期續抱"
-        elif stop_p and curr <= stop_p:
-            status = "🔴 已破防守價！"
-        elif stop_p and curr <= stop_p * 1.02:
-            status = "🟡 逼近防守價"
-        elif target_p and curr >= target_p:
-            status = "🎯 已達停利目標"
+        stop_p = pos.get("stopLoss") or (safe_float(item.get("breakoutStop")) if str(pos.get("strategy") or "") in ("強勢", "BREAKOUT") else safe_float(item.get("stopLoss")))
+        target_p = pos.get("targetSell") or safe_float(item.get("targetSell"))
+        _, status, _ = evaluate_position_health(code, pos, item, curr)
+        eff_stop = pos["avgCost"] if (not _is_proto_etf(code, pos.get("name", "")) and (pos.get("halfSold") or ((curr - pos["avgCost"]) / pos["avgCost"] * 100.0 if pos["avgCost"] > 0 else 0) >= 8.0)) else stop_p
+        atr_s = safe_float(item.get("atrStop"))
+        stop_disp = f"{eff_stop}{' (保本)' if eff_stop == pos['avgCost'] and stop_p != pos['avgCost'] else ''}{f'/ATR {atr_s}' if atr_s and str(pos.get('strategy') or '') not in ('強勢', 'BREAKOUT') else ''}" if eff_stop else "--"
 
         pos_rows.append({
             "code": code,
             "name": pos.get("name", code),
-            "strategy": pos.get("strategy", "穩健"),
+            "strategy": f"{pos.get('strategy', '穩健')}{'·減半' if pos.get('halfSold') else ''}",
             "shares": sh,
             "avgCost": pos["avgCost"],
             "curr": curr,
             "mv": mv,
             "netPnl": net_pnl,
             "roi": roi,
-            "stop": stop_p,
+            "stop": stop_disp,
             "target": target_p,
             "status": status,
         })

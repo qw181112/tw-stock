@@ -11,16 +11,37 @@ function doGet(e) {
   return ContentService.createTextOutput(val).setMimeType(ContentService.MimeType.JSON);
 }
 
+function writeSheetWithRollingBackup_(sheet, contentStr) {
+  var nowTs = Utilities.formatDate(new Date(), "Asia/Taipei", "yyyy-MM-dd HH:mm:ss");
+  var nextStr = String(contentStr || "{}");
+  try {
+    var prevVal = String(sheet.getRange("A1").getValue() || "");
+    if (prevVal && prevVal !== "{}" && prevVal !== nextStr) {
+      var prevTs = String(sheet.getRange("B1").getValue() || nowTs);
+      var b1Val = String(sheet.getRange("A2").getValue() || "");
+      var b1Ts = String(sheet.getRange("B2").getValue() || "");
+      var b2Val = String(sheet.getRange("A3").getValue() || "");
+      var b2Ts = String(sheet.getRange("B3").getValue() || "");
+      sheet.getRange("A2:C4").setValues([
+        [prevVal, prevTs, "自動滾動備份 #1（上一版）"],
+        [b1Val, b1Ts, b1Val ? "自動滾動備份 #2" : ""],
+        [b2Val, b2Ts, b2Val ? "自動滾動備份 #3" : ""]
+      ]);
+    }
+  } catch (err) {
+    Logger.log("寫入滾動備份警告（不影響主資料寫入）：" + err);
+  }
+  sheet.getRange("A1").setValue(nextStr);
+  sheet.getRange("B1").setValue(nowTs);
+}
+
 function doPost(e) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var target = (e && e.parameter && e.parameter.target) ? String(e.parameter.target).trim().toLowerCase() : "";
   var sheetName = (target === "journal") ? "TradeJournal" : "SyncData";
   var sheet = ss.getSheetByName(sheetName) || ss.insertSheet(sheetName);
-  sheet.getRange("A1").setValue(e.postData.contents);
-  if (sheetName === "TradeJournal") {
-    sheet.getRange("B1").setValue(Utilities.formatDate(new Date(), "Asia/Taipei", "yyyy-MM-dd HH:mm:ss"));
-  }
-  return ContentService.createTextOutput(JSON.stringify({ ok: true, sheet: sheetName })).setMimeType(ContentService.MimeType.JSON);
+  writeSheetWithRollingBackup_(sheet, e && e.postData ? e.postData.contents : "{}");
+  return ContentService.createTextOutput(JSON.stringify({ ok: true, sheet: sheetName, rollingBackup: 3 })).setMimeType(ContentService.MimeType.JSON);
 }
 
 // 每日 17:00–18:00 設定觸發條件執行此函式，寄送彩色 HTML 盤後戰報與持股健檢日報
@@ -73,9 +94,13 @@ function sendDailyStockReport() {
   });
 
   // 3. 並行批次抓取股價、加權與全市場三大法人（優先吃今日 top100.json，其餘用 fetchAll 並行）
-  var topIsToday = Boolean(
-    top100 && top100.macro && String(top100.macro.latestMarketDate || "").slice(0, 10) === todayStr
-  );
+  var topMarketDate = (top100 && top100.macro && top100.macro.latestMarketDate)
+    ? String(top100.macro.latestMarketDate).slice(0, 10)
+    : ((top100 && top100.items && top100.items[0] && top100.items[0].lastDate) ? String(top100.items[0].lastDate).slice(0, 10) : "");
+  var topIsToday = Boolean(topMarketDate === todayStr);
+  var staleTop100Msg = topIsToday
+    ? ""
+    : ("⚠️ 雲端選股更新延遲提醒：今日 top100.json 尚未完成更新，下方「Top 100 盤後焦點／強勢突破清單」為前次（" + (topMarketDate || "舊檔") + "）資料；上方您的持股與大盤指數已即時補抓今日最新收盤價。");
   var stockStatsMap = batchFetchStockCloses_(neededCodes, startDate, top100Map, top100, todayStr);
   var taiex = stockStatsMap["TAIEX"] || null;
   var marketChips = extractMarketChipsFromTop100_(top100, todayStr) || fetchLatestMarketChips_(startDate);
@@ -84,6 +109,9 @@ function sendDailyStockReport() {
 
   var textLines = [];
   textLines.push("【台股盤後戰報與持股日報】日期：" + todayStr);
+  if (staleTop100Msg) {
+    textLines.push(staleTop100Msg);
+  }
   if (taiex) {
     var tSign = taiex.chg >= 0 ? "+" : "";
     textLines.push("市加權 (TAIEX)：" + fmtNum_(taiex.close) + " (" + tSign + taiex.chg + ")");
@@ -125,36 +153,8 @@ function sendDailyStockReport() {
     totalVal += val;
     totalNetPnl += netPnl;
 
-    var statusLabel = "站穩續抱";
-    var statusColor = "#1d4ed8";
-    var statusBg = "#eff6ff";
-    if (etfMode) {
-      if (info && info.ma20 && curr <= info.ma20 * 1.01) {
-        statusLabel = "進入加碼觀察區";
-        statusColor = "#047857";
-        statusBg = "#ecfdf5";
-      } else {
-        statusLabel = "ETF 長期續抱";
-        statusColor = "#047857";
-        statusBg = "#ecfdf5";
-      }
-    } else if (info) {
-      var targetSell = Number(Math.max(info.high20 * 1.02, curr * 1.07).toFixed(1));
-      var stopLoss = Number((info.low10 * 0.95).toFixed(1));
-      if (curr <= stopLoss) {
-        statusLabel = "跌破防守價";
-        statusColor = "#b91c1c";
-        statusBg = "#fef2f2";
-      } else if (curr >= targetSell * 0.97) {
-        statusLabel = "接近停利 (<3%)";
-        statusColor = "#047857";
-        statusBg = "#ecfdf5";
-      } else if (info.ma20 && curr < info.ma20) {
-        statusLabel = "跌破月線警戒";
-        statusColor = "#b45309";
-        statusBg = "#fffbeb";
-      }
-    }
+    var priceRoi = avgCost > 0 ? ((curr - avgCost) / avgCost) * 100 : 0;
+    var evalRes = evaluateHoldingHealthGs_(h, info, top100Map[code] || null, curr, priceRoi, etfMode);
 
     var stockName = nameMap[code] || "";
     pfRows.push({
@@ -166,9 +166,11 @@ function sendDailyStockReport() {
       val: val,
       netPnl: netPnl,
       roi: roi,
-      statusLabel: statusLabel,
-      statusColor: statusColor,
-      statusBg: statusBg
+      stratTag: evalRes.stratTag,
+      guideHint: evalRes.guideHint,
+      statusLabel: evalRes.statusLabel,
+      statusColor: evalRes.statusColor,
+      statusBg: evalRes.statusBg
     });
   });
 
@@ -190,9 +192,10 @@ function sendDailyStockReport() {
   } else {
     if (concentrationMsg) textLines.push("  " + concentrationMsg);
     pfRows.forEach(function (r) {
+      var hintSuffix = r.guideHint ? ("｜" + r.guideHint) : "";
       textLines.push(
-        "  • " + r.code + " " + r.name + " (" + r.shares + "股) 均價 " + r.avgCost +
-        " → 現價 " + r.curr + "｜淨損益 " + fmtSignedInt_(r.netPnl) + " 元 (" + fmtSigned_(r.roi) + "%) [" + r.statusLabel + "]"
+        "  • [" + r.stratTag + "] " + r.code + " " + r.name + " (" + r.shares + "股) 均價 " + r.avgCost +
+        " → 現價 " + r.curr + "｜淨損益 " + fmtSignedInt_(r.netPnl) + " 元 (" + fmtSigned_(r.roi) + "%) [" + r.statusLabel + "]" + hintSuffix
       );
     });
     var totalRoi = totalCost > 0 ? (totalNetPnl / totalCost) * 100 : 0;
@@ -319,6 +322,8 @@ function sendDailyStockReport() {
   var htmlBody = buildHtmlReport_({
     aiSummary: aiSummary,
     todayStr: todayStr,
+    topIsToday: topIsToday,
+    staleTop100Msg: staleTop100Msg,
     taiex: taiex,
     marketChips: marketChips,
     top100: top100,
@@ -338,10 +343,11 @@ function sendDailyStockReport() {
   });
 
   var subjectTaiex = taiex ? ("｜加權 " + fmtNum_(taiex.close) + " (" + fmtSigned_(taiex.chg) + ")") : "";
+  var staleSubjTag = topIsToday ? "" : " [⚠️選股待更新]";
   var recipient = Session.getEffectiveUser().getEmail();
   MailApp.sendEmail({
     to: recipient,
-    subject: "📈 台股盤後日報 (" + todayStr + ")" + subjectTaiex,
+    subject: "📈 台股盤後日報 (" + todayStr + ")" + staleSubjTag + subjectTaiex,
     body: textLines.join("\n"),
     htmlBody: htmlBody
   });
@@ -439,12 +445,21 @@ function batchFetchStockCloses_(codes, startDate, top100Map, top100, todayStr) {
       var chgPct = Number(it.chgPct || 0);
       var prevPrice = chgPct !== -100 ? price / (1 + chgPct / 100) : price;
       if (price > 0) {
+        var hc = Array.isArray(it.historyCloses) ? it.historyCloses : [];
+        var calcAvg = function (arr, n) {
+          if (!arr || arr.length < n) return null;
+          var s = 0;
+          for (var idx = arr.length - n; idx < arr.length; idx++) s += Number(arr[idx] || 0);
+          return Number((s / n).toFixed(2));
+        };
         results[code] = {
           close: price,
           chg: Number((price - prevPrice).toFixed(2)),
-          low10: Number(it.safeBuyLow || price * 0.95),
-          high20: Number(it.targetSell ? it.targetSell / 1.02 : price * 1.05),
-          ma20: it.aboveMa20 ? price * 0.99 : price * 1.01
+          low10: hc.length >= 10 ? Math.min.apply(null, hc.slice(-10)) : Number(it.safeBuyLow || price * 0.95),
+          high20: hc.length >= 20 ? Math.max.apply(null, hc.slice(-20)) : Number(it.targetSell ? it.targetSell / 1.02 : price * 1.05),
+          ma5: typeof it.ma5 === "number" ? Number(it.ma5) : calcAvg(hc, 5),
+          ma10: typeof it.ma10 === "number" ? Number(it.ma10) : calcAvg(hc, 10),
+          ma20: typeof it.ma20 === "number" ? Number(it.ma20) : (calcAvg(hc, 20) || (it.aboveMa20 ? price * 0.99 : price * 1.01))
         };
         return;
       }
@@ -564,6 +579,10 @@ function buildHtmlReport_(ctx) {
 
   h.push('<div style="padding:18px 20px;">');
 
+  if (ctx.staleTop100Msg) {
+    h.push('<div style="background:#fef2f2;border:1px solid #fecaca;color:#991b1b;border-radius:12px;padding:11px 13px;margin-bottom:14px;font-size:12px;line-height:1.55;font-weight:600;">' + esc_(ctx.staleTop100Msg) + '</div>');
+  }
+
   // Market & Institutional Summary
   if (ctx.taiex || ctx.marketChips) {
     h.push('<table style="width:100%;border-collapse:separate;border-spacing:8px 0;margin:0 -8px 14px -8px;"><tr>');
@@ -674,8 +693,11 @@ function buildHtmlReport_(ctx) {
     h.push('<table style="width:100%;border-collapse:collapse;font-size:12px;">');
     ctx.pfRows.forEach(function (r) {
       var pnlColor = r.netPnl >= 0 ? "#dc2626" : "#059669";
+      var stBadgeBg = r.stratTag === "突破" ? "#ffe4e6" : (r.stratTag === "ETF" ? "#ecfdf5" : "#f1f5f9");
+      var stBadgeCol = r.stratTag === "突破" ? "#be123c" : (r.stratTag === "ETF" ? "#047857" : "#334155");
+      var hintHtml = r.guideHint ? ('<br><span style="color:#475569;font-size:11px;">' + esc_(r.guideHint) + '</span>') : '';
       h.push('<tr style="border-bottom:1px solid #f1f5f9;">');
-      h.push('<td style="padding:8px 4px;"><b>' + esc_(r.code + " " + r.name) + '</b> <span style="background:' + r.statusBg + ';color:' + r.statusColor + ';padding:2px 6px;border-radius:999px;font-size:10px;font-weight:700;">' + esc_(r.statusLabel) + '</span><br><span style="color:#64748b;font-size:11px;">' + fmtNum_(r.shares) + ' 股 · 均 ' + r.avgCost + ' → 現 ' + r.curr + '</span></td>');
+      h.push('<td style="padding:8px 4px;"><span style="background:' + stBadgeBg + ';color:' + stBadgeCol + ';padding:1px 5px;border-radius:4px;font-size:10px;font-weight:700;margin-right:4px;">' + esc_(r.stratTag) + '</span><b>' + esc_(r.code + " " + r.name) + '</b> <span style="background:' + r.statusBg + ';color:' + r.statusColor + ';padding:2px 6px;border-radius:999px;font-size:10px;font-weight:700;">' + esc_(r.statusLabel) + '</span><br><span style="color:#64748b;font-size:11px;">' + fmtNum_(r.shares) + ' 股 · 均 ' + r.avgCost + ' → 現 ' + r.curr + '</span>' + hintHtml + '</td>');
       h.push('<td style="padding:8px 4px;text-align:right;font-weight:700;color:' + pnlColor + ';white-space:nowrap;">' + fmtSignedInt_(r.netPnl) + ' 元<br><span style="font-size:11px;">' + fmtSigned_(r.roi) + '%</span></td>');
       h.push('</tr>');
     });
@@ -821,18 +843,199 @@ function fetchTop100Json_() {
 function buildStatsFromCloses_(closes, lastClose, prevClose) {
   var lows10 = closes.slice(-10);
   var highs20 = closes.slice(-20);
-  var ma20 = null;
-  if (closes.length >= 20) {
-    var sum = 0;
-    for (var i = closes.length - 20; i < closes.length; i++) sum += closes[i];
-    ma20 = Number((sum / 20).toFixed(2));
-  }
+  var calcMa = function (n) {
+    if (closes.length < n) return null;
+    var s = 0;
+    for (var i = closes.length - n; i < closes.length; i++) s += closes[i];
+    return Number((s / n).toFixed(2));
+  };
   return {
     close: lastClose,
     chg: Number((lastClose - prevClose).toFixed(2)),
     low10: Math.min.apply(null, lows10),
     high20: Math.max.apply(null, highs20),
-    ma20: ma20
+    ma5: calcMa(5),
+    ma10: calcMa(10),
+    ma20: calcMa(20)
+  };
+}
+
+function isPrototypeEtfCode_(code, name) {
+  var c = String(code || "").trim().toUpperCase();
+  var n = String(name || "").toUpperCase();
+  if (c.indexOf("00") !== 0) return false;
+  if (/[LR]$/.test(c) || n.indexOf("正2") !== -1 || n.indexOf("反1") !== -1) return false;
+  return true;
+}
+
+function evaluateHoldingHealthGs_(h, info, it, curr, priceRoi, etfMode) {
+  var code = String((h && h.code) || "").trim().toUpperCase();
+  var avgCost = Number((h && h.avgCost) || 0);
+  var halfSold = Boolean(h && h.halfSold);
+  var rawStrat = String((h && h.strategy) || "").trim().toUpperCase();
+  var isBreakoutStrat = (rawStrat === "BREAKOUT" || rawStrat === "強勢");
+  var isProtoEtf = isPrototypeEtfCode_(code, (it && it.name) || (h && h.name) || "");
+
+  if (isProtoEtf || (etfMode && !isBreakoutStrat && !/[LR]$/.test(code))) {
+    var safeHigh = (it && Number(it.safeBuyHigh) > 0) ? Number(it.safeBuyHigh) : (info && info.ma20 ? Number((info.ma20 * 1.01).toFixed(2)) : 0);
+    var safeLow = (it && Number(it.safeBuyLow) > 0) ? Number(it.safeBuyLow) : (info && info.low10 ? Number(info.low10) : 0);
+    var inZone = safeHigh > 0 && curr <= safeHigh;
+    return {
+      stratTag: "ETF",
+      statusLabel: inZone ? "進入加碼觀察區" : "ETF 長期續抱",
+      statusColor: "#047857",
+      statusBg: "#ecfdf5",
+      guideHint: (safeLow > 0 && safeHigh > 0) ? ("原型 ETF 永不停損 · 逢低加碼區 " + safeLow + "～" + safeHigh) : "原型 ETF 長期配置不設短線停損"
+    };
+  }
+
+  var ma5 = (it && typeof it.ma5 === "number") ? Number(it.ma5) : (info && info.ma5 ? Number(info.ma5) : null);
+  var ma10 = (it && typeof it.ma10 === "number") ? Number(it.ma10) : (info && info.ma10 ? Number(info.ma10) : null);
+  var ma20 = (it && typeof it.ma20 === "number") ? Number(it.ma20) : (info && info.ma20 ? Number(info.ma20) : null);
+  var bias10 = (ma10 && ma10 > 0 && curr > 0) ? (((curr - ma10) / ma10) * 100) : null;
+  var atrStop = (it && typeof it.atrStop === "number") ? Number(it.atrStop) : null;
+  var volPeak60 = (it && typeof it.volPeak60 === "number") ? Number(it.volPeak60) : null;
+  var keyBullLow20 = (it && typeof it.keyBullLow20 === "number") ? Number(it.keyBullLow20) : null;
+
+  if (isBreakoutStrat) {
+    var bStop = (it && Number(it.breakoutStop) > 0)
+      ? Number(it.breakoutStop)
+      : Number(Math.min(curr * 0.96, Math.max(ma10 || curr * 0.94, curr * 0.94)).toFixed(1));
+    var bParts = [];
+    if (ma10) bParts.push("10MA " + ma10);
+    if (bStop) bParts.push("突破守 " + bStop);
+    if (keyBullLow20) bParts.push("紅K低 " + keyBullLow20);
+    if (ma5) bParts.push("5MA " + ma5);
+    var bRef = bParts.join(" / ");
+
+    var broke10 = (ma10 && curr < ma10) || (bStop > 0 && curr <= bStop) || (keyBullLow20 && curr < keyBullLow20);
+    if (broke10) {
+      return {
+        stratTag: "突破",
+        statusLabel: "跌破10MA/紅K(全出)",
+        statusColor: "#b91c1c",
+        statusBg: "#fef2f2",
+        guideHint: "跌破突破核心防線（" + bRef + "），建議紀律全出"
+      };
+    }
+    if (halfSold && avgCost > 0 && curr <= avgCost) {
+      return {
+        stratTag: "突破",
+        statusLabel: "觸及成本保本線",
+        statusColor: "#b91c1c",
+        statusBg: "#fef2f2",
+        guideHint: "剩餘半倉回落至成本保本價 " + avgCost + "，留意保本出場"
+      };
+    }
+    if (bias10 !== null && bias10 >= 15.0) {
+      return {
+        stratTag: "突破",
+        statusLabel: "乖離≥15%(過熱停利)",
+        statusColor: "#047857",
+        statusBg: "#ecfdf5",
+        guideHint: "10MA 正乖離 +" + bias10.toFixed(1) + "% 過熱，建議分批停利鎖住獲利（" + bRef + "）"
+      };
+    }
+    if (ma5 && curr < ma5) {
+      return {
+        stratTag: "突破",
+        statusLabel: "跌破5MA(減碼50%+保本)",
+        statusColor: "#b45309",
+        statusBg: "#fffbeb",
+        guideHint: "跌破 5MA (" + ma5 + ") 尚未破 10MA：先減碼 50%，剩餘拉成本價 " + avgCost + " 保本"
+      };
+    }
+    if (halfSold || priceRoi >= 8.0) {
+      return {
+        stratTag: "突破",
+        statusLabel: "強勢續抱(守成本保本)",
+        statusColor: "#047857",
+        statusBg: "#ecfdf5",
+        guideHint: "獲利達標／已減碼：防守上移至成本 " + avgCost + " 與 5MA/10MA（" + bRef + "）"
+      };
+    }
+    return {
+      stratTag: "突破",
+      statusLabel: "守穩5MA/10MA續抱",
+      statusColor: "#1d4ed8",
+      statusBg: "#eff6ff",
+      guideHint: bRef || ("突破防守 " + bStop)
+    };
+  }
+
+  // 預設：策略 A（穩健單）
+  var baseStop = (it && Number(it.stopLoss) > 0)
+    ? Number(it.stopLoss)
+    : (info && info.low10 ? Number((info.low10 * 0.95).toFixed(1)) : Number((avgCost * 0.93).toFixed(1)));
+  var targetSell = (it && Number(it.targetSell) > 0)
+    ? Number(it.targetSell)
+    : (info && info.high20 ? Number(Math.max(info.high20 * 1.02, curr * 1.07).toFixed(1)) : Number((avgCost * 1.1).toFixed(1)));
+  var stopTxt = "守 " + baseStop + (atrStop ? (" (ATR " + atrStop + ")") : "") + " / 標 " + targetSell;
+
+  if (baseStop > 0 && curr <= baseStop * 0.98) {
+    return {
+      stratTag: "穩健",
+      statusLabel: "急殺安全閥(破防逾2%)",
+      statusColor: "#991b1b",
+      statusBg: "#fee2e2",
+      guideHint: "跌破防守價 " + baseStop + " 逾 2% 觸發安全閥，嚴禁攤平、優先控管本金（" + stopTxt + "）"
+    };
+  }
+  if (baseStop > 0 && curr <= baseStop) {
+    return {
+      stratTag: "穩健",
+      statusLabel: "已跌破防守價",
+      statusColor: "#b91c1c",
+      statusBg: "#fef2f2",
+      guideHint: "跌破防守參考價（" + stopTxt + "），留意尾盤是否站回或減碼"
+    };
+  }
+  if (halfSold && avgCost > 0 && curr <= avgCost * 1.002) {
+    return {
+      stratTag: "穩健",
+      statusLabel: "回測成本保本線",
+      statusColor: "#b45309",
+      statusBg: "#fffbeb",
+      guideHint: "已減碼部位回測成本保本價 " + avgCost + "，嚴守不讓獲利變虧損"
+    };
+  }
+  var hitTarget = targetSell > 0 && curr >= targetSell * 0.985;
+  var hitPeak60 = volPeak60 && priceRoi > 0 && avgCost < volPeak60 && curr >= volPeak60 * 0.99;
+  var hitBias8 = bias10 !== null && bias10 >= 8.0 && priceRoi > 0;
+  if (!halfSold && (hitTarget || hitPeak60 || hitBias8)) {
+    var reasonA = hitTarget ? ("觸及目標區 " + targetSell) : (hitPeak60 ? ("觸及60日大量壓力 " + volPeak60) : ("10MA乖離 +" + bias10.toFixed(1) + "%"));
+    return {
+      stratTag: "穩健",
+      statusLabel: "減碼50%落袋(拉保本)",
+      statusColor: "#047857",
+      statusBg: "#ecfdf5",
+      guideHint: reasonA + "：建議先減碼 50% 獲利落袋，剩餘部位防守上移至成本 " + avgCost + " 保本"
+    };
+  }
+  if (halfSold || priceRoi >= 8.0) {
+    return {
+      stratTag: "穩健",
+      statusLabel: "獲利保本續抱",
+      statusColor: "#047857",
+      statusBg: "#ecfdf5",
+      guideHint: "帳面獲利≥8%／已減碼：防守上移至成本價 " + avgCost + " 保本續抱（原 " + stopTxt + "）"
+    };
+  }
+  if (ma20 && curr < ma20) {
+    return {
+      stratTag: "穩健",
+      statusLabel: "跌破月線警戒",
+      statusColor: "#b45309",
+      statusBg: "#fffbeb",
+      guideHint: "位於月線 (" + ma20 + ") 下方整理 · " + stopTxt
+    };
+  }
+  return {
+    stratTag: "穩健",
+    statusLabel: "站穩月線續抱",
+    statusColor: "#1d4ed8",
+    statusBg: "#eff6ff",
+    guideHint: stopTxt
   };
 }
 
@@ -1433,7 +1636,7 @@ function sendIntradayStockAlert_(forceSend) {
     totalCost += cost;
     totalMv += mv;
     totalNetPnl += netPnl;
-    return { code: c, name: (it && it.name) || (q && q.name) || h.name || c, shares: shares, avgCost: avgCost, price: price, chg: chg, mv: mv, netPnl: netPnl, roi: roi, isEtf: isEtf, it: it };
+    return { code: c, name: (it && it.name) || (q && q.name) || h.name || c, shares: shares, avgCost: avgCost, price: price, chg: chg, mv: mv, netPnl: netPnl, roi: roi, isEtf: isEtf, it: it, rawHolding: h };
   });
 
   var pfRowsHtml = pfPrepared.map(function (p) {
@@ -1442,21 +1645,16 @@ function sendIntradayStockAlert_(forceSend) {
     var st = p.isEtf
       ? { label: isTiny ? "極小零股" : "ETF 長期續抱", bg: isTiny ? "#f1f5f9" : "#ecfdf5", fg: isTiny ? "#475569" : "#047857" }
       : { label: isTiny ? "極小零股" : "續抱觀察", bg: "#f1f5f9", fg: "#475569" };
-    if (!isTiny && p.it) {
-      if (p.isEtf) {
-        if (Number(p.it.safeBuyHigh || 0) > 0 && p.price <= Number(p.it.safeBuyHigh)) {
-          st = { label: "🟢 ETF加碼區", bg: "#ecfdf5", fg: "#047857" };
-        }
-      } else {
-        if (Number(p.it.stopLoss || 0) > 0 && p.price < Number(p.it.stopLoss)) {
-          st = { label: "⚠️ 跌破防守", bg: "#fef2f2", fg: "#b91c1c" };
-          alerts.push("持股" + p.code + p.name + "跌破防守價" + p.it.stopLoss);
-        } else if (Number(p.it.targetSell || 0) > 0 && p.price >= Number(p.it.targetSell)) {
-          st = { label: "🎯 達停利區", bg: "#fff1f2", fg: "#be123c" };
-        }
+    if (!isTiny) {
+      var priceRoi = p.avgCost > 0 ? ((p.price - p.avgCost) / p.avgCost) * 100 : 0;
+      var ev = evaluateHoldingHealthGs_(p.rawHolding, null, p.it || null, p.price, priceRoi, p.isEtf);
+      st = { label: ev.statusLabel, bg: ev.statusBg, fg: ev.statusColor };
+      if (ev.statusColor === "#b91c1c" || ev.statusColor === "#991b1b") {
+        alerts.push("持股[" + ev.stratTag + "]" + p.code + p.name + "：" + ev.statusLabel);
       }
-    } else if (!isTiny && wPct > 40) {
-      st = { label: "⚠️ 佔比>40%", bg: "#fffbeb", fg: "#b45309" };
+      if (!p.it && wPct > 40 && ev.statusLabel.indexOf("續抱") !== -1) {
+        st = { label: "⚠️ 佔比>40%", bg: "#fffbeb", fg: "#b45309" };
+      }
     }
     var pnlColor = p.netPnl >= 0 ? "#dc2626" : "#059669";
     return "<tr>" +
@@ -1827,7 +2025,7 @@ function syncYuantaDcaFromGmail() {
 
   if (portfolioChanged) {
     syncObj.updatedAt = Utilities.formatDate(new Date(), tz, "yyyy-MM-dd HH:mm:ss");
-    syncSheet.getRange("A1").setValue(JSON.stringify(syncObj));
+    writeSheetWithRollingBackup_(syncSheet, JSON.stringify(syncObj));
     appendYuantaDcaLog_(ss, appliedLogs);
   }
 

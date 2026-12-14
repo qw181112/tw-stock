@@ -710,7 +710,7 @@
         <div class="splash-shimmer w-14 h-full rounded-full bg-slate-500/70"></div>
       </div>
     </div>
-    <div class="absolute bottom-8 text-[11px] opacity-40 tracking-wider font-mono">MERIDIAN · v6.1</div>
+    <div class="absolute bottom-8 text-[11px] opacity-40 tracking-wider font-mono">MERIDIAN · v6.2</div>
   </div>
 
   <!-- Toast -->
@@ -799,7 +799,7 @@
         </div>
         <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400 font-mono">
           <span>Meridian 子午線 · 台股盤後復盤與紀律系統</span>
-          <span>v6.1</span>
+          <span>v6.2</span>
         </div>
       </div>
     </div>
@@ -853,7 +853,7 @@
       </div>
       <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400 font-mono">
         <span>Meridian 子午線</span>
-        <span>v6.1</span>
+        <span>v6.2</span>
       </div>
     </div>
   </div>
@@ -1172,10 +1172,10 @@
             </div>
           </div>
 
-          <form id="pf-form" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+          <form id="pf-form" class="grid grid-cols-1 sm:grid-cols-5 gap-3">
             <div>
               <label for="pf-code" class="block text-xs font-medium text-slate-600 mb-1">股票代號</label>
-              <input id="pf-code" type="text" placeholder="代號或中文，如 2330 / 台積電" required class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              <input id="pf-code" type="text" placeholder="代號或中文，如 2330" required class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
               <p id="pf-code-hint" class="text-[11px] text-blue-600 font-medium mt-1 hidden"></p>
             </div>
             <div>
@@ -1185,6 +1185,13 @@
             <div>
               <label for="pf-avg-cost" class="block text-xs font-medium text-slate-600 mb-1">買入均價 (元)</label>
               <input id="pf-avg-cost" type="number" min="0.01" step="0.01" placeholder="如 84.65" required class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            </div>
+            <div>
+              <label for="pf-strategy" class="block text-xs font-medium text-slate-600 mb-1">進場策略（健檢分流）</label>
+              <select id="pf-strategy" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2.5 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="STEADY">穩健單 (A · 低接波段)</option>
+                <option value="BREAKOUT">突破單 (B · 嚴守10MA)</option>
+              </select>
             </div>
             <div class="flex items-end">
               <button type="submit" class="w-full rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 text-sm shadow-sm">
@@ -2211,18 +2218,42 @@
       if (chartObj) chartObj.$tvDefaultBarHtml = html;
     }
 
-    const APPS_SCRIPT_TEMPLATE = `function doGet() {
+    const APPS_SCRIPT_TEMPLATE = `function doGet(e) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var sheet = ss.getSheetByName("SyncData") || ss.insertSheet("SyncData");
+  var target = (e && e.parameter && e.parameter.target) ? String(e.parameter.target).trim().toLowerCase() : "";
+  var sheetName = (target === "journal") ? "TradeJournal" : "SyncData";
+  var sheet = ss.getSheetByName(sheetName) || ss.insertSheet(sheetName);
   var val = sheet.getRange("A1").getValue() || "{}";
   return ContentService.createTextOutput(val).setMimeType(ContentService.MimeType.JSON);
 }
 function doPost(e) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var sheet = ss.getSheetByName("SyncData") || ss.insertSheet("SyncData");
-  sheet.getRange("A1").setValue(e.postData.contents);
-  return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
+  var target = (e && e.parameter && e.parameter.target) ? String(e.parameter.target).trim().toLowerCase() : "";
+  var sheetName = (target === "journal") ? "TradeJournal" : "SyncData";
+  var sheet = ss.getSheetByName(sheetName) || ss.insertSheet(sheetName);
+  var nowTs = Utilities.formatDate(new Date(), "Asia/Taipei", "yyyy-MM-dd HH:mm:ss");
+  var nextStr = (e && e.postData && e.postData.contents) ? String(e.postData.contents) : "{}";
+  var prevVal = String(sheet.getRange("A1").getValue() || "");
+  if (prevVal && prevVal !== "{}" && prevVal !== nextStr) {
+    var prevTs = String(sheet.getRange("B1").getValue() || nowTs);
+    sheet.getRange("A2:C4").setValues([
+      [prevVal, prevTs, "自動滾動備份 #1"],
+      [String(sheet.getRange("A2").getValue() || ""), String(sheet.getRange("B2").getValue() || ""), "自動滾動備份 #2"],
+      [String(sheet.getRange("A3").getValue() || ""), String(sheet.getRange("B3").getValue() || ""), "自動滾動備份 #3"]
+    ]);
+  }
+  sheet.getRange("A1").setValue(nextStr);
+  sheet.getRange("B1").setValue(nowTs);
+  return ContentService.createTextOutput(JSON.stringify({ ok: true, rollingBackup: 3 })).setMimeType(ContentService.MimeType.JSON);
 }`;
+
+    function isPrototypeEtf(code, name, sector) {
+      const c = String(code || '').trim().toUpperCase();
+      const n = String(name || '').toUpperCase();
+      if (!(c.startsWith('00') || sector === 'ETF')) return false;
+      if (/[LR]$/.test(c) || n.includes('正2') || n.includes('反1') || n.includes('槓桿') || n.includes('反向')) return false;
+      return true;
+    }
 
     function isEtf(code, sector) {
       return (code && code.startsWith('00')) || sector === 'ETF';
@@ -2488,6 +2519,10 @@ function doPost(e) {
       const rsiArr = calcRSI(prices, Math.min(6, Math.max(2, prices.length - 1)));
       const { kArr, dArr } = calcKD(prices, 9, stock.highs || null, stock.lows || null);
 
+      const ma5Arr = stock.isDaily ? calcMA(prices, Math.min(5, prices.length)) : null;
+      const ma10Arr = stock.isDaily ? calcMA(prices, Math.min(10, prices.length)) : null;
+      const ma5 = ma5Arr && ma5Arr.length ? ma5Arr[ma5Arr.length - 1] : null;
+      const ma10 = ma10Arr && ma10Arr.length ? ma10Arr[ma10Arr.length - 1] : null;
       const maShort = maShortArr[maShortArr.length - 1];
       const maMid = maMidArr[maMidArr.length - 1];
       const maLong = maLongArr[maLongArr.length - 1];
@@ -2519,6 +2554,45 @@ function doPost(e) {
       const safeBuyHigh = Math.max(buyLow, buyHigh);
       const targetSell = Number(Math.max(recentHigh * 1.02, curr * 1.07).toFixed(1));
       const stopLoss = Number((safeBuyLow * 0.95).toFixed(1));
+      const breakoutStop = Number(Math.min(curr * 0.96, Math.max(ma10 || curr * 0.94, curr * 0.94)).toFixed(1));
+
+      // Local ATR(14), 60-day volume peak high & 20-day key bullish candle low (for non-Top120 holdings fallback)
+      let atrStop = null;
+      let volPeak60 = null;
+      let keyBullLow20 = null;
+      if (stock.isDaily && Array.isArray(stock.highs) && Array.isArray(stock.lows) && stock.highs.length === prices.length) {
+        if (!etfMode && prices.length >= 6) {
+          const trs = [];
+          for (let i = Math.max(1, prices.length - 14); i < prices.length; i++) {
+            const h = Number(stock.highs[i]), l = Number(stock.lows[i]), pc = Number(prices[i - 1]);
+            if (h > 0 && l > 0 && pc > 0) trs.push(Math.max(h - l, Math.abs(h - pc), Math.abs(l - pc)));
+          }
+          if (trs.length >= 5) {
+            const atr14 = trs.reduce((acc, v) => acc + v, 0) / trs.length;
+            atrStop = Number(Math.max(0.1, curr - 1.5 * atr14).toFixed(1));
+          }
+        }
+        if (Array.isArray(stock.volumes) && stock.volumes.length === prices.length) {
+          const n60 = Math.min(60, prices.length);
+          let bestIdx = prices.length - n60;
+          for (let i = prices.length - n60; i < prices.length; i++) {
+            if (Number(stock.volumes[i] || 0) >= Number(stock.volumes[bestIdx] || 0)) bestIdx = i;
+          }
+          if (Number(stock.volumes[bestIdx] || 0) > 0) volPeak60 = Number(Number(stock.highs[bestIdx]).toFixed(2));
+
+          if (Array.isArray(stock.opens) && stock.opens.length === prices.length && prices.length >= 6) {
+            const startK = Math.max(5, prices.length - 20);
+            for (let i = prices.length - 1; i >= startK; i--) {
+              const prev5 = (stock.volumes[i - 5] + stock.volumes[i - 4] + stock.volumes[i - 3] + stock.volumes[i - 2] + stock.volumes[i - 1]) / 5;
+              const o = Number(stock.opens[i]), c = Number(prices[i]);
+              if (prev5 > 0 && o > 0 && stock.volumes[i] > prev5 * 1.5 && c > o && ((c - o) / o) >= 0.03) {
+                keyBullLow20 = Number(Number(stock.lows[i]).toFixed(2));
+                break;
+              }
+            }
+          }
+        }
+      }
 
       // Explicit transparent reasoning bullets
       const reasons = [];
@@ -2578,11 +2652,193 @@ function doPost(e) {
       score = Math.min(100, Math.max(10, Math.round(score)));
 
       return {
-        etfMode, maShort, maMid, maLong, maShortArr, maMidArr, maLongArr,
+        etfMode, ma5, ma10, maShort, maMid, maLong, maShortArr, maMidArr, maLongArr,
         latestRsi, latestK, latestD,
-        safeBuyLow, safeBuyHigh, targetSell, stopLoss,
+        safeBuyLow, safeBuyHigh, targetSell, stopLoss, breakoutStop, atrStop, volPeak60, keyBullLow20,
         trendLabel, maSummary, reasonText, advice, score, high52w, drawdownPct,
         riskNotes
+      };
+    }
+
+    function evaluateHoldingHealthWeb(h, s, a, topItem, currPrice) {
+      const code = String((h && h.code) || '').trim().toUpperCase();
+      const avgCost = Number((h && h.avgCost) || 0);
+      const halfSold = Boolean(h && h.halfSold);
+      const rawStrat = String((h && h.strategy) || '').trim().toUpperCase();
+      const isBreakout = (rawStrat === 'BREAKOUT' || rawStrat === '強勢');
+      const dispName = (s && s.name) || (topItem && topItem.name) || (STOCK_META[code] && STOCK_META[code].name) || '';
+      const sector = (s && s.sector) || (topItem && topItem.sector) || (STOCK_META[code] && STOCK_META[code].sector) || '';
+      const protoEtf = isPrototypeEtf(code, dispName, sector);
+      const priceRoi = avgCost > 0 ? ((currPrice - avgCost) / avgCost) * 100 : 0;
+
+      if (protoEtf) {
+        const safeLow = (topItem && Number(topItem.safeBuyLow) > 0) ? Number(topItem.safeBuyLow) : (a ? a.safeBuyLow : Number((avgCost * 0.96).toFixed(1)));
+        const safeHigh = (topItem && Number(topItem.safeBuyHigh) > 0) ? Number(topItem.safeBuyHigh) : (a ? a.safeBuyHigh : Number((avgCost * 0.99).toFixed(1)));
+        let badgeCls = 'bg-blue-50 text-blue-700 border-blue-200';
+        let dotCls = 'bg-blue-500';
+        let label = '長線多頭續抱';
+        if (safeHigh > 0 && currPrice <= safeHigh) {
+          badgeCls = 'bg-emerald-50 text-emerald-700 border-emerald-200';
+          dotCls = 'bg-emerald-500';
+          label = '進入逢低加碼區';
+        } else if (a && a.maLong && currPrice < a.maLong) {
+          badgeCls = 'bg-amber-50 text-amber-800 border-amber-200';
+          dotCls = 'bg-amber-500';
+          label = '年線下築底分批';
+        }
+        return {
+          mode: 'ETF',
+          stratTag: '長線ETF',
+          stratPillCls: 'bg-emerald-50 text-emerald-700 border border-emerald-200',
+          label,
+          badgeCls,
+          dotCls,
+          gaugeLow: safeLow,
+          gaugeHigh: safeHigh,
+          gaugeLowLabel: '加碼下緣',
+          gaugeHighLabel: '加碼上緣',
+          isEtfGauge: true,
+          actionHint: a
+            ? `${a.trendLabel}（${a.maSummary}），${a.reasonText}。原型 ETF 永不設短線停損，若回測 ${safeLow}–${safeHigh} 元可留意分批加碼。`
+            : '原型 ETF 採長期定期定額與逢低分批配置，不設短線停損。'
+        };
+      }
+
+      const ma5 = (topItem && typeof topItem.ma5 === 'number') ? Number(topItem.ma5) : (a && a.ma5 ? a.ma5 : null);
+      const ma10 = (topItem && typeof topItem.ma10 === 'number') ? Number(topItem.ma10) : (a && a.ma10 ? a.ma10 : null);
+      const ma20 = (topItem && typeof topItem.ma20 === 'number') ? Number(topItem.ma20) : (a && a.maShort ? a.maShort : null);
+      const bias10 = (ma10 && ma10 > 0 && currPrice > 0) ? (((currPrice - ma10) / ma10) * 100) : null;
+      const atrStop = (topItem && typeof topItem.atrStop === 'number') ? Number(topItem.atrStop) : (a && a.atrStop ? a.atrStop : null);
+      const volPeak60 = (topItem && typeof topItem.volPeak60 === 'number') ? Number(topItem.volPeak60) : (a && a.volPeak60 ? a.volPeak60 : null);
+      const keyBullLow20 = (topItem && typeof topItem.keyBullLow20 === 'number') ? Number(topItem.keyBullLow20) : (a && a.keyBullLow20 ? a.keyBullLow20 : null);
+      const targetSell = (topItem && Number(topItem.targetSell) > 0) ? Number(topItem.targetSell) : (a ? a.targetSell : Number((avgCost * 1.1).toFixed(1)));
+
+      if (isBreakout) {
+        const bStop = (topItem && Number(topItem.breakoutStop) > 0)
+          ? Number(topItem.breakoutStop)
+          : (a && a.breakoutStop ? a.breakoutStop : Number((avgCost * 0.96).toFixed(1)));
+        const hardLine = Math.max(bStop || 0, ma10 || 0, keyBullLow20 || 0) || bStop;
+        const refParts = [];
+        if (ma5) refParts.push(`5MA ${ma5}`);
+        if (ma10) refParts.push(`10MA ${ma10}`);
+        if (bStop) refParts.push(`突破守 ${bStop}`);
+        if (keyBullLow20) refParts.push(`關鍵紅K低 ${keyBullLow20}`);
+        const refStr = refParts.join(' · ');
+
+        const brokeCore = (ma10 && currPrice < ma10) || (bStop > 0 && currPrice <= bStop) || (keyBullLow20 && currPrice < keyBullLow20);
+        if (brokeCore) {
+          return {
+            mode: 'BREAKOUT', stratTag: '突破單', stratPillCls: 'bg-rose-50 text-rose-700 border border-rose-200',
+            label: '跌破 10MA/紅K（建議全出）', badgeCls: 'bg-red-100 text-red-700 border-red-200', dotCls: 'bg-rose-600',
+            gaugeLow: hardLine, gaugeHigh: targetSell, gaugeLowLabel: '突破防線', gaugeHighLabel: '目標', isEtfGauge: false,
+            actionHint: `已跌破突破單核心防線（${refStr}），代表短線強勢結構轉弱，依紀律建議全出不戀戰。`
+          };
+        }
+        if (halfSold && avgCost > 0 && currPrice <= avgCost) {
+          return {
+            mode: 'BREAKOUT', stratTag: '突破單', stratPillCls: 'bg-rose-50 text-rose-700 border border-rose-200',
+            label: '觸及成本保本線', badgeCls: 'bg-red-100 text-red-700 border-red-200', dotCls: 'bg-rose-500',
+            gaugeLow: avgCost, gaugeHigh: targetSell, gaugeLowLabel: '保本防線', gaugeHighLabel: '目標', isEtfGauge: false,
+            actionHint: `剩餘半倉回落至成本保本價 ${avgCost} 元，建議執行保本出場鎖住前半段戰果（${refStr}）。`
+          };
+        }
+        if (bias10 !== null && bias10 >= 15.0) {
+          return {
+            mode: 'BREAKOUT', stratTag: '突破單', stratPillCls: 'bg-rose-50 text-rose-700 border border-rose-200',
+            label: '乖離 ≥15%（過熱停利）', badgeCls: 'bg-emerald-100 text-emerald-700 border-emerald-200', dotCls: 'bg-emerald-500',
+            gaugeLow: (halfSold || priceRoi >= 8) ? Math.max(avgCost, hardLine) : hardLine, gaugeHigh: targetSell, gaugeLowLabel: '移動防守', gaugeHighLabel: '目標', isEtfGauge: false,
+            actionHint: `10MA 正乖離達 +${bias10.toFixed(1)}%（>=15% 短線過熱），建議分批停利落袋並防高檔爆量震盪（${refStr}）。`
+          };
+        }
+        if (ma5 && currPrice < ma5) {
+          return {
+            mode: 'BREAKOUT', stratTag: '突破單', stratPillCls: 'bg-rose-50 text-rose-700 border border-rose-200',
+            label: '跌破 5MA（減碼50%＋拉保本）', badgeCls: 'bg-amber-100 text-amber-800 border-amber-200', dotCls: 'bg-amber-500',
+            gaugeLow: hardLine, gaugeHigh: targetSell, gaugeLowLabel: '10MA全出線', gaugeHighLabel: '目標', isEtfGauge: false,
+            actionHint: `收盤跌破 5MA (${ma5}) 但仍守在 10MA 之上：建議先減碼 50% 獲利落袋，剩餘部位防守上移至成本 ${avgCost} 元保本（${refStr}）。`
+          };
+        }
+        if (halfSold || priceRoi >= 8.0) {
+          const trailStop = Number(Math.max(avgCost, hardLine).toFixed(2));
+          return {
+            mode: 'BREAKOUT', stratTag: '突破單', stratPillCls: 'bg-rose-50 text-rose-700 border border-rose-200',
+            label: '強勢續抱（守成本/10MA保本）', badgeCls: 'bg-emerald-50 text-emerald-700 border-emerald-200', dotCls: 'bg-emerald-500',
+            gaugeLow: trailStop, gaugeHigh: targetSell, gaugeLowLabel: '保本移動守', gaugeHighLabel: '目標', isEtfGauge: false,
+            actionHint: `強勢沿 5MA 上攻且已達保本門檻：防守上移至 ${trailStop} 元（成本 ${avgCost} · ${refStr}），跌破 5MA 再減碼一半。`
+          };
+        }
+        return {
+          mode: 'BREAKOUT', stratTag: '突破單', stratPillCls: 'bg-rose-50 text-rose-700 border border-rose-200',
+          label: '守穩 5MA/10MA 續抱', badgeCls: 'bg-blue-50 text-blue-700 border-blue-200', dotCls: 'bg-blue-500',
+          gaugeLow: hardLine, gaugeHigh: targetSell, gaugeLowLabel: '10MA防線', gaugeHighLabel: '目標', isEtfGauge: false,
+          actionHint: `突破單嚴守紀律：跌破 5MA 減碼 50% 拉保本，跌破 10MA / 關鍵紅K 則全出（${refStr}）。`
+        };
+      }
+
+      // 預設：策略 A（穩健單）
+      const baseStop = (topItem && Number(topItem.stopLoss) > 0)
+        ? Number(topItem.stopLoss)
+        : (a ? a.stopLoss : Number((avgCost * 0.93).toFixed(1)));
+      const atrNote = atrStop ? ` · ATR防洗盤參考 ${atrStop} 元` : '';
+      const peakNote = volPeak60 ? ` · 60日大量壓力 ${volPeak60} 元` : '';
+
+      if (baseStop > 0 && currPrice <= baseStop * 0.98) {
+        return {
+          mode: 'STEADY', stratTag: '穩健單', stratPillCls: 'bg-blue-50 text-blue-700 border border-blue-200',
+          label: '急殺安全閥警示（破防逾2%）', badgeCls: 'bg-red-100 text-red-800 border-red-300', dotCls: 'bg-rose-600',
+          gaugeLow: baseStop, gaugeHigh: targetSell, gaugeLowLabel: '防守', gaugeHighLabel: '停利', isEtfGauge: false,
+          actionHint: `現價已跌破防守價 ${baseStop} 元逾 2% 觸發急殺安全閥${atrNote}，嚴禁向下攤平，優先控管本金風險。`
+        };
+      }
+      if (baseStop > 0 && currPrice <= baseStop) {
+        return {
+          mode: 'STEADY', stratTag: '穩健單', stratPillCls: 'bg-blue-50 text-blue-700 border border-blue-200',
+          label: '已跌破防守價', badgeCls: 'bg-red-100 text-red-700 border-red-200', dotCls: 'bg-rose-500',
+          gaugeLow: baseStop, gaugeHigh: targetSell, gaugeLowLabel: '防守', gaugeHighLabel: '停利', isEtfGauge: false,
+          actionHint: `已跌破防守參考價 ${baseStop} 元${atrNote}，留意明日反彈減碼或確認尾盤是否站回。`
+        };
+      }
+      if (halfSold && avgCost > 0 && currPrice <= avgCost * 1.002) {
+        return {
+          mode: 'STEADY', stratTag: '穩健單', stratPillCls: 'bg-blue-50 text-blue-700 border border-blue-200',
+          label: '回測成本保本線', badgeCls: 'bg-amber-100 text-amber-800 border-amber-200', dotCls: 'bg-amber-500',
+          gaugeLow: avgCost, gaugeHigh: targetSell, gaugeLowLabel: '成本保本', gaugeHighLabel: '停利', isEtfGauge: false,
+          actionHint: `已減碼半倉回測成本保本價 ${avgCost} 元，嚴守保本防線不讓獲利單變虧損。`
+        };
+      }
+      const hitTarget = targetSell > 0 && currPrice >= targetSell * 0.985;
+      const hitPeak60 = Boolean(volPeak60 && priceRoi > 0 && avgCost < volPeak60 && currPrice >= volPeak60 * 0.99);
+      const hitBias8 = Boolean(bias10 !== null && bias10 >= 8.0 && priceRoi > 0);
+      if (!halfSold && (hitTarget || hitPeak60 || hitBias8)) {
+        const trig = hitTarget ? `觸及波段目標區 (${targetSell} 元)` : (hitPeak60 ? `觸及近60日大量壓力 (${volPeak60} 元)` : `10MA 正乖離達 +${bias10.toFixed(1)}% (>=8%)`);
+        return {
+          mode: 'STEADY', stratTag: '穩健單', stratPillCls: 'bg-blue-50 text-blue-700 border border-blue-200',
+          label: '減碼 50% 獲利落袋', badgeCls: 'bg-emerald-100 text-emerald-700 border-emerald-200', dotCls: 'bg-emerald-500',
+          gaugeLow: priceRoi >= 8 ? avgCost : baseStop, gaugeHigh: targetSell, gaugeLowLabel: priceRoi >= 8 ? '成本保本' : '防守', gaugeHighLabel: '停利', isEtfGauge: false,
+          actionHint: `${trig}：建議先減碼 50% 獲利落袋，並將剩餘半倉防守上移至買進均價 ${avgCost} 元保本（可至「我的持股」點亮「已減碼保本」）。`
+        };
+      }
+      if (halfSold || priceRoi >= 8.0) {
+        return {
+          mode: 'STEADY', stratTag: '穩健單', stratPillCls: 'bg-blue-50 text-blue-700 border border-blue-200',
+          label: '防守上移成本保本', badgeCls: 'bg-emerald-50 text-emerald-700 border-emerald-200', dotCls: 'bg-emerald-500',
+          gaugeLow: avgCost, gaugeHigh: targetSell, gaugeLowLabel: '成本保本', gaugeHighLabel: '停利', isEtfGauge: false,
+          actionHint: `帳面獲利達 +8% 以上（或已減碼半倉）：防守價已從 ${baseStop} 上移至成本價 ${avgCost} 元保本續抱${peakNote}。`
+        };
+      }
+      if (ma20 && currPrice < ma20) {
+        return {
+          mode: 'STEADY', stratTag: '穩健單', stratPillCls: 'bg-blue-50 text-blue-700 border border-blue-200',
+          label: '跌破月線警戒', badgeCls: 'bg-amber-100 text-amber-800 border-amber-200', dotCls: 'bg-amber-500',
+          gaugeLow: baseStop, gaugeHigh: targetSell, gaugeLowLabel: '防守', gaugeHighLabel: '停利', isEtfGauge: false,
+          actionHint: `目前位於月線 (${ma20}) 下方整理，防守價 ${baseStop} 元${atrNote}（未滿 +8% 暫不提早拉保本防洗盤）。`
+        };
+      }
+      return {
+        mode: 'STEADY', stratTag: '穩健單', stratPillCls: 'bg-blue-50 text-blue-700 border border-blue-200',
+        label: '站穩月線續抱', badgeCls: 'bg-blue-50 text-blue-700 border-blue-200', dotCls: 'bg-blue-500',
+        gaugeLow: baseStop, gaugeHigh: targetSell, gaugeLowLabel: '防守', gaugeHighLabel: '停利', isEtfGauge: false,
+        actionHint: `續抱觀察：防守 ${baseStop} 元${atrNote} · 波段目標 ${targetSell} 元${peakNote}（獲利 ≥+8% 後再上移成本保本）。`
       };
     }
 
@@ -3552,68 +3808,55 @@ function doPost(e) {
           sellList.appendChild(alertDiv);
         }
 
+        const topMapForSell = {};
+        if (state.top100 && Array.isArray(state.top100.items)) {
+          state.top100.items.forEach(it => { if (it && it.code) topMapForSell[String(it.code).toUpperCase()] = it; });
+        }
+
         pfItems.forEach(({ h, s, displayName, sector, currPrice, val }) => {
-          const etfMode = isEtf(h.code, sector);
           const a = s ? generateStockAnalysis(s) : null;
+          const topIt = topMapForSell[String(h.code || '').toUpperCase()] || null;
+          const ev = evaluateHoldingHealthWeb(h, s, a, topIt, currPrice);
           const roi = h.avgCost > 0 ? ((currPrice - h.avgCost) / h.avgCost) * 100 : 0;
           const roiCls = roi >= 0 ? 'text-red-600' : 'text-emerald-600';
           const weightPct = totalPfVal > 0 ? ((val / totalPfVal) * 100).toFixed(1) : null;
           const weightBadge = weightPct ? `<span class="text-[11px] text-slate-400 font-normal">佔比 ${weightPct}%</span>` : '';
+          const stratBadge = `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${ev.stratPillCls}">${ev.stratTag}${h.halfSold && ev.mode !== 'ETF' ? '·已減半' : ''}</span>`;
+          const statusBadge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[10px] font-bold ${ev.badgeCls}"><span class="w-1.5 h-1.5 rounded-full ${ev.dotCls}"></span>${ev.label}</span>`;
 
           const item = document.createElement('div');
           item.className = 'rounded-xl border border-slate-200 p-3.5 space-y-1.5';
 
-          if (etfMode) {
-            let statusBadge = '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-[10px] font-bold"><span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>長線多頭續抱</span>';
-            if (a && currPrice <= a.safeBuyHigh) {
-              statusBadge = '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>進入逢低加碼區</span>';
-            } else if (a && a.maLong && currPrice < a.maLong) {
-              statusBadge = '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-bold"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>年線下築底分批</span>';
-            }
-
+          if (ev.mode === 'ETF') {
             item.innerHTML = `
               <div class="flex items-center justify-between gap-2 flex-wrap">
                 <div class="flex items-center gap-1.5 flex-wrap">
                   <span class="font-bold text-sm text-slate-900">${h.code} ${displayName}</span>
+                  ${stratBadge}
                   ${statusBadge}
                   ${weightBadge}
                 </div>
                 <span class="text-xs font-bold tabular-nums ${roiCls}">${roi >= 0 ? '+' : ''}${roi.toFixed(2)}%</span>
               </div>
               <p class="text-xs text-slate-600">均價 ${h.avgCost} · 現價 ${currPrice}（${s && s.lastDate ? s.lastDate : '基準'}）</p>
-              ${a ? renderPriceGaugeHtml(currPrice, a.safeBuyLow, a.safeBuyHigh, '加碼下緣', '加碼上緣', true) : ''}
+              ${ev.gaugeLow > 0 && ev.gaugeHigh > 0 ? renderPriceGaugeHtml(currPrice, ev.gaugeLow, ev.gaugeHigh, ev.gaugeLowLabel, ev.gaugeHighLabel, true) : ''}
               <p class="text-xs text-slate-700 bg-slate-50 rounded-lg p-2">
-                客觀分析：${a ? `${a.trendLabel}（${a.maSummary}），${a.reasonText}。適合長期續抱，若回測 ${a.safeBuyLow}–${a.safeBuyHigh} 元可留意加碼。` : '適合長期定期定額持有。'}
+                客觀分析：${ev.actionHint}
               </p>
             `;
           } else {
-            const targetSell = a ? a.targetSell : Number((h.avgCost * 1.1).toFixed(1));
-            const stopLoss = a ? a.stopLoss : Number((h.avgCost * 0.93).toFixed(1));
-            let actionHint = '續抱觀察，依均線支撐與壓力操作';
-            let statusBadge = '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-[10px] font-bold"><span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>站穩月線續抱</span>';
-
-            if (currPrice <= stopLoss) {
-              actionHint = '已跌破防守參考價，明日留意反彈減碼';
-              statusBadge = '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-100 text-red-700 border border-red-200 text-[10px] font-bold"><span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>已跌破防守價</span>';
-            } else if (currPrice >= targetSell * 0.97) {
-              actionHint = '接近波段壓力區，明日可考慮分批獲利了結';
-              statusBadge = '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 border border-emerald-200 text-[10px] font-bold"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>接近停利 (&lt;3%)</span>';
-            } else if (a && a.maShort && currPrice < a.maShort) {
-              actionHint = '目前位於月線下方整理，留意防守價支撐';
-              statusBadge = '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200 text-[10px] font-bold"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>跌破月線警戒</span>';
-            }
-
             item.innerHTML = `
               <div class="flex items-center justify-between gap-2 flex-wrap">
                 <div class="flex items-center gap-1.5 flex-wrap">
                   <span class="font-bold text-sm text-slate-900">${h.code} ${displayName}（均價 ${h.avgCost}）</span>
+                  ${stratBadge}
                   ${statusBadge}
                   ${weightBadge}
                 </div>
                 <span class="text-xs font-bold tabular-nums ${roiCls}">${roi >= 0 ? '+' : ''}${roi.toFixed(2)}%</span>
               </div>
-              ${renderPriceGaugeHtml(currPrice, stopLoss, targetSell, '防守', '停利', false)}
-              <p class="text-xs text-slate-600">${actionHint}</p>
+              ${renderPriceGaugeHtml(currPrice, ev.gaugeLow, ev.gaugeHigh, ev.gaugeLowLabel, ev.gaugeHighLabel, false)}
+              <p class="text-xs text-slate-600 leading-relaxed">${ev.actionHint}</p>
             `;
           }
           sellList.appendChild(item);
@@ -3682,6 +3925,13 @@ function doPost(e) {
           const weightPct = pfTotalMarketVal > 0 ? ((val / pfTotalMarketVal) * 100).toFixed(1) : '0.0';
           const barColor = pfPalette[idx % pfPalette.length];
 
+          const dispNamePf = stock ? stock.name : (meta.name || '');
+          const protoEtfPf = isPrototypeEtf(h.code, dispNamePf, stock ? stock.sector : (meta.sector || ''));
+          const curStratPf = (String(h.strategy || '').toUpperCase() === 'BREAKOUT' || h.strategy === '強勢') ? 'BREAKOUT' : 'STEADY';
+          const stratQuickHtml = protoEtfPf
+            ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">長線ETF</span>`
+            : `<button type="button" data-toggle-strat="${idx}" class="pf-strat-toggle px-1.5 py-0.5 rounded text-[10px] font-bold border transition-colors shrink-0 ${curStratPf === 'BREAKOUT' ? 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100' : 'bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100'}" title="點擊切換：穩健單(A) / 突破單(B)">${curStratPf === 'BREAKOUT' ? '突破單' : '穩健單'}</button><button type="button" data-toggle-half="${idx}" class="pf-half-toggle px-1.5 py-0.5 rounded text-[10px] font-semibold border transition-colors shrink-0 ${h.halfSold ? 'bg-emerald-100 text-emerald-800 border-emerald-300' : 'bg-slate-100 text-slate-500 border-slate-200 hover:bg-slate-200'}" title="點擊標記是否已減碼半倉（啟動剩餘部位拉成本價保本）">${h.halfSold ? '已減半保本' : '未減碼'}</button>`;
+
           const card = document.createElement('div');
           card.dataset.pfIdx = String(idx);
           card.draggable = true;
@@ -3694,9 +3944,10 @@ function doPost(e) {
                     <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="5" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="19" r="1"/></svg>
                   </button>
                   <div class="min-w-0">
-                    <div class="flex items-center gap-1.5">
+                    <div class="flex items-center gap-1.5 flex-wrap">
                       <span class="w-2 h-2 rounded-full shrink-0" style="background:${barColor}"></span>
-                      <span class="font-semibold text-sm text-slate-900 truncate">${h.code} ${stock ? stock.name : (meta.name || '')}</span>
+                      <span class="font-semibold text-sm text-slate-900 truncate">${h.code} ${dispNamePf}</span>
+                      ${stratQuickHtml}
                       <span class="hidden sm:inline text-xs text-slate-500 shrink-0">${state.privacyMode ? '**** 股' : `${h.shares.toLocaleString('zh-TW')} 股`}</span>
                       <span class="hidden sm:inline nav-ghost-btn px-1.5 py-0.5 rounded-md text-[10px] font-semibold shrink-0">佔比 ${weightPct}%</span>
                     </div>
@@ -3734,10 +3985,10 @@ function doPost(e) {
             card.className = 'pf-card rounded-xl border-2 border-blue-500 bg-blue-50/30 p-3.5 space-y-2.5';
             card.innerHTML = `
               <div class="flex items-center justify-between">
-                <span class="font-bold text-sm text-slate-900">編輯 ${h.code} ${stock ? stock.name : (meta.name || '')}</span>
+                <span class="font-bold text-sm text-slate-900">編輯 ${h.code} ${dispNamePf}</span>
                 <span class="text-[11px] text-slate-500">修改後自動重算並同步雲端</span>
               </div>
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 items-end">
+              <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 items-end">
                 <div>
                   <label class="block text-[11px] font-medium text-slate-600 mb-1">持有股數</label>
                   <input type="number" min="1" step="1" value="${h.shares}" data-edit-shares="${idx}" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" />
@@ -3746,9 +3997,22 @@ function doPost(e) {
                   <label class="block text-[11px] font-medium text-slate-600 mb-1">買入均價 (元)</label>
                   <input type="number" min="0.01" step="0.01" value="${h.avgCost}" data-edit-cost="${idx}" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" />
                 </div>
+                <div>
+                  <label class="block text-[11px] font-medium text-slate-600 mb-1">健檢分流策略</label>
+                  <select data-edit-strat="${idx}" ${protoEtfPf ? 'disabled' : ''} class="w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs font-semibold text-slate-700 disabled:opacity-60">
+                    ${protoEtfPf
+                      ? '<option value="ETF" selected>長線ETF (不停損)</option>'
+                      : `<option value="STEADY" ${curStratPf === 'STEADY' ? 'selected' : ''}>穩健單 (A)</option><option value="BREAKOUT" ${curStratPf === 'BREAKOUT' ? 'selected' : ''}>突破單 (B)</option>`}
+                  </select>
+                </div>
                 <button type="button" data-save-idx="${idx}" class="pf-save-btn px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">儲存</button>
                 <button type="button" class="pf-cancel-btn px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium">取消</button>
               </div>
+              ${protoEtfPf ? '' : `
+              <label class="inline-flex items-center gap-1.5 text-xs text-slate-700 cursor-pointer pt-0.5">
+                <input type="checkbox" data-edit-half="${idx}" ${h.halfSold ? 'checked' : ''} class="rounded border-slate-300" />
+                <span>已執行減碼 50%（剩餘部位強制啟動「拉成本價保本」提醒）</span>
+              </label>`}
             `;
           }
           container.appendChild(card);
@@ -3794,11 +4058,40 @@ function doPost(e) {
           });
         });
 
+        container.querySelectorAll('.pf-strat-toggle').forEach(btn => {
+          btn.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            const idx = Number(btn.dataset.toggleStrat);
+            const target = state.portfolio[idx];
+            if (!target) return;
+            const cur = (String(target.strategy || '').toUpperCase() === 'BREAKOUT' || target.strategy === '強勢') ? 'BREAKOUT' : 'STEADY';
+            target.strategy = cur === 'BREAKOUT' ? 'STEADY' : 'BREAKOUT';
+            saveStorage(true);
+            renderPortfolio();
+            showToast(`${target.code} 已切換為「${target.strategy === 'BREAKOUT' ? '突破單 (B)' : '穩健單 (A)'}」出場規則`);
+          });
+        });
+
+        container.querySelectorAll('.pf-half-toggle').forEach(btn => {
+          btn.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            const idx = Number(btn.dataset.toggleHalf);
+            const target = state.portfolio[idx];
+            if (!target) return;
+            target.halfSold = !target.halfSold;
+            saveStorage(true);
+            renderPortfolio();
+            showToast(target.halfSold ? `${target.code} 已標記「減碼半倉 · 剩餘拉成本保本」` : `${target.code} 已取消減碼保本標記`);
+          });
+        });
+
         container.querySelectorAll('.pf-save-btn').forEach(btn => {
           btn.addEventListener('click', () => {
             const idx = Number(btn.dataset.saveIdx);
             const sharesInput = container.querySelector(`[data-edit-shares="${idx}"]`);
             const costInput = container.querySelector(`[data-edit-cost="${idx}"]`);
+            const stratSel = container.querySelector(`[data-edit-strat="${idx}"]`);
+            const halfChk = container.querySelector(`[data-edit-half="${idx}"]`);
             const newShares = Number(sharesInput && sharesInput.value);
             const newCost = Number(costInput && costInput.value);
             if (!newShares || newShares <= 0 || !newCost || newCost <= 0) {
@@ -3807,6 +4100,12 @@ function doPost(e) {
             }
             state.portfolio[idx].shares = Math.round(newShares);
             state.portfolio[idx].avgCost = Number(newCost.toFixed(2));
+            if (stratSel && !stratSel.disabled) {
+              state.portfolio[idx].strategy = stratSel.value === 'BREAKOUT' ? 'BREAKOUT' : 'STEADY';
+            }
+            if (halfChk) {
+              state.portfolio[idx].halfSold = Boolean(halfChk.checked);
+            }
             state.editingPfIdx = null;
             saveStorage(true);
             renderPortfolio();
@@ -6478,7 +6777,7 @@ function doPost(e) {
 
     function getPortfolioAiSig() {
       const refDate = marketState.latestMarketDate || getTodayStr();
-      const pfSig = state.portfolio.map(h => `${h.code}:${h.shares}:${h.avgCost}`).join('|');
+      const pfSig = state.portfolio.map(h => `${h.code}:${h.shares}:${h.avgCost}:${h.strategy || ''}:${h.halfSold ? 1 : 0}`).join('|');
       return `${refDate}_${pfSig}`;
     }
 
@@ -7013,16 +7312,22 @@ function doPost(e) {
         const code = resolved.code;
         const shares = Number(document.getElementById('pf-shares').value);
         const avgCost = Number(document.getElementById('pf-avg-cost').value);
+        const stratEl = document.getElementById('pf-strategy');
+        const chosenStrat = (stratEl && stratEl.value === 'BREAKOUT') ? 'BREAKOUT' : 'STEADY';
         if (!code || shares <= 0 || avgCost <= 0) return;
 
         try { await fetchFinMindPrice(code, 550); } catch (err) {}
+        const protoEtf = isPrototypeEtf(code, (STOCK_DB[code] && STOCK_DB[code].name) || (STOCK_META[code] && STOCK_META[code].name) || '', '');
         const existing = state.portfolio.find(p => p.code === code);
         if (existing) {
           const totalShares = existing.shares + shares;
           existing.avgCost = Number(((existing.shares * existing.avgCost + shares * avgCost) / totalShares).toFixed(2));
           existing.shares = totalShares;
+          if (!protoEtf && chosenStrat === 'BREAKOUT') existing.strategy = 'BREAKOUT';
         } else {
-          state.portfolio.push({ code, shares, avgCost });
+          const entry = { code, shares, avgCost };
+          if (!protoEtf) entry.strategy = chosenStrat;
+          state.portfolio.push(entry);
         }
         saveStorage(true);
         document.getElementById('pf-form').reset();
