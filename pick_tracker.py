@@ -8,6 +8,7 @@ Meridian 子午線 · 選股成績單（Pick Tracker）
   python pick_tracker.py backfill          # 從 git 歷史回補所有過去的 top100.json 快照
   python pick_tracker.py report            # 印出雙軌（選股日收盤 / 隔日收盤）選股成績單
   python pick_tracker.py report --detail   # 加印個股 5 日表現前 5 強與後 5 弱明細
+  python pick_tracker.py summary           # 依現有 pick_history.json 產出前端輕量 pick_summary.json
 """
 
 from __future__ import annotations
@@ -24,6 +25,7 @@ from typing import Any, Dict, List, Optional, Tuple
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 TOP100_PATH = os.path.join(BASE_DIR, "top100.json")
 HISTORY_PATH = os.path.join(BASE_DIR, "pick_history.json")
+SUMMARY_PATH = os.path.join(BASE_DIR, "pick_summary.json")
 TZ_TW = timezone(timedelta(hours=8))
 
 # 確保 Windows 終端機正確輸出繁體中文
@@ -310,6 +312,7 @@ def cmd_record() -> int:
     extra_cnt = supplement_missing_pick_prices(history, snap)
     history["days"][snap["date"]] = snap
     save_history(history)
+    write_web_summary(history)
     extra_note = f"、補齊滑出榜外收盤價：{extra_cnt} 檔" if extra_cnt else ""
     print(
         f"✅ 已記錄 {snap['date']} 選股快照｜策略 A：{len(snap['strategyA'])} 檔、"
@@ -370,6 +373,7 @@ def cmd_backfill() -> int:
             pass
 
     save_history(history)
+    write_web_summary(history)
     dates = history["tradingDates"]
     span = f"{dates[0]} ~ {dates[-1]}" if dates else "無"
     print(
@@ -613,11 +617,146 @@ def cmd_report(horizons: List[int], show_detail: bool = False) -> int:
     return 0
 
 
+def _compact_metric(stat: Dict[str, Any]) -> Dict[str, Any]:
+    n = int(stat.get("n") or 0)
+    if n <= 0:
+        return {"n": 0, "avgRet": None, "avgBench": None, "avgExcess": None, "winExcess": None, "winPos": None}
+    return {
+        "n": n,
+        "avgRet": round(float(stat["avgRet"]), 2) if stat.get("avgRet") is not None else None,
+        "avgBench": round(float(stat["avgBench"]), 2) if stat.get("avgBench") is not None else None,
+        "avgExcess": round(float(stat["avgExcess"]), 2) if stat.get("avgExcess") is not None else None,
+        "winExcess": round(float(stat["winExcess"]), 1) if stat.get("winExcess") is not None else None,
+        "winPos": round(float(stat["winPos"]), 1) if stat.get("winPos") is not None else None,
+    }
+
+
+def _build_scope_summary(
+    scope_dates: List[str],
+    days: Dict[str, Any],
+    all_dates: List[str],
+    date_to_idx: Dict[str, int],
+    prices_by_code: Dict[str, Dict[str, float]],
+    target_days: int = 20,
+) -> Dict[str, Any]:
+    strat_a_buy: List[Dict[str, Any]] = []
+    strat_a_etf: List[Dict[str, Any]] = []
+    strat_b_all: List[Dict[str, Any]] = []
+    strat_b_main: List[Dict[str, Any]] = []
+    warned_grp: List[Dict[str, Any]] = []
+
+    for d_str in scope_dates:
+        snap = days.get(d_str) or {}
+        for p in snap.get("strategyA") or []:
+            rec = {**p, "date": d_str}
+            if p.get("isEtf"):
+                strat_a_etf.append(rec)
+            elif int(p.get("score") or 0) >= 80 and not p.get("hasWarning"):
+                strat_a_buy.append(rec)
+        for p in snap.get("strategyB") or []:
+            rec = {**p, "date": d_str}
+            strat_b_all.append(rec)
+            if p.get("breakoutTier") != "CANDIDATE":
+                strat_b_main.append(rec)
+        for p in snap.get("warnedHighScore") or []:
+            warned_grp.append({**p, "date": d_str})
+
+    horizons_out: Dict[str, Any] = {}
+    for h in (5, 10):
+        a_t0 = _compact_metric(eval_records(strat_a_buy, all_dates, date_to_idx, prices_by_code, [h], 0)[h])
+        a_t1 = _compact_metric(eval_records(strat_a_buy, all_dates, date_to_idx, prices_by_code, [h], 1)[h])
+        b_t0 = _compact_metric(eval_records(strat_b_all, all_dates, date_to_idx, prices_by_code, [h], 0)[h])
+        b_t1 = _compact_metric(eval_records(strat_b_all, all_dates, date_to_idx, prices_by_code, [h], 1)[h])
+        bm_t1 = _compact_metric(eval_records(strat_b_main, all_dates, date_to_idx, prices_by_code, [h], 1)[h])
+        w_t0 = _compact_metric(eval_records(warned_grp, all_dates, date_to_idx, prices_by_code, [h], 0)[h])
+        w_t1 = _compact_metric(eval_records(warned_grp, all_dates, date_to_idx, prices_by_code, [h], 1)[h])
+        etf_t0 = _compact_metric(eval_records(strat_a_etf, all_dates, date_to_idx, prices_by_code, [h], 0)[h])
+
+        edge_t0 = (
+            round(a_t0["avgRet"] - w_t0["avgRet"], 2)
+            if a_t0["avgRet"] is not None and w_t0["avgRet"] is not None
+            else None
+        )
+        edge_t1 = (
+            round(a_t1["avgRet"] - w_t1["avgRet"], 2)
+            if a_t1["avgRet"] is not None and w_t1["avgRet"] is not None
+            else None
+        )
+
+        horizons_out[f"h{h}"] = {
+            "stratABuy": {"t0": a_t0, "t1": a_t1},
+            "stratB": {"t0": b_t0, "t1": b_t1, "mainT1": bm_t1},
+            "warned": {"t0": w_t0, "t1": w_t1, "avoidedEdgeT0": edge_t0, "avoidedEdgeT1": edge_t1},
+            "stratAEtf": {"t0": etf_t0},
+        }
+
+    cnt = len(scope_dates)
+    return {
+        "daysCount": cnt,
+        "targetDays": target_days,
+        "isMature": cnt >= target_days,
+        "startDate": scope_dates[0] if scope_dates else None,
+        "endDate": scope_dates[-1] if scope_dates else None,
+        "pickedCounts": {
+            "stratABuy": len(strat_a_buy),
+            "stratB": len(strat_b_all),
+            "warned": len(warned_grp),
+        },
+        "horizons": horizons_out,
+    }
+
+
+def build_web_summary(history: Dict[str, Any]) -> Dict[str, Any]:
+    """產出供前端 index.html 秒開讀取的超輕量 pick_summary.json（約 2 KB，不含任何個人帳本隱私）。"""
+    snap_dates = sorted((history.get("days") or {}).keys())
+    days = history.get("days") or {}
+    all_dates, prices_by_code = build_price_lookup(history)
+    date_to_idx = {d: idx for idx, d in enumerate(all_dates)}
+
+    v61_dates = [
+        d for d in snap_dates
+        if str((days.get(d) or {}).get("strategyVersion") or "").startswith("v6.")
+    ]
+
+    return {
+        "schemaVersion": 1,
+        "updatedAt": datetime.now(TZ_TW).strftime("%Y-%m-%d %H:%M"),
+        "latestMarketDate": snap_dates[-1] if snap_dates else None,
+        "targetDays": 20,
+        "scopes": {
+            "v61": _build_scope_summary(v61_dates, days, all_dates, date_to_idx, prices_by_code, 20),
+            "all": _build_scope_summary(snap_dates, days, all_dates, date_to_idx, prices_by_code, 20),
+        },
+    }
+
+
+def write_web_summary(history: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    if history is None:
+        history = load_history()
+    summary = build_web_summary(history)
+    with open(SUMMARY_PATH, "w", encoding="utf-8") as f:
+        json.dump(summary, f, ensure_ascii=False, separators=(",", ":"))
+    return summary
+
+
+def cmd_summary() -> int:
+    history = load_history()
+    summary = write_web_summary(history)
+    s_all = summary["scopes"]["all"]
+    s_v61 = summary["scopes"]["v61"]
+    print(
+        f"✅ 已產出 pick_summary.json｜全歷史：{s_all['daysCount']} 日、"
+        f"v6.1 新制：{s_v61['daysCount']}/{summary['targetDays']} 日"
+    )
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Meridian 選股成績單（Pick Tracker）")
     sub = parser.add_subparsers(dest="cmd", required=True)
-    sub.add_parser("record", help="記錄目前 top100.json 為當日快照")
+    sub.add_parser("record", help="記錄目前 top100.json 為當日快照並同步更新 pick_summary.json")
     sub.add_parser("backfill", help="從 git 歷史回補所有過去的 top100.json")
+    sub.add_parser("summary", help="依現有 pick_history.json 重新產出輕量 pick_summary.json")
     p_rep = sub.add_parser("report", help="輸出雙軌選股成績單")
     p_rep.add_argument("--horizons", default="5,10,20", help="持有交易日數（逗號分隔，預設 5,10,20）")
     p_rep.add_argument("--detail", action="store_true", help="顯示 5 日代表性個股明細")
@@ -627,6 +766,8 @@ def main() -> int:
         return cmd_record()
     if args.cmd == "backfill":
         return cmd_backfill()
+    if args.cmd == "summary":
+        return cmd_summary()
     if args.cmd == "report":
         horizons = [int(x.strip()) for x in args.horizons.split(",") if x.strip().isdigit()]
         return cmd_report(horizons or [5, 10, 20], show_detail=args.detail)

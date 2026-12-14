@@ -710,7 +710,7 @@
         <div class="splash-shimmer w-14 h-full rounded-full bg-slate-500/70"></div>
       </div>
     </div>
-    <div class="absolute bottom-8 text-[11px] opacity-40 tracking-wider font-mono">MERIDIAN · v6.3</div>
+    <div class="absolute bottom-8 text-[11px] opacity-40 tracking-wider font-mono">MERIDIAN · v6.4</div>
   </div>
 
   <!-- Toast -->
@@ -799,7 +799,7 @@
         </div>
         <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400 font-mono">
           <span>Meridian 子午線 · 台股盤後復盤與紀律系統</span>
-          <span>v6.3</span>
+          <span>v6.4</span>
         </div>
       </div>
     </div>
@@ -853,7 +853,7 @@
       </div>
       <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400 font-mono">
         <span>Meridian 子午線</span>
-        <span>v6.3</span>
+        <span>v6.4</span>
       </div>
     </div>
   </div>
@@ -1032,6 +1032,30 @@
           <span id="thermo-vol-alert-text" class="font-medium"></span>
         </div>
         <div id="thermo-subsectors-bar" class="hidden rounded-xl bg-slate-50 border border-slate-200/80 px-3.5 py-2 text-xs flex flex-wrap items-center gap-2"></div>
+      </div>
+
+      <!-- 選股實測成績單（Pick Tracker 輕量摘要・20日養成防呆） -->
+      <div id="pick-tracker-card" class="hidden thermo-card rounded-2xl border p-4 sm:p-4.5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-semibold text-slate-900 inline-flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5 text-indigo-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+              選股實測成績單（5 日持有 · 對照 0050）
+            </span>
+            <span id="pick-tracker-maturity-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 border border-amber-200 text-amber-800 tabular-nums"></span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <div class="inline-flex items-center rounded-xl bg-slate-100 border border-slate-200 p-0.5 text-[11px]">
+              <button id="pick-scope-v61-btn" type="button" data-scope="v61" class="pick-scope-btn px-2.5 py-1 rounded-lg font-semibold transition-colors whitespace-nowrap tabular-nums">v6.1 新制</button>
+              <button id="pick-scope-all-btn" type="button" data-scope="all" class="pick-scope-btn px-2.5 py-1 rounded-lg font-semibold transition-colors whitespace-nowrap tabular-nums">全歷史</button>
+            </div>
+            <button id="toggle-pick-tracker-btn" type="button" class="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-medium whitespace-nowrap">收合</button>
+          </div>
+        </div>
+        <div id="pick-tracker-body" class="space-y-2.5">
+          <div id="pick-tracker-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs"></div>
+          <p id="pick-tracker-footnote" class="text-[11px] text-slate-500 leading-relaxed"></p>
+        </div>
       </div>
 
       <!-- 盤後戰報摘要（三則速覽） -->
@@ -1792,6 +1816,9 @@
       geminiModel: '',
       geminiDetectedModel: '',
       top100: null,
+      pickSummary: null,
+      pickScope: '',
+      pickCollapsed: false,
       globalBrief: null,
       globalBriefTab: 'NEWS',
       copilotTab: 'CHECK',
@@ -3194,6 +3221,242 @@ function doPost(e) {
 
     let latestBriefText = '';
 
+    async function loadPickSummary() {
+      try {
+        const rp = await fetch('./pick_summary.json?t=' + Date.now());
+        if (!rp.ok) return false;
+        const data = await rp.json();
+        if (!data || !data.scopes) return false;
+        state.pickSummary = data;
+        if (!state.pickScope) {
+          const v61 = data.scopes.v61;
+          const v61Has5d = Boolean(v61 && v61.horizons && v61.horizons.h5 && v61.horizons.h5.stratABuy && v61.horizons.h5.stratABuy.t1 && v61.horizons.h5.stratABuy.t1.n > 0);
+          state.pickScope = v61Has5d ? 'v61' : 'all';
+        }
+        renderPickTrackerBar();
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function renderPickTrackerBar() {
+      const cardEl = document.getElementById('pick-tracker-card');
+      const badgeEl = document.getElementById('pick-tracker-maturity-badge');
+      const bodyEl = document.getElementById('pick-tracker-body');
+      const gridEl = document.getElementById('pick-tracker-grid');
+      const footEl = document.getElementById('pick-tracker-footnote');
+      const v61Btn = document.getElementById('pick-scope-v61-btn');
+      const allBtn = document.getElementById('pick-scope-all-btn');
+      const toggleBtn = document.getElementById('toggle-pick-tracker-btn');
+      if (!cardEl || !gridEl) return;
+
+      const ps = state.pickSummary;
+      if (!ps || !ps.scopes) {
+        cardEl.classList.add('hidden');
+        return;
+      }
+      cardEl.classList.remove('hidden');
+
+      const sV61 = ps.scopes.v61 || { daysCount: 0, targetDays: 20, isMature: false };
+      const sAll = ps.scopes.all || { daysCount: 0, targetDays: 20, isMature: false };
+      const targetDays = Number(ps.targetDays || sV61.targetDays || 20);
+      const v61Days = Number(sV61.daysCount || 0);
+      const allDays = Number(sAll.daysCount || 0);
+      const isV61Mature = v61Days >= targetDays;
+
+      if (badgeEl) {
+        if (isV61Mature) {
+          badgeEl.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 border border-emerald-200 text-emerald-700 tabular-nums';
+          badgeEl.innerHTML = `<span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500"></span><span>v6.1 已滿 ${v61Days} 日 · 正式驗證</span>`;
+        } else {
+          badgeEl.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 border border-amber-200 text-amber-800 tabular-nums';
+          badgeEl.innerHTML = `<span class="inline-block w-1.5 h-1.5 rounded-full bg-amber-500"></span><span>v6.1 養成 ${v61Days}/${targetDays} 日 · 觀察期鎖定門檻</span>`;
+        }
+      }
+
+      const activeKey = state.pickScope === 'v61' ? 'v61' : 'all';
+      if (v61Btn) {
+        v61Btn.textContent = `v6.1 新制 (${v61Days}日)`;
+        v61Btn.className = `pick-scope-btn px-2.5 py-1 rounded-lg font-semibold transition-colors whitespace-nowrap tabular-nums ${
+          activeKey === 'v61' ? 'bg-indigo-600 text-white' : 'text-slate-600 hover:bg-slate-200'
+        }`;
+      }
+      if (allBtn) {
+        allBtn.textContent = `全歷史 (${allDays}日)`;
+        allBtn.className = `pick-scope-btn px-2.5 py-1 rounded-lg font-semibold transition-colors whitespace-nowrap tabular-nums ${
+          activeKey === 'all' ? 'bg-indigo-600 text-white' : 'text-slate-600 hover:bg-slate-200'
+        }`;
+      }
+
+      if (bodyEl && toggleBtn) {
+        bodyEl.classList.toggle('hidden', Boolean(state.pickCollapsed));
+        toggleBtn.textContent = state.pickCollapsed ? '展開' : '收合';
+      }
+
+      const curScope = activeKey === 'v61' ? sV61 : sAll;
+      const h5 = (curScope && curScope.horizons && curScope.horizons.h5) ? curScope.horizons.h5 : {};
+      const picked = (curScope && curScope.pickedCounts) ? curScope.pickedCounts : {};
+
+      const fmtSigned = (v) => {
+        if (v === null || v === undefined || Number.isNaN(Number(v))) return '—';
+        const num = Number(v);
+        return `${num >= 0 ? '+' : ''}${num.toFixed(2)}%`;
+      };
+      const clsSigned = (v) => {
+        if (v === null || v === undefined || Number.isNaN(Number(v))) return 'text-slate-500';
+        return Number(v) >= 0 ? 'text-red-600' : 'text-emerald-600';
+      };
+
+      const aT1 = (h5.stratABuy && h5.stratABuy.t1) ? h5.stratABuy.t1 : { n: 0 };
+      const aT0 = (h5.stratABuy && h5.stratABuy.t0) ? h5.stratABuy.t0 : { n: 0 };
+      let tileAHtml = '';
+      if (aT1.n > 0) {
+        const winCls = Number(aT1.winExcess || 0) >= 50 ? 'text-red-600' : 'text-slate-800';
+        const t0Note = aT0.n > 0 ? ` · T+0 超額 ${fmtSigned(aT0.avgExcess)}` : '';
+        tileAHtml = `
+          <div class="thermo-tile rounded-xl border p-3 space-y-1">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-slate-500 font-medium">策略 A 無警示 BUY（≥80分）</span>
+              <span class="font-mono text-[10.5px] text-slate-400 tabular-nums">n=${aT1.n}</span>
+            </div>
+            <div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 tabular-nums">
+              <span class="text-sm sm:text-base font-semibold ${winCls}">勝率 ${Number(aT1.winExcess || 0).toFixed(1)}%</span>
+              <span class="text-xs font-semibold ${clsSigned(aT1.avgExcess)}">超額 ${fmtSigned(aT1.avgExcess)}</span>
+            </div>
+            <p class="text-[11px] text-slate-500 tabular-nums">T+1 均報酬 ${fmtSigned(aT1.avgRet)}（0050 ${fmtSigned(aT1.avgBench)}）${t0Note}</p>
+          </div>`;
+      } else if (aT0.n > 0) {
+        const winCls = Number(aT0.winExcess || 0) >= 50 ? 'text-red-600' : 'text-slate-800';
+        tileAHtml = `
+          <div class="thermo-tile rounded-xl border p-3 space-y-1">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-slate-500 font-medium">策略 A 無警示 BUY（≥80分）</span>
+              <span class="font-mono text-[10.5px] text-slate-400 tabular-nums">T+0 n=${aT0.n}</span>
+            </div>
+            <div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 tabular-nums">
+              <span class="text-sm sm:text-base font-semibold ${winCls}">勝率 ${Number(aT0.winExcess || 0).toFixed(1)}%</span>
+              <span class="text-xs font-semibold ${clsSigned(aT0.avgExcess)}">超額 ${fmtSigned(aT0.avgExcess)}</span>
+            </div>
+            <p class="text-[11px] text-slate-500 tabular-nums">T+0 均報酬 ${fmtSigned(aT0.avgRet)}（待隔日補滿 T+1 樣本）</p>
+          </div>`;
+      } else {
+        tileAHtml = `
+          <div class="thermo-tile rounded-xl border p-3 space-y-1">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-slate-500 font-medium">策略 A 無警示 BUY（≥80分）</span>
+              <span class="font-mono text-[10.5px] text-slate-400 tabular-nums">待結算</span>
+            </div>
+            <div class="text-sm font-semibold text-slate-700">首筆 5 日結算累積中</div>
+            <p class="text-[11px] text-slate-500 tabular-nums">已收錄 ${Number(picked.stratABuy || 0)} 筆快照（不含 ETF），滿 5 交易日自動開獎</p>
+          </div>`;
+      }
+
+      const bT1 = (h5.stratB && h5.stratB.t1) ? h5.stratB.t1 : { n: 0 };
+      const bMainT1 = (h5.stratB && h5.stratB.mainT1) ? h5.stratB.mainT1 : { n: 0 };
+      const bT0 = (h5.stratB && h5.stratB.t0) ? h5.stratB.t0 : { n: 0 };
+      let tileBHtml = '';
+      if (bT1.n > 0) {
+        const winCls = Number(bT1.winExcess || 0) >= 50 ? 'text-red-600' : 'text-slate-800';
+        const mainNote = bMainT1.n > 0 ? ` · 正統突破超額 ${fmtSigned(bMainT1.avgExcess)} (n=${bMainT1.n})` : '';
+        tileBHtml = `
+          <div class="thermo-tile rounded-xl border p-3 space-y-1">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-slate-500 font-medium">策略 B 強勢突破（T+1 進場）</span>
+              <span class="font-mono text-[10.5px] text-slate-400 tabular-nums">n=${bT1.n}</span>
+            </div>
+            <div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 tabular-nums">
+              <span class="text-sm sm:text-base font-semibold ${winCls}">勝率 ${Number(bT1.winExcess || 0).toFixed(1)}%</span>
+              <span class="text-xs font-semibold ${clsSigned(bT1.avgExcess)}">超額 ${fmtSigned(bT1.avgExcess)}</span>
+            </div>
+            <p class="text-[11px] text-slate-500 tabular-nums">T+1 均報酬 ${fmtSigned(bT1.avgRet)}${mainNote}</p>
+          </div>`;
+      } else if (bT0.n > 0) {
+        const winCls = Number(bT0.winExcess || 0) >= 50 ? 'text-red-600' : 'text-slate-800';
+        tileBHtml = `
+          <div class="thermo-tile rounded-xl border p-3 space-y-1">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-slate-500 font-medium">策略 B 強勢突破（T+0 暫代）</span>
+              <span class="font-mono text-[10.5px] text-slate-400 tabular-nums">n=${bT0.n}</span>
+            </div>
+            <div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 tabular-nums">
+              <span class="text-sm sm:text-base font-semibold ${winCls}">勝率 ${Number(bT0.winExcess || 0).toFixed(1)}%</span>
+              <span class="text-xs font-semibold ${clsSigned(bT0.avgExcess)}">超額 ${fmtSigned(bT0.avgExcess)}</span>
+            </div>
+            <p class="text-[11px] text-slate-500 tabular-nums">T+0 均報酬 ${fmtSigned(bT0.avgRet)}（待隔日補滿 T+1 樣本）</p>
+          </div>`;
+      } else {
+        tileBHtml = `
+          <div class="thermo-tile rounded-xl border p-3 space-y-1">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-slate-500 font-medium">策略 B 強勢突破（T+1 進場）</span>
+              <span class="font-mono text-[10.5px] text-slate-400 tabular-nums">待結算</span>
+            </div>
+            <div class="text-sm font-semibold text-slate-700">首筆 5 日結算累積中</div>
+            <p class="text-[11px] text-slate-500 tabular-nums">已收錄 ${Number(picked.stratB || 0)} 筆突破快照，滿 5 交易日自動開獎</p>
+          </div>`;
+      }
+
+      const wObj = h5.warned || {};
+      const wT1 = wObj.t1 || { n: 0 };
+      const wT0 = wObj.t0 || { n: 0 };
+      const edgeT1 = wObj.avoidedEdgeT1;
+      const edgeT0 = wObj.avoidedEdgeT0;
+      let tileWHtml = '';
+      if (wT1.n > 0 && edgeT1 !== null && edgeT1 !== undefined) {
+        const edgeCls = Number(edgeT1) >= 0 ? 'text-red-600' : 'text-emerald-600';
+        const edgeTag = Number(edgeT1) >= 0 ? '避雷優勢' : '差距';
+        tileWHtml = `
+          <div class="thermo-tile rounded-xl border p-3 space-y-1">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-slate-500 font-medium">警示濾網避雷差距</span>
+              <span class="font-mono text-[10.5px] text-slate-400 tabular-nums">警示組 n=${wT1.n}</span>
+            </div>
+            <div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 tabular-nums">
+              <span class="text-sm sm:text-base font-semibold ${edgeCls}">${edgeTag} ${fmtSigned(edgeT1)}</span>
+              <span class="text-xs font-medium text-slate-600">警示組 ${fmtSigned(wT1.avgRet)}</span>
+            </div>
+            <p class="text-[11px] text-slate-500 tabular-nums">無警示 BUY 較追高／處置／壓力警示股平均多守住 ${fmtSigned(edgeT1)}</p>
+          </div>`;
+      } else if (wT0.n > 0 && edgeT0 !== null && edgeT0 !== undefined) {
+        const edgeCls = Number(edgeT0) >= 0 ? 'text-red-600' : 'text-emerald-600';
+        tileWHtml = `
+          <div class="thermo-tile rounded-xl border p-3 space-y-1">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-slate-500 font-medium">警示濾網避雷差距</span>
+              <span class="font-mono text-[10.5px] text-slate-400 tabular-nums">T+0 n=${wT0.n}</span>
+            </div>
+            <div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 tabular-nums">
+              <span class="text-sm sm:text-base font-semibold ${edgeCls}">避雷優勢 ${fmtSigned(edgeT0)}</span>
+              <span class="text-xs font-medium text-slate-600">警示組 ${fmtSigned(wT0.avgRet)}</span>
+            </div>
+            <p class="text-[11px] text-slate-500 tabular-nums">T+0 口徑對照（待隔日補滿 T+1 樣本）</p>
+          </div>`;
+      } else {
+        tileWHtml = `
+          <div class="thermo-tile rounded-xl border p-3 space-y-1">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-slate-500 font-medium">警示濾網避雷差距</span>
+              <span class="font-mono text-[10.5px] text-slate-400 tabular-nums">待對照</span>
+            </div>
+            <div class="text-sm font-semibold text-slate-700">首筆 5 日對照累積中</div>
+            <p class="text-[11px] text-slate-500 tabular-nums">已標記 ${Number(picked.warned || 0)} 筆高分警示股，驗證不追高濾網效果</p>
+          </div>`;
+      }
+
+      gridEl.innerHTML = tileAHtml + tileBHtml + tileWHtml;
+
+      if (footEl) {
+        const spanTxt = (curScope.startDate && curScope.endDate)
+          ? `${curScope.startDate.slice(5)} ～ ${curScope.endDate.slice(5)}（${Number(curScope.daysCount || 0)} 個交易日）`
+          : '尚無區間';
+        const cautionTxt = isV61Mature
+          ? 'v6.1 已達 20 交易日驗證門檻，可作為策略表現與風險濾網之正式參考。'
+          : `目前處於 v6.1 養成期（${v61Days}/${targetDays} 日）${activeKey === 'all' ? '，全歷史含改版前快照' : ''}；數據僅供觀察，未滿 ${targetDays} 日前鎖定選股門檻不微調。`;
+        footEl.textContent = `統計區間：${spanTxt}｜進場採保守 T+1 收盤（貼近 13:05 尾盤確認），勝率定義為 5 日報酬優於同期 0050（原型 ETF 獨立不計入個股勝率）。${cautionTxt}`;
+      }
+    }
+
     function renderStrategyBrief() {
       const container = document.getElementById('strategy-brief-body');
       const badgeEl = document.getElementById('brief-source-badge');
@@ -3542,6 +3805,7 @@ function doPost(e) {
       }
 
       renderStrategyBrief();
+      renderPickTrackerBar();
 
       const buyList = document.getElementById('strategy-buy-list');
       buyList.innerHTML = '';
@@ -5961,6 +6225,7 @@ function doPost(e) {
       if (Object.keys(STOCK_META).length < 100) {
         await fetchTaiwanStockInfo();
       }
+      loadPickSummary();
       const hasTopMacro = state.top100 && state.top100.macro && state.top100.macro.taiexSeries && state.top100.macro.marketChips;
       const topMacroIsToday = hasTopMacro && state.top100.macro.latestMarketDate === getTodayStr();
       if (topMacroIsToday) {
@@ -7704,6 +7969,24 @@ function doPost(e) {
           toggleBriefBtn.textContent = hidden ? '展開' : '收合';
         });
       }
+      document.querySelectorAll('.pick-scope-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const sc = btn.dataset.scope;
+          if (!sc) return;
+          state.pickScope = sc;
+          state.pickCollapsed = false;
+          try { localStorage.setItem('tw_v6_pick_collapsed', '0'); } catch (e) {}
+          renderPickTrackerBar();
+        });
+      });
+      const togglePickBtn = document.getElementById('toggle-pick-tracker-btn');
+      if (togglePickBtn) {
+        togglePickBtn.addEventListener('click', () => {
+          state.pickCollapsed = !state.pickCollapsed;
+          try { localStorage.setItem('tw_v6_pick_collapsed', state.pickCollapsed ? '1' : '0'); } catch (e) {}
+          renderPickTrackerBar();
+        });
+      }
       document.getElementById('open-top100-btn').addEventListener('click', () => {
         renderTop100Modal();
         document.getElementById('top100-modal').classList.remove('hidden');
@@ -7996,6 +8279,12 @@ function doPost(e) {
           renderCopilotPanel();
         }
       } catch (e) {}
+
+      // Try loading ultra-light pick_summary.json (~2 KB, 0 API quota!)
+      try {
+        state.pickCollapsed = localStorage.getItem('tw_v6_pick_collapsed') === '1';
+      } catch (e) {}
+      await loadPickSummary();
 
       // Auto pull from Google Sheets (if configured)
       if (state.gsUrl) {
