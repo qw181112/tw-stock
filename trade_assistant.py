@@ -579,6 +579,9 @@ def cmd_guide(args):
     print("## 1. 大盤溫度計與國際風向")
     pct20 = f"{ma20_ratio * 100:.1f}%" if ma20_ratio is not None else "--"
     print(f"- **大盤溫度計建議持股比例**：**{thermo_label}**（Top 120 站上 20MA：{breadth.get('aboveMa20Count', '--')}/{breadth.get('total', '--')} 檔 / {pct20}｜USD/TWD：{macro.get('usdTwd', '--')}）")
+    mvol = macro.get("marketVol") or {}
+    if mvol.get("highVolatility"):
+        print(f"- **⚠️ 高波動震盪警戒**：大盤近 5 日平均振幅 **{mvol.get('avgRange5Pct', 0):.2f}%**（最新 {mvol.get('lastRangePct', 0):.2f}% · 大波動 {mvol.get('bigSwingDays5', 0)}/5 日）→ 雙巴洗盤風險高，建議 11:10 優先觀望、**13:05 尾盤確認止穩**後再出手。")
     g_map = {q.get("sym"): q for q in (gb_data.get("globalQuotes") or [])}
     g_parts = []
     for sym, label in [("^SOX", "費半"), ("TSM", "台積電ADR"), ("NVDA", "輝達"), ("NQ=F", "那指期"), ("^TNX", "美10年債")]:
@@ -645,6 +648,14 @@ def cmd_guide(args):
             parts.append(f"關鍵紅K低 {bull_low} ({b_dist:+.1f}%)")
         else:
             parts.append("關鍵紅K低 無")
+        if isinstance(it.get("rs20"), (int, float)):
+            rs5_v = it.get("rs5")
+            rs_s = f"RS20 {it['rs20']:+.1f}%" + (f" (5日{rs5_v:+.1f}%)" if isinstance(rs5_v, (int, float)) else "")
+            parts.append(rs_s)
+        if not it.get("etfMode") and isinstance(it.get("atrStop"), (int, float)):
+            hs_txt = " ⚠️高洗盤" if it.get("highSwing") else ""
+            atr_p_txt = f" ({it['atrPct']:.1f}%)" if isinstance(it.get("atrPct"), (int, float)) else ""
+            parts.append(f"ATR防守 {it['atrStop']}{atr_p_txt}{hs_txt}")
         if not it.get("etfMode") and isinstance(it.get("pe"), (int, float)):
             parts.append(f"PE {it['pe']:.1f}")
         if isinstance(it.get("dy"), (int, float)):
@@ -899,6 +910,9 @@ def cmd_check(args):
                 yellow_flags.append("目前不在系統強勢突破名單內，若採追強策略須特別謹慎")
             if stop_price and price < stop_price:
                 red_flags.append(f"現價 {price} 元已跌破 10 日線短線防守價 {stop_price} 元（屬假突破風險）")
+        if not is_etf and item.get("highSwing"):
+            atr_p = safe_float(item.get("atrPct"), 0.0) or 0.0
+            yellow_flags.append(f"近期日振幅偏大（ATR {atr_p:.1f}% >= 5.5%），盤中易甩尾掃損，建議參考 ATR 防守價或分批降倉")
     else:
         yellow_flags.append("此標的目前不在 Top 120 熱門池內，請自行確認日均量是否達 1,000 張以上")
 
@@ -928,6 +942,12 @@ def cmd_check(args):
         risk_pct = ((stop_price - price) / price) * 100.0
         max_loss = abs(price - stop_price) * shares + est_fee * 2 + calc_tax(stop_price * shares, code)
         print(f"- **防守與風險試算**：防守價 **{stop_price} 元**（距離現價 {risk_pct:+.1f}%）→ 若觸發停損，預估最大虧損約 **{max_loss:,.0f} 元**（佔總資金 {(max_loss / total_equity) * 100:.2f}%）")
+        if item and isinstance(item.get("atrStop"), (int, float)):
+            atr_s = float(item["atrStop"])
+            atr_p = safe_float(item.get("atrPct"), 0.0) or 0.0
+            atr_dist = ((atr_s - price) / price) * 100.0 if price > 0 else 0.0
+            hs_note = "｜⚠️高洗盤股" if item.get("highSwing") else ""
+            print(f"- **ATR(14) 防洗盤參考防守價**：**{atr_s} 元**（距現價 {atr_dist:+.1f}% · 14日均幅 {atr_p:.1f}%{hs_note}；與原防守價並列對照）")
         if target_price:
             up_pct = ((target_price - price) / price) * 100.0
             print(f"- **參考停利目標**：**{target_price} 元**（潛在空間 {up_pct:+.1f}%）")
@@ -953,6 +973,10 @@ def cmd_check(args):
             extra_parts.append(f"關鍵長紅K低點 {bull_low} 元（距現價 {b_dist:+.1f}%）")
         else:
             extra_parts.append("關鍵長紅K低點 無")
+        if isinstance(item.get("rs20"), (int, float)):
+            rs5_v = item.get("rs5")
+            rs_txt = f"相對大盤 RS20 {item['rs20']:+.1f}%" + (f" / RS5 {rs5_v:+.1f}%" if isinstance(rs5_v, (int, float)) else "")
+            extra_parts.append(rs_txt)
         if not is_etf and isinstance(item.get("pe"), (int, float)):
             extra_parts.append(f"本益比 {item['pe']:.1f} 倍")
         if isinstance(item.get("dy"), (int, float)):

@@ -66,13 +66,17 @@ def extract_warnings(item: Dict[str, Any], for_breakout: bool = False) -> List[s
         warns.append("5日大漲")
     sig_text = str(item.get("breakoutReasons" if for_breakout else "volSignal") or "")
     if "⚠️" in sig_text:
-        if "急漲" in sig_text or "追高" in sig_text:
+        if "緊鄰前波壓力" in sig_text or "前波壓力" in sig_text:
+            warns.append("前波壓力")
+        if "急漲" in sig_text or "追高" in sig_text or "漲停" in sig_text:
             warns.append("急漲")
-        elif "5日" in sig_text and "5日大漲" not in warns:
+        if "5日" in sig_text and "5日大漲" not in warns:
             warns.append("5日大漲")
-        elif "爆量" in sig_text:
+        if "爆量" in sig_text or "放量滯漲" in sig_text:
             warns.append("爆量")
-        else:
+        if "上影線" in sig_text:
+            warns.append("上影線")
+        if not warns:
             warns.append("警示")
     # 去重保序
     seen = set()
@@ -95,6 +99,8 @@ def pack_pick(item: Dict[str, Any], for_breakout: bool = False) -> Dict[str, Any
         raw_tier = str(item.get("breakoutTier") or "").upper()
         tier = "CANDIDATE" if raw_tier == "CANDIDATE" else "MAIN"
     warnings = extract_warnings(item, for_breakout=for_breakout)
+    has_pressure = "前波壓力" in warnings
+    has_core_warn = any(w != "前波壓力" for w in warnings)
     return {
         "code": str(item.get("code") or ""),
         "name": str(item.get("name") or ""),
@@ -103,8 +109,14 @@ def pack_pick(item: Dict[str, Any], for_breakout: bool = False) -> Dict[str, Any
         "score": int(item.get("score") or 0),
         "momentumScore": int(item.get("momentumScore") or 0),
         "breakoutTier": tier,
+        "rs5": item.get("rs5"),
+        "rs20": item.get("rs20"),
+        "atrPct": item.get("atrPct"),
+        "volPeakDistPct": item.get("volPeakDistPct"),
         "warnings": warnings,
         "hasWarning": len(warnings) > 0,
+        "pressureWarning": has_pressure,
+        "coreWarning": has_core_warn,
     }
 
 
@@ -187,13 +199,17 @@ def build_snapshot_from_top100(data: Dict[str, Any]) -> Optional[Dict[str, Any]]
             if len(warned_pool) >= 10:
                 break
 
+    mvol = macro.get("marketVol") or {}
     return {
         "date": market_date,
+        "strategyVersion": str(data.get("strategyVersion") or "v5.0-v6.0"),
         "updatedAt": str(data.get("updatedAt") or ""),
         "benchmark0050": bench_0050,
         "taiexClose": macro.get("taiexClose"),
         "usdTwd": round(usd_twd, 3) if usd_twd else None,
         "aboveMa20Pct": above20_pct,
+        "highVolatility": bool(mvol.get("highVolatility")) if mvol else None,
+        "avgRange5Pct": mvol.get("avgRange5Pct") if mvol else None,
         "thermoLow": t_lo,
         "thermoHigh": t_hi,
         "thermoRegime": t_regime,

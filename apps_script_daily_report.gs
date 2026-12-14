@@ -605,6 +605,10 @@ function buildHtmlReport_(ctx) {
       var br = ctx.top100.breadth;
       h.push('<div style="font-size:12px;color:#475569;background:#f8fafc;border-radius:8px;padding:8px 10px;margin-bottom:8px;">市場廣度：均漲 ' + fmtSigned_(br.avgChgPct) + '% ｜ ' + br.upCount + '/' + br.total + ' 檔收紅 ｜ ' + br.aboveMa20Count + '/' + br.total + ' 檔站上月線</div>');
     }
+    var mvol = (ctx.top100 && ctx.top100.macro && ctx.top100.macro.marketVol) ? ctx.top100.macro.marketVol : null;
+    if (mvol && mvol.highVolatility) {
+      h.push('<div style="font-size:12px;color:#92400e;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:8px 10px;margin-bottom:8px;">⚠️ <b>高波動震盪警戒</b>（大盤近 5 日均振 ' + Number(mvol.avgRange5Pct || 0).toFixed(2) + '% · 大波動 ' + (mvol.bigSwingDays5 || 0) + '/5 日）：易雙巴洗盤，建議 13:05 尾盤確認止穩。</div>');
+    }
     h.push('<table style="width:100%;border-collapse:collapse;font-size:12px;">');
     ctx.focusList.forEach(function (it) {
       var isBuy = it.score >= 80 && !(it.volSignal && String(it.volSignal).indexOf("⚠️") !== -1);
@@ -616,8 +620,10 @@ function buildHtmlReport_(ctx) {
       var evTag = (it.isDisposition ? ' <span style="background:#ffe4e6;color:#be123c;padding:1px 5px;border-radius:4px;font-size:10px;font-weight:700;">⚠️處置</span>' : '')
         + (it.isExDivToday ? ' <span style="background:#fef3c7;color:#92400e;padding:1px 5px;border-radius:4px;font-size:10px;font-weight:700;">📅除息</span>' : '');
       var revTag = (!it.etfMode && typeof it.revYoY === "number") ? (' · 營收 ' + (it.revYoY >= 0 ? '+' : '') + it.revYoY.toFixed(1) + '%' + (it.revYoY > 0 ? '✅' : '')) : '';
+      var rsTag = (typeof it.rs20 === "number") ? (' · RS20 ' + (it.rs20 >= 0 ? '+' : '') + it.rs20.toFixed(1) + '%') : '';
+      var swTag = (!it.etfMode && it.highSwing) ? ' · ⚠️高洗盤' : '';
       h.push('<tr style="border-bottom:1px solid #f1f5f9;">');
-      h.push('<td style="padding:7px 4px;"><span style="background:' + tagBg + ';color:' + tagCol + ';padding:2px 6px;border-radius:6px;font-size:10px;font-weight:700;">' + tagTxt + '</span>' + mktTag + evTag + ' <b>' + esc_(it.code + " " + it.name) + '</b> <span style="color:#64748b;">(' + it.score + '分' + esc_(revTag) + ')</span></td>');
+      h.push('<td style="padding:7px 4px;"><span style="background:' + tagBg + ';color:' + tagCol + ';padding:2px 6px;border-radius:6px;font-size:10px;font-weight:700;">' + tagTxt + '</span>' + mktTag + evTag + ' <b>' + esc_(it.code + " " + it.name) + '</b> <span style="color:#64748b;">(' + it.score + '分' + esc_(rsTag + revTag + swTag) + ')</span></td>');
       h.push('<td style="padding:7px 4px;text-align:right;white-space:nowrap;"><b>' + it.price + '</b> <span style="color:#64748b;font-size:11px;">' + esc_(plan) + '</span></td>');
       h.push('</tr>');
     });
@@ -635,7 +641,7 @@ function buildHtmlReport_(ctx) {
       ctx.breakoutList.forEach(function (it) {
         var vrTxt = it.volRatio ? ('量比 ' + Number(it.volRatio).toFixed(1) + 'x') : '';
         var chipTxt = typeof it.chipNet5 === "number" ? (' · 法人5日 ' + fmtSignedInt_(it.chipNet5) + '張') : '';
-        var stopTxt = it.breakoutStop ? ('防守 ' + it.breakoutStop) : '-';
+        var stopTxt = it.breakoutStop ? ('防守 ' + it.breakoutStop + (typeof it.atrStop === "number" ? (' / ATR ' + it.atrStop) : '')) : '-';
         h.push('<tr style="border-bottom:1px solid #f1f5f9;">');
         var isCand = it.breakoutTier === "CANDIDATE";
         var bBg = isCand ? "#e0e7ff" : "#ffe4e6";
@@ -643,9 +649,11 @@ function buildHtmlReport_(ctx) {
         var bTxt = isCand ? "候補" : "突破";
         var mktTag = it.market === "TPEX" ? ' <span style="background:#f3e8ff;color:#7e22ce;padding:1px 5px;border-radius:4px;font-size:10px;font-weight:700;">上櫃</span>' : '';
         var evTag = (it.isDisposition ? ' <span style="background:#ffe4e6;color:#be123c;padding:1px 5px;border-radius:4px;font-size:10px;font-weight:700;">⚠️處置</span>' : '')
-          + (it.isExDivToday ? ' <span style="background:#fef3c7;color:#92400e;padding:1px 5px;border-radius:4px;font-size:10px;font-weight:700;">📅除息</span>' : '');
+          + (it.isExDivToday ? ' <span style="background:#fef3c7;color:#92400e;padding:1px 5px;border-radius:4px;font-size:10px;font-weight:700;">📅除息</span>' : '')
+          + (it.highSwing ? ' <span style="background:#fef3c7;color:#92400e;padding:1px 5px;border-radius:4px;font-size:10px;font-weight:700;">高洗盤</span>' : '');
+        var rsTxt = (typeof it.rs20 === "number") ? (' · RS20 ' + (it.rs20 >= 0 ? '+' : '') + it.rs20.toFixed(1) + '%') : '';
         var revTxt = (!it.etfMode && typeof it.revYoY === "number") ? (' · 營收 ' + (it.revYoY >= 0 ? '+' : '') + it.revYoY.toFixed(1) + '%' + (it.revYoY > 0 ? '✅' : '')) : '';
-        h.push('<td style="padding:7px 4px;"><span style="background:' + bBg + ';color:' + bCol + ';padding:2px 6px;border-radius:6px;font-size:10px;font-weight:700;">' + bTxt + '</span>' + mktTag + evTag + ' <b>' + esc_(it.code + " " + it.name) + '</b> <span style="color:#64748b;">(' + Number(it.momentumScore || 0) + '分)</span><br><span style="color:#64748b;font-size:11px;">' + esc_(vrTxt + chipTxt + revTxt) + '</span></td>');
+        h.push('<td style="padding:7px 4px;"><span style="background:' + bBg + ';color:' + bCol + ';padding:2px 6px;border-radius:6px;font-size:10px;font-weight:700;">' + bTxt + '</span>' + mktTag + evTag + ' <b>' + esc_(it.code + " " + it.name) + '</b> <span style="color:#64748b;">(' + Number(it.momentumScore || 0) + '分)</span><br><span style="color:#64748b;font-size:11px;">' + esc_(vrTxt + rsTxt + chipTxt + revTxt) + '</span></td>');
         h.push('<td style="padding:7px 4px;text-align:right;white-space:nowrap;"><b>' + it.price + '</b><br><span style="color:#64748b;font-size:11px;">' + esc_(stopTxt) + '</span></td>');
         h.push('</tr>');
       });

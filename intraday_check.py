@@ -281,6 +281,11 @@ def fmt_aux_indicators(price, item, is_momentum=False):
         parts.append(f"紅K低 {bull_low}({dist:+.1f}%)")
     else:
         parts.append("紅K低 無")
+    if isinstance(item.get("rs20"), (int, float)):
+        parts.append(f"RS20 {item['rs20']:+.1f}%")
+    if not item.get("etfMode") and isinstance(item.get("atrStop"), (int, float)):
+        hs = "⚠️高洗盤" if item.get("highSwing") else ""
+        parts.append(f"ATR守 {item['atrStop']}{hs}")
     return " / ".join(parts) if parts else "--"
 
 
@@ -345,6 +350,9 @@ def main():
     print(f"# 台股盤中戰情速報（{now_tw.strftime('%Y-%m-%d %H:%M')} 台北時間）")
     print(f"- **盤後基準日**：{macro.get('latestMarketDate', '--')}（top100 更新：{top100.get('updatedAt', '--')}）")
     print(f"- **大盤溫度計建議持股比例**：**{thermo_rec}**（站上 20MA：{breadth.get('aboveMa20Count', '--')}/{breadth.get('total', 100)} 檔 = {pct_above20:.0f}% ｜ USD/TWD：{usd_twd:.3f} ｜ 台指價差：{tx_spread:+.1f}）")
+    mvol = macro.get("marketVol") or {}
+    if mvol.get("highVolatility"):
+        print(f"- **⚠️ 高波動震盪警戒**：大盤近 5 日平均振幅 **{mvol.get('avgRange5Pct', 0):.2f}%**（大波動 {mvol.get('bigSwingDays5', 0)}/5 日）→ 震盪洗盤風險高，建議 13:05 尾盤確認止穩再動作。")
     if not is_today_quote:
         print(f"- **備註**：目前非盤中開盤時段，以下顯示最近交易日收盤報價（{', '.join(sorted(sample_dates)) or '未知'}）。")
     print()

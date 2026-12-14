@@ -710,7 +710,7 @@
         <div class="splash-shimmer w-14 h-full rounded-full bg-slate-500/70"></div>
       </div>
     </div>
-    <div class="absolute bottom-8 text-[11px] opacity-40 tracking-wider font-mono">MERIDIAN · v6.0.4</div>
+    <div class="absolute bottom-8 text-[11px] opacity-40 tracking-wider font-mono">MERIDIAN · v6.1</div>
   </div>
 
   <!-- Toast -->
@@ -799,7 +799,7 @@
         </div>
         <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400 font-mono">
           <span>Meridian 子午線 · 台股盤後復盤與紀律系統</span>
-          <span>v6.0.4</span>
+          <span>v6.1</span>
         </div>
       </div>
     </div>
@@ -853,7 +853,7 @@
       </div>
       <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400 font-mono">
         <span>Meridian 子午線</span>
-        <span>v6.0.4</span>
+        <span>v6.1</span>
       </div>
     </div>
   </div>
@@ -1026,6 +1026,10 @@
             <p class="text-slate-400 font-medium">明日操作總原則</p>
             <p id="thermo-rule-note" class="font-semibold text-slate-900 mt-1.5 tabular-nums">個股嚴守支撐與停利；ETF 依長線位階分批配置</p>
           </div>
+        </div>
+        <div id="thermo-vol-alert" class="hidden rounded-xl bg-amber-50 border border-amber-200/80 px-3.5 py-2 text-xs text-amber-900 flex items-center gap-2">
+          <svg class="w-4 h-4 shrink-0 text-amber-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <span id="thermo-vol-alert-text" class="font-medium"></span>
         </div>
       </div>
 
@@ -3213,6 +3217,17 @@ function doPost(e) {
         const signBr = br.avgChgPct >= 0 ? '+' : '';
         document.getElementById('thermo-rule-note').textContent = `市場廣度：均漲 ${signBr}${br.avgChgPct}% ｜ ${br.upCount}/${br.total} 檔收紅 ｜ ${br.aboveMa20Count}/${br.total} 檔站上月線`;
       }
+      const volAlertEl = document.getElementById('thermo-vol-alert');
+      const volAlertTxt = document.getElementById('thermo-vol-alert-text');
+      const mvol = state.top100 && state.top100.macro && state.top100.macro.marketVol ? state.top100.macro.marketVol : null;
+      if (volAlertEl && volAlertTxt) {
+        if (mvol && mvol.highVolatility) {
+          volAlertEl.classList.remove('hidden');
+          volAlertTxt.textContent = `高波動震盪警戒（大盤近 5 日均振 ${Number(mvol.avgRange5Pct || 0).toFixed(2)}% · 大波動 ${mvol.bigSwingDays5 || 0}/5 日）：易雙巴洗盤，建議 13:05 尾盤確認止穩，強勢股僅看高 RS 無壓力首選。`;
+        } else {
+          volAlertEl.classList.add('hidden');
+        }
+      }
 
       renderStrategyBrief();
 
@@ -3302,6 +3317,15 @@ function doPost(e) {
               const chg5Badge = typeof item.chg5Pct === 'number'
                 ? `<span class="px-2 py-0.5 rounded-full font-semibold ${item.chg5Pct > 15 ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600'}">5日 ${item.chg5Pct >= 0 ? '+' : ''}${item.chg5Pct.toFixed(1)}%</span>`
                 : '';
+              const rs20Badge = typeof item.rs20 === 'number'
+                ? `<span class="px-2 py-0.5 rounded-full font-semibold font-mono ${item.rs20 >= 3 ? 'bg-rose-50 text-rose-700' : (item.rs20 <= -5 ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600')}">RS20 ${item.rs20 >= 0 ? '+' : ''}${item.rs20.toFixed(1)}%</span>`
+                : '';
+              const swingBadge = item.highSwing
+                ? `<span class="px-2 py-0.5 rounded-full font-semibold bg-amber-100 text-amber-800">高洗盤 ATR ${Number(item.atrPct || 0).toFixed(1)}%</span>`
+                : '';
+              const atrStopTxt = (!item.etfMode && typeof item.atrStop === 'number')
+                ? `<span class="text-slate-500 font-medium ml-1.5">· ATR防洗盤參考：${item.atrStop} 元</span>`
+                : '';
               const el = document.createElement('div');
               el.className = 'rounded-xl bg-slate-50 border border-slate-200 p-3.5 hover:bg-slate-100/70 transition-colors space-y-2';
               el.innerHTML = `
@@ -3314,12 +3338,12 @@ function doPost(e) {
                 </div>
                 <div class="flex items-center gap-1.5 flex-wrap text-[10px]">
                   <span class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-semibold">${item.sector}</span>
-                  <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold">🔥 量比 ${Number(item.volRatio || 1).toFixed(1)}x</span>
-                  ${chg5Badge}${revBadge}${chipBadge}
+                  <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold">量比 ${Number(item.volRatio || 1).toFixed(1)}x</span>
+                  ${rs20Badge}${swingBadge}${chg5Badge}${revBadge}${chipBadge}
                   <span class="text-slate-400">${item.lastDate} · 量 ${Number(item.volumeLots || 0).toLocaleString('zh-TW')}張</span>
                 </div>
                 <div class="text-xs text-rose-700 font-bold">
-                  短線防守價（10日線支撐）：${item.breakoutStop} 元（跌破代表假突破）
+                  短線防守價（10日線支撐）：${item.breakoutStop} 元（跌破代表假突破）${atrStopTxt}
                 </div>
                 <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
                   <p class="text-[11px] text-slate-600 flex-1 min-w-0">突破理由：${item.breakoutReasons || item.reasonText}</p>
@@ -3362,6 +3386,15 @@ function doPost(e) {
             const revBadge = (!item.etfMode && typeof item.revYoY === 'number')
               ? `<span class="px-2 py-0.5 rounded-full font-semibold ${item.revYoY >= 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'}">營收 ${item.revYoY >= 0 ? '+' : ''}${item.revYoY.toFixed(1)}%</span>`
               : '';
+            const rs20Badge = typeof item.rs20 === 'number'
+              ? `<span class="px-2 py-0.5 rounded-full font-semibold font-mono ${item.rs20 >= 3 ? 'bg-rose-50 text-rose-700' : (item.rs20 <= -5 ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600')}">RS20 ${item.rs20 >= 0 ? '+' : ''}${item.rs20.toFixed(1)}%</span>`
+              : '';
+            const swingBadge = (!item.etfMode && item.highSwing)
+              ? `<span class="px-2 py-0.5 rounded-full font-semibold bg-amber-100 text-amber-800">高洗盤 ATR ${Number(item.atrPct || 0).toFixed(1)}%</span>`
+              : '';
+            const atrRefNote = (!item.etfMode && typeof item.atrStop === 'number')
+              ? `<span class="text-slate-500 font-normal ml-1.5">· ATR防洗盤參考 ${item.atrStop} 元</span>`
+              : '';
             const el = document.createElement('div');
             el.className = 'rounded-xl bg-slate-50 border border-slate-200 p-3.5 hover:bg-slate-100/70 transition-colors space-y-2';
             el.innerHTML = `
@@ -3374,12 +3407,12 @@ function doPost(e) {
               </div>
               <div class="flex items-center gap-1.5 flex-wrap text-[10px]">
                 <span class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-semibold">${item.sector}</span>
-                ${revBadge}
+                ${rs20Badge}${swingBadge}${revBadge}
                 ${item.volSignal ? `<span class="px-2 py-0.5 rounded-full font-semibold ${item.volSignal.includes('⚠️') ? 'bg-amber-100 text-amber-800' : 'nav-ghost-btn'}">${item.volSignal}</span>` : ''}
                 <span class="text-slate-400">${item.lastDate} · 量 ${Number(item.volumeLots || 0).toLocaleString('zh-TW')}張</span>
               </div>
               <div class="text-xs text-emerald-700 font-bold">
-                ${item.etfMode ? '定期定額 / 逢低加碼參考區' : '建議分批買點區間'}：${item.safeBuyLow} ～ ${item.safeBuyHigh} 元
+                ${item.etfMode ? '定期定額 / 逢低加碼參考區' : '建議分批買點區間'}：${item.safeBuyLow} ～ ${item.safeBuyHigh} 元${atrRefNote}
               </div>
               ${item.etfMode
                 ? renderPriceGaugeHtml(Number(item.price), Number(item.safeBuyLow), Number(item.safeBuyHigh), '加碼下緣', '加碼上緣', true)
@@ -6300,6 +6333,12 @@ function doPost(e) {
         if (px > 0 && typeof item.volPeak60 === 'number' && item.volPeak60 > px && ((item.volPeak60 - px) / px) <= 0.03) {
           yellows.push(`上方接近近 60 日大量套牢壓力區（${item.volPeak60} 元，距離僅 ${(((item.volPeak60 - px) / px) * 100).toFixed(1)}%），追高留意解套賣壓`);
         }
+        if (!isEtf && item.highSwing) {
+          yellows.push(`近期日振幅偏大（ATR ${Number(item.atrPct || 0).toFixed(1)}%），盤中易甩尾掃損，建議參考 ATR 防洗盤防守價 ${item.atrStop} 元或分批降倉`);
+        }
+        if (typeof item.rs20 === 'number' && item.rs20 >= 3) {
+          greens.push(`近 20 日相對大盤強勢（RS20 ${item.rs20 >= 0 ? '+' : ''}${item.rs20.toFixed(1)}%）`);
+        }
       }
 
       if (verdictBox && verdictText) {
@@ -6355,6 +6394,8 @@ function doPost(e) {
           (!item.etfMode && typeof item.pe === 'number') ? `PE ${item.pe}` : '',
           typeof item.dy === 'number' ? `殖利率 ${item.dy}%` : '',
           typeof item.volPeak60 === 'number' ? `60日大量壓力 ${item.volPeak60}` : '',
+          typeof item.rs20 === 'number' ? `RS20 ${item.rs20 >= 0 ? '+' : ''}${item.rs20.toFixed(1)}%` : '',
+          (!item.etfMode && typeof item.atrStop === 'number') ? `ATR防守 ${item.atrStop}${item.highSwing ? '(高洗盤)' : ''}` : '',
           item.isDisposition ? '處置股' : '',
           item.isExDivToday ? '今日除息' : ''
         ].filter(Boolean).join(' / ');

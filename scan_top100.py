@@ -386,7 +386,42 @@ def calc_key_bull_low(opens, closes, lows, vols, lookback=20):
     return None
 
 
-def analyze_stock(code, fallback_name, meta, start_date, market="TWSE", rev_map=None, val_map=None, ex_div_set=None, disp_set=None):
+def calc_atr(highs, lows, closes, period=14):
+    """純重用既有日線陣列，計算近 14 日平均真實波幅 ATR(14)（0 網路請求）"""
+    if not highs or not lows or not closes:
+        return None
+    n = min(len(highs), len(lows), len(closes))
+    if n < 2:
+        return None
+    trs = []
+    for i in range(1, n):
+        h, l, prev_c = float(highs[i]), float(lows[i]), float(closes[i - 1])
+        if h <= 0 or l <= 0 or prev_c <= 0:
+            continue
+        tr = max(h - l, abs(h - prev_c), abs(l - prev_c))
+        trs.append(tr)
+    if len(trs) < min(5, period):
+        return None
+    window = trs[-period:] if len(trs) >= period else trs
+    return round(sum(window) / len(window), 2)
+
+
+def calc_rs_bonus(rs5, rs20, chg_pct, taiex_last_chg, etf_mode):
+    """v6.1 相對大盤強弱溫和加減分（非 ETF 適用；ETF 僅記錄數值不扣分）"""
+    if etf_mode:
+        return 0, ""
+    is_resilient = (taiex_last_chg is not None and taiex_last_chg <= -0.8 and chg_pct >= 0)
+    if (rs5 is not None and rs20 is not None and rs5 >= 2.0 and rs20 >= 3.0) or is_resilient:
+        tag = "逆勢抗跌" if is_resilient else f"相對強勢 (RS20 {rs20:+.1f}%)"
+        return 6, tag
+    if (rs20 is not None and rs20 >= 3.0) or (rs5 is not None and rs5 >= 3.0):
+        return 3, ""
+    if rs5 is not None and rs20 is not None and rs5 <= -3.0 and rs20 <= -5.0:
+        return -5, ""
+    return 0, ""
+
+
+def analyze_stock(code, fallback_name, meta, start_date, market="TWSE", rev_map=None, val_map=None, ex_div_set=None, disp_set=None, market_bench=None):
     url = f"https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockPrice&data_id={code}&start_date={start_date}"
     r = requests.get(url, timeout=15)
     rows = [x for x in r.json().get("data", []) if float(x.get("close", 0)) > 0 and x.get("date")]
@@ -405,6 +440,8 @@ def analyze_stock(code, fallback_name, meta, start_date, market="TWSE", rev_map=
     chg_pct = round((chg / prev) * 100, 2) if prev else 0.0
     chg5_base = closes[-6] if len(closes) >= 6 else closes[0]
     chg5_pct = round(((curr - chg5_base) / chg5_base) * 100, 2) if chg5_base else chg_pct
+    chg20_base = closes[-21] if len(closes) >= 21 else closes[0]
+    chg20_pct = round(((curr - chg20_base) / chg20_base) * 100, 2) if chg20_base else chg5_pct
     vol_lots = round(vols[-1] / 1000)
 
     info = meta.get(code)
@@ -481,7 +518,19 @@ def analyze_stock(code, fallback_name, meta, start_date, market="TWSE", rev_map=
     dy_val = val_entry.get("dy")
     pb_val = None if etf_mode else val_entry.get("pb")
     vol_peak_60 = calc_vol_peak_high(highs, vols, lookback=60)
+    vol_peak_dist_pct = round(((vol_peak_60 - curr) / curr) * 100, 2) if (vol_peak_60 and curr > 0) else None
     key_bull_low_20 = calc_key_bull_low(opens, closes, lows, vols, lookback=20)
+    atr14 = calc_atr(highs, lows, closes, period=14)
+    atr_pct = round((atr14 / curr) * 100, 2) if (atr14 and curr > 0) else None
+    atr_stop = None if (etf_mode or not atr14) else round(max(0.1, curr - 1.5 * atr14), 1)
+    high_swing = (not etf_mode) and (atr_pct is not None and atr_pct >= 5.5)
+    bench = market_bench or {}
+    taiex_chg5 = bench.get("taiexChg5Pct")
+    taiex_chg20 = bench.get("taiexChg20Pct")
+    taiex_last_chg = bench.get("taiexLastChgPct")
+    rs5 = round(chg5_pct - taiex_chg5, 2) if taiex_chg5 is not None else None
+    rs20 = round(chg20_pct - taiex_chg20, 2) if taiex_chg20 is not None else None
+    rs_bonus, rs_tag = calc_rs_bonus(rs5, rs20, chg_pct, taiex_last_chg, etf_mode)
     is_ex_div_today = code in (ex_div_set or set())
     is_disposition = code in (disp_set or set())
 
@@ -522,6 +571,9 @@ def analyze_stock(code, fallback_name, meta, start_date, market="TWSE", rev_map=
     if has_support_candle:
         score += 5
 
+    # v6.1 相對大盤強弱溫和加減分（置於低流動性 59 分上限前，絕不突破低量上限）
+    score += rs_bonus
+
     score = min(100, max(10, round(score)))
     if low_liquidity or vol_drought:
         score = min(score, 59)
@@ -532,6 +584,8 @@ def analyze_stock(code, fallback_name, meta, start_date, market="TWSE", rev_map=
     if ma60:
         reasons.append(f"守住季線 ({ma60}) 支撐" if curr >= ma60 else f"回測季線 ({ma60}) 下方")
     reasons.append(f"KD 黃金交叉 ({k_val}/{d_val})" if k_val > d_val else f"KD 偏弱整理 ({k_val}/{d_val})")
+    if rs_tag:
+        reasons.append(rs_tag)
     if has_support_candle:
         reasons.append("K棒止跌承接")
     if vol_signal:
@@ -622,6 +676,21 @@ def analyze_stock(code, fallback_name, meta, start_date, market="TWSE", rev_map=
             elif rev_yoy <= -20.0:
                 mom_score -= 5
 
+        # v6.1 相對大盤強弱加減分 ＋ 前波大量套牢壓力過濾
+        mom_score += rs_bonus
+        if rs_tag:
+            mom_reasons.append(rs_tag)
+        if vol_peak_dist_pct is not None and 0.5 <= vol_peak_dist_pct <= 5.0:
+            mom_score -= 8
+            mom_reasons.append(f"⚠️ 緊鄰前波壓力 (+{vol_peak_dist_pct:.1f}%)")
+        elif vol_peak_dist_pct is not None and vol_peak_dist_pct <= 0:
+            mom_reasons.append("已過前波套牢")
+
+    # 確保所有 ⚠️ 警示項目絕不被截斷（供前端/日報排序與避雷分組）
+    warn_mom = [x for x in mom_reasons if "⚠️" in x]
+    normal_mom = [x for x in mom_reasons if "⚠️" not in x]
+    kept_mom = (normal_mom[: max(1, 4 - len(warn_mom))] + warn_mom)[:4]
+
     return {
         "code": code,
         "name": name,
@@ -633,13 +702,21 @@ def analyze_stock(code, fallback_name, meta, start_date, market="TWSE", rev_map=
         "chg": chg,
         "chgPct": chg_pct,
         "chg5Pct": chg5_pct,
+        "chg20Pct": chg20_pct,
+        "rs5": rs5,
+        "rs20": rs20,
         "revYoY": rev_yoy,
         "revMonth": rev_month,
         "pe": pe_val,
         "dy": dy_val,
         "pb": pb_val,
         "volPeak60": vol_peak_60,
+        "volPeakDistPct": vol_peak_dist_pct,
         "keyBullLow20": key_bull_low_20,
+        "atr14": atr14,
+        "atrPct": atr_pct,
+        "atrStop": atr_stop,
+        "highSwing": high_swing,
         "isExDivToday": is_ex_div_today,
         "isDisposition": is_disposition,
         "volumeLots": vol_lots,
@@ -665,10 +742,10 @@ def analyze_stock(code, fallback_name, meta, start_date, market="TWSE", rev_map=
         "breakoutTier": breakout_tier,
         "momentumScore": mom_score,
         "chipNet5": 0,
-        "breakoutReasons": " · ".join(mom_reasons[:3]),
+        "breakoutReasons": " · ".join(kept_mom),
         "score": score,
         "trendLabel": trend_label,
-        "reasonText": " · ".join(reasons[:3]),
+        "reasonText": " · ".join(reasons[:4]),
     }
 
 
@@ -757,16 +834,61 @@ def fetch_inst_detail_bfi82u(now_tw):
     return None
 
 
+def calc_market_volatility(taiex_rows):
+    """計算大盤近 5 日振幅、高波動震盪警戒與 5/20 日報酬基準（0 額外 API）"""
+    if not taiex_rows or len(taiex_rows) < 2:
+        return None
+    closes = [float(x["close"]) for x in taiex_rows]
+    highs = [float(x.get("max") or x["close"]) for x in taiex_rows]
+    lows = [float(x.get("min") or x["close"]) for x in taiex_rows]
+    n = len(closes)
+    day_ranges = []
+    day_chgs = []
+    for i in range(1, n):
+        prev_c = closes[i - 1]
+        if prev_c <= 0:
+            continue
+        rng_pct = ((highs[i] - lows[i]) / prev_c) * 100.0
+        chg_pct = ((closes[i] - prev_c) / prev_c) * 100.0
+        day_ranges.append(rng_pct)
+        day_chgs.append(chg_pct)
+    if not day_ranges:
+        return None
+    recent5_r = day_ranges[-5:]
+    recent5_c = day_chgs[-5:]
+    last_range = round(day_ranges[-1], 2)
+    avg_range5 = round(sum(recent5_r) / len(recent5_r), 2)
+    big_swing_days5 = sum(1 for r, c in zip(recent5_r, recent5_c) if r >= 1.8 or abs(c) >= 1.5)
+    high_vol = (avg_range5 >= 1.8) or (last_range >= 2.5) or (big_swing_days5 >= 3)
+
+    curr = closes[-1]
+    base5 = closes[-6] if n >= 6 else closes[0]
+    base20 = closes[-21] if n >= 21 else closes[0]
+    taiex_chg5 = round(((curr - base5) / base5) * 100.0, 2) if base5 > 0 else 0.0
+    taiex_chg20 = round(((curr - base20) / base20) * 100.0, 2) if base20 > 0 else taiex_chg5
+    taiex_last_chg = round(day_chgs[-1], 2)
+    return {
+        "lastRangePct": last_range,
+        "avgRange5Pct": avg_range5,
+        "bigSwingDays5": big_swing_days5,
+        "highVolatility": high_vol,
+        "taiexChg5Pct": taiex_chg5,
+        "taiexChg20Pct": taiex_chg20,
+        "taiexLastChgPct": taiex_last_chg,
+    }
+
+
 def fetch_macro_snapshot(now_tw):
+    start_45 = (now_tw - timedelta(days=45)).strftime("%Y-%m-%d")
     start_35 = (now_tw - timedelta(days=35)).strftime("%Y-%m-%d")
     start_14 = (now_tw - timedelta(days=14)).strftime("%Y-%m-%d")
     macro = {}
 
-    # 1. TAIEX + Margin Balance (15 trading days)
+    # 1. TAIEX + Margin Balance (45 calendar days for 20D RS & 5D volatility, 15D chart series)
     taiex_rows = []
     try:
         r = requests.get(
-            f"https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockPrice&data_id=TAIEX&start_date={start_35}",
+            f"https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockPrice&data_id=TAIEX&start_date={start_45}",
             timeout=20,
         )
         taiex_rows = [
@@ -812,6 +934,9 @@ def fetch_macro_snapshot(now_tw):
             "closes": closes,
             "marginBillion": margins,
         }
+        market_vol = calc_market_volatility(taiex_rows)
+        if market_vol:
+            macro["marketVol"] = market_vol
 
     # 2. TX Futures (Day & Night)
     try:
@@ -1054,6 +1179,9 @@ def main():
     seen_codes = {x["code"] for x in top100_raw}
     pool_raw = list(top100_raw) + [x for x in tpex_top20 if x["code"] not in seen_codes]
 
+    macro = fetch_macro_snapshot(now_tw)
+    market_bench = macro.get("marketVol") or {}
+
     results = []
     for idx, item in enumerate(pool_raw, 1):
         try:
@@ -1067,6 +1195,7 @@ def main():
                 val_map=val_map,
                 ex_div_set=ex_div_set,
                 disp_set=disp_set,
+                market_bench=market_bench,
             )
             if analyzed:
                 analyzed["volumeRank"] = idx
@@ -1080,7 +1209,6 @@ def main():
         print("Warning: 0 stocks analyzed; preserving existing top100.json without overwriting.")
         return
 
-    macro = fetch_macro_snapshot(now_tw)
     chips_dates, chips_by_code = fetch_twse_t86_5days(now_tw)
     tpex_codes = [x["code"] for x in results if x.get("market") == "TPEX"]
     tpex_chips = fetch_tpex_chips_5days(tpex_codes, chips_dates, now_tw)
@@ -1096,6 +1224,7 @@ def main():
         "avgChgPct": round(sum(x["chgPct"] for x in results) / total, 2) if total else 0.0,
     }
     payload = {
+        "strategyVersion": "v6.1",
         "updatedAt": now_tw.strftime("%Y-%m-%d %H:%M"),
         "count": total,
         "twseCount": sum(1 for x in results if x.get("market", "TWSE") == "TWSE"),
