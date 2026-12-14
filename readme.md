@@ -1,4 +1,4 @@
-# Meridian 子午線 · 台股盤後復盤與紀律系統（v6.1.1）
+# Meridian 子午線 · 台股盤後復盤與紀律系統（v6.1）
 
 🔗 **線上直接使用**：[https://qw181112.github.io/tw-stock/](https://qw181112.github.io/tw-stock/)
 

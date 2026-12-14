@@ -689,32 +689,6 @@
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
     ::-webkit-scrollbar-thumb:hover { background: var(--text-3); }
-    /* ==================== v6.1.1 視覺降噪、AI 框收斂與無框清單 ==================== */
-    main [class*="shadow-"] {
-      box-shadow: none !important;
-    }
-    #ai-coach-box,
-    #pf-ai-box,
-    #cp-ai-box,
-    #cp-guide-ai-box,
-    #gb-ai-box,
-    #ind-ai-box,
-    #wl-odd-lot-box,
-    #sr-odd-lot-box {
-      background-color: var(--bg-subtle) !important;
-      border: 1px solid var(--border) !important;
-      border-left: 2px solid var(--accent) !important;
-      color: var(--text-1);
-    }
-    .strat-flat-list > .strat-row + .strat-row {
-      border-top: 1px solid var(--border);
-    }
-    .strat-row {
-      transition: background-color 0.15s ease;
-    }
-    .strat-row:hover {
-      background-color: var(--bg-hover);
-    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -736,7 +710,7 @@
         <div class="splash-shimmer w-14 h-full rounded-full bg-slate-500/70"></div>
       </div>
     </div>
-    <div class="absolute bottom-8 text-[11px] opacity-40 tracking-wider font-mono">MERIDIAN · v6.1.1</div>
+    <div class="absolute bottom-8 text-[11px] opacity-40 tracking-wider font-mono">MERIDIAN · v6.1</div>
   </div>
 
   <!-- Toast -->
@@ -825,7 +799,7 @@
         </div>
         <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400 font-mono">
           <span>Meridian 子午線 · 台股盤後復盤與紀律系統</span>
-          <span>v6.1.1</span>
+          <span>v6.1</span>
         </div>
       </div>
     </div>
@@ -879,7 +853,7 @@
       </div>
       <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400 font-mono">
         <span>Meridian 子午線</span>
-        <span>v6.1.1</span>
+        <span>v6.1</span>
       </div>
     </div>
   </div>
@@ -1139,7 +1113,7 @@
             <button type="button" data-cat="TRAD" class="strat-cat-btn px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200">傳產其他</button>
           </div>
 
-          <div id="strategy-buy-list" class="strat-flat-list"></div>
+          <div id="strategy-buy-list" class="space-y-2.5"></div>
         </div>
 
         <!-- 明日持股健檢（自動區分 ETF 長期持有 vs 個股停利防守） -->
@@ -1151,7 +1125,7 @@
             </div>
             <span class="px-2 py-0.5 rounded-lg bg-red-50 text-red-700 text-xs font-bold">持股策略</span>
           </div>
-          <div id="strategy-sell-list" class="strat-flat-list"></div>
+          <div id="strategy-sell-list" class="space-y-2.5"></div>
         </div>
       </div>
     </section>
@@ -3337,53 +3311,42 @@ function doPost(e) {
                 item.isDisposition ? '<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700"><svg class="w-3.5 h-3.5 inline-block align-[-2px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> 處置股</span>' : '',
                 item.isExDivToday ? '<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800"><svg class="w-3.5 h-3.5 inline-block align-[-2px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> 今日除息</span>' : ''
               ].join('');
-              const revTxt = (!item.etfMode && typeof item.revYoY === 'number')
-                ? `<span class="${item.revYoY >= 0 ? 'text-rose-500/90' : 'text-emerald-600/90'}">營收 ${item.revYoY >= 0 ? '+' : ''}${item.revYoY.toFixed(1)}%</span>`
+              const revBadge = (!item.etfMode && typeof item.revYoY === 'number')
+                ? `<span class="px-2 py-0.5 rounded-full font-semibold ${item.revYoY >= 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'}">營收 ${item.revYoY >= 0 ? '+' : ''}${item.revYoY.toFixed(1)}%</span>`
                 : '';
-              const chg5Txt = typeof item.chg5Pct === 'number'
-                ? `<span class="${item.chg5Pct > 15 ? 'text-amber-600 font-semibold' : ''}">5日 ${item.chg5Pct >= 0 ? '+' : ''}${item.chg5Pct.toFixed(1)}%</span>`
+              const chg5Badge = typeof item.chg5Pct === 'number'
+                ? `<span class="px-2 py-0.5 rounded-full font-semibold ${item.chg5Pct > 15 ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600'}">5日 ${item.chg5Pct >= 0 ? '+' : ''}${item.chg5Pct.toFixed(1)}%</span>`
                 : '';
-              const rs20Txt = typeof item.rs20 === 'number'
-                ? `<span class="font-mono ${item.rs20 >= 3 ? 'text-rose-500 font-medium' : (item.rs20 <= -5 ? 'text-emerald-600 font-medium' : '')}">RS20 ${item.rs20 >= 0 ? '+' : ''}${item.rs20.toFixed(1)}%</span>`
+              const rs20Badge = typeof item.rs20 === 'number'
+                ? `<span class="px-2 py-0.5 rounded-full font-semibold font-mono ${item.rs20 >= 3 ? 'bg-rose-50 text-rose-700' : (item.rs20 <= -5 ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600')}">RS20 ${item.rs20 >= 0 ? '+' : ''}${item.rs20.toFixed(1)}%</span>`
                 : '';
-              const swingTxt = item.highSwing
-                ? `<span class="text-amber-600 font-medium">高洗盤 ATR ${Number(item.atrPct || 0).toFixed(1)}%</span>`
+              const swingBadge = item.highSwing
+                ? `<span class="px-2 py-0.5 rounded-full font-semibold bg-amber-100 text-amber-800">高洗盤 ATR ${Number(item.atrPct || 0).toFixed(1)}%</span>`
                 : '';
-              const chipTxt = chipN5 !== 0
-                ? `<span class="${chipN5 > 0 ? 'text-rose-500/90' : 'text-emerald-600/90'}">法人5日 ${chipN5 > 0 ? '+' : ''}${chipN5.toLocaleString('zh-TW')}張</span>`
-                : '';
-              const metaParts = [
-                item.sector,
-                `量比 ${Number(item.volRatio || 1).toFixed(1)}x`,
-                rs20Txt,
-                swingTxt,
-                chg5Txt,
-                revTxt,
-                chipTxt,
-                `${item.lastDate} · 量 ${Number(item.volumeLots || 0).toLocaleString('zh-TW')}張`
-              ].filter(Boolean).join(' <span class="opacity-40">·</span> ');
               const atrStopTxt = (!item.etfMode && typeof item.atrStop === 'number')
-                ? `<span class="text-slate-400 font-normal ml-1.5">· ATR防洗盤參考 ${item.atrStop} 元</span>`
+                ? `<span class="text-slate-500 font-medium ml-1.5">· ATR防洗盤參考：${item.atrStop} 元</span>`
                 : '';
-              const cleanReasons = String(item.breakoutReasons || item.reasonText || '').replace(/⚠️\s*/g, '[留意] ');
               const el = document.createElement('div');
-              el.className = 'strat-row py-3 px-2.5 -mx-2.5 rounded-lg space-y-1.5';
+              el.className = 'rounded-xl bg-slate-50 border border-slate-200 p-3.5 hover:bg-slate-100/70 transition-colors space-y-2';
               el.innerHTML = `
                 <div class="flex items-center justify-between gap-2">
                   <div class="flex items-center gap-1.5 flex-wrap">
-                    <span class="font-semibold text-sm text-slate-900">${item.code} ${item.name}</span>
-                    ${mktBadge}${eventBadges}${tierBadge}<span class="text-[11px] font-mono font-semibold tabular-nums ${ms >= 80 ? 'text-rose-600' : 'text-slate-500'}">${ms}分</span>
+                    <span class="font-bold text-sm text-slate-900">${item.code} ${item.name}</span>
+                    ${mktBadge}${eventBadges}${tierBadge}<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${scoreCls}">突破強度 ${ms} 分</span>
                   </div>
-                  <span class="text-base font-bold text-slate-900 tabular-nums shrink-0 whitespace-nowrap">${Number(item.price).toLocaleString('zh-TW')} <span class="text-xs font-semibold ${chgCls}">(${chgSign}${chgPct.toFixed(2)}%)</span></span>
+                  <span class="text-base font-extrabold text-slate-900 tabular-nums shrink-0 whitespace-nowrap">${Number(item.price).toLocaleString('zh-TW')} 元 <span class="text-xs font-bold ${chgCls}">(${chgSign}${chgPct.toFixed(2)}%)</span></span>
                 </div>
-                <div class="text-[11px] text-slate-400 tabular-nums leading-relaxed">
-                  ${metaParts}
+                <div class="flex items-center gap-1.5 flex-wrap text-[10px]">
+                  <span class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-semibold">${item.sector}</span>
+                  <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold">量比 ${Number(item.volRatio || 1).toFixed(1)}x</span>
+                  ${rs20Badge}${swingBadge}${chg5Badge}${revBadge}${chipBadge}
+                  <span class="text-slate-400">${item.lastDate} · 量 ${Number(item.volumeLots || 0).toLocaleString('zh-TW')}張</span>
                 </div>
-                <div class="text-xs text-rose-600 font-semibold tabular-nums">
-                  短線防守（10日線）：${item.breakoutStop} 元${atrStopTxt}
+                <div class="text-xs text-rose-700 font-bold">
+                  短線防守價（10日線支撐）：${item.breakoutStop} 元（跌破代表假突破）${atrStopTxt}
                 </div>
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                  <p class="text-[11px] text-slate-500 flex-1 min-w-0">${cleanReasons}</p>
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                  <p class="text-[11px] text-slate-600 flex-1 min-w-0">突破理由：${item.breakoutReasons || item.reasonText}</p>
                   <button type="button" data-jump-code="${item.code}" class="strat-jump-btn text-[11px] font-semibold text-blue-600 hover:underline whitespace-nowrap shrink-0">看線圖 / 試算 →</button>
                 </div>
               `;
@@ -3420,52 +3383,42 @@ function doPost(e) {
               item.isDisposition ? '<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700"><svg class="w-3.5 h-3.5 inline-block align-[-2px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> 處置股</span>' : '',
               item.isExDivToday ? '<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800"><svg class="w-3.5 h-3.5 inline-block align-[-2px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> 今日除息</span>' : ''
             ].join('');
-            const revTxt = (!item.etfMode && typeof item.revYoY === 'number')
-              ? `<span class="${item.revYoY >= 0 ? 'text-rose-500/90' : 'text-emerald-600/90'}">營收 ${item.revYoY >= 0 ? '+' : ''}${item.revYoY.toFixed(1)}%</span>`
+            const revBadge = (!item.etfMode && typeof item.revYoY === 'number')
+              ? `<span class="px-2 py-0.5 rounded-full font-semibold ${item.revYoY >= 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'}">營收 ${item.revYoY >= 0 ? '+' : ''}${item.revYoY.toFixed(1)}%</span>`
               : '';
-            const rs20Txt = typeof item.rs20 === 'number'
-              ? `<span class="font-mono ${item.rs20 >= 3 ? 'text-rose-500 font-medium' : (item.rs20 <= -5 ? 'text-emerald-600 font-medium' : '')}">RS20 ${item.rs20 >= 0 ? '+' : ''}${item.rs20.toFixed(1)}%</span>`
+            const rs20Badge = typeof item.rs20 === 'number'
+              ? `<span class="px-2 py-0.5 rounded-full font-semibold font-mono ${item.rs20 >= 3 ? 'bg-rose-50 text-rose-700' : (item.rs20 <= -5 ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600')}">RS20 ${item.rs20 >= 0 ? '+' : ''}${item.rs20.toFixed(1)}%</span>`
               : '';
-            const swingTxt = (!item.etfMode && item.highSwing)
-              ? `<span class="text-amber-600 font-medium">高洗盤 ATR ${Number(item.atrPct || 0).toFixed(1)}%</span>`
+            const swingBadge = (!item.etfMode && item.highSwing)
+              ? `<span class="px-2 py-0.5 rounded-full font-semibold bg-amber-100 text-amber-800">高洗盤 ATR ${Number(item.atrPct || 0).toFixed(1)}%</span>`
               : '';
-            const sigClean = item.volSignal ? String(item.volSignal).replace(/⚠️\s*/g, '') : '';
-            const sigTxt = sigClean
-              ? `<span class="${String(item.volSignal).includes('⚠️') ? 'text-amber-600 font-medium' : ''}">${sigClean}</span>`
-              : '';
-            const metaParts = [
-              item.sector,
-              rs20Txt,
-              swingTxt,
-              revTxt,
-              sigTxt,
-              `${item.lastDate} · 量 ${Number(item.volumeLots || 0).toLocaleString('zh-TW')}張`
-            ].filter(Boolean).join(' <span class="opacity-40">·</span> ');
             const atrRefNote = (!item.etfMode && typeof item.atrStop === 'number')
-              ? `<span class="text-slate-400 font-normal ml-1.5">· ATR防洗盤參考 ${item.atrStop} 元</span>`
+              ? `<span class="text-slate-500 font-normal ml-1.5">· ATR防洗盤參考 ${item.atrStop} 元</span>`
               : '';
-            const cleanReasonA = String(item.reasonText || '').replace(/⚠️\s*/g, '[留意] ');
             const el = document.createElement('div');
-            el.className = 'strat-row py-3 px-2.5 -mx-2.5 rounded-lg space-y-1.5';
+            el.className = 'rounded-xl bg-slate-50 border border-slate-200 p-3.5 hover:bg-slate-100/70 transition-colors space-y-2';
             el.innerHTML = `
               <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="font-semibold text-sm text-slate-900">${item.code} ${item.name}</span>
-                  ${mktBadge}${eventBadges}<span class="px-2 py-0.5 rounded-full text-[10px] font-bold font-mono tabular-nums ${scoreCls}">${item.score} 分</span>
+                  <span class="font-bold text-sm text-slate-900">${item.code} ${item.name}</span>
+                  ${mktBadge}${eventBadges}<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${scoreCls}">${item.score} 分</span>
                 </div>
-                <span class="text-base font-bold text-slate-900 tabular-nums shrink-0 whitespace-nowrap">${Number(item.price).toLocaleString('zh-TW')} 元</span>
+                <span class="text-base font-extrabold text-slate-900 tabular-nums shrink-0 whitespace-nowrap">${Number(item.price).toLocaleString('zh-TW')} 元</span>
               </div>
-              <div class="text-[11px] text-slate-400 tabular-nums leading-relaxed">
-                ${metaParts}
+              <div class="flex items-center gap-1.5 flex-wrap text-[10px]">
+                <span class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-semibold">${item.sector}</span>
+                ${rs20Badge}${swingBadge}${revBadge}
+                ${item.volSignal ? `<span class="px-2 py-0.5 rounded-full font-semibold ${item.volSignal.includes('⚠️') ? 'bg-amber-100 text-amber-800' : 'nav-ghost-btn'}">${item.volSignal}</span>` : ''}
+                <span class="text-slate-400">${item.lastDate} · 量 ${Number(item.volumeLots || 0).toLocaleString('zh-TW')}張</span>
               </div>
-              <div class="text-xs text-emerald-700 font-semibold tabular-nums">
-                ${item.etfMode ? '逢低加碼參考區' : '建議分批買點'}：${item.safeBuyLow} ～ ${item.safeBuyHigh} 元${atrRefNote}
+              <div class="text-xs text-emerald-700 font-bold">
+                ${item.etfMode ? '定期定額 / 逢低加碼參考區' : '建議分批買點區間'}：${item.safeBuyLow} ～ ${item.safeBuyHigh} 元${atrRefNote}
               </div>
               ${item.etfMode
                 ? renderPriceGaugeHtml(Number(item.price), Number(item.safeBuyLow), Number(item.safeBuyHigh), '加碼下緣', '加碼上緣', true)
                 : renderPriceGaugeHtml(Number(item.price), Number(item.stopLoss), Number(item.targetSell), '防守', '目標', false)}
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <p class="text-[11px] text-slate-500 flex-1 min-w-0">${cleanReasonA}</p>
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                <p class="text-[11px] text-slate-600 flex-1 min-w-0">推薦理由：${item.reasonText}</p>
                 <button type="button" data-jump-code="${item.code}" class="strat-jump-btn text-[11px] font-semibold text-blue-600 hover:underline whitespace-nowrap shrink-0">看線圖 / 試算 →</button>
               </div>
             `;
@@ -3590,12 +3543,11 @@ function doPost(e) {
 
           const alertDiv = document.createElement('div');
           if (warnings.length > 0) {
-            alertDiv.className = 'rounded-lg bg-amber-50 border border-amber-200 px-3 py-2 mb-1 text-xs text-amber-900 font-medium flex items-center gap-1.5';
-            alertDiv.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0"></span><span>集中度提醒：${escapeHtmlGlobal(warnings.join('；'))}，建議留意波動風險。</span>`;
+            alertDiv.className = 'rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-xs text-amber-900 font-medium';
+            alertDiv.textContent = `⚠️ 集中度提醒：${warnings.join('；')}，建議留意波動風險。`;
           } else {
-            alertDiv.className = 'rounded-lg px-3 py-2 mb-1 text-xs text-slate-500 font-medium flex items-center gap-1.5';
-            alertDiv.style.backgroundColor = 'var(--bg-subtle)';
-            alertDiv.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span><span>持股分散度尚可（最大單一標的 ${escapeHtmlGlobal(maxItem.h.code)} 佔 ${maxPct.toFixed(1)}%）</span>`;
+            alertDiv.className = 'rounded-xl bg-emerald-50 border border-emerald-200 px-3 py-2 text-xs text-emerald-800 font-medium';
+            alertDiv.textContent = `✓ 持股分散度尚可（最大單一標的 ${maxItem.h.code} 佔 ${maxPct.toFixed(1)}%）`;
           }
           sellList.appendChild(alertDiv);
         }
@@ -3606,10 +3558,10 @@ function doPost(e) {
           const roi = h.avgCost > 0 ? ((currPrice - h.avgCost) / h.avgCost) * 100 : 0;
           const roiCls = roi >= 0 ? 'text-red-600' : 'text-emerald-600';
           const weightPct = totalPfVal > 0 ? ((val / totalPfVal) * 100).toFixed(1) : null;
-          const weightBadge = weightPct ? `<span class="text-[11px] text-slate-400 font-normal tabular-nums">佔比 ${weightPct}%</span>` : '';
+          const weightBadge = weightPct ? `<span class="text-[11px] text-slate-400 font-normal">佔比 ${weightPct}%</span>` : '';
 
           const item = document.createElement('div');
-          item.className = 'strat-row py-3 px-2.5 -mx-2.5 rounded-lg space-y-1.5';
+          item.className = 'rounded-xl border border-slate-200 p-3.5 space-y-1.5';
 
           if (etfMode) {
             let statusBadge = '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-[10px] font-bold"><span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>長線多頭續抱</span>';
@@ -6431,7 +6383,7 @@ function doPost(e) {
       if (aiInFlight.cpCheck) return;
       aiInFlight.cpCheck = true;
       box.classList.remove('hidden');
-      box.textContent = `正在用 lite 模型為 ${item.code} ${item.name} 產出下單前白話檢核...`;
+      box.textContent = `✨ 正在用 lite 模型為 ${item.code} ${item.name} 產出下單前白話檢核...`;
       try {
         const cap = Number((document.getElementById('cp-capital-input') || {}).value) || 200000;
         const budget = Number((document.getElementById('cp-budget-input') || {}).value) || 30000;
