@@ -270,9 +270,20 @@ function sendDailyStockReport() {
 
     textLines.push("");
     textLines.push("■ Top 100 盤後戰報焦點（BUY " + buyCount + " / WATCH " + watchCount + " / SKIP " + skipCount + "）：");
+    if (Array.isArray(top100.topSubSectors) && top100.topSubSectors.length > 0) {
+      var subTxt = top100.topSubSectors.map(function (s) {
+        var sg = Number(s.avgChgPct || 0) >= 0 ? "+" : "";
+        var ld = s.leaderCode ? (" · 領漲 " + s.leaderCode + (s.leaderName || "")) : "";
+        return s.name + " (" + sg + Number(s.avgChgPct || 0).toFixed(2) + "%" + ld + ")";
+      }).join(" ｜ ");
+      textLines.push("  ▶ 今日強勢次族群：" + subTxt);
+    }
     focusList.forEach(function (it) {
       var plan = it.etfMode ? ("逢低區 " + it.safeBuyLow + "~" + it.safeBuyHigh) : ("損 " + it.stopLoss + " / 標 " + it.targetSell);
-      var evTxt = (it.isDisposition ? " [⚠️處置]" : "") + (it.isExDivToday ? " [📅今日除息]" : "");
+      var evTxt = (it.isDisposition ? " [⚠️處置]" : "")
+        + (it.isExDivToday ? " [📅今日除息]" : (it.recentExDiv && it.recentExDiv.date ? (" [除息" + String(it.recentExDiv.date).slice(5) + "]") : ""))
+        + (it.isNoPe ? " [⚠️無PE/虧損]" : "")
+        + (it.isMarginKnife ? " [⚠️融資接刀]" : "");
       textLines.push("  • " + it.code + " " + it.name + evTxt + " (" + it.score + "分)｜" + it.price + " → " + plan + "｜" + (it.reasonText || ""));
     });
 
@@ -286,7 +297,10 @@ function sendDailyStockReport() {
         var ch = typeof it.chipNet5 === "number" ? ("｜法人5日 " + fmtSignedInt_(it.chipNet5) + "張") : "";
         var bs = it.breakoutStop ? ("｜防守 " + it.breakoutStop) : "";
         var tLbl = it.breakoutTier === "CANDIDATE" ? "候補" : "突破";
-        var evTxt = (it.isDisposition ? " [⚠️處置]" : "") + (it.isExDivToday ? " [📅今日除息]" : "");
+        var evTxt = (it.isDisposition ? " [⚠️處置]" : "")
+          + (it.isExDivToday ? " [📅今日除息]" : (it.recentExDiv && it.recentExDiv.date ? (" [除息" + String(it.recentExDiv.date).slice(5) + "]") : ""))
+          + (it.isNoPe ? " [⚠️無PE/虧損]" : "")
+          + (it.isMarginKnife ? " [⚠️融資接刀]" : "");
         textLines.push("  • [" + tLbl + "] " + it.code + " " + it.name + evTxt + " (" + Number(it.momentumScore || 0) + "分)｜" + it.price + vr + ch + bs);
       });
     }
@@ -624,6 +638,15 @@ function buildHtmlReport_(ctx) {
       var br = ctx.top100.breadth;
       h.push('<div style="font-size:12px;color:#475569;background:#f8fafc;border-radius:8px;padding:8px 10px;margin-bottom:8px;">市場廣度：均漲 ' + fmtSigned_(br.avgChgPct) + '% ｜ ' + br.upCount + '/' + br.total + ' 檔收紅 ｜ ' + br.aboveMa20Count + '/' + br.total + ' 檔站上月線</div>');
     }
+    if (ctx.top100 && Array.isArray(ctx.top100.topSubSectors) && ctx.top100.topSubSectors.length > 0) {
+      var subHtml = ctx.top100.topSubSectors.map(function (s) {
+        var sg = Number(s.avgChgPct || 0) >= 0 ? "+" : "";
+        var col = Number(s.avgChgPct || 0) >= 0 ? "#dc2626" : "#059669";
+        var ld = s.leaderCode ? (' · ' + esc_(s.leaderCode + " " + (s.leaderName || ""))) : '';
+        return '<b>' + esc_(s.name) + '</b> <span style="color:' + col + ';font-weight:700;">' + sg + Number(s.avgChgPct || 0).toFixed(2) + '%</span><span style="color:#64748b;">' + ld + '</span>';
+      }).join(' ｜ ');
+      h.push('<div style="font-size:11.5px;color:#334155;background:#eff6ff;border:1px solid #dbeafe;border-radius:8px;padding:7px 10px;margin-bottom:8px;">🧭 <b>強勢次族群</b>：' + subHtml + '</div>');
+    }
     var mvol = (ctx.top100 && ctx.top100.macro && ctx.top100.macro.marketVol) ? ctx.top100.macro.marketVol : null;
     if (mvol && mvol.highVolatility) {
       h.push('<div style="font-size:12px;color:#92400e;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:8px 10px;margin-bottom:8px;">⚠️ <b>高波動震盪警戒</b>（大盤近 5 日均振 ' + Number(mvol.avgRange5Pct || 0).toFixed(2) + '% · 大波動 ' + (mvol.bigSwingDays5 || 0) + '/5 日）：易雙巴洗盤，建議 13:05 尾盤確認止穩。</div>');
@@ -637,7 +660,9 @@ function buildHtmlReport_(ctx) {
       var plan = it.etfMode ? ("加碼區 " + it.safeBuyLow + "~" + it.safeBuyHigh) : ("損 " + it.stopLoss + " / 標 " + it.targetSell);
       var mktTag = it.market === "TPEX" ? ' <span style="background:#f3e8ff;color:#7e22ce;padding:1px 5px;border-radius:4px;font-size:10px;font-weight:700;">上櫃</span>' : '';
       var evTag = (it.isDisposition ? ' <span style="background:#ffe4e6;color:#be123c;padding:1px 5px;border-radius:4px;font-size:10px;font-weight:700;">⚠️處置</span>' : '')
-        + (it.isExDivToday ? ' <span style="background:#fef3c7;color:#92400e;padding:1px 5px;border-radius:4px;font-size:10px;font-weight:700;">📅除息</span>' : '');
+        + (it.isExDivToday ? ' <span style="background:#fef3c7;color:#92400e;padding:1px 5px;border-radius:4px;font-size:10px;font-weight:700;">📅除息</span>' : (it.recentExDiv && it.recentExDiv.date ? ' <span style="background:#e0f2fe;color:#0369a1;padding:1px 5px;border-radius:4px;font-size:10px;font-weight:700;">除息' + esc_(String(it.recentExDiv.date).slice(5)) + '</span>' : ''))
+        + (it.isNoPe ? ' <span style="background:#f1f5f9;color:#475569;padding:1px 5px;border-radius:4px;font-size:10px;font-weight:700;">⚠️無PE/虧損</span>' : '')
+        + (it.isMarginKnife ? ' <span style="background:#ffedd5;color:#c2410c;padding:1px 5px;border-radius:4px;font-size:10px;font-weight:700;">⚠️融資接刀</span>' : '');
       var revTag = (!it.etfMode && typeof it.revYoY === "number") ? (' · 營收 ' + (it.revYoY >= 0 ? '+' : '') + it.revYoY.toFixed(1) + '%' + (it.revYoY > 0 ? '✅' : '')) : '';
       var rsTag = (typeof it.rs20 === "number") ? (' · RS20 ' + (it.rs20 >= 0 ? '+' : '') + it.rs20.toFixed(1) + '%') : '';
       var swTag = (!it.etfMode && it.highSwing) ? ' · ⚠️高洗盤' : '';
@@ -668,7 +693,9 @@ function buildHtmlReport_(ctx) {
         var bTxt = isCand ? "候補" : "突破";
         var mktTag = it.market === "TPEX" ? ' <span style="background:#f3e8ff;color:#7e22ce;padding:1px 5px;border-radius:4px;font-size:10px;font-weight:700;">上櫃</span>' : '';
         var evTag = (it.isDisposition ? ' <span style="background:#ffe4e6;color:#be123c;padding:1px 5px;border-radius:4px;font-size:10px;font-weight:700;">⚠️處置</span>' : '')
-          + (it.isExDivToday ? ' <span style="background:#fef3c7;color:#92400e;padding:1px 5px;border-radius:4px;font-size:10px;font-weight:700;">📅除息</span>' : '')
+          + (it.isExDivToday ? ' <span style="background:#fef3c7;color:#92400e;padding:1px 5px;border-radius:4px;font-size:10px;font-weight:700;">📅除息</span>' : (it.recentExDiv && it.recentExDiv.date ? ' <span style="background:#e0f2fe;color:#0369a1;padding:1px 5px;border-radius:4px;font-size:10px;font-weight:700;">除息' + esc_(String(it.recentExDiv.date).slice(5)) + '</span>' : ''))
+          + (it.isNoPe ? ' <span style="background:#f1f5f9;color:#475569;padding:1px 5px;border-radius:4px;font-size:10px;font-weight:700;">⚠️無PE/虧損</span>' : '')
+          + (it.isMarginKnife ? ' <span style="background:#ffedd5;color:#c2410c;padding:1px 5px;border-radius:4px;font-size:10px;font-weight:700;">⚠️融資接刀</span>' : '')
           + (it.highSwing ? ' <span style="background:#fef3c7;color:#92400e;padding:1px 5px;border-radius:4px;font-size:10px;font-weight:700;">高洗盤</span>' : '');
         var rsTxt = (typeof it.rs20 === "number") ? (' · RS20 ' + (it.rs20 >= 0 ? '+' : '') + it.rs20.toFixed(1) + '%') : '';
         var revTxt = (!it.etfMode && typeof it.revYoY === "number") ? (' · 營收 ' + (it.revYoY >= 0 ? '+' : '') + it.revYoY.toFixed(1) + '%' + (it.revYoY > 0 ? '✅' : '')) : '';
@@ -896,6 +923,9 @@ function evaluateHoldingHealthGs_(h, info, it, curr, priceRoi, etfMode) {
   var atrStop = (it && typeof it.atrStop === "number") ? Number(it.atrStop) : null;
   var volPeak60 = (it && typeof it.volPeak60 === "number") ? Number(it.volPeak60) : null;
   var keyBullLow20 = (it && typeof it.keyBullLow20 === "number") ? Number(it.keyBullLow20) : null;
+  var recEx = (it && it.recentExDiv && Number(it.recentExDiv.gap) > 0) ? it.recentExDiv : null;
+  var exGap = recEx ? Number(recEx.gap) : 0;
+  var exAdjCurr = exGap > 0 ? Number((curr + exGap).toFixed(2)) : curr;
 
   if (isBreakoutStrat) {
     var bStop = (it && Number(it.breakoutStop) > 0)
@@ -909,6 +939,16 @@ function evaluateHoldingHealthGs_(h, info, it, curr, priceRoi, etfMode) {
     var bRef = bParts.join(" / ");
 
     var broke10 = (ma10 && curr < ma10) || (bStop > 0 && curr <= bStop) || (keyBullLow20 && curr < keyBullLow20);
+    var broke10WithEx = (ma10 && exAdjCurr < ma10) || (bStop > 0 && exAdjCurr <= bStop) || (keyBullLow20 && exAdjCurr < keyBullLow20);
+    if (broke10 && exGap > 0 && !broke10WithEx) {
+      return {
+        stratTag: "突破",
+        statusLabel: "除息貼息觀察中",
+        statusColor: "#0369a1",
+        statusBg: "#e0f2fe",
+        guideHint: "近15日除息 " + String(recEx.date || "").slice(5) + "（息值 " + exGap + " 元）：含息價 " + exAdjCurr + " 仍守防線，豁免假破線警報"
+      };
+    }
     if (broke10) {
       return {
         stratTag: "突破",
@@ -973,6 +1013,15 @@ function evaluateHoldingHealthGs_(h, info, it, curr, priceRoi, etfMode) {
   var stopTxt = "守 " + baseStop + (atrStop ? (" (ATR " + atrStop + ")") : "") + " / 標 " + targetSell;
 
   if (baseStop > 0 && curr <= baseStop * 0.98) {
+    if (exGap > 0 && exAdjCurr > baseStop) {
+      return {
+        stratTag: "穩健",
+        statusLabel: "除息貼息觀察中",
+        statusColor: "#0369a1",
+        statusBg: "#e0f2fe",
+        guideHint: "近15日除息 " + String(recEx.date || "").slice(5) + "（息值 " + exGap + " 元）：含息價 " + exAdjCurr + " 未跌破防守 " + baseStop + "，豁免假破線"
+      };
+    }
     return {
       stratTag: "穩健",
       statusLabel: "急殺安全閥(破防逾2%)",
@@ -982,6 +1031,15 @@ function evaluateHoldingHealthGs_(h, info, it, curr, priceRoi, etfMode) {
     };
   }
   if (baseStop > 0 && curr <= baseStop) {
+    if (exGap > 0 && exAdjCurr > baseStop) {
+      return {
+        stratTag: "穩健",
+        statusLabel: "除息貼息觀察中",
+        statusColor: "#0369a1",
+        statusBg: "#e0f2fe",
+        guideHint: "近15日除息 " + String(recEx.date || "").slice(5) + "（息值 " + exGap + " 元）：含息價 " + exAdjCurr + " 未跌破防守 " + baseStop + "，豁免假破線"
+      };
+    }
     return {
       stratTag: "穩健",
       statusLabel: "已跌破防守價",
@@ -1022,6 +1080,15 @@ function evaluateHoldingHealthGs_(h, info, it, curr, priceRoi, etfMode) {
     };
   }
   if (ma20 && curr < ma20) {
+    if (exGap > 0 && exAdjCurr >= ma20) {
+      return {
+        stratTag: "穩健",
+        statusLabel: "除息貼息觀察中",
+        statusColor: "#0369a1",
+        statusBg: "#e0f2fe",
+        guideHint: "近15日除息 " + String(recEx.date || "").slice(5) + "（息值 " + exGap + " 元）：含息價 " + exAdjCurr + " 仍守月線 (" + ma20 + ")，豁免破線警戒"
+      };
+    }
     return {
       stratTag: "穩健",
       statusLabel: "跌破月線警戒",

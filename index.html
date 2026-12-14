@@ -710,7 +710,7 @@
         <div class="splash-shimmer w-14 h-full rounded-full bg-slate-500/70"></div>
       </div>
     </div>
-    <div class="absolute bottom-8 text-[11px] opacity-40 tracking-wider font-mono">MERIDIAN · v6.2</div>
+    <div class="absolute bottom-8 text-[11px] opacity-40 tracking-wider font-mono">MERIDIAN · v6.3</div>
   </div>
 
   <!-- Toast -->
@@ -799,7 +799,7 @@
         </div>
         <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400 font-mono">
           <span>Meridian 子午線 · 台股盤後復盤與紀律系統</span>
-          <span>v6.2</span>
+          <span>v6.3</span>
         </div>
       </div>
     </div>
@@ -853,7 +853,7 @@
       </div>
       <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400 font-mono">
         <span>Meridian 子午線</span>
-        <span>v6.2</span>
+        <span>v6.3</span>
       </div>
     </div>
   </div>
@@ -1031,6 +1031,7 @@
           <svg class="w-4 h-4 shrink-0 text-amber-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
           <span id="thermo-vol-alert-text" class="font-medium"></span>
         </div>
+        <div id="thermo-subsectors-bar" class="hidden rounded-xl bg-slate-50 border border-slate-200/80 px-3.5 py-2 text-xs flex flex-wrap items-center gap-2"></div>
       </div>
 
       <!-- 盤後戰報摘要（三則速覽） -->
@@ -2712,6 +2713,9 @@ function doPost(e) {
       const volPeak60 = (topItem && typeof topItem.volPeak60 === 'number') ? Number(topItem.volPeak60) : (a && a.volPeak60 ? a.volPeak60 : null);
       const keyBullLow20 = (topItem && typeof topItem.keyBullLow20 === 'number') ? Number(topItem.keyBullLow20) : (a && a.keyBullLow20 ? a.keyBullLow20 : null);
       const targetSell = (topItem && Number(topItem.targetSell) > 0) ? Number(topItem.targetSell) : (a ? a.targetSell : Number((avgCost * 1.1).toFixed(1)));
+      const recEx = (topItem && topItem.recentExDiv && Number(topItem.recentExDiv.gap) > 0) ? topItem.recentExDiv : null;
+      const exGap = recEx ? Number(recEx.gap) : 0;
+      const exAdjCurr = exGap > 0 ? Number((currPrice + exGap).toFixed(2)) : currPrice;
 
       if (isBreakout) {
         const bStop = (topItem && Number(topItem.breakoutStop) > 0)
@@ -2726,6 +2730,15 @@ function doPost(e) {
         const refStr = refParts.join(' · ');
 
         const brokeCore = (ma10 && currPrice < ma10) || (bStop > 0 && currPrice <= bStop) || (keyBullLow20 && currPrice < keyBullLow20);
+        const brokeCoreWithEx = (ma10 && exAdjCurr < ma10) || (bStop > 0 && exAdjCurr <= bStop) || (keyBullLow20 && exAdjCurr < keyBullLow20);
+        if (brokeCore && exGap > 0 && !brokeCoreWithEx) {
+          return {
+            mode: 'BREAKOUT', stratTag: '突破單', stratPillCls: 'bg-rose-50 text-rose-700 border border-rose-200',
+            label: '除息貼息觀察中', badgeCls: 'bg-sky-50 text-sky-700 border-sky-200', dotCls: 'bg-sky-500',
+            gaugeLow: hardLine, gaugeHigh: targetSell, gaugeLowLabel: '突破防線', gaugeHighLabel: '目標', isEtfGauge: false,
+            actionHint: `近 15 日內除息（${String(recEx.date || '').slice(5)} · 息值 ${exGap} 元）：含息還原價 ${exAdjCurr} 元仍守穩突破防線，豁免除息缺口假破線警報（${refStr}）。`
+          };
+        }
         if (brokeCore) {
           return {
             mode: 'BREAKOUT', stratTag: '突破單', stratPillCls: 'bg-rose-50 text-rose-700 border border-rose-200',
@@ -2783,6 +2796,14 @@ function doPost(e) {
       const peakNote = volPeak60 ? ` · 60日大量壓力 ${volPeak60} 元` : '';
 
       if (baseStop > 0 && currPrice <= baseStop * 0.98) {
+        if (exGap > 0 && exAdjCurr > baseStop) {
+          return {
+            mode: 'STEADY', stratTag: '穩健單', stratPillCls: 'bg-blue-50 text-blue-700 border border-blue-200',
+            label: '除息貼息觀察中', badgeCls: 'bg-sky-50 text-sky-700 border-sky-200', dotCls: 'bg-sky-500',
+            gaugeLow: baseStop, gaugeHigh: targetSell, gaugeLowLabel: '防守', gaugeHighLabel: '停利', isEtfGauge: false,
+            actionHint: `近 15 日內除息（${String(recEx.date || '').slice(5)} · 息值 ${exGap} 元）：含息價 ${exAdjCurr} 元未跌破防守價 ${baseStop} 元，豁免除息缺口假破防警報。`
+          };
+        }
         return {
           mode: 'STEADY', stratTag: '穩健單', stratPillCls: 'bg-blue-50 text-blue-700 border border-blue-200',
           label: '急殺安全閥警示（破防逾2%）', badgeCls: 'bg-red-100 text-red-800 border-red-300', dotCls: 'bg-rose-600',
@@ -2791,6 +2812,14 @@ function doPost(e) {
         };
       }
       if (baseStop > 0 && currPrice <= baseStop) {
+        if (exGap > 0 && exAdjCurr > baseStop) {
+          return {
+            mode: 'STEADY', stratTag: '穩健單', stratPillCls: 'bg-blue-50 text-blue-700 border border-blue-200',
+            label: '除息貼息觀察中', badgeCls: 'bg-sky-50 text-sky-700 border-sky-200', dotCls: 'bg-sky-500',
+            gaugeLow: baseStop, gaugeHigh: targetSell, gaugeLowLabel: '防守', gaugeHighLabel: '停利', isEtfGauge: false,
+            actionHint: `近 15 日內除息（${String(recEx.date || '').slice(5)} · 息值 ${exGap} 元）：含息價 ${exAdjCurr} 元未跌破防守價 ${baseStop} 元，豁免除息缺口假破防警報。`
+          };
+        }
         return {
           mode: 'STEADY', stratTag: '穩健單', stratPillCls: 'bg-blue-50 text-blue-700 border border-blue-200',
           label: '已跌破防守價', badgeCls: 'bg-red-100 text-red-700 border-red-200', dotCls: 'bg-rose-500',
@@ -2827,6 +2856,14 @@ function doPost(e) {
         };
       }
       if (ma20 && currPrice < ma20) {
+        if (exGap > 0 && exAdjCurr >= ma20) {
+          return {
+            mode: 'STEADY', stratTag: '穩健單', stratPillCls: 'bg-blue-50 text-blue-700 border border-blue-200',
+            label: '除息貼息觀察中', badgeCls: 'bg-sky-50 text-sky-700 border-sky-200', dotCls: 'bg-sky-500',
+            gaugeLow: baseStop, gaugeHigh: targetSell, gaugeLowLabel: '防守', gaugeHighLabel: '停利', isEtfGauge: false,
+            actionHint: `近 15 日內除息（${String(recEx.date || '').slice(5)} · 息值 ${exGap} 元）：含息價 ${exAdjCurr} 元仍守穩月線 (${ma20})，屬除息貼息觀察中，豁免破線警戒。`
+          };
+        }
         return {
           mode: 'STEADY', stratTag: '穩健單', stratPillCls: 'bg-blue-50 text-blue-700 border border-blue-200',
           label: '跌破月線警戒', badgeCls: 'bg-amber-100 text-amber-800 border-amber-200', dotCls: 'bg-amber-500',
@@ -3485,6 +3522,25 @@ function doPost(e) {
         }
       }
 
+      const subBarEl = document.getElementById('thermo-subsectors-bar');
+      const topSubs = (state.top100 && Array.isArray(state.top100.topSubSectors)) ? state.top100.topSubSectors : [];
+      if (subBarEl) {
+        if (topSubs.length > 0) {
+          subBarEl.classList.remove('hidden');
+          const pills = topSubs.map(s => {
+            const avg = Number(s.avgChgPct || 0);
+            const sign = avg >= 0 ? '+' : '';
+            const cls = avg >= 0 ? 'text-red-600' : 'text-emerald-600';
+            const ld = s.leaderCode ? `<span class="text-slate-400">· ${escapeHtmlGlobal(s.leaderCode)} ${escapeHtmlGlobal(s.leaderName || '')}</span>` : '';
+            return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white border border-slate-200 text-[11px] font-semibold text-slate-800"><span>${escapeHtmlGlobal(s.name)}</span><span class="tabular-nums ${cls}">${sign}${avg.toFixed(2)}%</span>${ld}</span>`;
+          }).join('');
+          subBarEl.innerHTML = `<span class="text-[11px] font-bold text-slate-600 inline-flex items-center gap-1"><svg class="w-3.5 h-3.5 text-blue-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>今日強勢次族群：</span>${pills}`;
+        } else {
+          subBarEl.classList.add('hidden');
+          subBarEl.innerHTML = '';
+        }
+      }
+
       renderStrategyBrief();
 
       const buyList = document.getElementById('strategy-buy-list');
@@ -3565,7 +3621,11 @@ function doPost(e) {
                 : '';
               const eventBadges = [
                 item.isDisposition ? '<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700"><svg class="w-3.5 h-3.5 inline-block align-[-2px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> 處置股</span>' : '',
-                item.isExDivToday ? '<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800"><svg class="w-3.5 h-3.5 inline-block align-[-2px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> 今日除息</span>' : ''
+                item.isExDivToday
+                  ? '<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800"><svg class="w-3.5 h-3.5 inline-block align-[-2px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> 今日除息</span>'
+                  : (item.recentExDiv && item.recentExDiv.date ? `<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-800" title="近15日除權息（缺口約 ${item.recentExDiv.gap || '--'} 元）">除息 ${String(item.recentExDiv.date).slice(5)}</span>` : ''),
+                item.isNoPe ? '<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 text-slate-700" title="近四季無正本益比（純標記防雷，未扣選股分）">無PE/虧損</span>' : '',
+                item.isMarginKnife ? `<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-orange-100 text-orange-800" title="近5日法人賣超且融資逆勢大增（純標記防雷，未扣選股分）">融資接刀${typeof item.marginNet5 === 'number' ? ` +${item.marginNet5}張` : ''}</span>` : ''
               ].join('');
               const revBadge = (!item.etfMode && typeof item.revYoY === 'number')
                 ? `<span class="px-2 py-0.5 rounded-full font-semibold ${item.revYoY >= 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'}">營收 ${item.revYoY >= 0 ? '+' : ''}${item.revYoY.toFixed(1)}%</span>`
@@ -3593,7 +3653,7 @@ function doPost(e) {
                   <span class="text-base font-extrabold text-slate-900 tabular-nums shrink-0 whitespace-nowrap">${Number(item.price).toLocaleString('zh-TW')} 元 <span class="text-xs font-bold ${chgCls}">(${chgSign}${chgPct.toFixed(2)}%)</span></span>
                 </div>
                 <div class="flex items-center gap-1.5 flex-wrap text-[10px]">
-                  <span class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-semibold">${item.sector}</span>
+                  <span class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-semibold">${item.subSector || item.sector}</span>
                   <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold">量比 ${Number(item.volRatio || 1).toFixed(1)}x</span>
                   ${rs20Badge}${swingBadge}${chg5Badge}${revBadge}${chipBadge}
                   <span class="text-slate-400">${item.lastDate} · 量 ${Number(item.volumeLots || 0).toLocaleString('zh-TW')}張</span>
@@ -3637,7 +3697,11 @@ function doPost(e) {
               : '';
             const eventBadges = [
               item.isDisposition ? '<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700"><svg class="w-3.5 h-3.5 inline-block align-[-2px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> 處置股</span>' : '',
-              item.isExDivToday ? '<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800"><svg class="w-3.5 h-3.5 inline-block align-[-2px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> 今日除息</span>' : ''
+              item.isExDivToday
+                ? '<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800"><svg class="w-3.5 h-3.5 inline-block align-[-2px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> 今日除息</span>'
+                : (item.recentExDiv && item.recentExDiv.date ? `<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-800" title="近15日除權息（缺口約 ${item.recentExDiv.gap || '--'} 元）">除息 ${String(item.recentExDiv.date).slice(5)}</span>` : ''),
+              item.isNoPe ? '<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 text-slate-700" title="近四季無正本益比（純標記防雷，未扣選股分）">無PE/虧損</span>' : '',
+              item.isMarginKnife ? `<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-orange-100 text-orange-800" title="近5日法人賣超且融資逆勢大增（純標記防雷，未扣選股分）">融資接刀${typeof item.marginNet5 === 'number' ? ` +${item.marginNet5}張` : ''}</span>` : ''
             ].join('');
             const revBadge = (!item.etfMode && typeof item.revYoY === 'number')
               ? `<span class="px-2 py-0.5 rounded-full font-semibold ${item.revYoY >= 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'}">營收 ${item.revYoY >= 0 ? '+' : ''}${item.revYoY.toFixed(1)}%</span>`
@@ -3662,7 +3726,7 @@ function doPost(e) {
                 <span class="text-base font-extrabold text-slate-900 tabular-nums shrink-0 whitespace-nowrap">${Number(item.price).toLocaleString('zh-TW')} 元</span>
               </div>
               <div class="flex items-center gap-1.5 flex-wrap text-[10px]">
-                <span class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-semibold">${item.sector}</span>
+                <span class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-semibold">${item.subSector || item.sector}</span>
                 ${rs20Badge}${swingBadge}${revBadge}
                 ${item.volSignal ? `<span class="px-2 py-0.5 rounded-full font-semibold ${item.volSignal.includes('⚠️') ? 'bg-amber-100 text-amber-800' : 'nav-ghost-btn'}">${item.volSignal}</span>` : ''}
                 <span class="text-slate-400">${item.lastDate} · 量 ${Number(item.volumeLots || 0).toLocaleString('zh-TW')}張</span>
@@ -6696,7 +6760,9 @@ function doPost(e) {
           typeof item.rs20 === 'number' ? `RS20 ${item.rs20 >= 0 ? '+' : ''}${item.rs20.toFixed(1)}%` : '',
           (!item.etfMode && typeof item.atrStop === 'number') ? `ATR防守 ${item.atrStop}${item.highSwing ? '(高洗盤)' : ''}` : '',
           item.isDisposition ? '處置股' : '',
-          item.isExDivToday ? '今日除息' : ''
+          item.isExDivToday ? '今日除息' : (item.recentExDiv && item.recentExDiv.date ? `近15日除息(${item.recentExDiv.date}/缺口${item.recentExDiv.gap || '--'})` : ''),
+          item.isNoPe ? '無PE/虧損警示' : '',
+          item.isMarginKnife ? `融資接刀(+${item.marginNet5 || ''}張)` : ''
         ].filter(Boolean).join(' / ');
         const prompt = `你是親切務實的台股盤中檢查哨分析師，請用繁體中文（台灣慣用語、阿拉伯數字與%、禁止 Markdown 星號(**)、部位講「持股比例」）寫 3 句話白話建議（約 100~140 字），給投資新手決定現在該直接分批買、掛限價等回測還是不要追，文末附「僅供盤中觀察參考，非投資建議」。\n標的：${item.code} ${item.name}（${item.etfMode ? 'ETF，永不設短線停損' : '個股'}）｜參考價 ${px}｜預算 ${budget} 元（總本金 ${cap} 元）｜買點區 ${item.safeBuyLow}–${item.safeBuyHigh}｜防守價 ${item.breakoutStop || item.stopLoss || '無'}｜營收YoY ${item.revYoY ?? '無'}%｜近5日漲跌 ${item.chg5Pct ?? '無'}%｜法人5日 ${item.chipNet5 ?? 0}張${valNote ? `｜補充：${valNote}` : ''}｜大盤溫度計 ${thermo.label}｜系統燈號：${verdict}`;
         const reply = await callGeminiAI(prompt);

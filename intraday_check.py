@@ -286,6 +286,10 @@ def fmt_aux_indicators(price, item, is_momentum=False):
     if not item.get("etfMode") and isinstance(item.get("atrStop"), (int, float)):
         hs = "⚠️高洗盤" if item.get("highSwing") else ""
         parts.append(f"ATR守 {item['atrStop']}{hs}")
+    if item.get("isNoPe"):
+        parts.append("⚠️無PE/虧損")
+    if item.get("isMarginKnife"):
+        parts.append("⚠️融資接刀")
     return " / ".join(parts) if parts else "--"
 
 
@@ -353,6 +357,10 @@ def main():
     mvol = macro.get("marketVol") or {}
     if mvol.get("highVolatility"):
         print(f"- **⚠️ 高波動震盪警戒**：大盤近 5 日平均振幅 **{mvol.get('avgRange5Pct', 0):.2f}%**（大波動 {mvol.get('bigSwingDays5', 0)}/5 日）→ 震盪洗盤風險高，建議 13:05 尾盤確認止穩再動作。")
+    top_subs = top100.get("topSubSectors") or []
+    if top_subs:
+        sub_txt = " ｜ ".join(f"**{s.get('name')}** {float(s.get('avgChgPct') or 0):+.2f}%" for s in top_subs)
+        print(f"- **🧭 強勢次族群風向**：{sub_txt}")
     if not is_today_quote:
         print(f"- **備註**：目前非盤中開盤時段，以下顯示最近交易日收盤報價（{', '.join(sorted(sample_dates)) or '未知'}）。")
     print()
@@ -409,8 +417,14 @@ def main():
                     bull_low = safe_float(it.get("keyBullLow20"))
                     bias10 = (((price - ma10) / ma10) * 100.0) if (ma10 and ma10 > 0) else None
                     ref = f"[突破] 5MA {ma5 or '--'} / 10MA {ma10 or '--'} / 守 {b_stop or '--'}"
+                    rec_ex = it.get("recentExDiv") if isinstance(it.get("recentExDiv"), dict) else None
+                    ex_gap = safe_float((rec_ex or {}).get("gap"), 0.0) or 0.0
+                    ex_adj_p = round(price + ex_gap, 2) if ex_gap > 0 else price
                     if (ma10 and price < ma10) or (b_stop and price <= b_stop) or (bull_low and price < bull_low):
-                        tags.append("🔴 跌破10MA/紅K(全出)")
+                        if ex_gap > 0 and not ((ma10 and ex_adj_p < ma10) or (b_stop and ex_adj_p <= b_stop) or (bull_low and ex_adj_p < bull_low)):
+                            tags.append("📅 除息貼息觀察中")
+                        else:
+                            tags.append("🔴 跌破10MA/紅K(全出)")
                     elif half_sold and cost > 0 and price <= cost:
                         tags.append("🔴 觸及成本保本線")
                     elif bias10 is not None and bias10 >= 15.0:
@@ -426,12 +440,15 @@ def main():
                     peak60 = safe_float(it.get("volPeak60"))
                     ma10 = safe_float(it.get("ma10"))
                     bias10 = (((price - ma10) / ma10) * 100.0) if (ma10 and ma10 > 0) else None
+                    rec_ex = it.get("recentExDiv") if isinstance(it.get("recentExDiv"), dict) else None
+                    ex_gap = safe_float((rec_ex or {}).get("gap"), 0.0) or 0.0
+                    ex_adj_p = round(price + ex_gap, 2) if ex_gap > 0 else price
                     eff_s = cost if (half_sold or price_roi >= 8.0) else base_stop
                     ref = f"[穩健] 停利 {tgt} / 防守 {eff_s}{' (保本)' if eff_s == cost else ''}{f' (ATR {atr_s})' if atr_s else ''}"
                     if base_stop and price <= base_stop * 0.98:
-                        tags.append("🚨 急殺安全閥(破防逾2%)")
+                        tags.append("📅 除息貼息觀察中" if (ex_gap > 0 and ex_adj_p > base_stop) else "🚨 急殺安全閥(破防逾2%)")
                     elif base_stop and price <= base_stop:
-                        tags.append("🔴 跌破防守價")
+                        tags.append("📅 除息貼息觀察中" if (ex_gap > 0 and ex_adj_p > base_stop) else "🔴 跌破防守價")
                     elif half_sold and cost > 0 and price <= cost * 1.002:
                         tags.append("🟡 回測成本保本線")
                     elif not half_sold and ((tgt and price >= tgt * 0.985) or (peak60 and price_roi > 0 and cost < peak60 and price >= peak60 * 0.99) or (bias10 is not None and bias10 >= 8.0 and price_roi > 0)):

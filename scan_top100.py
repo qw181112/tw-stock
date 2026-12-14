@@ -62,6 +62,38 @@ def calc_kd(closes, highs, lows, period=9):
     return round(k, 1), round(d, 1)
 
 
+def clean_sub_sector(industry_str, code):
+    if (code and str(code).startswith("00")) or industry_str == "ETF":
+        return "ETF"
+    s = str(industry_str or "").strip()
+    if not s or s in ("大盤", "Index", "其他", "上櫃指數股票型基金(ETF)", "指數投資證券(ETN)"):
+        return ""
+    alias = {
+        "電腦及週邊設備業": "電腦週邊",
+        "電子零組件業": "電子零組件",
+        "半導體業": "半導體",
+        "通信網路業": "通信網路",
+        "光電業": "光電",
+        "其他電子業": "其他電子",
+        "資訊服務業": "資訊服務",
+        "電子通路業": "電子通路",
+        "電機機械": "電機重電",
+        "金融保險業": "金融保險",
+        "金融業": "金融保險",
+        "航運業": "航運",
+        "生技醫療業": "生技醫療",
+        "綠能環保": "綠能環保",
+        "數位雲端": "數位雲端",
+        "居家生活": "居家生活",
+        "運動休閒": "運動休閒",
+    }
+    if s in alias:
+        return alias[s]
+    if len(s) >= 3 and s.endswith("業"):
+        return s[:-1]
+    return s
+
+
 def fetch_stock_info():
     meta = {}
     try:
@@ -69,8 +101,17 @@ def fetch_stock_info():
         for row in r.json().get("data", []):
             code = str(row.get("stock_id", "")).strip()
             if code:
-                cat, sector = map_industry(row.get("industry_category", ""), code)
-                meta[code] = {"name": row.get("stock_name", code), "cat": cat, "sector": sector}
+                raw_ind = row.get("industry_category", "")
+                cat, sector = map_industry(raw_ind, code)
+                sub_sec = clean_sub_sector(raw_ind, code)
+                existing = meta.get(code)
+                if not existing or (sub_sec and not existing.get("subSector")):
+                    meta[code] = {
+                        "name": row.get("stock_name", code),
+                        "cat": cat,
+                        "sector": sector,
+                        "subSector": sub_sec,
+                    }
     except Exception:
         pass
     return meta
@@ -255,16 +296,31 @@ def fetch_valuation_map():
     return val_map
 
 
-def fetch_ex_div_today_set(now_tw):
-    """全市場 1 次 GET 取得上市＋上櫃今日除權息標的集合（避免把除息缺口誤判成跌破均線）"""
+def fetch_ex_div_info(now_tw):
+    """全市場免費查詢上市＋上櫃『今日除權息集合』與『近 15 個交易日（約 23 日曆天）除權息缺口表』（0 FinMind 額度）"""
     today_iso = now_tw.strftime("%Y-%m-%d")
     today_ymd = now_tw.strftime("%Y%m%d")
-    ex_set = set()
+    start_dt = now_tw - timedelta(days=23)
+    start_iso = start_dt.strftime("%Y-%m-%d")
+    start_ymd = start_dt.strftime("%Y%m%d")
+    ex_today_set = set()
+    recent_ex_map = {}
     headers = {"User-Agent": "Mozilla/5.0"}
 
-    # 1) 上市今日除權息計算結果表（TWSE RWD TWT49U）
+    def _record_ex(code, d_iso, gap_val):
+        if not code or not d_iso:
+            return
+        if d_iso == today_iso:
+            ex_today_set.add(code)
+        if start_iso <= d_iso <= today_iso:
+            prev_rec = recent_ex_map.get(code)
+            g = round(float(gap_val), 2) if (gap_val is not None and gap_val > 0) else 0.0
+            if not prev_rec or d_iso >= prev_rec["date"]:
+                recent_ex_map[code] = {"date": d_iso, "gap": g}
+
+    # 1) 上市近 23 日除權息計算結果表（TWSE RWD TWT49U，1 次 GET 同時拿今日與近 15 交易日息值缺口）
     try:
-        url = f"https://www.twse.com.tw/rwd/zh/exRight/TWT49U?startDate={today_ymd}&endDate={today_ymd}&response=json"
+        url = f"https://www.twse.com.tw/rwd/zh/exRight/TWT49U?startDate={start_ymd}&endDate={today_ymd}&response=json"
         r = requests.get(url, headers=headers, timeout=18)
         if r.ok:
             payload = r.json()
@@ -272,22 +328,63 @@ def fetch_ex_div_today_set(now_tw):
                 fields = payload.get("fields") or []
                 idx_date = next((i for i, h in enumerate(fields) if "日期" in str(h)), 0)
                 idx_code = next((i for i, h in enumerate(fields) if "代號" in str(h)), 1)
+                idx_before = next((i for i, h in enumerate(fields) if "前收盤價" in str(h)), None)
+                idx_ref = next((i for i, h in enumerate(fields) if "除權息參考價" in str(h) or "參考價" in str(h)), None)
+                idx_val = next((i for i, h in enumerate(fields) if "權值+息值" in str(h) or "息值" in str(h)), None)
                 for row in payload.get("data") or []:
                     if not row or len(row) <= max(idx_date, idx_code):
                         continue
                     code = str(row[idx_code]).strip().upper()
-                    if code and _parse_tw_date(row[idx_date]) == today_iso:
-                        ex_set.add(code)
+                    d_iso = _parse_tw_date(row[idx_date])
+                    gap = None
+                    if idx_before is not None and idx_ref is not None and len(row) > max(idx_before, idx_ref):
+                        b_px = _parse_pos_float(row[idx_before])
+                        r_px = _parse_pos_float(row[idx_ref])
+                        if b_px and r_px and b_px > r_px:
+                            gap = round(b_px - r_px, 2)
+                    if gap is None and idx_val is not None and len(row) > idx_val:
+                        gap = _parse_pos_float(row[idx_val])
+                    _record_ex(code, d_iso, gap)
     except Exception:
         pass
 
-    # 2) 上市預告表 + 上櫃當日與預告表（OpenAPI List）
+    # 2) 上櫃近 23 日除權息計算結果表（TPEx exDailyQ）
+    try:
+        tpex_start = f"{start_dt.year - 1911}/{start_dt.month:02d}/{start_dt.day:02d}"
+        tpex_end = f"{now_tw.year - 1911}/{now_tw.month:02d}/{now_tw.day:02d}"
+        u_tpex = f"https://www.tpex.org.tw/www/zh-tw/bulletin/exDailyQ?startDate={tpex_start}&endDate={tpex_end}&response=json"
+        r2 = requests.get(u_tpex, headers=headers, timeout=18)
+        if r2.ok:
+            p2 = r2.json()
+            tables = p2.get("tables") or []
+            rows2 = (tables[0].get("data") if tables else None) or p2.get("aaData") or []
+            fields2 = (tables[0].get("fields") if tables else None) or []
+            idx_d2 = next((i for i, h in enumerate(fields2) if "日期" in str(h)), 0)
+            idx_c2 = next((i for i, h in enumerate(fields2) if "代號" in str(h)), 1)
+            idx_b2 = next((i for i, h in enumerate(fields2) if "前一日收盤" in str(h) or "前收盤" in str(h)), 3)
+            idx_r2 = next((i for i, h in enumerate(fields2) if "除權息參考價" in str(h) or "參考價" in str(h)), 4)
+            for row in rows2:
+                if not row or len(row) <= max(idx_d2, idx_c2):
+                    continue
+                code = str(row[idx_c2]).strip().upper()
+                d_iso = _parse_tw_date(row[idx_d2])
+                gap = None
+                if len(row) > max(idx_b2, idx_r2):
+                    b_px = _parse_pos_float(row[idx_b2])
+                    r_px = _parse_pos_float(row[idx_r2])
+                    if b_px and r_px and b_px > r_px:
+                        gap = round(b_px - r_px, 2)
+                _record_ex(code, d_iso, gap)
+    except Exception:
+        pass
+
+    # 3) 上市預告表 + 上櫃當日與預告表（OpenAPI List 補充今日除息）
     endpoints = [
-        ("https://openapi.twse.com.tw/v1/exchangeReport/TWT48U_ALL", ["Code", "股票代號"], ["Date", "除權息日期"]),
-        ("https://www.tpex.org.tw/openapi/v1/tpex_exright_daily", ["SecuritiesCompanyCode", "股票代號"], ["Date", "除權息日期"]),
-        ("https://www.tpex.org.tw/openapi/v1/tpex_exright_prepost", ["SecuritiesCompanyCode", "股票代號"], ["ExRrightsExDividendDate", "ExRightsExDividendDate", "Date"]),
+        ("https://openapi.twse.com.tw/v1/exchangeReport/TWT48U_ALL", ["Code", "股票代號"], ["Date", "除權息日期"], ["CashDividend", "現金股利"]),
+        ("https://www.tpex.org.tw/openapi/v1/tpex_exright_daily", ["SecuritiesCompanyCode", "股票代號"], ["Date", "除權息日期"], ["CashDividend", "除息參考價"]),
+        ("https://www.tpex.org.tw/openapi/v1/tpex_exright_prepost", ["SecuritiesCompanyCode", "股票代號"], ["ExRrightsExDividendDate", "ExRightsExDividendDate", "Date"], ["CashDividend"]),
     ]
-    for url, code_keys, date_keys in endpoints:
+    for url, code_keys, date_keys, div_keys in endpoints:
         try:
             r = requests.get(url, headers=headers, timeout=18)
             if not r.ok:
@@ -303,13 +400,20 @@ def fetch_ex_div_today_set(now_tw):
                         break
                 if not code:
                     continue
+                gap_v = None
+                for vk in div_keys:
+                    if row.get(vk) is not None:
+                        gap_v = _parse_pos_float(row.get(vk))
+                        if gap_v:
+                            break
                 for dk in date_keys:
-                    if row.get(dk) and _parse_tw_date(row.get(dk)) == today_iso:
-                        ex_set.add(code)
+                    d_iso = _parse_tw_date(row.get(dk)) if row.get(dk) else ""
+                    if d_iso:
+                        _record_ex(code, d_iso, gap_v)
                         break
         except Exception:
             continue
-    return ex_set
+    return ex_today_set, recent_ex_map
 
 
 def fetch_disposition_set(now_tw):
@@ -421,7 +525,7 @@ def calc_rs_bonus(rs5, rs20, chg_pct, taiex_last_chg, etf_mode):
     return 0, ""
 
 
-def analyze_stock(code, fallback_name, meta, start_date, market="TWSE", rev_map=None, val_map=None, ex_div_set=None, disp_set=None, market_bench=None):
+def analyze_stock(code, fallback_name, meta, start_date, market="TWSE", rev_map=None, val_map=None, ex_div_set=None, recent_ex_map=None, disp_set=None, market_bench=None):
     url = f"https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockPrice&data_id={code}&start_date={start_date}"
     r = requests.get(url, timeout=15)
     rows = [x for x in r.json().get("data", []) if float(x.get("close", 0)) > 0 and x.get("date")]
@@ -446,10 +550,12 @@ def analyze_stock(code, fallback_name, meta, start_date, market="TWSE", rev_map=
 
     info = meta.get(code)
     if info:
-        name, cat, sector = info["name"], info["cat"], info["sector"]
+        name, cat, sector, sub_sector = info["name"], info["cat"], info["sector"], info.get("subSector", "")
     else:
         cat, sector = map_industry("", code)
+        sub_sector = "ETF" if cat == "ETF" else ""
         name = fallback_name
+    avg_vol5_lots = round((sum(vols[-5:]) / min(5, len(vols))) / 1000, 1) if vols else float(vol_lots)
 
     # Volume-price & liquidity signal (today vs prior 5-day avg volume + hard 1,000-lot liquidity floor)
     vol_signal = ""
@@ -518,6 +624,8 @@ def analyze_stock(code, fallback_name, meta, start_date, market="TWSE", rev_map=
     pe_val = None if etf_mode else val_entry.get("pe")
     dy_val = val_entry.get("dy")
     pb_val = None if etf_mode else val_entry.get("pb")
+    has_val_universe = bool(val_map and len(val_map) > 100)
+    is_no_pe = bool((not etf_mode) and has_val_universe and (pe_val is None))
     vol_peak_60 = calc_vol_peak_high(highs, vols, lookback=60)
     vol_peak_dist_pct = round(((vol_peak_60 - curr) / curr) * 100, 2) if (vol_peak_60 and curr > 0) else None
     key_bull_low_20 = calc_key_bull_low(opens, closes, lows, vols, lookback=20)
@@ -533,6 +641,7 @@ def analyze_stock(code, fallback_name, meta, start_date, market="TWSE", rev_map=
     rs20 = round(chg20_pct - taiex_chg20, 2) if taiex_chg20 is not None else None
     rs_bonus, rs_tag = calc_rs_bonus(rs5, rs20, chg_pct, taiex_last_chg, etf_mode)
     is_ex_div_today = code in (ex_div_set or set())
+    recent_ex_div = (recent_ex_map or {}).get(code)
     is_disposition = code in (disp_set or set())
 
     score = 20
@@ -698,6 +807,7 @@ def analyze_stock(code, fallback_name, meta, start_date, market="TWSE", rev_map=
         "market": market,
         "cat": cat,
         "sector": sector,
+        "subSector": sub_sector or sector,
         "etfMode": etf_mode,
         "price": curr,
         "chg": chg,
@@ -719,7 +829,12 @@ def analyze_stock(code, fallback_name, meta, start_date, market="TWSE", rev_map=
         "atrStop": atr_stop,
         "highSwing": high_swing,
         "isExDivToday": is_ex_div_today,
+        "recentExDiv": recent_ex_div,
         "isDisposition": is_disposition,
+        "isNoPe": is_no_pe,
+        "marginNet5": None,
+        "isMarginKnife": False,
+        "avgVol5Lots": avg_vol5_lots,
         "volumeLots": vol_lots,
         "volRatio": vol_ratio,
         "volSignal": vol_signal,
@@ -751,15 +866,40 @@ def analyze_stock(code, fallback_name, meta, start_date, market="TWSE", rev_map=
     }
 
 
-def apply_t86_chip_filter(results, chips_by_code):
+def evaluate_margin_knife(net5, margin_net5, curr_px, avg_vol5_lots, etf_mode=False):
+    """v6.3 融資接刀純標記判定（不扣分、不改排序）：
+    非 ETF + 近 5 日外資投信合計賣超 (net5 < 0) + 近 5 日融資淨增 (>=400張 或 金額>=2,500萬元) + 佔 5 日均量 >= 10%
+    """
+    if etf_mode or margin_net5 is None:
+        return False
+    if net5 >= 0 or margin_net5 <= 0:
+        return False
+    avg5 = float(avg_vol5_lots or 0)
+    if avg5 <= 0 or (margin_net5 / avg5) < 0.10:
+        return False
+    margin_amt = margin_net5 * 1000.0 * float(curr_px or 0)
+    return bool(margin_net5 >= 400 or margin_amt >= 25_000_000)
+
+
+def apply_t86_chip_filter(results, chips_by_code, margin_net5_map=None):
     """將證交所 T86 近 5 日外資＋投信合計買賣超納入低接扣分與突破順風加分（缺資料時轉強候補強制淘汰）"""
     chips_map = chips_by_code or {}
+    m_map = margin_net5_map or {}
     for item in results:
         ch = chips_map.get(item["code"])
         f5 = sum(ch.get("f", [])) if ch else 0
         t5 = sum(ch.get("t", [])) if ch else 0
         net5 = f5 + t5
         item["chipNet5"] = net5
+        m_net5 = m_map.get(item["code"])
+        item["marginNet5"] = m_net5
+        item["isMarginKnife"] = evaluate_margin_knife(
+            net5=net5,
+            margin_net5=m_net5,
+            curr_px=item.get("price"),
+            avg_vol5_lots=item.get("avgVol5Lots") or item.get("volumeLots"),
+            etf_mode=bool(item.get("etfMode")),
+        )
         vol_lots = max(1, int(item.get("volumeLots", 0)))
         heavy_sell = net5 <= -1000 and abs(net5) >= vol_lots * 0.5
 
@@ -1168,13 +1308,149 @@ def fetch_tpex_chips_5days(tpex_codes, chips_dates, now_tw):
     return out
 
 
+def _mmdd_to_date(mmdd, now_tw):
+    """將 chips_dates 的 MM-DD 轉回正確年份的 datetime（處理跨年 12 月 vs 1 月）"""
+    try:
+        m, d = [int(x) for x in str(mmdd).split("-")]
+        yr = now_tw.year
+        if m > now_tw.month + 1:
+            yr -= 1
+        return datetime(yr, m, d, tzinfo=TW_TZ)
+    except Exception:
+        return None
+
+
+def fetch_margin_net5_map(chips_dates, now_tw):
+    """利用已知的近 5 個交易日首尾日期，僅以全市場 2+2 次 GET（TWSE MI_MARGN + TPEx balance，0 FinMind 額度）
+    計算每檔個股近 5 個交易日融資餘額淨增減（單位：張）。
+    """
+    if not chips_dates:
+        return {}
+    first_dt = _mmdd_to_date(chips_dates[0], now_tw)
+    last_dt = _mmdd_to_date(chips_dates[-1], now_tw)
+    if not first_dt or not last_dt:
+        return {}
+    headers = {"User-Agent": "Mozilla/5.0"}
+    out = {}
+
+    def _fetch_twse_margin_day(dt_obj):
+        ymd = dt_obj.strftime("%Y%m%d")
+        url = f"https://www.twse.com.tw/rwd/zh/marginTrading/MI_MARGN?date={ymd}&selectType=ALL&response=json"
+        r = requests.get(url, headers=headers, timeout=18)
+        if not r.ok:
+            return {}
+        payload = r.json()
+        if payload.get("stat") != "OK":
+            return {}
+        for tb in payload.get("tables") or []:
+            fields = [str(f).strip() for f in (tb.get("fields") or [])]
+            if not any("代號" in f for f in fields) or not any("今日餘額" in f or "資餘額" in f for f in fields):
+                continue
+            idx_c = next((i for i, f in enumerate(fields) if "代號" in f), 0)
+            # 第一組出現的前日餘額／今日餘額即為「融資」（第二組為融券）
+            idx_prev = next((i for i, f in enumerate(fields) if "前日餘額" in f or "前資餘額" in f), None)
+            idx_curr = next((i for i, f in enumerate(fields) if "今日餘額" in f or "資餘額" in f), None)
+            if idx_prev is None or idx_curr is None:
+                continue
+            day_res = {}
+            for row in tb.get("data") or []:
+                if not row or len(row) <= max(idx_c, idx_prev, idx_curr):
+                    continue
+                c = str(row[idx_c]).strip().upper()
+                if _is_stock_or_etf_code(c):
+                    day_res[c] = (_parse_tw_int(row[idx_prev]), _parse_tw_int(row[idx_curr]))
+            if day_res:
+                return day_res
+        return {}
+
+    def _fetch_tpex_margin_day(dt_obj):
+        roc_d = f"{dt_obj.year - 1911}/{dt_obj.month:02d}/{dt_obj.day:02d}"
+        url = f"https://www.tpex.org.tw/www/zh-tw/margin/balance?date={roc_d}&response=json"
+        r = requests.get(url, headers=headers, timeout=18)
+        if not r.ok:
+            return {}
+        payload = r.json()
+        tables = payload.get("tables") or []
+        rows = (tables[0].get("data") if tables else None) or payload.get("aaData") or []
+        fields = [str(f).strip() for f in ((tables[0].get("fields") if tables else None) or [])]
+        idx_c = next((i for i, f in enumerate(fields) if "代號" in f), 0)
+        idx_prev = next((i for i, f in enumerate(fields) if "前資餘額" in f or "前日餘額" in f), 2)
+        idx_curr = next((i for i, f in enumerate(fields) if ("資餘額" in f and "前" not in f) or "今日餘額" in f), 6)
+        day_res = {}
+        for row in rows:
+            if not row or len(row) <= max(idx_c, idx_prev, idx_curr):
+                continue
+            c = str(row[idx_c]).strip().upper()
+            if _is_stock_or_etf_code(c):
+                day_res[c] = (_parse_tw_int(row[idx_prev]), _parse_tw_int(row[idx_curr]))
+        return day_res
+
+    try:
+        tw_first = _fetch_twse_margin_day(first_dt)
+        time.sleep(0.25)
+        tw_last = _fetch_twse_margin_day(last_dt) if last_dt != first_dt else tw_first
+        for c, (_, curr_bal) in tw_last.items():
+            if c in tw_first:
+                prev_bal = tw_first[c][0]
+                out[c] = int(curr_bal - prev_bal)
+    except Exception:
+        pass
+
+    try:
+        tp_first = _fetch_tpex_margin_day(first_dt)
+        time.sleep(0.25)
+        tp_last = _fetch_tpex_margin_day(last_dt) if last_dt != first_dt else tp_first
+        for c, (_, curr_bal) in tp_last.items():
+            if c in tp_first and c not in out:
+                prev_bal = tp_first[c][0]
+                out[c] = int(curr_bal - prev_bal)
+    except Exception:
+        pass
+
+    return out
+
+
+def build_top_sub_sectors(results, top_n=3):
+    """零額外 API 統計當日 Top 120 強勢前 3 次族群（排除 ETF 與未滿 2 檔之孤立分類）"""
+    buckets = {}
+    for it in results or []:
+        if it.get("etfMode"):
+            continue
+        sub = str(it.get("subSector") or "").strip()
+        if not sub or sub in ("ETF", "傳產其他", "科技電子"):
+            continue
+        buckets.setdefault(sub, []).append(it)
+
+    ranked = []
+    for sub, arr in buckets.items():
+        if len(arr) < 2:
+            continue
+        cnt = len(arr)
+        up_cnt = sum(1 for x in arr if float(x.get("chgPct") or 0) > 0)
+        avg_chg = round(sum(float(x.get("chgPct") or 0) for x in arr) / cnt, 2)
+        above20_cnt = sum(1 for x in arr if x.get("aboveMa20"))
+        leader = max(arr, key=lambda x: (float(x.get("chgPct") or 0), float(x.get("volumeLots") or 0)))
+        ranked.append({
+            "name": sub,
+            "count": cnt,
+            "upCount": up_cnt,
+            "aboveMa20Count": above20_cnt,
+            "avgChgPct": avg_chg,
+            "leaderCode": leader.get("code", ""),
+            "leaderName": leader.get("name", ""),
+            "leaderChgPct": round(float(leader.get("chgPct") or 0), 2),
+        })
+    ranked.sort(key=lambda x: (x["avgChgPct"], x["upCount"] / max(1, x["count"]), x["count"]), reverse=True)
+    return ranked[:top_n]
+
+
 def main():
     now_tw = datetime.now(TW_TZ)
     start_date = (now_tw - timedelta(days=400)).strftime("%Y-%m-%d")
     meta = fetch_stock_info()
     rev_map = fetch_monthly_revenue_yoy()
     val_map = fetch_valuation_map()
-    ex_div_set = fetch_ex_div_today_set(now_tw)
+    ex_div_set, recent_ex_map = fetch_ex_div_info(now_tw)
     disp_set = fetch_disposition_set(now_tw)
     top100_raw = fetch_twse_top100()
     tpex_top20 = fetch_tpex_top20()
@@ -1196,6 +1472,7 @@ def main():
                 rev_map=rev_map,
                 val_map=val_map,
                 ex_div_set=ex_div_set,
+                recent_ex_map=recent_ex_map,
                 disp_set=disp_set,
                 market_bench=market_bench,
             )
@@ -1215,8 +1492,9 @@ def main():
     tpex_codes = [x["code"] for x in results if x.get("market") == "TPEX"]
     tpex_chips = fetch_tpex_chips_5days(tpex_codes, chips_dates, now_tw)
     chips_by_code.update(tpex_chips)
+    margin_net5_map = fetch_margin_net5_map(chips_dates, now_tw)
 
-    apply_t86_chip_filter(results, chips_by_code)
+    apply_t86_chip_filter(results, chips_by_code, margin_net5_map=margin_net5_map)
     results.sort(key=lambda x: (1 if "⚠️" in str(x.get("volSignal", "")) else 0, -x["score"]))
 
     breadth = {
@@ -1225,6 +1503,7 @@ def main():
         "aboveMa20Count": sum(1 for x in results if x.get("aboveMa20")),
         "avgChgPct": round(sum(x["chgPct"] for x in results) / total, 2) if total else 0.0,
     }
+    top_sub_sectors = build_top_sub_sectors(results, top_n=3)
     payload = {
         "strategyVersion": "v6.1",
         "updatedAt": now_tw.strftime("%Y-%m-%d %H:%M"),
@@ -1232,6 +1511,7 @@ def main():
         "twseCount": sum(1 for x in results if x.get("market", "TWSE") == "TWSE"),
         "tpexCount": sum(1 for x in results if x.get("market") == "TPEX"),
         "breadth": breadth,
+        "topSubSectors": top_sub_sectors,
         "macro": macro,
         "chipsDates": chips_dates,
         "chipsByCode": chips_by_code,

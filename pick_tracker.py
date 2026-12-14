@@ -17,6 +17,7 @@ import json
 import os
 import subprocess
 import sys
+import urllib.request
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -104,6 +105,7 @@ def pack_pick(item: Dict[str, Any], for_breakout: bool = False) -> Dict[str, Any
     return {
         "code": str(item.get("code") or ""),
         "name": str(item.get("name") or ""),
+        "subSector": str(item.get("subSector") or item.get("sector") or ""),
         "price": round(float(item.get("price") or 0), 2),
         "isEtf": is_etf_item(item),
         "score": int(item.get("score") or 0),
@@ -113,6 +115,9 @@ def pack_pick(item: Dict[str, Any], for_breakout: bool = False) -> Dict[str, Any
         "rs20": item.get("rs20"),
         "atrPct": item.get("atrPct"),
         "volPeakDistPct": item.get("volPeakDistPct"),
+        "noPeWarning": bool(item.get("isNoPe")),
+        "marginKnifeWarning": bool(item.get("isMarginKnife")),
+        "marginNet5": item.get("marginNet5"),
         "warnings": warnings,
         "hasWarning": len(warnings) > 0,
         "pressureWarning": has_pressure,
@@ -213,6 +218,7 @@ def build_snapshot_from_top100(data: Dict[str, Any]) -> Optional[Dict[str, Any]]
         "thermoLow": t_lo,
         "thermoHigh": t_hi,
         "thermoRegime": t_regime,
+        "topSubSectors": data.get("topSubSectors") or [],
         "strategyA": strat_a_top10,
         "strategyB": strat_b_top10,
         "warnedHighScore": warned_pool,
@@ -240,6 +246,56 @@ def save_history(history: Dict[str, Any]) -> None:
         json.dump(history, f, ensure_ascii=False, indent=2)
 
 
+def supplement_missing_pick_prices(history: Dict[str, Any], snap: Dict[str, Any]) -> int:
+    """針對過去 15 個交易日曾入選過、但當日量縮滑出 Top 120 的標的，
+    透過證交所 STOCK_DAY_ALL 與櫃買 mainboard_quotes（0 FinMind 額度）補齊當日收盤價至 priceMap，確保回測零缺漏。
+    """
+    price_map = snap.setdefault("priceMap", {})
+    days_dict = history.get("days") or {}
+    recent_dates = sorted(d for d in days_dict.keys() if d < snap["date"])[-15:]
+    needed = set()
+    for d in recent_dates:
+        old_snap = days_dict.get(d) or {}
+        for grp in ("strategyA", "strategyB", "warnedHighScore"):
+            for p in old_snap.get(grp) or []:
+                c = str(p.get("code") or "").strip().upper()
+                if c and c not in price_map:
+                    needed.add(c)
+    if not needed:
+        return 0
+
+    added = 0
+    headers = {"User-Agent": "Mozilla/5.0"}
+    endpoints = [
+        ("https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL", "Code", "ClosingPrice"),
+        ("https://www.tpex.org.tw/openapi/v1/tpex_mainboard_quotes", "SecuritiesCompanyCode", "Close"),
+    ]
+    for url, c_key, p_key in endpoints:
+        if not needed:
+            break
+        try:
+            req = urllib.request.Request(url, headers=headers)
+            with urllib.request.urlopen(req, timeout=15) as resp:
+                if getattr(resp, "status", 200) != 200:
+                    continue
+                rows = json.loads(resp.read().decode("utf-8", errors="replace"))
+            for row in rows or []:
+                c = str(row.get(c_key) or "").strip().upper()
+                if c in needed:
+                    raw_p = str(row.get(p_key) or "").replace(",", "").strip()
+                    try:
+                        px = round(float(raw_p), 2)
+                    except ValueError:
+                        continue
+                    if px > 0:
+                        price_map[c] = px
+                        needed.discard(c)
+                        added += 1
+        except Exception:
+            continue
+    return added
+
+
 def cmd_record() -> int:
     if not os.path.exists(TOP100_PATH):
         print("❌ 找不到 top100.json，無法記錄今日選股快照。")
@@ -251,12 +307,14 @@ def cmd_record() -> int:
         print("⚠️ top100.json 無有效選股資料，略過記錄。")
         return 0
     history = load_history()
+    extra_cnt = supplement_missing_pick_prices(history, snap)
     history["days"][snap["date"]] = snap
     save_history(history)
+    extra_note = f"、補齊滑出榜外收盤價：{extra_cnt} 檔" if extra_cnt else ""
     print(
         f"✅ 已記錄 {snap['date']} 選股快照｜策略 A：{len(snap['strategyA'])} 檔、"
-        f"策略 B：{len(snap['strategyB'])} 檔、警示對照：{len(snap['warnedHighScore'])} 檔、"
-        f"累計交易日：{len(history['tradingDates'])} 天"
+        f"策略 B：{len(snap['strategyB'])} 檔、警示對照：{len(snap['warnedHighScore'])} 檔"
+        f"{extra_note}、累計交易日：{len(history['tradingDates'])} 天"
     )
     return 0
 

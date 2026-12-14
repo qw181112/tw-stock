@@ -584,6 +584,14 @@ def cmd_guide(args):
     mvol = macro.get("marketVol") or {}
     if mvol.get("highVolatility"):
         print(f"- **⚠️ 高波動震盪警戒**：大盤近 5 日平均振幅 **{mvol.get('avgRange5Pct', 0):.2f}%**（最新 {mvol.get('lastRangePct', 0):.2f}% · 大波動 {mvol.get('bigSwingDays5', 0)}/5 日）→ 雙巴洗盤風險高，建議 11:10 優先觀望、**13:05 尾盤確認止穩**後再出手。")
+    top_subs = top100_data.get("topSubSectors") or []
+    if top_subs:
+        sub_str = " ｜ ".join(
+            f"**{s.get('name')}** {float(s.get('avgChgPct') or 0):+.2f}%"
+            + (f"（領漲 {s.get('leaderCode')} {s.get('leaderName', '')}）" if s.get("leaderCode") else "")
+            for s in top_subs
+        )
+        print(f"- **🧭 今日強勢次族群風向**：{sub_str}")
     g_map = {q.get("sym"): q for q in (gb_data.get("globalQuotes") or [])}
     g_parts = []
     for sym, label in [("^SOX", "費半"), ("TSM", "台積電ADR"), ("NVDA", "輝達"), ("NQ=F", "那指期"), ("^TNX", "美10年債")]:
@@ -668,6 +676,13 @@ def cmd_guide(args):
             parts.append("⚠️處置股")
         if it.get("isExDivToday"):
             parts.append("📅今日除息")
+        elif isinstance(it.get("recentExDiv"), dict) and it["recentExDiv"].get("date"):
+            parts.append(f"📅除息{str(it['recentExDiv']['date'])[5:]}(息{it['recentExDiv'].get('gap', '--')})")
+        if it.get("isNoPe"):
+            parts.append("⚠️無PE/虧損")
+        if it.get("isMarginKnife"):
+            m5 = it.get("marginNet5")
+            parts.append(f"⚠️融資接刀({f'+{m5}張' if isinstance(m5, int) else ''})".replace("()", ""))
         return ("｜附註：" + " / ".join(parts)) if parts else ""
 
     print("\n## 3. 今日精選候選即時追蹤（來自 index.html Top 120）")
@@ -991,6 +1006,13 @@ def cmd_check(args):
             extra_parts.append("⚠️ 處置股（5/20分盤流動性偏低）")
         if item.get("isExDivToday"):
             extra_parts.append("📅 今日除息（以券商除息參考價為準）")
+        elif isinstance(item.get("recentExDiv"), dict) and item["recentExDiv"].get("date"):
+            extra_parts.append(f"📅 近15日剛除息（{item['recentExDiv']['date']} · 缺口 {item['recentExDiv'].get('gap', '--')} 元）")
+        if item.get("isNoPe"):
+            extra_parts.append("⚠️ 無PE/虧損股（純標記防雷）")
+        if item.get("isMarginKnife"):
+            m5 = item.get("marginNet5")
+            extra_parts.append(f"⚠️ 融資接刀警示（近5日法人賣、融資+{m5}張）" if isinstance(m5, int) else "⚠️ 融資接刀警示")
         if extra_parts:
             print(f"- 📌 客觀補充附註（不影響上述紅綠燈判定）：{' ｜ '.join(extra_parts)}")
     print(f"- ℹ️ {sess_tip}")
@@ -1218,10 +1240,17 @@ def evaluate_position_health(code, pos, item, curr):
     peak60 = safe_float((item or {}).get("volPeak60"))
     bull_low = safe_float((item or {}).get("keyBullLow20"))
     target_p = safe_float((pos or {}).get("targetSell")) or safe_float((item or {}).get("targetSell"))
+    rec_ex = (item or {}).get("recentExDiv") if isinstance((item or {}).get("recentExDiv"), dict) else None
+    ex_gap = safe_float((rec_ex or {}).get("gap"), 0.0) or 0.0
+    ex_adj_curr = round(curr + ex_gap, 2) if ex_gap > 0 else curr
 
     if is_breakout:
         b_stop = safe_float((pos or {}).get("stopLoss")) or safe_float((item or {}).get("breakoutStop"))
-        if (ma10 and curr < ma10) or (b_stop and curr <= b_stop) or (bull_low and curr < bull_low):
+        broke10 = bool((ma10 and curr < ma10) or (b_stop and curr <= b_stop) or (bull_low and curr < bull_low))
+        broke10_ex = bool((ma10 and ex_adj_curr < ma10) or (b_stop and ex_adj_curr <= b_stop) or (bull_low and ex_adj_curr < bull_low))
+        if broke10 and ex_gap > 0 and not broke10_ex:
+            return "OK", "📅 除息貼息觀察中", f"近15日除息 {str(rec_ex.get('date', ''))[5:]}（息值 {ex_gap} 元）：含息價 {ex_adj_curr} 仍守防線，豁免假破線"
+        if broke10:
             return "ALERT", "🔴 跌破10MA/紅K（全出）", f"跌破突破核心防線（10MA {ma10 or '--'} / 守 {b_stop or '--'} / 紅K低 {bull_low or '--'}），建議全出"
         if half_sold and avg_cost > 0 and curr <= avg_cost:
             return "ALERT", "🔴 觸及成本保本線", f"剩餘部位回落至成本保本價 {avg_cost}，建議保本出場"
@@ -1237,8 +1266,12 @@ def evaluate_position_health(code, pos, item, curr):
     base_stop = safe_float((pos or {}).get("stopLoss")) or safe_float((item or {}).get("stopLoss")) or (round(avg_cost * 0.93, 1) if avg_cost > 0 else None)
     atr_txt = f"（ATR參考 {atr_stop}）" if atr_stop else ""
     if base_stop and curr <= base_stop * 0.98:
+        if ex_gap > 0 and ex_adj_curr > base_stop:
+            return "OK", "📅 除息貼息觀察中", f"近15日除息 {str(rec_ex.get('date', ''))[5:]}（息值 {ex_gap} 元）：含息價 {ex_adj_curr} 未破防守 {base_stop}，豁免假破防"
         return "ALERT", "🚨 急殺安全閥（破防逾2%）", f"跌破防守價 {base_stop} 逾 2%{atr_txt}，嚴禁攤平、優先控管本金"
     if base_stop and curr <= base_stop:
+        if ex_gap > 0 and ex_adj_curr > base_stop:
+            return "OK", "📅 除息貼息觀察中", f"近15日除息 {str(rec_ex.get('date', ''))[5:]}（息值 {ex_gap} 元）：含息價 {ex_adj_curr} 未破防守 {base_stop}，豁免假破防"
         return "ALERT", "🔴 已跌破防守價", f"跌破防守價 {base_stop}{atr_txt}"
     if half_sold and avg_cost > 0 and curr <= avg_cost * 1.002:
         return "ALERT", "🟡 回測成本保本線", f"已減碼部位回測成本保本價 {avg_cost}，嚴守不讓獲利變虧損"
@@ -1251,6 +1284,8 @@ def evaluate_position_health(code, pos, item, curr):
     if half_sold or price_roi >= 8.0:
         return "OK", "🛡️ 防守上移成本保本", f"獲利≥8%/已減碼：防守上移至成本 {avg_cost} 保本"
     if ma20 and curr < ma20:
+        if ex_gap > 0 and ex_adj_curr >= ma20:
+            return "OK", "📅 除息貼息觀察中", f"近15日除息 {str(rec_ex.get('date', ''))[5:]}（息值 {ex_gap} 元）：含息價 {ex_adj_curr} 仍守月線 ({ma20})，豁免破線警戒"
         return "OK", "🟡 跌破月線警戒", f"月線 ({ma20}) 下整理 · 防守 {base_stop or '--'}{atr_txt}"
     return "OK", "站穩月線續抱", f"防守 {base_stop or '--'}{atr_txt}"
 
