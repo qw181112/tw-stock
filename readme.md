@@ -1,5 +1,8 @@
 # Meridian 子午線 · 台股盤後復盤與紀律系統（v6.5）
 
+[![CI Quality Gate](https://github.com/qw181112/tw-stock/actions/workflows/ci_tests.yml/badge.svg)](https://github.com/qw181112/tw-stock/actions/workflows/ci_tests.yml)
+[![Daily TWSE Top 100 Scan](https://github.com/qw181112/tw-stock/actions/workflows/daily_scan.yml/badge.svg)](https://github.com/qw181112/tw-stock/actions/workflows/daily_scan.yml)
+
 🔗 **線上直接使用**：[https://qw181112.github.io/tw-stock/](https://qw181112.github.io/tw-stock/)
 
 > **100% 免費、零月租、零主機費** 的台股盤後復盤、雙策略選股與交易紀律輔助系統。
@@ -55,9 +58,9 @@
   * 透過個人專屬 Apps Script 網址雙向同步網頁正式持股與自選組合（`SyncData` 分頁，內建 `A2:A4` 最近 3 版自動滾動備份防誤覆蓋），支援一鍵複製手機專屬同步連結；API Key 與本機快取絕不上傳雲端。
   * **個人交易帳本自動雲端備份（`TradeJournal` 分頁）**：每次記帳（`buy`/`sell`/`dividend`/`undo`/`config`）自動安全備份至獨立 `TradeJournal` 分頁（先 `journal_ping` 驗證，絕不影響 `SyncData`），搭配 `python trade_assistant.py backup / restore` 與 [RECOVERY_GUIDE.md](RECOVERY_GUIDE.md) 換機 5 分鐘即可完整復原。
 * **每日雙時段彩色 Email 戰報與雙保險排程（Apps Script ＋ GitHub Actions）**：
-  * **07:50 / 08:15 盤前國際總經刷新（`morning_global_brief.yml` ＋ GAS `triggerGithubMorningBrief` 雙保險）**：開盤前更新輕量 `global_brief.json`（約 6 KB）。
+  * **07:50 / 08:15 盤前國際總經刷新（`morning_global_brief.yml` ＋ GAS `triggerGithubMorningBrief` 雙保險）**：開盤前更新輕量 `global_brief.json`（約 6 KB），並於部署前通過契約閘門檢查。
   * **11:00 盤中戰情速報（`sendIntradayStockAlert`）**：透過證交所 MIS ＋ Yahoo Finance 並行即時報價比對持股與雙策略前 10。
-  * **16:15 自動觸發掃盤（`triggerGithubDailyScan` ＋ `daily_scan.yml`）**：盤後先執行 `python -m unittest discover -s tests -v`（9 大核心策略規則防呆單元測試）把關，再同步產出當日最新 `top100.json`、`global_brief.json`、`pick_history.json` 與 `pick_summary.json`。
+  * **16:15 自動觸發掃盤（`triggerGithubDailyScan` ＋ `daily_scan.yml`）**：盤後先跑策略邏輯與指標費率單元測試，掃盤完成後再通過 **JSON 資料契約 Quality Gate**（檢查 Schema、數值有效性與最低安全檔數 `>= 60` 檔防限流洗版），全數綠燈才自動提交部署至 GitHub Pages。
   * **17:00–18:00 盤後戰報日報（`sendDailyStockReport`）**：內建 150 秒總時間安全上限與雲端選股延遲舊檔紅字警告，寄送含大盤摘要、`BFI82U` 拆分明細、分流持股健檢與集中度警示、雙策略精選與 AI 盤後點評的彩色 HTML 日報。
 * **電腦端旗艦三維自動化（Python 標準庫，免安裝套件）**：
   * **`macro_news_brief.py`（平日 10:00）**：彙整國際財經快訊、美股半導體報價與 `TWT93U` 借券餘額並存為 `latest_macro_brief.md`。
@@ -65,6 +68,9 @@
   * **`trade_assistant.py`（盤中帶你走／檢查哨與週報）**：提供 `guide`（含權值雙大哥 `2330`/`2454`、10MA 乖離與關鍵紅 K 低點）、`check <代號> <預算> [--price]`（0 延遲手動價、零股試算與 `-5%` 降速／`-10%` 熔斷紅綠燈檢核）、私密記帳與自動雲端備份（`backup`/`restore`）及每週五對比 `0050` 大盤之策略勝率週報。
 * **Gemini AI 模型與省額度機制**：
   * 預設優先順序為 **`gemini-3.5-flash-lite`（免費 500 次/天、約 4 秒快速回覆） → `gemini-3.8-flash` → `gemini-4-hydrogen`（備援）**，嚴禁退回舊世代（`1.5/2.0/2.5`）；同交易日、同標的與同持股組合自動讀取本機快取（0 重複呼叫）。
+
+* **四層自動化測試與品質閘門（零外部框架依賴・`ci_tests.yml`）**：
+  * 涵蓋 **策略核心邏輯層**（`tests/test_strategy_rules.py`）、**技術指標與稅費熔斷邊界層**（`tests/test_indicators_and_fees.py`）、**靜態 JSON 資料契約閘門**（`tests/test_data_contracts.py`）與 **前端 SPA 語法／DOM ID 唯一性檢查**（`tests/verify_frontend.js`），完整測試設計見 [tests/TEST_STRATEGY.md](tests/TEST_STRATEGY.md)。
 
 > 詳細設定教學請見 [user_guide.md](user_guide.md)；換新電腦災難復原步驟請見 [RECOVERY_GUIDE.md](RECOVERY_GUIDE.md)。
 

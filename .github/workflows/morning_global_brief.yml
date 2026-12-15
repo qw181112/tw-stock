@@ -58,6 +58,10 @@ jobs:
         if: steps.check_morning.outputs.skip != 'true'
         run: python macro_news_brief.py --write-json
 
+      - name: Quality Gate - Verify global_brief.json contract
+        if: steps.check_morning.outputs.skip != 'true'
+        run: python -m unittest tests.test_data_contracts.TestGlobalBriefContract -v
+
       - name: Commit and push global_brief.json
         if: steps.check_morning.outputs.skip != 'true'
         run: |

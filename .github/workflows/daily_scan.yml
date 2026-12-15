@@ -59,9 +59,10 @@ jobs:
         if: steps.check_today.outputs.skip != 'true'
         run: pip install requests
 
-      - name: Run strategy unit tests
+      - name: Run strategy & indicator unit tests
         if: steps.check_today.outputs.skip != 'true'
-        run: python -m unittest discover -s tests -v
+        run: |
+          python -m unittest tests.test_strategy_rules tests.test_indicators_and_fees -v
 
       - name: Run Top 120 Stock Scanner & Global Macro Brief
         if: steps.check_today.outputs.skip != 'true'
@@ -69,6 +70,10 @@ jobs:
           python scan_top100.py
           python macro_news_brief.py --write-json
           python pick_tracker.py record || echo "pick_tracker warning (non-fatal)"
+
+      - name: Quality Gate - Verify generated JSON data contracts
+        if: steps.check_today.outputs.skip != 'true'
+        run: python -m unittest tests.test_data_contracts -v
 
       - name: Commit and push top100.json, global_brief.json, pick_history.json and pick_summary.json
         if: steps.check_today.outputs.skip != 'true'
