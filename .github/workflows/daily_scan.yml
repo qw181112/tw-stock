@@ -59,6 +59,10 @@ jobs:
         if: steps.check_today.outputs.skip != 'true'
         run: pip install requests
 
+      - name: Run strategy unit tests
+        if: steps.check_today.outputs.skip != 'true'
+        run: python -m unittest discover -s tests -v
+
       - name: Run Top 120 Stock Scanner & Global Macro Brief
         if: steps.check_today.outputs.skip != 'true'
         run: |

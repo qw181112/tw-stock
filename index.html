@@ -710,7 +710,7 @@
         <div class="splash-shimmer w-14 h-full rounded-full bg-slate-500/70"></div>
       </div>
     </div>
-    <div class="absolute bottom-8 text-[11px] opacity-40 tracking-wider font-mono">MERIDIAN · v6.4</div>
+    <div class="absolute bottom-8 text-[11px] opacity-40 tracking-wider font-mono">MERIDIAN · v6.5</div>
   </div>
 
   <!-- Toast -->
@@ -799,7 +799,7 @@
         </div>
         <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400 font-mono">
           <span>Meridian 子午線 · 台股盤後復盤與紀律系統</span>
-          <span>v6.4</span>
+          <span>v6.5</span>
         </div>
       </div>
     </div>
@@ -853,7 +853,7 @@
       </div>
       <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400 font-mono">
         <span>Meridian 子午線</span>
-        <span>v6.4</span>
+        <span>v6.5</span>
       </div>
     </div>
   </div>
@@ -1049,10 +1049,10 @@
               <button id="pick-scope-v61-btn" type="button" data-scope="v61" class="pick-scope-btn px-2.5 py-1 rounded-lg font-semibold transition-colors whitespace-nowrap tabular-nums">v6.1 新制</button>
               <button id="pick-scope-all-btn" type="button" data-scope="all" class="pick-scope-btn px-2.5 py-1 rounded-lg font-semibold transition-colors whitespace-nowrap tabular-nums">全歷史</button>
             </div>
-            <button id="toggle-pick-tracker-btn" type="button" class="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-medium whitespace-nowrap">收合</button>
+            <button id="toggle-pick-tracker-btn" type="button" class="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-medium whitespace-nowrap">展開</button>
           </div>
         </div>
-        <div id="pick-tracker-body" class="space-y-2.5">
+        <div id="pick-tracker-body" class="hidden space-y-2.5">
           <div id="pick-tracker-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs"></div>
           <p id="pick-tracker-footnote" class="text-[11px] text-slate-500 leading-relaxed"></p>
         </div>
@@ -1062,9 +1062,9 @@
       <div class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-[0_4px_20px_rgba(15,23,42,0.05)] space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
               <span class="text-xs font-bold text-indigo-600"><svg class="w-3.5 h-3.5 inline-block align-[-2px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg> 盤後戰報摘要（三則速覽）</span>
-              <span id="brief-source-badge" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600">自動生成</span>
+              <span id="brief-source-badge" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600 tabular-nums">自動生成</span>
             </div>
             <p class="text-[11px] text-slate-500 mt-0.5">依 BUY（≥80分且無警示）/ WATCH（60–79分）/ SKIP（&lt;60分）自動彙整</p>
           </div>
@@ -1073,17 +1073,19 @@
               複製戰報
             </button>
             <button id="toggle-brief-btn" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-medium whitespace-nowrap">
-              收合
+              展開
             </button>
           </div>
         </div>
-        <div id="strategy-brief-body" class="space-y-3"></div>
-        <div id="ai-coach-box" class="rounded-xl bg-indigo-50/70 border border-indigo-200/80 p-3.5 text-xs space-y-1.5">
-          <div class="flex items-center justify-between gap-2">
-            <span class="font-bold text-indigo-900"><svg class="w-3.5 h-3.5 inline-block align-[-2px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg> AI 盤後總教練</span>
-            <button id="ai-coach-btn" type="button" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-semibold">重新生成</button>
+        <div id="strategy-brief-content" class="hidden space-y-3">
+          <div id="strategy-brief-body" class="space-y-3"></div>
+          <div id="ai-coach-box" class="rounded-xl bg-indigo-50/70 border border-indigo-200/80 p-3.5 text-xs space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-indigo-900"><svg class="w-3.5 h-3.5 inline-block align-[-2px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg> AI 盤後總教練</span>
+              <button id="ai-coach-btn" type="button" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-semibold">重新生成</button>
+            </div>
+            <p id="ai-coach-text" class="text-slate-700 leading-relaxed whitespace-pre-line">尚未設定 Google AI Studio Key（點右上角「雲端同步」設定即可每天自動生成白話總結）。</p>
           </div>
-          <p id="ai-coach-text" class="text-slate-700 leading-relaxed whitespace-pre-line">尚未設定 Google AI Studio Key（點右上角「雲端同步」設定即可每天自動生成白話總結）。</p>
         </div>
       </div>
 
@@ -1417,6 +1419,24 @@
 
     <!-- ==================== TAB 4: 市加權 · 台指近全 · 匯率 · 籌碼技術 ==================== -->
     <section id="panel-indicators" class="tab-panel hidden space-y-4">
+      <div id="ind-subtab-bar" class="bg-white rounded-2xl border border-slate-200/80 px-3.5 py-2.5 shadow-[0_2px_12px_rgba(15,23,42,0.04)] flex flex-wrap items-center justify-between gap-2">
+        <div class="inline-flex items-center gap-1 p-1 rounded-xl bg-slate-100 border border-slate-200/80">
+          <button id="ind-subtab-macro-btn" type="button" data-ind-sub="MACRO" class="ind-subtab-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-blue-600 shadow-xs transition-all whitespace-nowrap">
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
+            <span>總經與大盤</span>
+          </button>
+          <button id="ind-subtab-stock-btn" type="button" data-ind-sub="STOCK" class="ind-subtab-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition-all whitespace-nowrap">
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+            <span>個股線圖與籌碼</span>
+          </button>
+        </div>
+        <button id="ind-active-stock-pill" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors tabular-nums" title="點擊檢視目前標的線圖與籌碼">
+          <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>
+          <span id="ind-active-stock-pill-text">前往線圖：2330 台積電</span>
+        </button>
+      </div>
+
+      <div id="ind-macro-pane" class="space-y-4">
       <div id="global-brief-card" class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-[0_4px_20px_rgba(15,23,42,0.05)] space-y-3.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -1497,8 +1517,9 @@
         </div>
         <div id="market-chips-detail-box" class="hidden pt-3 border-t border-slate-100"></div>
       </div>
+      </div>
 
-      <div id="ind-stock-section" class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-[0_4px_20px_rgba(15,23,42,0.05)] space-y-4">
+      <div id="ind-stock-section" class="hidden bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-[0_4px_20px_rgba(15,23,42,0.05)] space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 class="text-sm sm:text-base font-bold text-slate-900">
@@ -1818,7 +1839,9 @@
       top100: null,
       pickSummary: null,
       pickScope: '',
-      pickCollapsed: false,
+      pickCollapsed: true,
+      briefCollapsed: true,
+      indSubTab: 'MACRO',
       globalBrief: null,
       globalBriefTab: 'NEWS',
       copilotTab: 'CHECK',
@@ -3500,9 +3523,11 @@ function doPost(e) {
           });
 
       if (badgeEl) {
-        const refDate = hasTop100 ? (state.top100.generatedAt || state.top100.items[0].lastDate || '') : (marketState.latestMarketDate || '');
-        badgeEl.textContent = hasTop100 ? `Top 100 · ${refDate.slice(0, 10)}` : `備用池 (${pool.length} 檔)`;
+        const rawTs = hasTop100 ? String(state.top100.updatedAt || state.top100.generatedAt || state.top100.items[0].lastDate || '') : String(marketState.latestMarketDate || '');
+        const cleanTs = rawTs.replace('T', ' ').slice(0, 16);
+        badgeEl.textContent = hasTop100 ? `Top 120 · ${cleanTs || '--'}` : `備用池 (${pool.length} 檔)`;
       }
+      if (typeof syncStrategyBriefCollapseUI === 'function') syncStrategyBriefCollapseUI();
 
       const buyItems = [];
       const watchItems = [];
@@ -4816,8 +4841,66 @@ function doPost(e) {
     }
 
     // ==================== RENDER INDICATORS & FUTURES ====================
+    function syncStrategyBriefCollapseUI() {
+      const contentEl = document.getElementById('strategy-brief-content');
+      const toggleBtn = document.getElementById('toggle-brief-btn');
+      if (contentEl) contentEl.classList.toggle('hidden', Boolean(state.briefCollapsed));
+      if (toggleBtn) toggleBtn.textContent = state.briefCollapsed ? '展開' : '收合';
+    }
+
+    function applyIndSubTab(subTab, opts = {}) {
+      const mode = subTab === 'STOCK' ? 'STOCK' : 'MACRO';
+      state.indSubTab = mode;
+      const macroPane = document.getElementById('ind-macro-pane');
+      const stockPane = document.getElementById('ind-stock-section');
+      if (macroPane) macroPane.classList.toggle('hidden', mode !== 'MACRO');
+      if (stockPane) stockPane.classList.toggle('hidden', mode !== 'STOCK');
+
+      document.querySelectorAll('.ind-subtab-btn').forEach(btn => {
+        const active = btn.dataset.indSub === mode;
+        btn.className = `ind-subtab-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs transition-all whitespace-nowrap ${
+          active ? 'font-semibold bg-white text-blue-600 shadow-xs' : 'font-medium text-slate-600 hover:text-slate-900'
+        }`;
+      });
+
+      const s = STOCK_DB[state.activeCode] || STOCK_META[state.activeCode];
+      const pillBtn = document.getElementById('ind-active-stock-pill');
+      const pillTxt = document.getElementById('ind-active-stock-pill-text');
+      if (pillTxt) {
+        const labelName = s && s.name ? `${state.activeCode} ${s.name}` : state.activeCode;
+        pillTxt.textContent = mode === 'STOCK' ? `目前檢視：${labelName}` : `前往線圖：${labelName}`;
+      }
+      if (pillBtn) {
+        pillBtn.className = mode === 'STOCK'
+          ? 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-blue-50 border border-blue-200 text-blue-700 transition-colors tabular-nums'
+          : 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors tabular-nums';
+      }
+
+      if (!opts.skipResize && state.activeTab === 'indicators') {
+        requestAnimationFrame(() => {
+          if (mode === 'STOCK') {
+            const pEl = document.getElementById('indPriceChart');
+            const oEl = document.getElementById('indOscChart');
+            if (charts.indPrice && pEl && pEl.clientWidth > 0 && typeof charts.indPrice.applyOptions === 'function') {
+              charts.indPrice.applyOptions({ width: pEl.clientWidth, height: pEl.clientHeight || 288 });
+              try { charts.indPrice.timeScale().fitContent(); } catch (e) {}
+            }
+            if (charts.indOsc && oEl && oEl.clientWidth > 0 && typeof charts.indOsc.applyOptions === 'function') {
+              charts.indOsc.applyOptions({ width: oEl.clientWidth, height: oEl.clientHeight || 288 });
+              try { charts.indOsc.timeScale().fitContent(); } catch (e) {}
+            }
+            if (charts.chips && typeof charts.chips.resize === 'function') charts.chips.resize();
+          } else {
+            if (charts.taiex && typeof charts.taiex.resize === 'function') charts.taiex.resize();
+            if (charts.marketChips && typeof charts.marketChips.resize === 'function') charts.marketChips.resize();
+          }
+        });
+      }
+    }
+
     function renderIndicators() {
       if (typeof renderGlobalBriefPanel === 'function') renderGlobalBriefPanel();
+      applyIndSubTab(state.indSubTab, { skipResize: true });
       const s = STOCK_DB[state.activeCode];
       if (!s) return;
       if (typeof syncStockAiBoxes === 'function') syncStockAiBoxes();
@@ -5597,10 +5680,11 @@ function doPost(e) {
         return;
       }
       state.activeCode = code;
+      state.indSubTab = 'STOCK';
       switchTab('indicators');
+      applyIndSubTab('STOCK');
       requestAnimationFrame(() => {
-        const sec = document.getElementById('ind-stock-section');
-        if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       });
     }
 
@@ -7963,10 +8047,25 @@ function doPost(e) {
       const toggleBriefBtn = document.getElementById('toggle-brief-btn');
       if (toggleBriefBtn) {
         toggleBriefBtn.addEventListener('click', () => {
-          const body = document.getElementById('strategy-brief-body');
-          if (!body) return;
-          const hidden = body.classList.toggle('hidden');
-          toggleBriefBtn.textContent = hidden ? '展開' : '收合';
+          state.briefCollapsed = !state.briefCollapsed;
+          try { localStorage.setItem('tw_v6_brief_collapsed', state.briefCollapsed ? '1' : '0'); } catch (e) {}
+          syncStrategyBriefCollapseUI();
+        });
+      }
+      document.querySelectorAll('.ind-subtab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const sub = btn.dataset.indSub;
+          if (!sub) return;
+          applyIndSubTab(sub);
+        });
+      });
+      const indActivePill = document.getElementById('ind-active-stock-pill');
+      if (indActivePill) {
+        indActivePill.addEventListener('click', () => {
+          if (state.indSubTab !== 'STOCK') {
+            applyIndSubTab('STOCK');
+            requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: 'smooth' }));
+          }
         });
       }
       document.querySelectorAll('.pick-scope-btn').forEach(btn => {
@@ -8282,8 +8381,12 @@ function doPost(e) {
 
       // Try loading ultra-light pick_summary.json (~2 KB, 0 API quota!)
       try {
-        state.pickCollapsed = localStorage.getItem('tw_v6_pick_collapsed') === '1';
+        const savedPick = localStorage.getItem('tw_v6_pick_collapsed');
+        state.pickCollapsed = savedPick === null ? true : savedPick === '1';
+        const savedBrief = localStorage.getItem('tw_v6_brief_collapsed');
+        state.briefCollapsed = savedBrief === null ? true : savedBrief === '1';
       } catch (e) {}
+      syncStrategyBriefCollapseUI();
       await loadPickSummary();
 
       // Auto pull from Google Sheets (if configured)
