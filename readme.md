@@ -3,6 +3,8 @@
 [![CI Quality Gate](https://github.com/qw181112/tw-stock/actions/workflows/ci_tests.yml/badge.svg)](https://github.com/qw181112/tw-stock/actions/workflows/ci_tests.yml)
 [![Daily TWSE Top 100 Scan](https://github.com/qw181112/tw-stock/actions/workflows/daily_scan.yml/badge.svg)](https://github.com/qw181112/tw-stock/actions/workflows/daily_scan.yml)
 
+🛡️ **自動化品質把關（L1–L4）**：[測試策略與架構設計（TEST_STRATEGY.md）](./tests/TEST_STRATEGY.md) — 涵蓋策略核心邏輯、技術指標與稅費熔斷邊界、每日 JSON 資料契約閘門（Data Quality Gate）與前端 SPA 靜態完整性檢查。
+
 🔗 **線上直接使用**：[https://qw181112.github.io/tw-stock/](https://qw181112.github.io/tw-stock/)
 
 > **100% 免費、零月租、零主機費** 的台股盤後復盤、雙策略選股與交易紀律輔助系統。
