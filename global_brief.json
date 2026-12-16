@@ -1,174 +1,174 @@
 {
-  "updatedAt": "2026-12-16 01:04",
+  "updatedAt": "2026-12-16 11:45",
   "globalQuotes": [
     {
       "sym": "NQ=F",
       "label": "那斯達克期指 (NQ=F)",
-      "price": 26373.75,
-      "diff": 386.5,
-      "chgPct": 1.49
+      "price": 26240.75,
+      "diff": 492.25,
+      "chgPct": 1.91
     },
     {
       "sym": "ES=F",
       "label": "標普500期指 (ES=F)",
-      "price": 7029.75,
-      "diff": 38.0,
-      "chgPct": 0.54
+      "price": 6993.25,
+      "diff": 94.25,
+      "chgPct": 1.37
     },
     {
       "sym": "^SOX",
       "label": "費城半導體 (^SOX)",
-      "price": 9000.42,
-      "diff": 114.34,
-      "chgPct": 1.29
+      "price": 8840.19,
+      "diff": -45.89,
+      "chgPct": -0.52
     },
     {
       "sym": "TSM",
       "label": "台積電 ADR (TSM)",
-      "price": 320.94,
-      "diff": -2.27,
-      "chgPct": -0.7
+      "price": 317.41,
+      "diff": -5.79,
+      "chgPct": -1.79
     },
     {
       "sym": "NVDA",
       "label": "輝達 (NVDA)",
-      "price": 121.83,
-      "diff": -1.8,
-      "chgPct": -1.45
+      "price": 119.22,
+      "diff": -4.4,
+      "chgPct": -3.56
     },
     {
       "sym": "AAPL",
       "label": "蘋果 (AAPL)",
-      "price": 329.73,
-      "diff": -2.94,
-      "chgPct": -0.88
+      "price": 327.68,
+      "diff": -4.99,
+      "chgPct": -1.5
     },
     {
       "sym": "^TNX",
       "label": "美10年債殖利率 (^TNX)",
-      "price": 4.855,
-      "diff": -0.004,
-      "chgPct": -0.08
+      "price": 4.839,
+      "diff": -0.02,
+      "chgPct": -0.41
     },
     {
       "sym": "DX-Y.NYB",
       "label": "美元指數 (DXY)",
-      "price": 105.82,
-      "diff": -0.1,
-      "chgPct": -0.1
+      "price": 106.0,
+      "diff": 0.08,
+      "chgPct": 0.07
     },
     {
       "sym": "TWD=X",
       "label": "美元兌台幣 (USD/TWD)",
-      "price": 33.089,
-      "diff": 0.045,
-      "chgPct": 0.13
+      "price": 33.113,
+      "diff": 0.058,
+      "chgPct": 0.18
     }
   ],
   "news": [
     {
       "source": "Yahoo 台股新聞",
-      "title": "台股6周內連爆3次史詩級重挫！阮慕驊揭「死貓跳」反彈真相：都是同一個劇本",
-      "pubDate": "Tue, 15 Dec 2026 16:00:00 GMT",
-      "link": "https://tw.news.yahoo.com/%E5%8F%B0%E8%82%A16%E5%91%A8%E5%85%A7%E9%80%A3%E7%88%863%E6%AC%A1%E5%8F%B2%E8%A9%A9%E7%B4%9A%E9%87%8D%E6%8C%AB-%E9%98%AE%E6%85%95%E9%A9%8A%E6%8F%AD-%E6%AD%BB%E8%B2%93%E8%B7%B3-%E5%8F%8D%E5%BD%88%E7%9C%9F%E7%9B%B8-%E9%83%BD%E6%98%AF%E5%90%8C-160000239.html",
+      "title": "台股急逾500點收復3萬6！這檔爆量13萬張登成交王 「這檔面板」再賣地估賺17.5億成焦點",
+      "pubDate": "Wed, 16 Dec 2026 03:30:00 GMT",
+      "link": "https://tw.stock.yahoo.com/news/%E5%8F%B0%E8%82%A1%E6%80%A5%E9%80%BE500%E9%BB%9E%E6%94%B6%E5%BE%A93%E8%90%AC6-%E9%80%99%E6%AA%94%E7%88%86%E9%87%8F13%E8%90%AC%E5%BC%B5%E7%99%BB%E6%88%90%E4%BA%A4%E7%8E%8B-%E9%80%99%E6%AA%94%E9%9D%A2%E6%9D%BF-%E5%86%8D%E8%B3%A3%E5%9C%B0%E4%BC%B0%E8%B3%BA17-5%E5%84%84%E6%88%90%E7%84%A6%E9%BB%9E-033000715.html",
+      "isRed": true
+    },
+    {
+      "source": "Yahoo 台股新聞",
+      "title": "台股大V轉反攻！台光電、聯茂聯手飆漲領軍 「這檔」腳步踉蹌掉隊",
+      "pubDate": "Wed, 16 Dec 2026 03:28:00 GMT",
+      "link": "https://tw.news.yahoo.com/%E5%8F%B0%E8%82%A1%E5%A4%A7v%E8%BD%89%E5%8F%8D%E6%94%BB-%E5%8F%B0%E5%85%89%E9%9B%BB-%E8%81%AF%E8%8C%82%E8%81%AF%E6%89%8B%E9%A3%86%E6%BC%B2%E9%A0%98%E8%BB%8D-%E9%80%99%E6%AA%94-%E8%85%B3%E6%AD%A5%E8%B8%89%E8%B9%8C%E6%8E%89%E9%9A%8A-032800588.html",
+      "isRed": true
+    },
+    {
+      "source": "Yahoo 國際財經",
+      "title": "美中關稅休戰可望延長！美貿易代表：雙方關係朝正確方向發展",
+      "pubDate": "Wed, 16 Dec 2026 03:02:00 GMT",
+      "link": "https://tw.stock.yahoo.com/news/%E7%BE%8E%E4%B8%AD%E9%97%9C%E7%A8%85%E4%BC%91%E6%88%B0%E5%8F%AF%E6%9C%9B%E5%BB%B6%E9%95%B7-%E7%BE%8E%E8%B2%BF%E6%98%93%E4%BB%A3%E8%A1%A8-%E9%9B%99%E6%96%B9%E9%97%9C%E4%BF%82%E6%9C%9D%E6%AD%A3%E7%A2%BA%E6%96%B9%E5%90%91%E7%99%BC%E5%B1%95-030200460.html",
+      "isRed": true
+    },
+    {
+      "source": "Yahoo 國際財經",
+      "title": "因應川普關稅衝擊 巴西、加拿大與墨西哥同意深化經貿合作",
+      "pubDate": "Wed, 16 Dec 2026 02:09:25 GMT",
+      "link": "https://tw.stock.yahoo.com/news/%E5%9B%A0%E6%87%89%E5%B7%9D%E6%99%AE%E9%97%9C%E7%A8%85%E8%A1%9D%E6%93%8A-%E5%B7%B4%E8%A5%BF-%E5%8A%A0%E6%8B%BF%E5%A4%A7%E8%88%87%E5%A2%A8%E8%A5%BF%E5%93%A5%E5%90%8C%E6%84%8F%E6%B7%B1%E5%8C%96%E7%B6%93%E8%B2%BF%E5%90%88%E4%BD%9C-020925512.html",
       "isRed": true
     },
     {
       "source": "Yahoo股市",
-      "title": "美股驚見2018年聖誕崩盤前兆 這次卻多了1950億美元反彈底牌",
-      "pubDate": "Tue, 15 Dec 2026 15:50:04 GMT",
-      "link": "https://news.google.com/rss/articles/CBMi-wJBVV95cUxPX0Q2SDU4aGNDeUpOYWttYkhaR0hXZUNOZVlud25TYk10Wm1TR1JUVndlRnROcUU3WjQ2VTB3MHN1SU9najBHcXZBUXgxZXAybk5IUGhleDcwX2lNa251LVpxY2o1RlFkdWFzNTBBdm53cjlpMVdoOHQ0T2ZhbTlRcjdRcW14X0dfekFFYWRwQWpJRTJQN2ZmbjZsUXNkcEpfQWhMbUduMG9iV0ZYeDhQcXRaLU1jLUhSRng3WE1vRWd3elhZNGNUNF92LUdSdDJUbm1tVVlhb3NxcGxKUTc4cFFjUWg5WVo0QVBwbXJFV08yNnQ1RThJUnVKSFA0WmlYbGp6eFUxd0ZUM0VtVEhhQkwzZEQtdllRVkplMXM1NWNkTWZrMjNyQ0xENGxPbWVYRDRUYXFtZllsUzgzaHctc2RzUVBFVV8wbVg4TzdpNUMwN1Q1S2VrQ2ZoMVdiWTFKelZ0QWFSbmd0S3RORGdaN0JsYkY3WDhXWDRv?oc=5",
+      "title": "快訊／162萬受益人哭了！「這高股息ETF」除息撞台股慘崩慘陷貼息窘境 過去最慘464天才填息",
+      "pubDate": "Wed, 16 Dec 2026 01:54:33 GMT",
+      "link": "https://news.google.com/rss/articles/CBMi-ANBVV95cUxPanU4a252QUY3UWZKR1pJdE1LV1dXY21EVUN1VkVHMFBOeXZZMTVBTlBJM2Z0NWkzNGthcl9uMEZnZ2luR0RNMm9iVWVncVdBODBuejRtcHlab0ZpRmhrZkpXNUE1OXRHcUtjVGdFWlFzc05QdHJNdURoOEo3dWxBZ2M1V0l3N0lHOEhlUURqam5oRUQwZkNUdHZfeUN0UE9CR3NqalF5VFRCTW03V0h2QWQ0NDdZUkd1eXFDelIwNWltaHJ5WlhsMms1N3J6TGFzQlFWMm5RZVp4TE1aUFMtWlllWEp6VzN3N1dETGZOS1RHaTc3ZXdGVG5HOUxGVkJPTG00TTN3N0RjU1RhY1hPblBOUWVJRnpZOFh0UVdfOFNyOENrc21NTmZaMzVVMTkzY3Y1b1BPWHN1S0x5Nmo3NVgtTEhBMTRxS28tRkRPdXl2WFpOaEdoYVc0czVRSVczS0R2OG41Z3Y5TlQ4Qk5Ca3QwNGhCdVJOUXJ2OHZJdXNuVGxyYzNwMHZFMjBERkJQNm10SEx6S3p6ZTJrVUJ6X2wyMHh0WmljZ2NRTGVpOFZ3cldXWk9tUDZ4SW1heEtTaXZGeWQ3OTA1bklIX0ZRd0VCX2oyN2FBVUZDeVJKU3B0andGcXpabUdvb0hvR3NDejFueU1KaUQ?oc=5",
       "isRed": true
     },
     {
-      "source": "Yahoo 國際財經",
-      "title": "〈美股早盤〉甲骨文財報點火！科技股領軍主要指數開高 Fed升息壓力仍在",
-      "pubDate": "Tue, 15 Dec 2026 14:38:33 GMT",
-      "link": "https://tw.stock.yahoo.com/news/%E7%BE%8E%E8%82%A1%E6%97%A9%E7%9B%A4-%E7%94%B2%E9%AA%A8%E6%96%87%E8%B2%A1%E5%A0%B1%E9%BB%9E%E7%81%AB-%E7%A7%91%E6%8A%80%E8%82%A1%E9%A0%98%E8%BB%8D%E4%B8%BB%E8%A6%81%E6%8C%87%E6%95%B8%E9%96%8B%E9%AB%98-fed%E5%8D%87%E6%81%AF%E5%A3%93%E5%8A%9B%E4%BB%8D%E5%9C%A8-143833116.html",
-      "isRed": true
-    },
-    {
-      "source": "Yahoo 台股新聞",
-      "title": "台股愈跌ETF買氣愈旺！16檔受益人數創新高 00919年化配息率近19％",
-      "pubDate": "Tue, 15 Dec 2026 13:34:51 GMT",
-      "link": "https://tw.news.yahoo.com/%E5%8F%B0%E8%82%A1%E6%84%88%E8%B7%8Cetf%E8%B2%B7%E6%B0%A3%E6%84%88%E6%97%BA-16%E6%AA%94%E5%8F%97%E7%9B%8A%E4%BA%BA%E6%95%B8%E5%89%B5%E6%96%B0%E9%AB%98-00919%E5%B9%B4%E5%8C%96%E9%85%8D%E6%81%AF%E7%8E%87%E8%BF%9119-133451078.html",
+      "source": "Yahoo股市",
+      "title": "台股跌破3萬6大關！早盤重挫逾9百點 台積電失守2千元",
+      "pubDate": "Wed, 16 Dec 2026 01:39:28 GMT",
+      "link": "https://news.google.com/rss/articles/CBMi3wJBVV95cUxNVWdOZDBYSFJqRTlXV1EtWERZV3pSSm1BbnZTMWl6MkdXMWRmWXBZNVVIZmZLc3RubHNaV050R1dLOGstZ0Q4a1YxTmk1OGNoZ2lIbkw5WFU0ZmJLOFpMMzlJcEN2YUg0bzZRV21uRTR6N216aUt1TG1DaXFFV1pBdzc0bDF3Q3h1d0d0UXYtRmdWSDN5d2tRU1d2UWR5T181YWFMeEFjS3RYWVctQVh5aFo0TS1xcmlWNV9Va1dKNnlBVG1jMVpDOTFDZXY2ZV9vQU9OVFRrSTVqSlR6c0U4cDBNN2RFd294WWp2WGlfMnZreTZ6M3Z2c0owa3ZOY3ByRjBpZE1KcXgxLXJ1QTg3RmZ4UVdBaGYwbF8tSHc2eFQxT1VpOFlKeTVVZ0F0QlRiX29ZUkRLb1lza1ZJbXBZR2V1Z0k5VFl4WThDZmxSbERKUEVZdzFuUzVkeWJ2WVE?oc=5",
       "isRed": true
     },
     {
       "source": "Yahoo 台股新聞",
-      "title": "台積見1字頭台股撐守3萬6千點 這六檔逆勢漲停成交爆量",
-      "pubDate": "Tue, 15 Dec 2026 13:23:53 GMT",
-      "link": "https://tw.news.yahoo.com/%E5%8F%B0%E7%A9%8D%E8%A6%8B1%E5%AD%97%E9%A0%AD%E5%8F%B0%E8%82%A1%E6%92%90%E5%AE%883%E8%90%AC6%E5%8D%83%E9%BB%9E-%E9%80%99%E5%85%AD%E6%AA%94%E9%80%86%E5%8B%A2%E6%BC%B2%E5%81%9C%E6%88%90%E4%BA%A4%E7%88%86%E9%87%8F-132353925.html",
-      "isRed": true
-    },
-    {
-      "source": "永豐金證券",
-      "title": "【1215台股盤後】權值股遭提款、加權重挫926點，外資期現貨雙殺、投信同步調節逾200億，營收創高策略逆勢鎖定【麗臺】、【微端】、【騰輝電子-KY】｜豐雲學堂2026 年 12 月",
-      "pubDate": "Tue, 15 Dec 2026 09:16:23 GMT",
-      "link": "https://news.google.com/rss/articles/CBMi5gVBVV95cUxNR1RVMEdXWVBwdTg0eU54TXM3N3QxUUVnYkZWWFZaa3J4cFZhZ1FlQld3YmR0U0tjR29wUEJoOFpIdjBhRFN4TDZQeVhzS3UyUDUtYW1MeVgxbk10WWJQNkVhbG9xM1NOXzNyZzcycDhqcEhOOHpiZnB1VDBJRnhFVGkxNER6ZFZpLUpyUmc0SDJPaWlwVGtoWlozRDZFaUIyX3lxSlJEemllTV9kY2RXNmVyS0F2U3dNcmMyYXlERGxYMzg1d2hHWm15LVhxaXdoQ2E2S3RBV1l3VGFheWlXYUxvLW9FRnFad2lMZkZwZXpTelc5aTI5S240ejM2aEdTV08yZHI2b1hVVjM0ai0tc0ZRTld2ZUZiWjc4MHFNbmtiMzlWV3JibDNvaGlhZ2pnMWl4ZEdiUDlpZHZCMThTNUF1Vk1NaUxrUWJFMGg1NVBON0tEQXIyTy03ekxaZVJFbEJkeUhpMkJqVVdfZVotN240cUh4ZzJPT1p2d2g5Vk0yM0ZLMEJSX3M4dFFpRTVsa1g5Q0lsUFdjOEdUSzRzaHB4TkxRbVBiRmQ1MWRXSWdHN0txMHVlc0FUQVZkdENIVlJ3YnVmRXpya01yTEdxTkJOaTJqZkhWT1lIbHhFbEVXNDZTSVZ5aTByN2hOeHhWSUh6SlBSMl9BVWU5T0dOclg2VGU4MzZkdlhfaVp5OHVBYk1zUzdHNVhNYXJsNlI4bUdtUlRxZXpvR0xEUGJEelFqVWdlMU1JVTZ5TDVfYUFHQ3RoZ2RJN3JrV1Y2M043bElFVHQzSXZ1OVhIdnJCVFhNSWlSOUJSRlY4dHlFUFA0UVRaNmJERDR6ejhPdGs2eWlORzNyWWZVTnFaNHFOU1FOUjVmSHJmVHNOTHFuVnRmR3pFZTQ2czl0SVduX1hpRjRSb1FIMmxLeDdSajBlRjZSUzNrSVBSQUJ2eUZRMVh3UW15UjIxWmUzclVNYUdxRjhTbXZB?oc=5",
-      "isRed": true
-    },
-    {
-      "source": "Yahoo 國際財經",
-      "title": "快訊／資安族群逆勢突圍！Cloudflare飆逾9％ 道瓊跌逾500點",
-      "pubDate": "Tue, 15 Dec 2026 16:54:00 GMT",
-      "link": "https://tw.news.yahoo.com/%E5%BF%AB%E8%A8%8A-%E8%B3%87%E5%AE%89%E6%97%8F%E7%BE%A4%E9%80%86%E5%8B%A2%E7%AA%81%E5%9C%8D-cloudflare%E9%A3%86%E9%80%BE9-%E9%81%93%E7%93%8A%E8%B7%8C%E9%80%BE500%E9%BB%9E-165400312.html",
+      "title": "台股創多月新低後強勢翻紅！0050收復85元炸近20萬張 「主動式兩強」上揚合飆逾146萬張",
+      "pubDate": "Wed, 16 Dec 2026 03:44:00 GMT",
+      "link": "https://tw.stock.yahoo.com/news/%E5%8F%B0%E8%82%A1%E5%89%B5%E5%A4%9A%E6%9C%88%E6%96%B0%E4%BD%8E%E5%BE%8C%E5%BC%B7%E5%8B%A2%E7%BF%BB%E7%B4%85-0050%E6%94%B6%E5%BE%A985%E5%85%83%E7%82%B8%E8%BF%9120%E8%90%AC%E5%BC%B5-%E4%B8%BB%E5%8B%95%E5%BC%8F%E5%85%A9%E5%BC%B7-%E4%B8%8A%E6%8F%9A%E5%90%88%E9%A3%86%E9%80%BE146%E8%90%AC%E5%BC%B5-034400006.html",
       "isRed": false
     },
     {
-      "source": "CMoney投資網誌",
-      "title": "【即時新聞】輝達(NVDA)暫停出貨中國AI晶片！受美國防堵走私壓力，Q3在陸營收達110億美元",
-      "pubDate": "Tue, 15 Dec 2026 15:58:48 GMT",
-      "link": "https://news.google.com/rss/articles/CBMikAFBVV95cUxNOFpXR3ZERWxxbXBzbU1LOFZFSDBnZmN3RUU2MldHMzdmZWF5TmhRT1huMEtZZjhNMDBsSUJyZnNTMTFRUDYyQmlrOG10U0tCbVl4VEdFYVNjd1plS1N6Z3VtODByZm1fcWlXSkg0cVBTNWhSVVM0NkJSa2F5TktWZEF3WlVGOG1qV3RCWDliZUg?oc=5",
+      "source": "Yahoo 台股新聞",
+      "title": "台積電砸226億美元德州設新廠 龔明鑫：最先進製程一定留台灣",
+      "pubDate": "Wed, 16 Dec 2026 03:39:39 GMT",
+      "link": "https://tw.news.yahoo.com/%E5%8F%B0%E7%A9%8D%E9%9B%BB%E7%A0%B8226%E5%84%84%E7%BE%8E%E5%85%83%E5%BE%B7%E5%B7%9E%E8%A8%AD%E6%96%B0%E5%BB%A0-%E9%BE%94%E6%98%8E%E9%91%AB-%E6%9C%80%E5%85%88%E9%80%B2%E8%A3%BD%E7%A8%8B-%E5%AE%9A%E7%95%99%E5%8F%B0%E7%81%A3-033939301.html",
       "isRed": false
     },
     {
-      "source": "Yahoo 國際財經",
-      "title": "美股早盤Cloudflare大漲！AI網攻掀全球恐慌",
-      "pubDate": "Tue, 15 Dec 2026 15:35:41 GMT",
-      "link": "https://tw.news.yahoo.com/%E7%BE%8E%E8%82%A1%E6%97%A9%E7%9B%A4cloudflare%E5%A4%A7%E6%BC%B2-ai%E7%B6%B2%E6%94%BB%E6%8E%80%E5%85%A8%E7%90%83%E6%81%90%E6%85%8C-153541619.html",
+      "source": "口袋證券",
+      "title": "輝達（NVDA）傳提供甲骨文 157 億美元設備融資，AI 晶片需求轉弱了嗎？",
+      "pubDate": "Wed, 16 Dec 2026 03:37:29 GMT",
+      "link": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE90VEpoSXVXMW9qMm13OEVZTm5wT211MjFHSnlrYS05ZXliVzdDaXlTZ01ZSHN2bVlGWUVfRjZrVXlHeG52MjJlZnp2RXBxMjhSNllTOC1fS01pRl9YZ0tVVEFNQW13UQ?oc=5",
+      "isRed": false
+    },
+    {
+      "source": "Yahoo 台股新聞",
+      "title": "台積電將在德州打造半導體園區 2奈米先進製程落腳新據點",
+      "pubDate": "Wed, 16 Dec 2026 03:35:00 GMT",
+      "link": "https://tw.news.yahoo.com/%E5%8F%B0%E7%A9%8D%E9%9B%BB%E5%B0%87%E5%9C%A8%E5%BE%B7%E5%B7%9E%E6%89%93%E9%80%A0%E5%8D%8A%E5%B0%8E%E9%AB%94%E5%9C%92%E5%8D%80-2%E5%A5%88%E7%B1%B3%E5%85%88%E9%80%B2%E8%A3%BD%E7%A8%8B%E8%90%BD%E8%85%B3%E6%96%B0%E6%93%9A%E9%BB%9E-033500672.html",
       "isRed": false
     },
     {
       "source": "Yahoo 國際財經",
-      "title": "《強勢美股特報》ORCL,SKYD,DLR,MRVL等10檔",
-      "pubDate": "Tue, 15 Dec 2026 15:23:00 GMT",
-      "link": "https://tw.stock.yahoo.com/news/%E5%BC%B7%E5%8B%A2%E7%BE%8E%E8%82%A1%E7%89%B9%E5%A0%B1-orcl-skyd-dlr-mrvl%E7%AD%8910%E6%AA%94-152300672.html",
+      "title": "台股盤中跌破支撐後強力拉回 是「人道走廊」還是反彈最大變數是本周美股",
+      "pubDate": "Wed, 16 Dec 2026 03:32:09 GMT",
+      "link": "https://tw.news.yahoo.com/%E5%8F%B0%E8%82%A1%E7%9B%A4%E4%B8%AD%E8%B7%8C%E7%A0%B4%E6%94%AF%E6%92%90%E5%BE%8C%E5%BC%B7%E5%8A%9B%E6%8B%89%E5%9B%9E-%E6%98%AF-%E4%BA%BA%E9%81%93%E8%B5%B0%E5%BB%8A-%E9%82%84%E6%98%AF%E5%8F%8D%E5%BD%88%E6%9C%80%E5%A4%A7%E8%AE%8A%E6%95%B8%E6%98%AF%E6%9C%AC%E5%91%A8%E7%BE%8E%E8%82%A1-033209740.html",
+      "isRed": false
+    },
+    {
+      "source": "Yahoo 台股新聞",
+      "title": "鴻海又逼近「郭董退休價」...已是甜甜價？分析師曝：想介入觀察2大條件",
+      "pubDate": "Wed, 16 Dec 2026 03:23:16 GMT",
+      "link": "https://tw.stock.yahoo.com/news/%E9%B4%BB%E6%B5%B7%E5%8F%88%E9%80%BC%E8%BF%91%E3%80%8C%E9%83%AD%E8%91%A3%E9%80%80%E4%BC%91%E5%83%B9%E3%80%8D%E5%B7%B2%E6%98%AF%E7%94%9C%E7%94%9C%E5%83%B9%EF%BC%9F%E5%88%86%E6%9E%90%E5%B8%AB%E6%9B%9D%EF%BC%9A%E6%83%B3%E4%BB%8B%E5%85%A5%E8%A7%80%E5%AF%9F2%E5%A4%A7%E6%A2%9D%E4%BB%B6-032352352.html",
       "isRed": false
     },
     {
       "source": "Yahoo 國際財經",
-      "title": "黃仁勳摔一跤「幹掉台灣3年GDP」！謝金河揭輝達市值蒸發3兆美元：台灣傷最重",
-      "pubDate": "Tue, 15 Dec 2026 15:19:25 GMT",
-      "link": "https://tw.news.yahoo.com/%E9%BB%83%E4%BB%81%E5%8B%B3%E6%91%94-%E8%B7%A4-%E5%B9%B9%E6%8E%89%E5%8F%B0%E7%81%A33%E5%B9%B4gdp-%E8%AC%9D%E9%87%91%E6%B2%B3%E6%8F%AD%E8%BC%9D%E9%81%94%E5%B8%82%E5%80%BC%E8%92%B8%E7%99%BC3%E5%85%86%E7%BE%8E%E5%85%83-%E5%8F%B0%E7%81%A3%E5%82%B7%E6%9C%80%E9%87%8D-151925735.html",
+      "title": "輝達不只賣晶片還出錢！傳提供甲骨文157億美元設備融資 AI基建資金鏈再受關注",
+      "pubDate": "Wed, 16 Dec 2026 03:20:00 GMT",
+      "link": "https://tw.stock.yahoo.com/news/%E8%BC%9D%E9%81%94%E4%B8%8D%E5%8F%AA%E8%B3%A3%E6%99%B6%E7%89%87%E9%82%84%E5%87%BA%E9%8C%A2-%E5%82%B3%E6%8F%90%E4%BE%9B%E7%94%B2%E9%AA%A8%E6%96%87157%E5%84%84%E7%BE%8E%E5%85%83%E8%A8%AD%E5%82%99%E8%9E%8D%E8%B3%87-ai%E5%9F%BA%E5%BB%BA%E8%B3%87%E9%87%91%E9%8F%88%E5%86%8D%E5%8F%97%E9%97%9C%E6%B3%A8-032000631.html",
       "isRed": false
     },
     {
-      "source": "自由財經",
-      "title": "都是拜登的錯?盧特尼克：輝達AI晶片流入中國責任不在他",
-      "pubDate": "Tue, 15 Dec 2026 15:14:57 GMT",
-      "link": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE10YjdpMERLSzJEeDJ1Yko4Tkw3NVhtNU9yNm9aai0weGNMUHVqbWV3U2FDeVRybW41VzZxcUdLRzZlQml3STJySEJnU0p2MWY3WVpVZlBUTEtoZm1TTGJV0gFkQVVfeXFMUDAySEhCRGVwQll1bW9ycEJYOTBHT1RNam9uM1F4MDI1WWE4OVVKekZWQkxjVmZXVlNkbXFQWEZMamsyY0Y2dnNvM09XTURibzdrWnpHS0VzUTUxeTlKY2VuU0JvVA?oc=5",
+      "source": "Yahoo 台股新聞",
+      "title": "多軍集合！ 聯發科、記憶體、面板雙虎全衝出 台股翻紅大漲570點",
+      "pubDate": "Wed, 16 Dec 2026 03:20:00 GMT",
+      "link": "https://tw.stock.yahoo.com/news/%E5%A4%9A%E8%BB%8D%E9%9B%86%E5%90%88-%E8%81%AF%E7%99%BC%E7%A7%91-%E8%A8%98%E6%86%B6%E9%AB%94-%E9%9D%A2%E6%9D%BF%E9%9B%99%E8%99%8E%E5%85%A8%E8%A1%9D%E5%87%BA-%E5%8F%B0%E8%82%A1%E7%BF%BB%E7%B4%85%E5%A4%A7%E6%BC%B2570%E9%BB%9E-032000264.html",
       "isRed": false
     },
     {
-      "source": "TradingView",
-      "title": "美股三大指数集体下跌，道指日内跌幅达1.05%",
-      "pubDate": "Tue, 15 Dec 2026 15:14:00 GMT",
-      "link": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE5HN0hwd0FIckQxeUpCZF9UcVFHZlpQdXNKcXFhTWpWWC04a3VHcFY0SU1sUDUyM3E0SjVSUDdxaG1VWE55N1pJOGJuaS1Zam1VejdPTWVuRWxDbFdJdUV3cV90UE9UUQ?oc=5",
-      "isRed": false
-    },
-    {
-      "source": "Yahoo 國際財經",
-      "title": "快訊／甲骨文領軍科技股回彈！費半強漲2％、台積電ADR翻紅 台指期夜盤站上36000大關",
-      "pubDate": "Tue, 15 Dec 2026 14:58:00 GMT",
-      "link": "https://tw.stock.yahoo.com/news/%E5%BF%AB%E8%A8%8A-%E7%94%B2%E9%AA%A8%E6%96%87%E9%A0%98%E8%BB%8D%E7%A7%91%E6%8A%80%E8%82%A1%E5%9B%9E%E5%BD%88-%E8%B2%BB%E5%8D%8A%E5%BC%B7%E6%BC%B22-%E5%8F%B0%E7%A9%8D%E9%9B%BBadr%E7%BF%BB%E7%B4%85-%E5%8F%B0%E6%8C%87%E6%9C%9F%E5%A4%9C%E7%9B%A4%E7%AB%99%E4%B8%8A36000%E5%A4%A7%E9%97%9C-145800263.html",
-      "isRed": false
-    },
-    {
-      "source": "Yahoo 國際財經",
-      "title": "美股開盤科技股反攻！費半大漲近2% 台指期夜盤站穩36K",
-      "pubDate": "Tue, 15 Dec 2026 14:57:29 GMT",
-      "link": "https://tw.news.yahoo.com/%E7%BE%8E%E8%82%A1%E9%96%8B%E7%9B%A4%E7%A7%91%E6%8A%80%E8%82%A1%E5%8F%8D%E6%94%BB-%E8%B2%BB%E5%8D%8A%E5%A4%A7%E6%BC%B2%E8%BF%912-%E5%8F%B0%E6%8C%87%E6%9C%9F%E5%A4%9C%E7%9B%A4%E7%AB%99%E7%A9%A936k-145729506.html",
+      "source": "Yahoo 台股新聞",
+      "title": "快訊》台股盤中急拉1,500點翻紅！台指期漲逾500點 IC設計、記憶體領軍",
+      "pubDate": "Wed, 16 Dec 2026 03:14:56 GMT",
+      "link": "https://tw.news.yahoo.com/%E5%BF%AB%E8%A8%8A-%E5%8F%B0%E8%82%A1%E7%9B%A4%E4%B8%AD%E6%80%A5%E6%8B%891-500%E9%BB%9E%E7%BF%BB%E7%B4%85-%E5%8F%B0%E6%8C%87%E6%9C%9F%E6%BC%B2%E9%80%BE500%E9%BB%9E-ic%E8%A8%AD%E8%A8%88-031456975.html",
       "isRed": false
     }
   ],
