@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-16 16:11",
+  "updatedAt": "2026-12-17 02:57",
   "tradingDates": [
     "2026-11-27",
     "2026-11-30",
@@ -6194,10 +6194,10 @@
     "2026-12-16": {
       "date": "2026-12-16",
       "strategyVersion": "v6.1",
-      "updatedAt": "2026-12-16 16:08",
+      "updatedAt": "2026-12-17 02:54",
       "benchmark0050": 86.5,
       "taiexClose": 36866.52,
-      "usdTwd": 33.115,
+      "usdTwd": 33.1,
       "aboveMa20Pct": 33.3,
       "highVolatility": true,
       "avgRange5Pct": 3.01,
@@ -6207,10 +6207,10 @@
       "topSubSectors": [
         {
           "name": "半導體",
-          "count": 24,
-          "upCount": 22,
+          "count": 25,
+          "upCount": 24,
           "aboveMa20Count": 7,
-          "avgChgPct": 5.67,
+          "avgChgPct": 6.17,
           "leaderCode": "5274",
           "leaderName": "信驊",
           "leaderChgPct": 10.0
@@ -6229,11 +6229,11 @@
           "name": "電子工",
           "count": 29,
           "upCount": 28,
-          "aboveMa20Count": 8,
-          "avgChgPct": 4.69,
-          "leaderCode": "6213",
-          "leaderName": "聯茂",
-          "leaderChgPct": 9.93
+          "aboveMa20Count": 9,
+          "avgChgPct": 4.8,
+          "leaderCode": "6672",
+          "leaderName": "騰輝電子-KY",
+          "leaderChgPct": 9.94
         }
       ],
       "strategyA": [
@@ -6252,7 +6252,7 @@
           "volPeakDistPct": 12.63,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": null,
+          "marginNet5": 182,
           "warnings": [],
           "hasWarning": false,
           "pressureWarning": false,
@@ -6273,7 +6273,7 @@
           "volPeakDistPct": 2.13,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": null,
+          "marginNet5": -138,
           "warnings": [],
           "hasWarning": false,
           "pressureWarning": false,
@@ -6294,7 +6294,7 @@
           "volPeakDistPct": 14.29,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": null,
+          "marginNet5": 197,
           "warnings": [],
           "hasWarning": false,
           "pressureWarning": false,
@@ -6315,7 +6315,7 @@
           "volPeakDistPct": -0.41,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": null,
+          "marginNet5": -214,
           "warnings": [],
           "hasWarning": false,
           "pressureWarning": false,
@@ -6336,7 +6336,7 @@
           "volPeakDistPct": 11.65,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": null,
+          "marginNet5": 475,
           "warnings": [],
           "hasWarning": false,
           "pressureWarning": false,
@@ -6357,7 +6357,7 @@
           "volPeakDistPct": -11.81,
           "noPeWarning": true,
           "marginKnifeWarning": false,
-          "marginNet5": null,
+          "marginNet5": -15,
           "warnings": [],
           "hasWarning": false,
           "pressureWarning": false,
@@ -6378,7 +6378,7 @@
           "volPeakDistPct": 29.18,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": null,
+          "marginNet5": -830,
           "warnings": [],
           "hasWarning": false,
           "pressureWarning": false,
@@ -6399,7 +6399,7 @@
           "volPeakDistPct": 21.43,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": null,
+          "marginNet5": -127,
           "warnings": [],
           "hasWarning": false,
           "pressureWarning": false,
@@ -6420,7 +6420,7 @@
           "volPeakDistPct": -4.8,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": null,
+          "marginNet5": -42,
           "warnings": [],
           "hasWarning": false,
           "pressureWarning": false,
@@ -6441,7 +6441,7 @@
           "volPeakDistPct": -1.73,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": null,
+          "marginNet5": 250,
           "warnings": [],
           "hasWarning": false,
           "pressureWarning": false,
@@ -6464,7 +6464,7 @@
           "volPeakDistPct": -1.73,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": null,
+          "marginNet5": 250,
           "warnings": [],
           "hasWarning": false,
           "pressureWarning": false,
@@ -6485,7 +6485,7 @@
           "volPeakDistPct": -18.34,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": null,
+          "marginNet5": 133,
           "warnings": [],
           "hasWarning": false,
           "pressureWarning": false,
@@ -6506,7 +6506,7 @@
           "volPeakDistPct": 0.0,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": null,
+          "marginNet5": 483,
           "warnings": [
             "5日大漲",
             "急漲"
@@ -6530,7 +6530,7 @@
           "volPeakDistPct": 0.0,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": null,
+          "marginNet5": 79,
           "warnings": [
             "急漲"
           ],
@@ -6553,7 +6553,7 @@
           "volPeakDistPct": 0.0,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": null,
+          "marginNet5": -131,
           "warnings": [
             "5日大漲",
             "急漲"
@@ -6576,8 +6576,8 @@
           "atrPct": 8.48,
           "volPeakDistPct": -0.68,
           "noPeWarning": false,
-          "marginKnifeWarning": false,
-          "marginNet5": null,
+          "marginKnifeWarning": true,
+          "marginNet5": 1241,
           "warnings": [
             "5日大漲"
           ],
@@ -6600,7 +6600,7 @@
           "volPeakDistPct": -6.63,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": null,
+          "marginNet5": -195,
           "warnings": [
             "5日大漲",
             "急漲"
@@ -6624,7 +6624,7 @@
           "volPeakDistPct": 4.26,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": null,
+          "marginNet5": 175,
           "warnings": [
             "前波壓力"
           ],
@@ -6647,7 +6647,7 @@
           "volPeakDistPct": -0.65,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": null,
+          "marginNet5": -662,
           "warnings": [
             "5日大漲",
             "急漲"
@@ -6671,7 +6671,7 @@
           "volPeakDistPct": -19.53,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": null,
+          "marginNet5": 143,
           "warnings": [
             "急漲"
           ],
@@ -6696,7 +6696,7 @@
           "volPeakDistPct": 0.77,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": null,
+          "marginNet5": -59,
           "warnings": [
             "爆量"
           ],
@@ -6719,9 +6719,8 @@
           "volPeakDistPct": 11.8,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": null,
+          "marginNet5": -4172,
           "warnings": [
-            "處置",
             "急漲"
           ],
           "hasWarning": true,
@@ -6743,7 +6742,7 @@
           "volPeakDistPct": -2.26,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": null,
+          "marginNet5": -327,
           "warnings": [
             "爆量"
           ],
@@ -6766,7 +6765,7 @@
           "volPeakDistPct": 4.26,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": null,
+          "marginNet5": 175,
           "warnings": [
             "前波壓力"
           ],
@@ -6789,7 +6788,7 @@
           "volPeakDistPct": 0.0,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": null,
+          "marginNet5": 79,
           "warnings": [
             "急漲"
           ],
@@ -6812,7 +6811,7 @@
           "volPeakDistPct": -0.65,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": null,
+          "marginNet5": -662,
           "warnings": [
             "5日大漲",
             "急漲"
@@ -6824,7 +6823,7 @@
         {
           "code": "6669",
           "name": "緯穎",
-          "subSector": "電腦週邊",
+          "subSector": "電子工",
           "price": 1505.0,
           "isEtf": false,
           "score": 76,
@@ -6836,7 +6835,7 @@
           "volPeakDistPct": 28.24,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": null,
+          "marginNet5": 458,
           "warnings": [
             "急漲"
           ],
@@ -6858,8 +6857,8 @@
           "atrPct": 8.48,
           "volPeakDistPct": -0.68,
           "noPeWarning": false,
-          "marginKnifeWarning": false,
-          "marginNet5": null,
+          "marginKnifeWarning": true,
+          "marginNet5": 1241,
           "warnings": [
             "5日大漲"
           ],
@@ -6882,7 +6881,7 @@
           "volPeakDistPct": 5.03,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": null,
+          "marginNet5": 53,
           "warnings": [
             "急漲"
           ],
@@ -6905,7 +6904,7 @@
           "volPeakDistPct": 0.0,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": null,
+          "marginNet5": -131,
           "warnings": [
             "5日大漲",
             "急漲"
@@ -6952,7 +6951,6 @@
         "2303": 82.6,
         "3231": 143.0,
         "3406": 624.0,
-        "8299": 1420.0,
         "1802": 53.3,
         "00919": 24.82,
         "00406A": 6.16,
@@ -7022,6 +7020,7 @@
         "2409": 22.45,
         "1301": 54.2,
         "2344": 102.5,
+        "8299": 1560.0,
         "2330": 2020.0,
         "7769": 2840.0,
         "2887": 29.35,
