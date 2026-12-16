@@ -710,7 +710,7 @@
         <div class="splash-shimmer w-14 h-full rounded-full bg-slate-500/70"></div>
       </div>
     </div>
-    <div class="absolute bottom-8 text-[11px] opacity-40 tracking-wider font-mono">MERIDIAN · v6.5.2</div>
+    <div class="absolute bottom-8 text-[11px] opacity-40 tracking-wider font-mono">MERIDIAN · v6.5.3</div>
   </div>
 
   <!-- Toast -->
@@ -799,7 +799,7 @@
         </div>
         <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400 font-mono">
           <span>Meridian 子午線 · 台股盤後復盤與紀律系統</span>
-          <span>v6.5.2</span>
+          <span>v6.5.3</span>
         </div>
       </div>
     </div>
@@ -853,7 +853,7 @@
       </div>
       <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400 font-mono">
         <span>Meridian 子午線</span>
-        <span>v6.5.2</span>
+        <span>v6.5.3</span>
       </div>
     </div>
   </div>
@@ -7179,7 +7179,7 @@ function doPost(e) {
       if (!s) return '';
       const ch = state.chipsByCode[s.code];
       const hasChips = ch && ch.labels && ch.labels.length > 0;
-      return `${s.code}_${s.lastDate || getTodayStr()}_${hasChips ? 'c' : 'n'}`;
+      return `${s.code}_${s.lastDate || getTodayStr()}_${hasChips ? 'c' : 'n'}_p2`;
     }
 
     function syncStockAiBoxes() {
@@ -7330,7 +7330,7 @@ function doPost(e) {
       }
     }
 
-    async function runAiStockExplain(targetBoxId) {
+    async function runAiStockExplain(targetBoxId, force = false) {
       const box = document.getElementById(targetBoxId);
       if (!box) return;
       const s = STOCK_DB[state.activeCode];
@@ -7342,7 +7342,7 @@ function doPost(e) {
         return;
       }
       const cacheKey = getStockAiCacheKey(s);
-      if (state.aiStockByKey[cacheKey]) {
+      if (!force && state.aiStockByKey[cacheKey]) {
         syncStockAiBoxes();
         return;
       }
@@ -7585,7 +7585,7 @@ function doPost(e) {
       });
       document.getElementById('ai-coach-btn').addEventListener('click', () => runAiCoach(true));
       document.getElementById('pf-ai-btn').addEventListener('click', () => runAiPortfolioCheck('pf-ai-text'));
-      document.getElementById('ind-ai-btn').addEventListener('click', () => runAiStockExplain('ind-ai-box'));
+      document.getElementById('ind-ai-btn').addEventListener('click', () => runAiStockExplain('ind-ai-box', true));
       document.getElementById('gs-url-toggle-btn').addEventListener('click', () => {
         const inp = document.getElementById('gs-url-input');
         const btn = document.getElementById('gs-url-toggle-btn');

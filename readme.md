@@ -1,4 +1,4 @@
-# Meridian 子午線 · 台股盤後復盤與紀律系統（v6.5.2）
+# Meridian 子午線 · 台股盤後復盤與紀律系統（v6.5.3）
 
 [![CI Quality Gate](https://github.com/qw181112/tw-stock/actions/workflows/ci_tests.yml/badge.svg)](https://github.com/qw181112/tw-stock/actions/workflows/ci_tests.yml)
 [![Daily TWSE Top 100 Scan](https://github.com/qw181112/tw-stock/actions/workflows/daily_scan.yml/badge.svg)](https://github.com/qw181112/tw-stock/actions/workflows/daily_scan.yml)
