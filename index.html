@@ -710,7 +710,7 @@
         <div class="splash-shimmer w-14 h-full rounded-full bg-slate-500/70"></div>
       </div>
     </div>
-    <div class="absolute bottom-8 text-[11px] opacity-40 tracking-wider font-mono">MERIDIAN · v6.5</div>
+    <div class="absolute bottom-8 text-[11px] opacity-40 tracking-wider font-mono">MERIDIAN · v6.5.1</div>
   </div>
 
   <!-- Toast -->
@@ -799,7 +799,7 @@
         </div>
         <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400 font-mono">
           <span>Meridian 子午線 · 台股盤後復盤與紀律系統</span>
-          <span>v6.5</span>
+          <span>v6.5.1</span>
         </div>
       </div>
     </div>
@@ -853,7 +853,7 @@
       </div>
       <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400 font-mono">
         <span>Meridian 子午線</span>
-        <span>v6.5</span>
+        <span>v6.5.1</span>
       </div>
     </div>
   </div>
@@ -6608,10 +6608,13 @@ function doPost(e) {
           : `${diff > 0 ? '+' : ''}${diff.toFixed(2)}`;
         const pctStr = `${pct > 0 ? '+' : ''}${pct.toFixed(2)}%`;
         return `
-          <div class="rounded-xl bg-slate-50 border border-slate-200 border-t-2 ${borderCls} p-2.5">
+          <div class="rounded-xl bg-slate-50 border border-slate-200 border-t-2 ${borderCls} p-2.5 min-w-0">
             <p class="text-[11px] font-semibold text-slate-500 truncate">${escapeHtmlGlobal(def.short)}</p>
-            <p class="text-sm sm:text-base font-extrabold text-slate-900 tabular-nums mt-0.5">${priceStr}</p>
-            <p class="text-[11px] font-semibold tabular-nums mt-0.5 ${pctCls}">${pctStr} <span class="font-normal opacity-75">(${diffStr})</span></p>
+            <p class="text-sm sm:text-base font-extrabold text-slate-900 tabular-nums mt-0.5 truncate">${priceStr}</p>
+            <div class="flex items-baseline justify-between gap-1 mt-1 tabular-nums">
+              <span class="text-xs font-semibold ${pctCls}">${pctStr}</span>
+              <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400">${diffStr}</span>
+            </div>
           </div>
         `;
       }).filter(Boolean).join('');
