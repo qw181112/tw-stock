@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-16 11:45",
+  "updatedAt": "2026-12-16 12:01",
   "tradingDates": [
     "2026-11-27",
     "2026-11-30",
@@ -5323,7 +5323,7 @@
     "2026-12-15": {
       "date": "2026-12-15",
       "strategyVersion": "v6.1",
-      "updatedAt": "2026-12-16 11:42",
+      "updatedAt": "2026-12-16 11:57",
       "benchmark0050": 85.0,
       "taiexClose": 36102.06,
       "usdTwd": 33.115,
