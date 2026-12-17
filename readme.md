@@ -2,8 +2,11 @@
 
 [![CI Quality Gate](https://github.com/qw181112/tw-stock/actions/workflows/ci_tests.yml/badge.svg)](https://github.com/qw181112/tw-stock/actions/workflows/ci_tests.yml)
 [![Daily TWSE Top 100 Scan](https://github.com/qw181112/tw-stock/actions/workflows/daily_scan.yml/badge.svg)](https://github.com/qw181112/tw-stock/actions/workflows/daily_scan.yml)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/qw181112/tw-stock/blob/main/research/meridian_backtest_colab.ipynb)
 
-🛡️ **自動化品質把關（L1–L4）**：[測試策略與架構設計（TEST_STRATEGY.md）](./tests/TEST_STRATEGY.md) — 涵蓋策略核心邏輯、技術指標與稅費熔斷邊界、每日 JSON 資料契約閘門（Data Quality Gate）與前端 SPA 靜態完整性檢查。
+🛡️ **自動化品質把關（L1–L4＋研究層）**：[測試策略與架構設計（TEST_STRATEGY.md）](./tests/TEST_STRATEGY.md) — 涵蓋策略核心邏輯、技術指標與稅費熔斷邊界、每日 JSON 資料契約閘門（Data Quality Gate）、前端 SPA 靜態完整性，以及量化回測引擎與線上規則逐欄位一致性測試。
+
+📊 **五年量價版量化回測（Google Colab 免費 CPU）**：點擊上方 `Open in Colab` 徽章開啟 [meridian_backtest_colab.ipynb](./research/meridian_backtest_colab.ipynb)，完全獨立於線上系統與 `v6.1` 門檻。**已知限制**：免費歷史資料不含 5 年每日 T86 法人籌碼、月營收 YoY、融資接刀／處置股與台指期正價差，因此本回測正名為「量價版回測」（策略 B 主結論以「正統突破」為主、策略 A 附 75/80/85 分敏感度，並以每日動態 120 檔股池與等權基準緩解存活者偏差）。
 
 🔗 **線上直接使用**：[https://qw181112.github.io/tw-stock/](https://qw181112.github.io/tw-stock/)
 

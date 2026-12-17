@@ -14,6 +14,7 @@
 | **L2｜底層算式與帳本層** | `tests/test_indicators_and_fees.py` | 採用**等價類劃分（EP）**與**邊界值分析（BVA）**，驗證 `calc_ma`、`calc_rsi`（平盤防除以零、單邊極值）、`calc_kd`（一字線防呆）、`calc_atr`，以及券商手續費折數與低消保底、證交稅（個股 `0.3%` vs ETF `0.1%`）、`-5.00% WARN` / `-10.00% HALT` 本金保護熔斷臨界點。 | 每次 Push / PR ＋ 每日 16:17 掃盤前 |
 | **L3｜資料契約閘門（Data Quality Gate）** | `tests/test_data_contracts.py` | 直接對產出的 `top100.json`、`pick_summary.json`、`global_brief.json` 進行 Schema、型別、有限數值（阻絕 `NaN`/`Infinity`）、股號唯一性、匯率合理區間（`20–45`）、檔案輕量上限（`< 50 KB`）與**最低安全掃出檔數（`>= 60` 檔，防範外部 API 限流洗版）**檢查。 | 每次 Push / PR ＋ **每日 08:15 / 16:17 `git commit` 前強制把關** |
 | **L4｜前端靜態完整性層** | `tests/verify_frontend.js` | 解析 `index.html` 內所有內嵌 `<script>` 執行 `new Function()` 語法編譯檢查、驗證全站 220+ 個 DOM `id` 唯一零重複、檢查三處版號同步一致，並阻擋已淘汰的舊版 AI 模型字串。 | 每次 Push / PR |
+| **L5｜研究層（回測一致性與筆記本契約）** | `tests/test_backtest_engine.py`<br>`tests/test_research_notebook.py` | 1. 以 30 組合成日線情境 mock `scan_top100.requests.get`，逐欄位驗證回測引擎 `build_daily_signals()` 與線上 `analyze_stock()` 100% 一致；驗證增量 KD、無未來函數、防追高／漲跌停成交、整股／零股低消稅費、10 日去重、**0050 2025 年 1 拆 4** 與異常跳空排除、下載分批續傳與 A/B 輪流取。<br>2. 驗證 `research/meridian_backtest_colab.ipynb` 為合法 `nbformat 4`、所有程式碼 Cell 可 `ast.parse` 通過，且**零個人本機路徑、API Key、`.sync_url` 或帳本私密字串洩漏**。 | 每次 Push / PR（含 `research/**` 變更） |
 
 ---
 
