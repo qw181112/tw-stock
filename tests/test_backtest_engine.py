@@ -376,5 +376,138 @@ class TestDedupeSplitsDownloadAndRoundRobin(unittest.TestCase):
         self.assertEqual([p["pickedStrategy"] for p in picked], ["A", "A", "B", "A", "B"])
 
 
+class TestPositionStateMachineAndPortfolioSim(unittest.TestCase):
+    """階段二核心測試：v6.2 出場狀態機、以損定倉紅線與 20 萬三帳戶模擬。"""
+
+    def test_strategy_a_breakeven_ladder_and_not_early_at_5pct(self):
+        pos = be.Position(
+            code="2330", name="台積電", strategy="A", entry_date="2025-01-02",
+            entry_price=100.0, shares=400, stop_loss=93.0, target_sell=112.0, vol_peak_60=115.0,
+        )
+        # 漲 +5% 不應提早拉保本（台股正常震盪防洗盤）
+        act, _ = pos.evaluate_close(curr_price=105.0, ma10=102.0)
+        self.assertIsNone(act)
+        self.assertFalse(pos.breakeven_active)
+
+        # 回檔到 98 元（仍高於 93 防守價）應續抱不出場
+        act, _ = pos.evaluate_close(curr_price=98.0, ma10=101.0)
+        self.assertIsNone(act)
+
+        # 漲到 108.5 元（>= +8%）→ 啟動成本保本，但未觸及 112 目標價與 10MA +8%
+        act, _ = pos.evaluate_close(curr_price=108.5, ma10=103.0)
+        self.assertTrue(pos.ever_reached_8pct)
+        self.assertTrue(pos.breakeven_active)
+        self.assertIsNone(act)
+
+        # 回落到 99.5 元（低於成本保本價 ~100.67）→ 觸發保本全出，不再坐電梯虧損
+        act, reason = pos.evaluate_close(curr_price=99.5, ma10=104.0)
+        self.assertEqual(act, "FULL")
+        self.assertIn("保本", reason)
+
+    def test_strategy_b_5ma_half_and_10ma_full_and_ex_div_exemption(self):
+        pos = be.Position(
+            code="2382", name="廣達", strategy="B", entry_date="2025-01-02",
+            entry_price=100.0, shares=400, stop_loss=92.0, breakout_stop=96.0, key_bull_low_20=95.0,
+        )
+        # 先漲到 106（曾獲利 > 3%）
+        act, _ = pos.evaluate_close(curr_price=106.0, ma5=104.0, ma10=100.0)
+        self.assertIsNone(act)
+
+        # 跌破 5MA（104）但守住 10MA（100）→ 提醒減碼 50% 並拉保本
+        act, reason = pos.evaluate_close(curr_price=103.0, ma5=104.0, ma10=100.0)
+        self.assertEqual(act, "HALF")
+        self.assertIn("5MA", reason)
+        pos.half_sold = True
+        pos.breakeven_active = True
+
+        # 除息 5 元導致現價掉到 97（看起來跌破 10MA=100 與保本價），但含息價 97+5=102 → 豁免假破線
+        act, _ = pos.evaluate_close(curr_price=97.0, ma5=101.0, ma10=100.0, recent_ex_div_gap=5.0)
+        self.assertIsNone(act)
+
+        # 真破線（無除息缺口、現價 97 < 10MA 100）→ 全出
+        act, _ = pos.evaluate_close(curr_price=97.0, ma5=101.0, ma10=100.0, recent_ex_div_gap=0.0)
+        self.assertEqual(act, "FULL")
+
+    def test_prototype_etf_never_triggers_short_stop_loss(self):
+        pos = be.Position(
+            code="0050", name="元大台灣50", strategy="A", entry_date="2025-01-02",
+            entry_price=50.0, shares=1000, stop_loss=47.0, is_etf=True, is_prototype_etf=True,
+        )
+        act, _ = pos.evaluate_close(curr_price=40.0, ma10=45.0)
+        self.assertIsNone(act)
+
+    def test_position_sizing_respects_risk_and_thermo_caps(self):
+        # 單筆最大停損 <= 3,000：進場 100、防守 90（每股風險 10 元）→ 最多 300 股（風險 3,000）
+        shares, risk = be.calc_position_size(
+            entry_price=100.0, stop_price=90.0, cash_available=200000.0,
+            total_equity=200000.0, current_invested=0.0, thermo_hi_pct=85.0,
+            current_total_risk=0.0, max_risk_per_trade=3000.0, max_total_risk=10000.0, max_positions=3,
+        )
+        self.assertEqual(shares, 300)
+        self.assertLessEqual(risk, 3000.0)
+
+        # 當溫度計持股上限已被佔滿（current_invested >= total_equity * thermo_hi_pct）→ 停止新倉回傳 0
+        shares_blocked, _ = be.calc_position_size(
+            entry_price=100.0, stop_price=95.0, cash_available=100000.0,
+            total_equity=200000.0, current_invested=70000.0, thermo_hi_pct=30.0,
+            current_total_risk=2000.0, max_risk_per_trade=3000.0, max_total_risk=10000.0, max_positions=3,
+        )
+        self.assertEqual(shares_blocked, 0)
+
+        # 當總停損風險已達 10,000 上限 → 禁止開新倉
+        shares_risk_full, _ = be.calc_position_size(
+            entry_price=100.0, stop_price=95.0, cash_available=100000.0,
+            total_equity=200000.0, current_invested=50000.0, thermo_hi_pct=85.0,
+            current_total_risk=10000.0, max_risk_per_trade=3000.0, max_total_risk=10000.0, max_positions=3,
+        )
+        self.assertEqual(shares_risk_full, 0)
+
+    def test_simulate_portfolio_v62_beats_fixed_on_elevator_drop(self):
+        # 構造一檔典型「先漲 +12% 再回跌至 -8%」的坐電梯走勢，驗證 v6.2 移動停利與保本能避免反虧
+        dates = _gen_dates(20)
+        prices = [
+            100.0, 100.0, 102.0, 105.0, 109.0, 112.0, 110.0, 106.0, 101.0, 99.0,
+            96.0, 95.0, 94.0, 93.5, 93.0, 92.5, 92.0, 92.0, 92.0, 92.0,
+        ]
+        bar_lookup = {"2330.TW": {}}
+        signals_by_date = {}
+        thermo_by_date = {}
+        bench_0050 = {}
+        for i, d in enumerate(dates):
+            px = prices[i]
+            bar_lookup["2330.TW"][d] = {
+                "open": px, "high": px * 1.01, "low": px * 0.99, "close": px, "volume": 3_000_000.0,
+            }
+            thermo_by_date[d] = {"lo": 70, "hi": 85, "regime": "偏多積極"}
+            bench_0050[d] = 1.0 + i * 0.002
+            signals_by_date[d] = [
+                {
+                    "yf_ticker": "2330.TW", "code": "2330", "name": "台積電", "etfMode": False,
+                    "price": px, "score": 85 if i == 0 else 60, "isBreakout": False, "breakoutTier": "",
+                    "momentumScore": 0, "stopLoss": 90.0, "targetSell": 111.0, "volPeak60": 120.0,
+                    "breakoutStop": 95.0, "keyBullLow20": 94.0, "ma5": px, "ma10": 100.0,
+                    "volSignal": "", "breakoutReasons": "",
+                }
+            ]
+
+        res_v62 = be.simulate_portfolio(
+            trading_dates=dates, signals_by_date=signals_by_date, bar_lookup=bar_lookup,
+            dividends_by_tk={}, thermo_by_date=thermo_by_date, account_type="A", exit_mode="v6.2",
+            initial_capital=200000.0, bench_0050_tr=bench_0050,
+        )
+        res_fix = be.simulate_portfolio(
+            trading_dates=dates, signals_by_date=signals_by_date, bar_lookup=bar_lookup,
+            dividends_by_tk={}, thermo_by_date=thermo_by_date, account_type="A", exit_mode="fixed",
+            initial_capital=200000.0, bench_0050_tr=bench_0050,
+        )
+        self.assertEqual(res_v62["metrics"]["n_trades"], 1)
+        self.assertEqual(res_fix["metrics"]["n_trades"], 1)
+        # v6.2 曾在 112 減碼 50% 並於跌破保本價出場，獲利必顯著優於固定持有滿 15 日在 92.5 出場
+        self.assertGreater(res_v62["closed_trades"][0]["net_pnl"], 0)
+        self.assertLess(res_fix["closed_trades"][0]["net_pnl"], 0)
+        self.assertEqual(res_v62["metrics"]["elevator_loss_pct"], 0.0)
+        self.assertEqual(res_fix["metrics"]["elevator_loss_pct"], 100.0)
+
+
 if __name__ == "__main__":
     unittest.main()

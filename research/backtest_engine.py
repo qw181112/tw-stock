@@ -65,6 +65,10 @@ __all__ = [
     "pending_batches",
     "bootstrap_ci",
     "summarize_event_returns",
+    "Position",
+    "calc_position_size",
+    "calc_portfolio_metrics",
+    "simulate_portfolio",
 ]
 
 
@@ -826,4 +830,651 @@ def summarize_event_returns(
         "ci_high": ci_high,
         "excess_0050_mean": ex0050,
         "excess_pool_mean": expool,
+    }
+
+
+class Position:
+    """Meridian v6.2 出場與移動停利保本狀態機（T 日收盤判斷 → T+1 開盤執行）。
+
+    - 原型 ETF：永不設短線停損。
+    - 策略 A（穩健低接）：
+      * 跌破防守價全出（啟用保本或已減碼後，防守價上移至成本保本價）。
+      * 獲利 > 0 且觸及 targetSell / volPeak60 / 10MA 正乖離 >= +8% → 減碼 50% 並拉成本保本。
+      * 獲利曾達 >= +8% → 防守上移至成本保本價（不在 +5% 提早拉保本）。
+    - 策略 B（強勢突破）：
+      * 嚴守 max(breakoutStop, ma10, keyBullLow20)（啟用保本後再取 max(breakeven)），跌破全出。
+      * 10MA 正乖離 >= +15%，或曾獲利 > +3% 後跌破 5MA → 減碼 50% 並拉成本保本。
+    - 除息假破線豁免：近 15 個交易日內有除息缺口時，防守價比較一律使用含息價（curr + gap）。
+    """
+
+    def __init__(
+        self,
+        code: str,
+        name: str,
+        strategy: str,
+        entry_date: str,
+        entry_price: float,
+        shares: int,
+        stop_loss: float,
+        target_sell: float = 0.0,
+        vol_peak_60: Optional[float] = None,
+        breakout_stop: Optional[float] = None,
+        key_bull_low_20: Optional[float] = None,
+        is_etf: bool = False,
+        is_prototype_etf: bool = False,
+        initial_risk: float = 0.0,
+        entry_cost: float = 0.0,
+    ) -> None:
+        self.code = str(code)
+        self.name = str(name)
+        self.strategy = str(strategy).upper()
+        self.entry_date = str(entry_date)
+        self.entry_price = float(entry_price)
+        self.shares = int(shares)
+        self.initial_shares = int(shares)
+        self.stop_loss = float(stop_loss)
+        self.target_sell = float(target_sell or 0.0)
+        self.vol_peak_60 = float(vol_peak_60) if vol_peak_60 else None
+        self.breakout_stop = float(breakout_stop) if breakout_stop else None
+        self.key_bull_low_20 = float(key_bull_low_20) if key_bull_low_20 else None
+        self.is_etf = bool(is_etf)
+        self.is_prototype_etf = bool(is_prototype_etf)
+        self.initial_risk = float(initial_risk)
+        self.entry_cost = float(entry_cost)
+
+        self.half_sold = False
+        self.breakeven_active = False
+        self.max_gain_pct = 0.0
+        self.ever_reached_8pct = False
+        self.holding_days = 0
+        self.realized_pnl = 0.0
+        self.total_cost = float(entry_cost)
+        self.dividends_received = 0.0
+        self.pending_action: Optional[str] = None  # "HALF" | "FULL" | None
+        self.pending_reason: str = ""
+
+    def breakeven_price(self, fee_discount: float = 0.6, slippage_pct: float = 0.1) -> float:
+        """含雙邊手續費、證交稅與滑價之成本保本價。"""
+        tax_rate = 0.001 if self.is_etf else 0.003
+        round_trip_rate = (2.0 * 0.001425 * fee_discount) + tax_rate + (2.0 * slippage_pct / 100.0)
+        return round(self.entry_price * (1.0 + round_trip_rate), 2)
+
+    def current_risk_twd(self, fee_discount: float = 0.6, slippage_pct: float = 0.1) -> float:
+        """估算目前部位若觸及有效防守價之潛在最大停損金額（用於總風險 <= 10,000 控管）。"""
+        if self.is_prototype_etf or self.shares <= 0:
+            return 0.0
+        if self.breakeven_active or self.half_sold:
+            return 0.0
+        stop_ref = self.stop_loss
+        if self.strategy == "B":
+            cands = [x for x in (self.breakout_stop, self.key_bull_low_20, self.stop_loss) if x and x > 0]
+            stop_ref = max(cands) if cands else self.stop_loss
+        per_share_risk = max(0.0, self.entry_price - stop_ref)
+        return round(per_share_risk * self.shares, 2)
+
+    def evaluate_close(
+        self,
+        curr_price: float,
+        ma5: Optional[float] = None,
+        ma10: Optional[float] = None,
+        recent_ex_div_gap: float = 0.0,
+        fee_discount: float = 0.6,
+        slippage_pct: float = 0.1,
+        exit_mode: str = "v6.2",
+        fixed_hold_days: int = 15,
+    ) -> Tuple[Optional[str], str]:
+        """於 T 日收盤評估隔日（T+1 開盤）出場動作，回傳 (action, reason)。"""
+        self.holding_days += 1
+        if curr_price <= 0 or self.entry_price <= 0:
+            return None, ""
+
+        # 含息價（供近 15 日除息假破線豁免）
+        eff_price = float(curr_price) + max(0.0, float(recent_ex_div_gap or 0.0))
+        gain_pct = ((eff_price - self.entry_price) / self.entry_price) * 100.0
+        if gain_pct > self.max_gain_pct:
+            self.max_gain_pct = gain_pct
+        if gain_pct >= 8.0:
+            self.ever_reached_8pct = True
+
+        # 原型 ETF 永不設短線停損
+        if self.is_prototype_etf:
+            return None, ""
+
+        # 固定持有對照組（不套用 v6.2 移動停利，用於對比防坐電梯效果）
+        if exit_mode == "fixed":
+            base_stop = self.breakout_stop if (self.strategy == "B" and self.breakout_stop) else self.stop_loss
+            if base_stop > 0 and eff_price < base_stop:
+                return "FULL", "固定對照組跌破初始防守"
+            if self.holding_days >= fixed_hold_days:
+                return "FULL", f"固定持有滿{fixed_hold_days}日出場"
+            return None, ""
+
+        be_px = self.breakeven_price(fee_discount=fee_discount, slippage_pct=slippage_pct)
+
+        if self.strategy == "A":
+            if self.ever_reached_8pct:
+                self.breakeven_active = True
+            active_stop = max(self.stop_loss, be_px) if (self.breakeven_active or self.half_sold) else self.stop_loss
+            if active_stop > 0 and eff_price < active_stop:
+                reason = "跌破成本保本價全出" if (self.breakeven_active or self.half_sold) else "跌破策略A防守價停損"
+                return "FULL", reason
+
+            if not self.half_sold and gain_pct > 0:
+                bias10 = ((curr_price - ma10) / ma10 * 100.0) if (ma10 and ma10 > 0) else 0.0
+                hit_target = self.target_sell > 0 and curr_price >= self.target_sell
+                hit_peak = self.vol_peak_60 is not None and self.vol_peak_60 > 0 and curr_price >= self.vol_peak_60
+                hit_bias = bias10 >= 8.0
+                if hit_target or hit_peak or hit_bias:
+                    return "HALF", "策略A達停利階梯減碼50%並拉保本"
+            return None, ""
+
+        # 策略 B（強勢突破）
+        stop_cands = [x for x in (self.breakout_stop, ma10, self.key_bull_low_20) if x is not None and x > 0]
+        hard_stop = max(stop_cands) if stop_cands else self.stop_loss
+        if self.breakeven_active or self.half_sold:
+            hard_stop = max(hard_stop, be_px)
+        if hard_stop > 0 and eff_price < hard_stop:
+            return "FULL", "策略B跌破10MA/關鍵紅K/保本全出"
+
+        if not self.half_sold:
+            bias10 = ((curr_price - ma10) / ma10 * 100.0) if (ma10 and ma10 > 0) else 0.0
+            if bias10 >= 15.0:
+                return "HALF", "策略B 10MA正乖離>=15%過熱減碼50%拉保本"
+            if self.max_gain_pct > 3.0 and ma5 is not None and ma5 > 0 and eff_price < ma5:
+                return "HALF", "策略B跌破5MA減碼50%並拉保本"
+        return None, ""
+
+
+def calc_position_size(
+    entry_price: float,
+    stop_price: float,
+    cash_available: float,
+    total_equity: float,
+    current_invested: float,
+    thermo_hi_pct: float,
+    current_total_risk: float,
+    max_risk_per_trade: float = 3000.0,
+    max_total_risk: float = 10000.0,
+    max_positions: int = 3,
+    is_etf: bool = False,
+    fee_discount: float = 0.6,
+    slippage_pct: float = 0.1,
+) -> Tuple[int, float]:
+    """依分析師核定實戰以損定倉紅線計算可買股數（零股制）與初始停損風險金額。
+
+    紅線：
+    1. 單筆最大停損 <= 3,000 元（20 萬之 1.5%）
+    2. 同時持有主動個股總停損風險 <= 10,000 元
+    3. 總持股比例不超過當日大盤溫度計上限（thermo_hi_pct%）
+    """
+    if entry_price <= 0 or cash_available <= 0 or total_equity <= 0:
+        return 0, 0.0
+
+    remaining_risk_budget = max_total_risk - current_total_risk
+    if remaining_risk_budget <= 100.0:
+        return 0, 0.0
+
+    # 溫度計持股比例上限可新增額度
+    max_invested = total_equity * (float(thermo_hi_pct) / 100.0)
+    thermo_room = max_invested - current_invested
+    if thermo_room <= entry_price:
+        return 0, 0.0
+
+    # 以損定倉估算股數上限
+    per_share_risk = entry_price - stop_price
+    if per_share_risk <= 0:
+        per_share_risk = entry_price * 0.06  # 保底 6% 防守距離避免除以零
+
+    allowed_trade_risk = min(float(max_risk_per_trade), remaining_risk_budget)
+    risk_capped_shares = int(math.floor(allowed_trade_risk / per_share_risk))
+
+    # 單檔資金上限與可動用現金限制（預留買進交易成本）
+    per_slot_cap = total_equity / max(1, int(max_positions))
+    budget_cap = min(cash_available, thermo_room, per_slot_cap)
+    est_cost_rate = 0.001425 * fee_discount + (slippage_pct / 100.0) + 0.001
+    cash_capped_shares = int(math.floor(budget_cap / (entry_price * (1.0 + est_cost_rate))))
+
+    shares = min(risk_capped_shares, cash_capped_shares)
+    if shares <= 0:
+        return 0, 0.0
+
+    # 確認含實際手續費與滑價後不超出可動用現金
+    while shares > 0:
+        buy_cost = calc_trade_cost(
+            entry_price, shares, "buy", is_etf=is_etf, fee_discount=fee_discount, slippage_pct=slippage_pct
+        )
+        if (entry_price * shares + buy_cost) <= cash_available:
+            break
+        shares -= 1
+
+    if shares <= 0:
+        return 0, 0.0
+    init_risk = round(per_share_risk * shares, 2)
+    return shares, init_risk
+
+
+def calc_portfolio_metrics(
+    equity_curve: Sequence[Dict[str, Any]],
+    closed_trades: Sequence[Dict[str, Any]],
+    initial_capital: float,
+    bench_0050_tr: Optional[Dict[str, float]] = None,
+) -> Dict[str, Any]:
+    """計算分析師核定之 5 項實戰核心指標與標準績效統計。"""
+    if not equity_curve:
+        return {"error": "無有效淨值曲線"}
+
+    dates = [str(r["date"]) for r in equity_curve]
+    equities = [float(r["equity"]) for r in equity_curve]
+    exposures = [float(r.get("exposure_pct", 0.0)) for r in equity_curve]
+    n_days = len(equities)
+    years = max(n_days / 252.0, 1.0 / 252.0)
+
+    end_eq = equities[-1]
+    total_ret_pct = ((end_eq - initial_capital) / initial_capital) * 100.0
+    cagr_pct = (((end_eq / initial_capital) ** (1.0 / years)) - 1.0) * 100.0 if end_eq > 0 else -100.0
+
+    # 1) MDD 與最長水下天數（創高前最長套牢天數）
+    peak = equities[0]
+    mdd_pct = 0.0
+    cur_uw = 0
+    max_uw_days = 0
+    drawdowns: List[float] = []
+    for eq in equities:
+        if eq >= peak:
+            peak = eq
+            cur_uw = 0
+            drawdowns.append(0.0)
+        else:
+            cur_uw += 1
+            if cur_uw > max_uw_days:
+                max_uw_days = cur_uw
+            dd = ((eq - peak) / peak) * 100.0
+            drawdowns.append(round(dd, 3))
+            if dd < mdd_pct:
+                mdd_pct = dd
+
+    # 日報酬率、Sharpe、Sortino
+    daily_rets: List[float] = []
+    for i in range(1, n_days):
+        if equities[i - 1] > 0:
+            daily_rets.append((equities[i] - equities[i - 1]) / equities[i - 1])
+    mean_d = (sum(daily_rets) / len(daily_rets)) if daily_rets else 0.0
+    std_d = (
+        math.sqrt(sum((r - mean_d) ** 2 for r in daily_rets) / max(1, len(daily_rets) - 1))
+        if len(daily_rets) > 1
+        else 0.0
+    )
+    neg_rets = [r for r in daily_rets if r < 0]
+    down_std = (
+        math.sqrt(sum(r * r for r in neg_rets) / max(1, len(neg_rets)))
+        if neg_rets
+        else 0.0
+    )
+    sharpe = round((mean_d / std_d) * math.sqrt(252.0), 2) if std_d > 0 else 0.0
+    sortino = round((mean_d / down_std) * math.sqrt(252.0), 2) if down_std > 0 else 0.0
+
+    # 2) 勝率、賺賠比與單筆平均期望值（R 倍數）
+    n_trades = len(closed_trades)
+    wins = [float(t["net_pnl"]) for t in closed_trades if float(t["net_pnl"]) > 0]
+    losses = [float(t["net_pnl"]) for t in closed_trades if float(t["net_pnl"]) <= 0]
+    win_rate_pct = round((len(wins) / n_trades) * 100.0, 1) if n_trades > 0 else 0.0
+    avg_win = (sum(wins) / len(wins)) if wins else 0.0
+    avg_loss = (abs(sum(losses)) / len(losses)) if losses else 0.0
+    profit_loss_ratio = round(avg_win / avg_loss, 2) if avg_loss > 0 else (99.0 if avg_win > 0 else 0.0)
+
+    r_vals = [float(t["r_multiple"]) for t in closed_trades if t.get("r_multiple") is not None]
+    avg_r = round(sum(r_vals) / len(r_vals), 3) if r_vals else 0.0
+
+    # 3) 分年度（2022-2023 / 2024-2025 / 近 1 年 252 日）平均持股比例 vs 0050 含息超額
+    recent_start = dates[-252] if n_days >= 252 else dates[0]
+    buckets = {
+        "2022-2023(乾淨樣本外)": [i for i, d in enumerate(dates) if d < recent_start and int(d[:4]) <= 2023],
+        "2024-2025": [i for i, d in enumerate(dates) if d < recent_start and int(d[:4]) >= 2024],
+        "近1年(最近252日)": [i for i, d in enumerate(dates) if d >= recent_start],
+    }
+    yearly_breakdown: List[Dict[str, Any]] = []
+    b0050 = bench_0050_tr or {}
+    for label, idxs in buckets.items():
+        if len(idxs) < 2:
+            continue
+        i0, i1 = idxs[0], idxs[-1]
+        strat_ret = ((equities[i1] - equities[i0]) / equities[i0]) * 100.0 if equities[i0] > 0 else 0.0
+        avg_exp = sum(exposures[k] for k in idxs) / len(idxs)
+        b_ret = None
+        if dates[i0] in b0050 and dates[i1] in b0050 and b0050[dates[i0]] > 0:
+            b_ret = ((b0050[dates[i1]] - b0050[dates[i0]]) / b0050[dates[i0]]) * 100.0
+        yearly_breakdown.append(
+            {
+                "period": label,
+                "days": len(idxs),
+                "avg_exposure_pct": round(avg_exp, 1),
+                "strategy_ret_pct": round(strat_ret, 2),
+                "bench_0050_ret_pct": round(b_ret, 2) if b_ret is not None else None,
+                "excess_vs_0050_pct": round(strat_ret - b_ret, 2) if b_ret is not None else None,
+            }
+        )
+
+    # 4) 年化交易次數與總交易成本佔比
+    annualized_trades = round(n_trades / years, 1)
+    total_cost_twd = round(sum(float(t.get("total_cost", 0.0)) for t in closed_trades), 2)
+    cost_pct_of_capital = round((total_cost_twd / initial_capital) * 100.0, 2)
+
+    # 5) v6.2 防坐電梯指標：曾浮盈 >= +8% 最後卻虧損出場的比例
+    reached_8 = [t for t in closed_trades if t.get("ever_reached_8pct")]
+    reached_8_loss = [t for t in reached_8 if float(t["net_pnl"]) < 0]
+    elevator_loss_pct = (
+        round((len(reached_8_loss) / len(reached_8)) * 100.0, 1) if reached_8 else 0.0
+    )
+
+    return {
+        "total_ret_pct": round(total_ret_pct, 2),
+        "cagr_pct": round(cagr_pct, 2),
+        "mdd_pct": round(mdd_pct, 2),
+        "max_underwater_days": max_uw_days,
+        "sharpe": sharpe,
+        "sortino": sortino,
+        "n_trades": n_trades,
+        "win_rate_pct": win_rate_pct,
+        "profit_loss_ratio": profit_loss_ratio,
+        "avg_r_multiple": avg_r,
+        "avg_exposure_pct": round(sum(exposures) / n_days, 1),
+        "annualized_trades": annualized_trades,
+        "total_cost_twd": total_cost_twd,
+        "cost_pct_of_capital": cost_pct_of_capital,
+        "reached_8pct_count": len(reached_8),
+        "reached_8pct_loss_count": len(reached_8_loss),
+        "elevator_loss_pct": elevator_loss_pct,
+        "yearly_breakdown": yearly_breakdown,
+        "drawdowns": drawdowns,
+    }
+
+
+def simulate_portfolio(
+    trading_dates: Sequence[str],
+    signals_by_date: Dict[str, List[Dict[str, Any]]],
+    bar_lookup: Dict[str, Dict[str, Dict[str, float]]],
+    dividends_by_tk: Dict[str, Dict[str, float]],
+    thermo_by_date: Dict[str, Dict[str, Any]],
+    account_type: str = "AB",
+    exit_mode: str = "v6.2",
+    initial_capital: float = 200000.0,
+    max_positions: int = 3,
+    max_risk_per_trade: float = 3000.0,
+    max_total_risk: float = 10000.0,
+    entry_mode: str = "close",
+    chase_limit_pct: float = 5.0,
+    fee_discount: float = 0.6,
+    slippage_pct: float = 0.1,
+    score_threshold_a: int = 80,
+    fixed_hold_days: int = 15,
+    bench_0050_tr: Optional[Dict[str, float]] = None,
+    excluded_dates_by_tk: Optional[Dict[str, Set[str]]] = None,
+) -> Dict[str, Any]:
+    """20 萬實戰帳戶模擬引擎（純 A / 純 B / A+B 輪流取，套用分析師核定以損定倉紅線）。"""
+    acc = str(account_type).upper()
+    if acc not in ("A", "B", "AB"):
+        raise ValueError(f"不支援的帳戶類型：{account_type}")
+
+    cash = float(initial_capital)
+    positions: Dict[str, Position] = {}  # key = yf_ticker or code
+    pending_entries: List[Dict[str, Any]] = []
+    closed_trades: List[Dict[str, Any]] = []
+    equity_curve: List[Dict[str, Any]] = []
+    excl_map = excluded_dates_by_tk or {}
+
+    # 追蹤各標的近 15 個交易日除息缺口：{tk: [(day_idx, div_amt), ...]}
+    recent_divs: Dict[str, List[Tuple[int, float]]] = {}
+    last_close_by_tk: Dict[str, float] = {}
+
+    for day_idx, day in enumerate(trading_dates):
+        # 1) 更新當日現金股利入帳與除息缺口紀錄
+        for tk, pos in list(positions.items()):
+            div_amt = float(dividends_by_tk.get(tk, {}).get(day, 0.0) or 0.0)
+            if div_amt > 0 and pos.shares > 0:
+                payout = round(div_amt * pos.shares, 2)
+                cash += payout
+                pos.dividends_received += payout
+                recent_divs.setdefault(tk, []).append((day_idx, div_amt))
+
+        # 2) 執行昨日收盤排程之出場單（T+1 開盤價成交，跌停鎖死順延）
+        for tk, pos in list(positions.items()):
+            if not pos.pending_action:
+                continue
+            bar = bar_lookup.get(tk, {}).get(day)
+            prev_c = last_close_by_tk.get(tk, pos.entry_price)
+            fill = calc_exit_fill(bar, prev_c)
+            if fill is None:
+                continue  # 跌停鎖死或停牌，順延至下一個交易日
+
+            if pos.pending_action == "HALF" and pos.shares >= 2:
+                sell_shares = pos.shares // 2
+                cost = calc_trade_cost(
+                    fill, sell_shares, "sell", is_etf=pos.is_etf,
+                    fee_discount=fee_discount, slippage_pct=slippage_pct,
+                )
+                proceeds = fill * sell_shares - cost
+                cash += proceeds
+                part_pnl = (fill - pos.entry_price) * sell_shares - cost
+                pos.realized_pnl += part_pnl
+                pos.total_cost += cost
+                pos.shares -= sell_shares
+                pos.half_sold = True
+                pos.breakeven_active = True
+                pos.pending_action = None
+                pos.pending_reason = ""
+            else:
+                sell_shares = pos.shares
+                cost = calc_trade_cost(
+                    fill, sell_shares, "sell", is_etf=pos.is_etf,
+                    fee_discount=fee_discount, slippage_pct=slippage_pct,
+                )
+                proceeds = fill * sell_shares - cost
+                cash += proceeds
+                final_part_pnl = (fill - pos.entry_price) * sell_shares - cost
+                # 整筆交易淨損益 = 兩段賣出損益 - 買進成本 + 實收現金股利
+                total_net_pnl = round(pos.realized_pnl + final_part_pnl - pos.entry_cost + pos.dividends_received, 2)
+                total_cost = round(pos.total_cost + cost, 2)
+                r_mult = round(total_net_pnl / pos.initial_risk, 3) if pos.initial_risk > 0 else None
+                closed_trades.append(
+                    {
+                        "code": pos.code,
+                        "name": pos.name,
+                        "strategy": pos.strategy,
+                        "entry_date": pos.entry_date,
+                        "exit_date": day,
+                        "entry_price": pos.entry_price,
+                        "exit_price": fill,
+                        "initial_shares": pos.initial_shares,
+                        "holding_days": pos.holding_days,
+                        "net_pnl": total_net_pnl,
+                        "ret_pct": round((total_net_pnl / (pos.entry_price * pos.initial_shares)) * 100.0, 2)
+                        if pos.entry_price * pos.initial_shares > 0
+                        else 0.0,
+                        "r_multiple": r_mult,
+                        "total_cost": total_cost,
+                        "ever_reached_8pct": pos.ever_reached_8pct,
+                        "half_sold": pos.half_sold,
+                        "exit_reason": pos.pending_reason,
+                    }
+                )
+                del positions[tk]
+
+        # 3) 執行昨日收盤排程之新進場單（檢查名額、總風險 <= 10,000、溫度計上限）
+        thermo_hi = float(thermo_by_date.get(day, {}).get("hi", 70))
+        if pending_entries:
+            for cand in pending_entries:
+                if len(positions) >= max_positions:
+                    break
+                tk = cand["tk"]
+                if tk in positions:
+                    continue
+                if day in excl_map.get(tk, set()):
+                    continue
+                bar = bar_lookup.get(tk, {}).get(day)
+                fill = calc_entry_fill(cand["sig_close"], bar, mode=entry_mode, chase_limit_pct=chase_limit_pct)
+                if fill is None:
+                    continue
+
+                # 計算當下總市值與總停損風險
+                invested_now = sum(
+                    (bar_lookup.get(ptk, {}).get(day, {}).get("close") or last_close_by_tk.get(ptk, p.entry_price))
+                    * p.shares
+                    for ptk, p in positions.items()
+                )
+                equity_now = cash + invested_now
+                cur_risk = sum(p.current_risk_twd(fee_discount, slippage_pct) for p in positions.values())
+
+                stop_ref = cand["breakout_stop"] if cand["pickedStrategy"] == "B" else cand["stop_loss"]
+                shares, init_risk = calc_position_size(
+                    entry_price=fill,
+                    stop_price=stop_ref,
+                    cash_available=cash,
+                    total_equity=equity_now,
+                    current_invested=invested_now,
+                    thermo_hi_pct=thermo_hi,
+                    current_total_risk=cur_risk,
+                    max_risk_per_trade=max_risk_per_trade,
+                    max_total_risk=max_total_risk,
+                    max_positions=max_positions,
+                    is_etf=False,
+                    fee_discount=fee_discount,
+                    slippage_pct=slippage_pct,
+                )
+                if shares <= 0:
+                    continue
+
+                buy_cost = calc_trade_cost(
+                    fill, shares, "buy", is_etf=False,
+                    fee_discount=fee_discount, slippage_pct=slippage_pct,
+                )
+                cash -= (fill * shares + buy_cost)
+                positions[tk] = Position(
+                    code=cand["code"],
+                    name=cand["name"],
+                    strategy=cand["pickedStrategy"],
+                    entry_date=day,
+                    entry_price=fill,
+                    shares=shares,
+                    stop_loss=cand["stop_loss"],
+                    target_sell=cand["target_sell"],
+                    vol_peak_60=cand["vol_peak_60"],
+                    breakout_stop=cand["breakout_stop"],
+                    key_bull_low_20=cand["key_bull_low_20"],
+                    is_etf=False,
+                    is_prototype_etf=False,
+                    initial_risk=init_risk,
+                    entry_cost=buy_cost,
+                )
+        pending_entries = []
+
+        # 4) T 日收盤：更新收盤價、評估既有持股出場條件、記錄淨值與明日候選
+        day_sig_by_tk = {str(it.get("yf_ticker") or it["code"]): it for it in signals_by_date.get(day, [])}
+        invested_eod = 0.0
+        for tk, pos in positions.items():
+            bar = bar_lookup.get(tk, {}).get(day)
+            curr_px = float(bar["close"]) if (bar and bar.get("close", 0) > 0) else last_close_by_tk.get(tk, pos.entry_price)
+            last_close_by_tk[tk] = curr_px
+            invested_eod += curr_px * pos.shares
+
+            if not pos.pending_action:
+                sig_it = day_sig_by_tk.get(tk) or {}
+                gap15 = sum(amt for d_i, amt in recent_divs.get(tk, []) if 0 <= (day_idx - d_i) <= 15)
+                act, reason = pos.evaluate_close(
+                    curr_price=curr_px,
+                    ma5=sig_it.get("ma5"),
+                    ma10=sig_it.get("ma10"),
+                    recent_ex_div_gap=gap15,
+                    fee_discount=fee_discount,
+                    slippage_pct=slippage_pct,
+                    exit_mode=exit_mode,
+                    fixed_hold_days=fixed_hold_days,
+                )
+                if act:
+                    pos.pending_action = act
+                    pos.pending_reason = reason
+
+        # 更新當日所有有報價標的之最新收盤
+        for tk, it in day_sig_by_tk.items():
+            if it.get("price", 0) > 0:
+                last_close_by_tk[tk] = float(it["price"])
+
+        total_eq = cash + invested_eod
+        exposure_pct = (invested_eod / total_eq * 100.0) if total_eq > 0 else 0.0
+        equity_curve.append(
+            {
+                "date": day,
+                "equity": round(total_eq, 2),
+                "cash": round(cash, 2),
+                "invested": round(invested_eod, 2),
+                "exposure_pct": round(exposure_pct, 2),
+                "n_positions": len(positions),
+                "regime": thermo_by_date.get(day, {}).get("regime", "未知"),
+            }
+        )
+
+        # 收集明日候選（原型 ETF 獨立統計不佔波段名額；只取乾淨訊號）
+        a_cands: List[Dict[str, Any]] = []
+        b_cands: List[Dict[str, Any]] = []
+        for it in signals_by_date.get(day, []):
+            if it.get("etfMode"):
+                continue
+            tk = str(it.get("yf_ticker") or it["code"])
+            if acc in ("A", "AB") and it.get("score", 0) >= score_threshold_a:
+                if classify_warning_group(it, for_breakout=False) == "clean":
+                    a_cands.append(
+                        {
+                            "tk": tk,
+                            "code": it["code"],
+                            "name": it["name"],
+                            "score": it["score"],
+                            "sig_close": it["price"],
+                            "stop_loss": it["stopLoss"],
+                            "target_sell": it["targetSell"],
+                            "vol_peak_60": it.get("volPeak60"),
+                            "breakout_stop": it["breakoutStop"],
+                            "key_bull_low_20": it.get("keyBullLow20"),
+                            "pickedStrategy": "A",
+                        }
+                    )
+            if acc in ("B", "AB") and it.get("isBreakout") and it.get("breakoutTier") == "MAIN":
+                if classify_warning_group(it, for_breakout=True) == "clean":
+                    b_cands.append(
+                        {
+                            "tk": tk,
+                            "code": it["code"],
+                            "name": it["name"],
+                            "momentumScore": it["momentumScore"],
+                            "sig_close": it["price"],
+                            "stop_loss": it["stopLoss"],
+                            "target_sell": it["targetSell"],
+                            "vol_peak_60": it.get("volPeak60"),
+                            "breakout_stop": it["breakoutStop"],
+                            "key_bull_low_20": it.get("keyBullLow20"),
+                            "pickedStrategy": "B",
+                        }
+                    )
+
+        a_cands.sort(key=lambda x: (-x["score"], x["code"]))
+        b_cands.sort(key=lambda x: (-x["momentumScore"], x["code"]))
+
+        if acc == "A":
+            pending_entries = a_cands[: max_positions * 2]
+        elif acc == "B":
+            pending_entries = b_cands[: max_positions * 2]
+        else:
+            pending_entries = round_robin_candidates(a_cands, b_cands, max_total=max_positions * 2)
+
+    metrics = calc_portfolio_metrics(
+        equity_curve=equity_curve,
+        closed_trades=closed_trades,
+        initial_capital=initial_capital,
+        bench_0050_tr=bench_0050_tr,
+    )
+    return {
+        "account_type": acc,
+        "exit_mode": exit_mode,
+        "metrics": metrics,
+        "equity_curve": equity_curve,
+        "closed_trades": closed_trades,
+        "open_positions": len(positions),
     }
