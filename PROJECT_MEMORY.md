@@ -1,4 +1,4 @@
-# 《台股智能策略助手》完整專案記憶與靈魂規範
+# 《Meridian 子午線 · 台股策略與紀律看板》完整專案記憶與靈魂規範
 
 > 本文件位於專案根目錄 `PROJECT_MEMORY.md`，為 Antigravity 與所有新對話的最高指導記憶檔，完整記錄本專案的系統架構、投資選股邏輯、API 規範、開發紀律與待辦需求。
 
@@ -8,18 +8,18 @@
 
 | 項目 | 說明 |
 | --- | --- |
-| **專案名稱** | 台股智能策略助手 |
+| **專案名稱** | Meridian 子午線 · 台股策略與紀律看板 |
 | **GitHub Repository** | `qw181112/tw-stock` |
 | **GitHub Pages** | `https://qw181112.github.io/tw-stock/` |
 | **核心原則** | **100% 免費、0 伺服器、零維運成本**，專注於「盤後復盤與明日策略規劃」（非盤中即時看盤軟體） |
 
 ### 核心元件與原則
-1. **`index.html`**（目前 **v4.9**，約 6,550 行）：純前端單檔 Web App（Tailwind + Chart.js），BYOK 模式（Gemini API Key 僅存於瀏覽器 `localStorage`，改以 CSS 遮蔽避免瀏覽器誤跳密碼管理員）。Tab 3「盤中助手」內建「🧭 盤中檢查哨 ＆ 今日帶我走」（全市場即時候選搜尋＋自由預算零股風險計算機＋處置／除息／60日大量壓力提醒），Tab 4 頂部內建「🌍 國際總經・美股半導體與財經快訊」面板，全市場三大法人圖表下方內建證交所 `BFI82U` 今日買賣明細表（含自營商自行買賣與避險拆分），個股指標區支援中文股名即時候選與精簡估值／壓力列，Tab 1 AI 盤後總教練亦自動引用 `global_brief.json` 與法人買賣明細。
-2. **`scan_top100.py`**（約 820 行）＆ **`macro_news_brief.py`**（約 330 行）：
-   - `.github/workflows/daily_scan.yml`（台北時間平日 16:17 / 16:43 雙備援排程＋同日已更新自動跳過＋`git pull --rebase`）：抓取 **TWSE 上市前 100 名 ＋ TPEx 上櫃前 20 名（共 120 檔）**、FinMind 400 日線、證交所 T86 ＋上櫃近 5 日三大法人買賣超、上市櫃官方月營收年增率 `revYoY` 產出 `top100.json`，並同步執行 `macro_news_brief.py --write-json` 更新 `global_brief.json`。
+1. **`index.html`**（目前 **Meridian 子午線 v6.5.4**）：純前端單檔 Web App（Tailwind + Chart.js + TradingView `lightweight-charts@4.2.3`），內建雙風格（`pro` 看盤風 / `minimal` 極簡護眼風）× 深淺雙主題、`Geist` + `PingFang TC / Noto Sans TC` + `Geist Mono` 字型、全站單色 SVG、BYOK 模式（Gemini API Key 僅存瀏覽器 `localStorage`，本機快取 `cacheSchema: 2` 統一對齊 7 陣列 280 筆）。Tab 1「明日策略總表」首屏預設展開大盤溫度計＋觀察清單＋持股健檢，將「選股實測成績單」與「盤後三則戰報＋AI 總教練」改為預設收合並記憶狀態（`tw_v6_pick_collapsed` / `tw_v6_brief_collapsed`）；Tab 3「盤中助手」內建「盤中檢查哨 ＆ 今日帶我走」；Tab 4 採頁內雙模式切換（`[ 總經與大盤 ]` vs `[ 個股線圖與籌碼 ]`，跳轉看線圖自動切至個股模式並捲回頁頂），內建國際總經與財經快訊、`BFI82U` 三大法人買賣明細表，個股技術圖為 `lightweight-charts` 真 K 線＋底部成交量＋`MA20/MA60/MA240` 換行點擊開關＋`yy-MM-dd` 精簡台灣日期格式＋與 KD/RSI 副圖雙圖同步縮放／平移／十字準線（手機支援單點釘選與一鍵「查價」模式）。
+2. **`scan_top100.py`**、**`macro_news_brief.py`** ＆ **`pick_tracker.py`（選股成績單）**：
+   - `.github/workflows/daily_scan.yml`（台北時間平日 16:17 / 16:43 雙備援排程＋同日已更新自動跳過＋掃盤前跑 `test_strategy_rules` / `test_indicators_and_fees`、提交前跑 `test_data_contracts` Quality Gate 把關＋`git pull --rebase`）：抓取 **TWSE 上市前 100 名 ＋ TPEx 上櫃前 20 名（共 120 檔）**、FinMind 400 日線、證交所 T86 ＋上櫃近 5 日三大法人買賣超、上市櫃官方月營收年增率 `revYoY` 產出 `top100.json`，同步執行 `macro_news_brief.py --write-json` 更新 `global_brief.json`，並自動跑 `python pick_tracker.py record` 追加每日選股快照至 `pick_history.json` 與輕量 `pick_summary.json`（支援 `backfill` 與 `report --detail` 雙軌「選股日收盤 vs 隔日收盤」對 `0050` 超額報酬與警示避雷驗證）；另設有 `.github/workflows/ci_tests.yml` 於程式碼 Push / PR 時自動執行 26 項 Python 單元／契約測試與 `node tests/verify_frontend.js` 前端靜態完整性檢查（詳見 `tests/TEST_STRATEGY.md`）。
    - `.github/workflows/morning_global_brief.yml`（台北時間平日 08:15 / 08:35 雙備援排程＋同日盤前已更新自動跳過＋`git pull --rebase`）：盤前單獨執行 `macro_news_brief.py --write-json` 更新輕量 `global_brief.json`（約 6 KB，若遇證交所維護自動保留前次 `sblRows`），不碰 850 KB 的 `top100.json`。
-3. **`apps_script_daily_report.gs`**（約 1,013 行）：部署於 Google Sheets 的 Apps Script，負責 `doGet`/`doPost` 跨裝置雲端同步、每日 11:00 盤中速報、16:15–16:30 透過 `triggerGithubDailyScan()` 準時叫醒 GitHub Actions，以及每日 17:00–18:00 寄出手機友善彩色 HTML 盤後戰報。
-4. **三端一致原則**：`scan_top100.py`、`index.html`、`.gs` 三端的所有門檻、排序、溫度計與 AI 解讀口徑**必須永遠 100% 對齊**，不可各吹各的調。
+3. **`apps_script_daily_report.gs`**（已透過 `clasp` 同步雲端）：部署於 Google Sheets 的 Apps Script，負責 `doGet`/`doPost` 跨裝置雲端同步（`SyncData` 與獨立 `TradeJournal` 分頁）、每日 11:00 盤中速報、16:15–16:30 透過 `triggerGithubDailyScan()` 準時叫醒 GitHub Actions、每日 17:00–18:00 寄出手機友善彩色 HTML 盤後戰報，以及每日 21:00–22:00 `syncYuantaDcaFromGmail()` 唯讀解析元大定期定額通知信並自動重算均價寫入 `SyncData`（`DCA_START_DATE = "2026-12-12"`、附 `DcaLog` 稽核與 `messageId` 防重複入帳）。
+4. **三端一致原則 & 隱私邊界**：`scan_top100.py`、`index.html`、`.gs` 三端的所有門檻、排序、溫度計與 AI 解讀口徑**必須永遠 100% 對齊**；本機私密檔案（`.agents/`、`trade_journal.json`、`我的20萬實測帳本.md`、`.sync_url`、`gas_clasp/`、`backup/`、`latest_*_brief.md`）皆已納入 `.gitignore`，嚴禁推上公開 GitHub。
 
 ---
 
@@ -30,15 +30,19 @@
 - **ETF（代號 `00` 開頭）永不設短線停損**：一律採長期配置、逢低分批加碼區間（`safeBuyLow ~ safeBuyHigh`）；槓桿／反向 ETF（正2、反1 等）在一般選股評分需扣分警示。
 - **極小零股與集中度控管**：極小零股（例如 `1 股 1432 大魯閣`）與主力部位必須分開解讀，不可拿 1 股的漲跌去影響整包配置建議；單一標的佔比 **> 40%** 需發出集中度提醒。
 
-### 2. 大盤溫度計（網頁與 `.gs` 必須完全一致）
-依序判斷建議**持股比例**（嚴禁出現「現金水位」一詞）：
+### 2. 大盤溫度計（v5.0 廣度為底＋匯率扣分制；網頁、`.gs`、`trade_assistant.py`、`intraday_check.py` 四處必須完全一致）
+建議**持股比例**（嚴禁出現「現金水位」一詞）先依廣度決定基準，再依匯率／價差微調：
 
-| 優先順序 | 判斷條件 | 建議持股比例 |
-| :---: | --- | --- |
-| 1 | `top100` 站上 20MA 比例 `< 20%` | **`20%–30%（低水位觀望）`** |
-| 2 | `USD/TWD >= 32.9` | **`50%–65%（適中控管）`** |
-| 3 | 台指近月正價差 `txSpread > 30`（且須為同日同步資料，不可跨日假價差） | **`70%–85%（偏多配置）`** |
-| 4 | 其餘狀況 | **`60%–70%（區間操作）`** |
+| `top100` 站上 20MA 比例 | 基準持股比例 |
+| --- | --- |
+| `< 20%` | **`15%–30%（偏空防守）`** |
+| `20%–39%` | **`35%–50%（弱勢整理）`** |
+| `40%–59%` | **`55%–70%（中性震盪）`** |
+| `>= 60%` | **`70%–85%（偏多順勢）`** |
+
+- **匯率扣分**：`USD/TWD >= 32.9` → 基準區間上下緣各下調 10%，**最低鎖在 `10%–20%`**。
+- **價差加分**：`USD/TWD < 32.9` 且台指近月正價差 `txSpread > 30`（須為同日同步資料，不可跨日假價差）→ 上調 5%（上限 `85%`）。
+- 無廣度資料時以 50% 視為中性震盪。
 
 - 若站上月線比例 `< 50%`，AI 嚴禁寫「全面強彈」，必須誠實說明由權值股撐盤、中小型股尚未全面跟上。
 
@@ -51,6 +55,7 @@
   - 單日急漲 `>= +8.5%` 或 **近 5 日累計大漲 `> +15%`**：標記 `⚠️` 追高／乖離警示。
   - 基本面月營收年增率（非 ETF）：`revYoY >= +10%` 加 5 分，`revYoY <= -20%` 扣 5 分。
   - 近 5 日法人重賣超（`net5 <= -1000` 且達當日量 `>= 50%`）：扣 10 分。
+  - **v5.0 止跌承接濾網**：當日收紅 K（收 > 開）或下影線比例 `(min(開,收) - 低) / (高 - 低) >= 0.4`：加 5 分並加註「K棒止跌承接」。
 - **排序規則**：無 `⚠️` 警示股永遠排在有 `⚠️` 警示股前面。
 
 #### 策略 B｜強勢突破（兩級分級 `isBreakout` + `breakoutTier`）
@@ -59,7 +64,7 @@
 - **🟣 轉強候補（`CANDIDATE`）**：`收盤 >= 20MA * 0.99`，滿足下列任一條件：
   - （近 20 日高點 `>= 94%` 且量比 `>= 1.2x`）**或**
   - （創近 10 日新高 `>= 99.5%` 且站上 20MA 且量比 `>= 1.3x`）
-  - 且**強制要求近 5 日外資＋投信合計達實質買超門檻 `>= max(200張, 當日成交量 × 1.5%)`**（無法人資料或未達門檻一律淘汰；站上月季線給 14 分，僅站穩月線給 10 分）。
+  - 且**強制要求近 5 日外資＋投信合計達實質買超門檻（v5.0 金額制）：買超金額 `net5 × 1000 × 收盤價 >= 3,000 萬元` 且 `net5 >= max(10張, 當日成交量 × 1.5%)`**（無法人資料或未達門檻一律淘汰；站上月季線給 14 分，僅站穩月線給 10 分）。
 - **扣分、基本面與防守**：
   - 留長上影線（`close_pos < 0.4`）：扣 15 分。
   - 單日急漲 `>= 8.5%` 標註 `⚠️ 接近漲停`；**近 5 日累計大漲 `> +15%`** 降分並標註 `⚠️ 5日已大漲`，自動排到「剛起漲第一棒」後面。
@@ -93,7 +98,7 @@
 ## 四、開發協作紀律與注意事項
 
 1. **先討論確認再寫碼**：修改任何策略條件、UI 或邏輯前，先說明方案並確認後再改檔。
-2. **版號遞增與文件同步**：每次修改 `index.html` 必須同步更新頁面上的版號（啟動畫面＋主頁 Header 兩處一起改並全檔搜尋確認零殘留；目前為 `v4.9`，下一版為 `v5.0`），並一併更新 `readme.md` 與 `PROJECT_MEMORY.md`。
+2. **版號遞增與文件同步**：每次修改 `index.html` 必須同步更新版號（啟動畫面底部＋`#help-modal`＋`#settings-modal` 三處一起改並全檔搜尋確認零殘留；目前為 **`v6.5.4`**，下一版為 `v6.5.5` 或 `v6.6`），並一併更新 `readme.md` 與 `PROJECT_MEMORY.md`。
 3. **改完必驗證**：
    - `scan_top100.py`：`python3 -m py_compile` ＋ 單元測試。
    - `index.html`：檢查所有 `<script>` 區塊 `node --check`、無重複 DOM ID、AI 模型政策檢查。
@@ -114,6 +119,35 @@
 6. **v4.6–v4.7**：正式更名為《台股智能策略助手》；將 Tab 3 升級更名為「盤中助手」並置頂「🧭 盤中檢查哨 ＆ 今日帶我走」（拔除 `<datalist>`，支援全市場 1,800+ 檔中文股名即時候選與任意個股抓日線檢核，回歸自由填寫投入金額＋快填鈕且不覆蓋預算）；升級 Tab 4 個股指標區支援中文股名即時候選與 Enter 切換；移除 `type="password"` 改用 CSS 遮蔽徹底杜絕 Chrome 誤跳密碼管理員；全站與 `.gs` 預設 Gemini 模型優先順序調整為 `gemini-3.5-flash-lite`（免費 500 次/天、約 4 秒）第一順位。
 7. **v4.8**：嚴格遵守「防錯亂／防無效計算把關清單」，於 `scan_top100.py` 以全市場 1 次 GET 查表新增上市櫃 **本益比(`pe`)／殖利率(`dy`)／股淨比(`pb`)**、**今日除息(`isExDivToday`)**、**處置股(`isDisposition`)**，並純重用既有日線陣列零請求算出 **近 60 日大量壓力價(`volPeak60`)**（ETF／虧損股缺值存 `null` 絕不變 `0`，完全不動既有 `score`/`breakoutTier` 評分）；前端清單卡片僅亮「⚠️ 處置股／📅 今日除息」小徽章、Tab 4 集中展示估值與壓力列、Tab 3 檢查哨與個股 AI 僅餵入精簡一行事實；`apps_script_daily_report.gs` 同步加上除息／處置標籤；20 萬實測 `trade_assistant.py` 採「選項 B」純附註模式，不動既有任何選股排序與紅綠燈算式（並補齊權值雙大哥、`--price` 0 延遲手動價參數、TWSE MIS Python 3.13 SSL 相容與五檔回退）。
 8. **v4.9**：`scan_top100.py` 新增證交所 `BFI82U` 全市場 1 次 GET 抓取當日三大法人「買進金額／賣出金額／買賣差額」明細（寫入 `macro.instDetail`，自營商拆分「自行買賣」與「避險」）；`index.html` Tab 4 保留近 15 日淨額趨勢圖，圖下方新增「今日三大法人買賣金額明細表」（無資料自動隱藏）並於 AI 總教練附上一行濃縮事實；`apps_script_daily_report.gs` 日報信同步拆分自營商自行買賣與避險；`trade_assistant.py` 零變動。
+9. **v5.0（策略核心三項升級＋盤中輔助指標＋雲端自動備份＋防超時）**：
+   - 盤中新增 **10MA 正乖離率 (%)**（穩健/權值 `>= +8%`、強勢 `>= +15%` 過熱提醒）與 **近 20 日關鍵長紅 K 低點（`keyBullLow20`）**（`scan_top100.py`、`trade_assistant.py`、`intraday_check.py`）。
+   - 策略 B 籌碼改金額制（`>= 3,000 萬元` 且達當日量 `1.5%`）、策略 A 增「止跌承接」濾網（`+5 分`）、大盤溫度計改「廣度為底＋匯率扣分制」（最低鎖 `10%–20%`）四端同步。
+   - `apps_script_daily_report.gs` 加上 150 秒總執行時間安全上限（防止撞 6 分鐘牆），並新增 `?target=journal` 獨立 `TradeJournal` 分頁與 `journal_ping` 防呆；`trade_assistant.py` 記帳後自動雲端備份並新增 `backup` / `restore` 指令；撰寫 [RECOVERY_GUIDE.md](RECOVERY_GUIDE.md) 新電腦 5 分鐘復原指南；已安裝 `clasp`（`gas_clasp/` 已進 `.gitignore`）可一鍵自動推 `.gs`；已裝 Gmail 外掛（`GEMINI.md` 硬性規範僅限唯讀）。
+10. **v5.1–v6.0.4（Meridian 子午線全面視覺與真 K 線升級）**：
+    - 品牌更名為 **Meridian 子午線**，重構 Vercel / Geist 32px 超薄行情列＋56px 滿高導覽列、雙風格（`pro` 看盤風 / `minimal` 護眼曜石炭黑極簡風）× 深淺雙主題、Geist 字型分層、全站去彩色 Emoji 改單色 SVG、寬螢幕展開至 `1600px` 與手機直向優化。
+    - Chart.js 圖表全面升級 TradingView 風格（十字準線、右側現價標籤、底部懸停日期膠囊、融資壓縮下方 30%、X 軸防撞間距）；個股技術圖（`indPriceChart` / `indOscChart`）進一步升級為免費開源 **`lightweight-charts@4.2.3`** 真 K 線＋底部 20% 成交量＋均線點擊開關＋雙圖同步縮放平移，手機支援單點釘選與一鍵「查價」十字準線滑動模式；`v6.0.3` 修復本機快取 7 陣列長度錯位並導入 `cacheSchema: 2`，`v6.0.4` 改為 `yy-MM-dd` 台灣精簡日期格式。
+11. **v6.1（震盪市勝率強化・零新 API 四端同步）**：
+    - `scan_top100.py`：TAIEX 改抓 45 日（同 1 次 API）計算 `macro.marketVol`（高波動震盪軟連動警戒：`avgRange5Pct >= 1.8%` 或 `lastRangePct >= 2.5%` 或 `bigSwingDays5 >= 3`）；個股新增 `rs5`/`rs20` 溫和加減分（非 ETF `+6/+3/-5`，不突破低流動性 59 分上限）、策略 B 緊鄰 `volPeak60`（`+0.5%–5%`）扣 8 分並標 `⚠️ 緊鄰前波壓力` 排後、`ATR(14)` 防洗盤參考防守價 `atrStop` 與 `highSwing`（`ATR% >= 5.5%`）；輸出加註 `strategyVersion: "v6.1"`。
+    - 四端（`index.html`、`apps_script_daily_report.gs`、`trade_assistant.py`、`intraday_check.py`、`pick_tracker.py`）完整同步，且 `pick_history.json` 快照記錄 `strategyVersion`、`highVolatility` 並將 `pressureWarning` 與核心過熱／處置警示分開標註。
+12. **v6.2（P1 出場閉環分流與移動停利保本階梯 ＋ 雲端滾動備份與日報舊檔紅燈，鎖住 v6.1 選股評分公式不變）**：
+    - `scan_top100.py`：僅新增輸出純事實欄位 `ma5`（0 額外 API，`strategyVersion` 維持 `"v6.1"` 確保 20 個交易日選股勝率乾淨回測）。
+    - `apps_script_daily_report.gs`：`doPost` 與定期定額入帳改用 `writeSheetWithRollingBackup_` 自動將前 3 版滾動備份至 `A2:C4`；17:00 日報若遇 `top100.json` 尚未更新至當日，主旨標 `[⚠️選股待更新]` 並於信件頂部亮紅底警告；17:00 日報與 11:00 盤中速報同步實作 `evaluateHoldingHealthGs_`。
+    - `index.html`、`trade_assistant.py`、`intraday_check.py` 四端同步出場與移動停利規則：原型 ETF 維持永不停損；**穩健單 A** 並列防守價與 ATR 參考、破防逾 2% 亮急殺安全閥、觸及目標／`volPeak60`／`10MA 乖離 >= +8%`（且正報酬）提醒減碼 50%、獲利 `>= +8%` 或已減碼後防守上移成本保本（不在 +5% 提早拉保本）；**突破單 B** 嚴守 `10MA / breakoutStop / keyBullLow20`（跌破全出）、`10MA 乖離 >= +15%` 過熱停利、跌破 `5MA` 提醒減碼 50% 並拉成本保本（`trade_assistant.py` 部分賣出時自動標記 `halfSold: true`）。
+13. **v6.3（P2 輕量防雷獨立標記＋近 15 日除息假破線豁免＋強勢次族群風向，繼續鎖定 v6.1 選股評分與排序不變）**：
+    - `scan_top100.py`：0 額外 FinMind 額度新增近 15 個交易日除權息缺口 `recentExDiv`（`{date, gap}`）、非 ETF 無正本益比 `isNoPe`、近 5 日法人賣超且融資逆勢大增 `isMarginKnife`（`net5 < 0` 且融資淨增 `>= 400 張` 或金額 `>= 2,500 萬元` 且佔 5 日均量 `>= 10%`）與細分產業 `subSector` / 當日強勢前 3 次族群 `topSubSectors`；新防雷全部走獨立欄位，**絕不寫入 `volSignal` / `breakoutReasons` 亦不扣分**，`strategyVersion` 維持 `"v6.1"`。
+    - `pick_tracker.py`：`pack_pick` 獨立記錄 `noPeWarning`、`marginKnifeWarning`、`marginNet5`、`subSector`（不污染 `hasWarning` / `coreWarning`），並於 `cmd_record` 自動透過證交所／櫃買免費收盤表補齊過去 15 日曾入選但滑出 Top 120 標的之收盤價。
+    - 四端（`index.html`、`apps_script_daily_report.gs`、`trade_assistant.py`、`intraday_check.py`）同步顯示強勢前 3 次族群與 `無PE/虧損`、`融資接刀`、`除息 MM-DD` 獨立小徽章，並於持股健檢對近 15 日除息股在含息價（`curr + gap`）未破防線時豁免破線警報、提示「除息貼息觀察中」。
+14. **v6.4（網頁端內嵌 Pick Tracker 選股實測成績單輕量面板＋20 日養成防呆）**：
+    - `pick_tracker.py` ＆ `daily_scan.yml`：每次 `record` / `backfill` / `summary` 自動將 `v6.1 新制` 與 `全歷史` 兩套口徑（5/10 日持有、T+0 與保守 T+1 進場對 `0050` 超額報酬）預先算成超輕量 `pick_summary.json`（約 6 KB，避免前端下載日漸膨脹的 `pick_history.json`），並加入 GitHub Actions 每日盤後自動提交。
+    - `index.html`（`v6.4`）：於 Tab 1 大盤溫度計下方新增「選股實測成績單（5 日持有 · 對照 0050）」可收合面板，精簡呈現分析師指定之 3 組核心指標（策略 A 無警示 BUY、策略 B T+1 進場、警示濾網避雷差距），支援 `v6.1 新制`／`全歷史` 切換，並在 `v6.1` 未滿 20 交易日前自動標示「觀察期鎖定門檻不微調」，滿 20 日自動轉為正式驗證綠燈。
+15. **v6.5–v6.5.3（版面分層、自動化品質把關 L1–L4 與 AI 解讀精準化）**：
+    - Tab 1 預設收合戰報與實測成績單；Tab 4 改為頁內雙模式切換（`總經與大盤` vs `個股線圖與籌碼`）；建立純標準庫四層測試與 CI Quality Gate（`tests/test_strategy_rules.py`、`test_indicators_and_fees.py`、`test_data_contracts.py`、`verify_frontend.js`）；`v6.5.1–v6.5.3` 優化國際報價卡片排版、動態 `volPeak60` 支撐／壓力標籤、強化個股與總教練 AI Prompt（含 `USD/TWD >= 32.9` 警戒與 `_p2` 快取版號強制重跑）。
+16. **獨立量化回測研究系統（`research/`，階段一＋階段二全部完成，完全不動線上 `v6.1` 門檻）**：
+    - 純標準庫 `research/backtest_engine.py`（重用 `scan_top100.py` 與 `pick_tracker.py` 函式、30 組合成日線逐欄位一致性驗證、新增 `Position` `v6.2` 移動停利狀態機、實戰以損定倉紅線 `<=3,000/10,000` 與三帳戶 `simulate_portfolio` 模擬引擎）與 `research/meridian_backtest_colab.ipynb`（章節 0–8 完整版：兩輪分批下載、動態 120 檔股池、事件研究、20 萬三帳戶模擬、4 組繁中圖表與分析師指定 5 項白話結論摘要）；已知限制為「量價版回測」（無 5 年免費 T86／月營收／正價差歷史）。
+    - **5 年量價版回測關鍵結論與滿 20 日後 `v6.2+` 優化藍圖（分析師核定，滿 20 日前鎖定不動線上規則）**：
+      1. **策略 A（穩健低接）**：補「時間停損／趨勢轉弱換股」（如持有滿 15–20 日仍在 `-2%~+2%` 踏步且破 20MA 釋放名額）解決殭屍股卡位；減半門檻依溫度分流（空頭／震盪維持 `+8%` 防坐電梯，偏多溫度 `>= 60%` 放寬至 `+12%~+15%` 或破 10MA）。
+      2. **策略 B（強勢突破）**：已確認正期望值（`+0.109 R`、賺賠比 `1.85`、毛報酬約 `+76%`），但量價版年化 66 筆繳近 10 萬摩擦成本；未來測試「10MA 緩衝 1.5%–2% / 連 2 日收破 / ATR 防守」壓低年化交易至 20–25 筆，並結合線上 T86 籌碼 20 日實盤數據驗證。
+      3. **A+B 席次與資產配置**：避免 A 殭屍股卡位擠壓 B，未來測試「依大盤溫度切換（弱勢打 A、偏多打 B）」或固定席次；堅守「大資金 0050／高股息吃完整多頭＋20 萬主動波段專打高勝率低換手」雙軌定位。
 
 ---
 
@@ -133,3 +167,7 @@
   - **同族群集中度提醒**：單一非 ETF 族群（如科技電子）佔總資金 `> 50%` 時跳黃燈提醒，避免同類股齊跌重傷。
 - **即時報價與零股必守提醒**：
   - MIS 與 Yahoo 報價為整股參考價，盤中零股每 5 秒撮合一次，務必提醒對照券商 App「盤中零股五檔」掛限價單；`08:30–09:00` 與 `13:25–13:30` 為集合競價試撮勿信假單，`09:00–09:15` 不市價追高；遇除權息日以券商除息參考價為準。
+  - **台股合法升降單位（Tick Size）硬性對齊**：凡提供給使用者的任何建議掛單價，**必須嚴格對齊台股合法升降單位**，絕不可給出會被券商擋單的無效價位（未滿 10 元：`0.01`；10–50 元：`0.05`；50–100 元：`0.1`；100–500 元：`0.5`；500–1000 元：`1`；1000 元以上：`5`）。ETF 另依規定（未滿 50 元：`0.01`；50 元以上：`0.05`）。
+  - **盤中情資最省額度讀取 SOP**：每日 10:05 後直接讀 `latest_macro_brief.md`（10:00 總經）；11:10 直接讀 `latest_intraday_brief.md`（11:00 盤中戰報）；13:05 直接讀 `latest_close_brief.md`（13:00 尾盤戰報），**讀取前務必先核對第一行日期是否為今天**（若檔案尚未產生或日期非今天，再退回 Gmail 唯讀速報與 `trade_assistant.py guide`）。每次 `buy`/`sell` 記帳後順手更新本機 `我的20萬實測帳本.md`。
+  - **極致冷靜與客觀分析原則（嚴格遵守）**：盤中分析與交易討論一律保持最冷靜、客觀、數據導向的立場，**絕對不討好、不隨意遷就使用者的主觀判斷**；若使用者的想法存在風險、盲點或盈虧比不佳，必須直接反對並攤開數據（如停損距離、振幅、籌碼鬆動）說明理由。
+  - **看盤勢決定出手時間規則（雙時段濾網）**：正常盤／開低止穩盤維持 **11:10** 評估掛穩健低接限價單；若遇「**開高翻黑、早盤振幅逾 400–500 點的極端洗盤日（尤其是週五）**」，11:10 **只看不買**，統一延後至 **13:05 尾盤確認止穩**後再決定是否開新倉，降低單邊下殺日提早進場風險。

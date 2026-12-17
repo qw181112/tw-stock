@@ -587,7 +587,7 @@ function buildHtmlReport_(ctx) {
 
   // Header
   h.push('<div style="background:#0f172a;color:#ffffff;padding:18px 20px;">');
-  h.push('<div style="font-size:12px;color:#94a3b8;">台股盤後復盤 &amp; 明日策略助手</div>');
+  h.push('<div style="font-size:12px;color:#94a3b8;">Meridian 子午線 · 台股策略與紀律看板</div>');
   h.push('<div style="font-size:18px;font-weight:700;margin-top:4px;">📈 台股盤後重點日報 · ' + esc_(ctx.todayStr) + '</div>');
   h.push('</div>');
 
@@ -753,7 +753,7 @@ function buildHtmlReport_(ctx) {
 
   // CTA Footer
   h.push('<div style="text-align:center;padding-top:8px;border-top:1px solid #f1f5f9;">');
-  h.push('<a href="https://qw181112.github.io/tw-stock/" style="display:inline-block;background:#2563eb;color:#ffffff;text-decoration:none;font-size:12px;font-weight:700;padding:10px 18px;border-radius:10px;">開啟台股盤後復盤助手 →</a>');
+  h.push('<a href="https://qw181112.github.io/tw-stock/" style="display:inline-block;background:#2563eb;color:#ffffff;text-decoration:none;font-size:12px;font-weight:700;padding:10px 18px;border-radius:10px;">開啟 Meridian 子午線 →</a>');
   h.push('<div style="font-size:11px;color:#94a3b8;margin-top:8px;">僅供盤後研究與策略試算參考，非投資建議。</div>');
   h.push('</div>');
 
@@ -1801,7 +1801,7 @@ function sendIntradayStockAlert_(forceSend) {
       "<div style=\"background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;padding:12px;margin-top:12px;\"><div style=\"font-weight:800;font-size:14px;margin-bottom:6px;\">🔥 強勢飆股前 10（現價 vs 10日線防守）</div><table style=\"width:100%;border-collapse:collapse;font-size:12px;\">" + (breakoutRowsHtml || "<tr><td style=\"padding:8px;color:#64748b;\">今日無符合條件之強勢突破標的</td></tr>") + "</table></div>" +
       "<div style=\"background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;padding:12px;margin-top:12px;\"><div style=\"font-weight:800;font-size:14px;margin-bottom:6px;\">🛡️ 穩健低接前 10（現價 vs 買點區間）</div><table style=\"width:100%;border-collapse:collapse;font-size:12px;\">" + steadyRowsHtml + "</table></div>" +
       (g1RowsHtml ? "<div style=\"background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;padding:12px;margin-top:12px;\"><div style=\"font-weight:800;font-size:14px;margin-bottom:6px;\">⭐ " + esc(group1Name) + "</div><table style=\"width:100%;border-collapse:collapse;font-size:12px;\">" + g1RowsHtml + "</table></div>" : "") +
-      "<div style=\"font-size:11px;color:#64748b;text-align:center;margin-top:14px;\">僅供盤中觀察參考，非投資建議｜<a href=\"https://qw181112.github.io/tw-stock/\" style=\"color:#2563eb;\">開啟台股復盤助手網頁</a></div>" +
+      "<div style=\"font-size:11px;color:#64748b;text-align:center;margin-top:14px;\">僅供盤中觀察參考，非投資建議｜<a href=\"https://qw181112.github.io/tw-stock/\" style=\"color:#2563eb;\">開啟 Meridian 子午線</a></div>" +
     "</div>";
 
   var plainBody = "【台股盤中 11:00 戰情速報】" + todayStr + " " + timeStr +
