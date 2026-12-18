@@ -196,6 +196,23 @@ class TestStrategyLab(unittest.TestCase):
         self.assertEqual(len(res["equity_curve"]), len(dates))
         self.assertGreaterEqual(len(res["closed_trades"]), 1)
 
+        # 驗證真實 Colab 格式：THERMO_BY_DATE 使用 above_ma20_pct 且訊號不含 action 欄位時，改良 A 能正常進場
+        thermo_colab = {d: {"above_ma20_pct": 45.0, "hi": 70} for d in dates}
+        sigs_no_action = {
+            d: [{k: v for k, v in s.items() if k != "action"} for s in sigs]
+            for d, sigs in signals_by_date.items()
+        }
+        res_a = simulate_ab_improved(
+            dates, sigs_no_action, bar_lookup, {}, thermo_colab,
+            mode="A", b_stop_mode="buf2",
+        )
+        self.assertGreaterEqual(len(res_a["closed_trades"]), 1)
+        res_reg = simulate_ab_improved(
+            dates, sigs_no_action, bar_lookup, {}, thermo_colab,
+            mode="REGIME", b_stop_mode="buf2",
+        )
+        self.assertGreaterEqual(len(res_reg["closed_trades"]), 1)
+
     def test_comparison_table_and_subperiod_stability(self):
         stab_ok = evaluate_subperiod_stability([
             {"period": "2022-2023", "strategy_ret_pct": 8.0, "mdd_pct": -12.0},

@@ -36,6 +36,16 @@ __all__ = [
 ]
 
 
+def _get_above20_pct(thermo: Optional[Dict[str, Any]]) -> Optional[float]:
+    """同時相容 Colab THERMO_BY_DATE (above_ma20_pct) 與線上 JSON (above20Ratio)。"""
+    if not thermo:
+        return None
+    val = thermo.get("above_ma20_pct")
+    if val is None:
+        val = thermo.get("above20Ratio")
+    return float(val) if val is not None else None
+
+
 def _calc_ma_by_date(
     dates: Sequence[str],
     closes_by_date: Dict[str, float],
@@ -591,7 +601,7 @@ def simulate_momentum_rotation(
         b0050_c = bench_closes.get(day)
         b0050_m60 = bench_ma60.get(day)
         thermo = thermo_by_date.get(day, {})
-        above20 = thermo.get("above20Ratio")
+        above20 = _get_above20_pct(thermo)
         market_crash_guard = False
         if b0050_c is not None and b0050_m60 is not None and b0050_c < b0050_m60:
             market_crash_guard = True
@@ -1002,7 +1012,7 @@ def simulate_ab_improved(
         day_sigs = signals_by_date.get(day, [])
         sig_by_tk = {str(s.get("yf_ticker") or s.get("code")): s for s in day_sigs}
         thermo = thermo_by_date.get(day, {})
-        above20 = thermo.get("above20Ratio")
+        above20 = _get_above20_pct(thermo)
 
         for tk, pos in list(positions.items()):
             bar = bar_lookup.get(tk, {}).get(day)
@@ -1052,7 +1062,7 @@ def simulate_ab_improved(
                 if use_b and s.get("isBreakout") and s.get("breakoutTier") == "MAIN":
                     if "⚠️" not in str(s.get("breakoutReasons", "")):
                         cands_b.append({"tk": tk, "item": s, "strategy": "B"})
-                if use_a and s.get("action") == "BUY" and int(s.get("score", 0) or 0) >= score_threshold_a:
+                if use_a and int(s.get("score", 0) or 0) >= score_threshold_a:
                     if "⚠️" not in str(s.get("volSignal", "")):
                         cands_a.append({"tk": tk, "item": s, "strategy": "A"})
 
