@@ -1143,12 +1143,23 @@ def calc_portfolio_metrics(
         b_ret = None
         if dates[i0] in b0050 and dates[i1] in b0050 and b0050[dates[i0]] > 0:
             b_ret = ((b0050[dates[i1]] - b0050[dates[i0]]) / b0050[dates[i0]]) * 100.0
+        sub_peak = equities[i0]
+        sub_mdd = 0.0
+        for k in idxs:
+            eq_k = equities[k]
+            if eq_k >= sub_peak:
+                sub_peak = eq_k
+            elif sub_peak > 0:
+                dd_k = ((eq_k - sub_peak) / sub_peak) * 100.0
+                if dd_k < sub_mdd:
+                    sub_mdd = dd_k
         yearly_breakdown.append(
             {
                 "period": label,
                 "days": len(idxs),
                 "avg_exposure_pct": round(avg_exp, 1),
                 "strategy_ret_pct": round(strat_ret, 2),
+                "mdd_pct": round(sub_mdd, 2),
                 "bench_0050_ret_pct": round(b_ret, 2) if b_ret is not None else None,
                 "excess_vs_0050_pct": round(strat_ret - b_ret, 2) if b_ret is not None else None,
             }
@@ -1166,10 +1177,17 @@ def calc_portfolio_metrics(
         round((len(reached_8_loss) / len(reached_8)) * 100.0, 1) if reached_8 else 0.0
     )
 
+    calmar_ratio = (
+        round(cagr_pct / abs(mdd_pct), 2)
+        if mdd_pct < 0
+        else (99.0 if cagr_pct > 0 else 0.0)
+    )
+
     return {
         "total_ret_pct": round(total_ret_pct, 2),
         "cagr_pct": round(cagr_pct, 2),
         "mdd_pct": round(mdd_pct, 2),
+        "calmar_ratio": calmar_ratio,
         "max_underwater_days": max_uw_days,
         "sharpe": sharpe,
         "sortino": sortino,
