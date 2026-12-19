@@ -143,13 +143,20 @@ def build_snapshot_from_top100(data: Dict[str, Any]) -> Optional[Dict[str, Any]]
             return None
         market_date = max(set(dates), key=dates.count)
 
-    # 全 Top120 收盤價對照表（供後續算報酬）
+    # 全 Top120 收盤價對照表（供後續算報酬）與當日可選除權息事件表
     price_map: Dict[str, float] = {}
+    ex_div_events: Dict[str, Dict[str, Any]] = {}
     for it in items:
         code = str(it.get("code") or "").strip()
         px = it.get("price")
         if code and isinstance(px, (int, float)) and px > 0:
             price_map[code] = round(float(px), 2)
+        rec_ex = it.get("recentExDiv")
+        if code and isinstance(rec_ex, dict):
+            ex_d = str(rec_ex.get("date") or "").strip()[:10]
+            ex_gap = rec_ex.get("gap")
+            if len(ex_d) == 10 and isinstance(ex_gap, (int, float)) and ex_gap > 0:
+                ex_div_events[code] = {"date": ex_d, "gap": round(float(ex_gap), 4)}
 
     bench_0050 = price_map.get("0050")
     if bench_0050 is None:
@@ -207,7 +214,7 @@ def build_snapshot_from_top100(data: Dict[str, Any]) -> Optional[Dict[str, Any]]
                 break
 
     mvol = macro.get("marketVol") or {}
-    return {
+    snap_out: Dict[str, Any] = {
         "date": market_date,
         "strategyVersion": str(data.get("strategyVersion") or "v5.0-v6.0"),
         "updatedAt": str(data.get("updatedAt") or ""),
@@ -226,6 +233,9 @@ def build_snapshot_from_top100(data: Dict[str, Any]) -> Optional[Dict[str, Any]]
         "warnedHighScore": warned_pool,
         "priceMap": price_map,
     }
+    if ex_div_events:
+        snap_out["exDivEvents"] = ex_div_events
+    return snap_out
 
 
 def load_history() -> Dict[str, Any]:
@@ -248,11 +258,24 @@ def save_history(history: Dict[str, Any]) -> None:
         json.dump(history, f, ensure_ascii=False, indent=2)
 
 
+def _parse_positive_price(raw_val: Any) -> Optional[float]:
+    raw_s = str(raw_val or "").replace(",", "").strip()
+    if not raw_s or raw_s in ("--", "-", "N/A", "null", "None"):
+        return None
+    try:
+        px = round(float(raw_s), 2)
+    except ValueError:
+        return None
+    return px if px > 0 else None
+
+
 def supplement_missing_pick_prices(history: Dict[str, Any], snap: Dict[str, Any]) -> int:
     """針對過去 15 個交易日曾入選過、但當日量縮滑出 Top 120 的標的，
-    透過證交所 STOCK_DAY_ALL 與櫃買 mainboard_quotes（0 FinMind 額度）補齊當日收盤價至 priceMap，確保回測零缺漏。
+    透過證交所 STOCK_DAY_ALL 與櫃買 mainboard_quotes（0 FinMind 額度）補齊當日收盤價至 priceMap，
+    並同步擷取當日盤中 High / Low / Close 寫入可選欄位 ohlcMap（供背景 T+10 MFE / MAE 計算）。
     """
     price_map = snap.setdefault("priceMap", {})
+    ohlc_map = snap.setdefault("ohlcMap", {})
     days_dict = history.get("days") or {}
     recent_dates = sorted(d for d in days_dict.keys() if d < snap["date"])[-15:]
     needed = set()
@@ -263,17 +286,21 @@ def supplement_missing_pick_prices(history: Dict[str, Any], snap: Dict[str, Any]
                 c = str(p.get("code") or "").strip().upper()
                 if c and c not in price_map:
                     needed.add(c)
-    if not needed:
+
+    # 需要補齊 OHLC 的標的：當日 priceMap 既有標的 ＋ 滑出榜外標的 ＋ 0050
+    ohlc_targets = {str(c).strip().upper() for c in price_map.keys()} | needed | {"0050"}
+    ohlc_needed = {c for c in ohlc_targets if c and c not in ohlc_map}
+    if not needed and not ohlc_needed:
         return 0
 
     added = 0
     headers = {"User-Agent": "Mozilla/5.0"}
     endpoints = [
-        ("https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL", "Code", "ClosingPrice"),
-        ("https://www.tpex.org.tw/openapi/v1/tpex_mainboard_quotes", "SecuritiesCompanyCode", "Close"),
+        ("https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL", "Code", "ClosingPrice", "HighestPrice", "LowestPrice"),
+        ("https://www.tpex.org.tw/openapi/v1/tpex_mainboard_quotes", "SecuritiesCompanyCode", "Close", "High", "Low"),
     ]
-    for url, c_key, p_key in endpoints:
-        if not needed:
+    for url, c_key, p_key, h_key, l_key in endpoints:
+        if not needed and not ohlc_needed:
             break
         try:
             req = urllib.request.Request(url, headers=headers)
@@ -283,19 +310,217 @@ def supplement_missing_pick_prices(history: Dict[str, Any], snap: Dict[str, Any]
                 rows = json.loads(resp.read().decode("utf-8", errors="replace"))
             for row in rows or []:
                 c = str(row.get(c_key) or "").strip().upper()
+                if not c or (c not in needed and c not in ohlc_needed):
+                    continue
+                px = _parse_positive_price(row.get(p_key))
+                if px is None:
+                    px = _parse_positive_price(price_map.get(c))
+                if px is None:
+                    continue
                 if c in needed:
-                    raw_p = str(row.get(p_key) or "").replace(",", "").strip()
-                    try:
-                        px = round(float(raw_p), 2)
-                    except ValueError:
-                        continue
-                    if px > 0:
-                        price_map[c] = px
-                        needed.discard(c)
-                        added += 1
+                    price_map[c] = px
+                    needed.discard(c)
+                    added += 1
+                if c in ohlc_needed:
+                    hi = _parse_positive_price(row.get(h_key)) or px
+                    lo = _parse_positive_price(row.get(l_key)) or px
+                    # 防呆：確保 high >= close >= low，避免無成交欄位造成異常極值
+                    hi = max(hi, px)
+                    lo = min(lo, px)
+                    ohlc_map[c] = {"h": round(hi, 2), "l": round(lo, 2), "c": round(px, 2)}
+                    ohlc_needed.discard(c)
         except Exception:
             continue
+    if not ohlc_map:
+        snap.pop("ohlcMap", None)
     return added
+
+
+def build_ohlc_and_exdiv_lookup(
+    history: Dict[str, Any],
+) -> Tuple[Dict[str, Dict[str, Dict[str, float]]], Dict[str, Dict[str, float]]]:
+    """建立全歷史每日盤中 OHLC 查詢表與除權息事件查詢表（向下相容無 ohlcMap / exDivEvents 舊快照）。"""
+    ohlc_by_code: Dict[str, Dict[str, Dict[str, float]]] = {}
+    exdiv_by_code: Dict[str, Dict[str, float]] = {}
+
+    for d_str, snap in (history.get("days") or {}).items():
+        for code, bar in (snap.get("ohlcMap") or {}).items():
+            if not isinstance(bar, dict):
+                continue
+            hi = _parse_positive_price(bar.get("h"))
+            lo = _parse_positive_price(bar.get("l"))
+            cl = _parse_positive_price(bar.get("c"))
+            if cl is None:
+                continue
+            hi = max(hi or cl, cl)
+            lo = min(lo or cl, cl)
+            ohlc_by_code.setdefault(str(code).strip().upper(), {})[d_str] = {
+                "h": hi,
+                "l": lo,
+                "c": cl,
+            }
+        for code, ev in (snap.get("exDivEvents") or {}).items():
+            if not isinstance(ev, dict):
+                continue
+            ex_d = str(ev.get("date") or "").strip()[:10]
+            ex_gap = ev.get("gap")
+            if len(ex_d) == 10 and isinstance(ex_gap, (int, float)) and ex_gap > 0:
+                exdiv_by_code.setdefault(str(code).strip().upper(), {})[ex_d] = round(float(ex_gap), 4)
+
+    # 順手從現行 top100.json 的 recentExDiv 補強近期除權息事件
+    if os.path.exists(TOP100_PATH):
+        try:
+            with open(TOP100_PATH, "r", encoding="utf-8") as f:
+                top_now = json.load(f)
+            for it in top_now.get("items") or []:
+                code = str(it.get("code") or "").strip().upper()
+                rec_ex = it.get("recentExDiv")
+                if code and isinstance(rec_ex, dict):
+                    ex_d = str(rec_ex.get("date") or "").strip()[:10]
+                    ex_gap = rec_ex.get("gap")
+                    if len(ex_d) == 10 and isinstance(ex_gap, (int, float)) and ex_gap > 0:
+                        exdiv_by_code.setdefault(code, {}).setdefault(ex_d, round(float(ex_gap), 4))
+        except Exception:
+            pass
+
+    return ohlc_by_code, exdiv_by_code
+
+
+def _cum_exdiv_gap(exdiv_map: Dict[str, float], entry_date: str, target_date: str) -> float:
+    """回傳區間 (entry_date, target_date] 內累計之除權息缺口金額（用於價格還原防呆）。"""
+    if not exdiv_map:
+        return 0.0
+    total = 0.0
+    for ex_d, gap in exdiv_map.items():
+        if entry_date < ex_d <= target_date and isinstance(gap, (int, float)) and gap > 0:
+            total += float(gap)
+    return round(total, 4)
+
+
+def calc_pick_t10_metrics(
+    pick_date: str,
+    code: str,
+    trading_dates: List[str],
+    date_to_idx: Dict[str, int],
+    prices_by_code: Dict[str, Dict[str, float]],
+    ohlc_by_code: Dict[str, Dict[str, Dict[str, float]]],
+    exdiv_by_code: Dict[str, Dict[str, float]],
+) -> Optional[Dict[str, Any]]:
+    """計算單筆選股之背景 T+10 與 MFE / MAE 指標（分析師定案口徑）：
+    1. 進場基準（0%）：T+1 收盤價。
+    2. 觀察區間：T+2 ～ T+11（共 10 個交易日），以盤中 High 計 MFE、盤中 Low 計 MAE，T+11 收盤計 T+10 報酬。
+    3. 除權息防呆：若 (T+1, d] 期間發生除權息，該日 High / Low / Close 同步加回累計除權息缺口還原。
+    """
+    c = str(code or "").strip().upper()
+    if not c or pick_date not in date_to_idx:
+        return None
+
+    i0 = date_to_idx[pick_date]
+    i_entry = i0 + 1
+    i_start = i0 + 2
+    i_exit = i0 + 11  # T+1 進場後滿 10 個交易日（T+2 ~ T+11）
+    if i_exit >= len(trading_dates):
+        return None
+
+    d_entry = trading_dates[i_entry]
+    d_exit = trading_dates[i_exit]
+
+    code_closes = prices_by_code.get(c) or {}
+    code_ohlc = ohlc_by_code.get(c) or {}
+    code_exdiv = exdiv_by_code.get(c) or {}
+
+    px_entry = code_closes.get(d_entry) or (code_ohlc.get(d_entry) or {}).get("c")
+    px_exit_raw = code_closes.get(d_exit) or (code_ohlc.get(d_exit) or {}).get("c")
+    if not px_entry or not px_exit_raw or px_entry <= 0 or px_exit_raw <= 0:
+        return None
+
+    exit_gap = _cum_exdiv_gap(code_exdiv, d_entry, d_exit)
+    px_exit_adj = round(px_exit_raw + exit_gap, 4)
+    t10_ret = (px_exit_adj / px_entry - 1.0) * 100.0
+
+    # 同期 0050 對照報酬與超額（亦同步套用 0050 除權息還原防呆）
+    b_closes = prices_by_code.get("0050") or {}
+    b_exdiv = exdiv_by_code.get("0050") or {}
+    b_entry = b_closes.get(d_entry)
+    b_exit_raw = b_closes.get(d_exit)
+    bench_ret: Optional[float] = None
+    t10_excess: Optional[float] = None
+    if b_entry and b_exit_raw and b_entry > 0 and b_exit_raw > 0:
+        b_gap = _cum_exdiv_gap(b_exdiv, d_entry, d_exit)
+        bench_ret = ((b_exit_raw + b_gap) / b_entry - 1.0) * 100.0
+        t10_excess = t10_ret - bench_ret
+
+    # 掃描 T+2 ～ T+11 計算盤中 High 對應 MFE 與盤中 Low 對應 MAE
+    max_hi_adj: Optional[float] = None
+    min_lo_adj: Optional[float] = None
+    intraday_ohlc_days = 0
+    for idx in range(i_start, i_exit + 1):
+        d_cur = trading_dates[idx]
+        bar = code_ohlc.get(d_cur)
+        if bar is not None:
+            hi_raw = bar["h"]
+            lo_raw = bar["l"]
+            intraday_ohlc_days += 1
+        else:
+            cl_raw = code_closes.get(d_cur)
+            if not cl_raw or cl_raw <= 0:
+                continue
+            hi_raw = cl_raw
+            lo_raw = cl_raw
+        gap_cur = _cum_exdiv_gap(code_exdiv, d_entry, d_cur)
+        hi_adj = hi_raw + gap_cur
+        lo_adj = lo_raw + gap_cur
+        if max_hi_adj is None or hi_adj > max_hi_adj:
+            max_hi_adj = hi_adj
+        if min_lo_adj is None or lo_adj < min_lo_adj:
+            min_lo_adj = lo_adj
+
+    mfe_pct = ((max_hi_adj / px_entry - 1.0) * 100.0) if max_hi_adj is not None else None
+    mae_pct = ((min_lo_adj / px_entry - 1.0) * 100.0) if min_lo_adj is not None else None
+
+    return {
+        "entryDate": d_entry,
+        "exitDate": d_exit,
+        "entryPrice": round(float(px_entry), 2),
+        "exitPriceAdj": round(float(px_exit_adj), 2),
+        "t10RetPct": round(t10_ret, 2),
+        "bench0050RetPct": round(bench_ret, 2) if bench_ret is not None else None,
+        "t10ExcessPct": round(t10_excess, 2) if t10_excess is not None else None,
+        "mfePct": round(mfe_pct, 2) if mfe_pct is not None else None,
+        "maePct": round(mae_pct, 2) if mae_pct is not None else None,
+        "exDivGapTotal": round(exit_gap, 4),
+        "intradayOhlcDays": intraday_ohlc_days,
+    }
+
+
+def enrich_history_t10_metrics(history: Dict[str, Any]) -> int:
+    """背景靜默回填 pick_history.json 中已滿 T+11 交易日選股之可選欄位 evalT10（含 T+10 報酬與 MFE/MAE）。"""
+    all_dates, prices_by_code = build_price_lookup(history)
+    if not all_dates:
+        return 0
+    date_to_idx = {d: idx for idx, d in enumerate(all_dates)}
+    ohlc_by_code, exdiv_by_code = build_ohlc_and_exdiv_lookup(history)
+
+    updated = 0
+    for d_str, snap in (history.get("days") or {}).items():
+        for grp in ("strategyA", "strategyB", "warnedHighScore"):
+            for pick in snap.get(grp) or []:
+                code = str(pick.get("code") or "").strip().upper()
+                if not code:
+                    continue
+                metrics = calc_pick_t10_metrics(
+                    pick_date=d_str,
+                    code=code,
+                    trading_dates=all_dates,
+                    date_to_idx=date_to_idx,
+                    prices_by_code=prices_by_code,
+                    ohlc_by_code=ohlc_by_code,
+                    exdiv_by_code=exdiv_by_code,
+                )
+                if metrics is not None and pick.get("evalT10") != metrics:
+                    pick["evalT10"] = metrics
+                    updated += 1
+    return updated
 
 
 def cmd_record() -> int:
@@ -311,13 +536,15 @@ def cmd_record() -> int:
     history = load_history()
     extra_cnt = supplement_missing_pick_prices(history, snap)
     history["days"][snap["date"]] = snap
+    t10_updated = enrich_history_t10_metrics(history)
     save_history(history)
     write_web_summary(history)
     extra_note = f"、補齊滑出榜外收盤價：{extra_cnt} 檔" if extra_cnt else ""
+    t10_note = f"、背景回填 T+10/MFE/MAE：{t10_updated} 筆" if t10_updated else ""
     print(
         f"✅ 已記錄 {snap['date']} 選股快照｜策略 A：{len(snap['strategyA'])} 檔、"
         f"策略 B：{len(snap['strategyB'])} 檔、警示對照：{len(snap['warnedHighScore'])} 檔"
-        f"{extra_note}、累計交易日：{len(history['tradingDates'])} 天"
+        f"{extra_note}{t10_note}、累計交易日：{len(history['tradingDates'])} 天"
     )
     return 0
 
@@ -372,6 +599,7 @@ def cmd_backfill() -> int:
         except Exception:
             pass
 
+    enrich_history_t10_metrics(history)
     save_history(history)
     write_web_summary(history)
     dates = history["tradingDates"]
