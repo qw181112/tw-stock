@@ -2,4 +2,13 @@ __pycache__/
 *.pyc
 .sync_url
 latest_macro_brief.md
+latest_intraday_brief.md
+latest_close_brief.md
 trade_journal.json
+gas_clasp/
+backup/
+我的20萬實測帳本.md
+.agents/
+tw-stock-qa-starter-kit/
+HANDOFF.md
+desktop_dev/
