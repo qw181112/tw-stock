@@ -424,6 +424,28 @@ class TestPhase5LongCycle(unittest.TestCase):
         self.assertIn("2008 金融海嘯大盤參考", report["markdown"])
         self.assertIn("-50.00%", report["markdown"])
 
+    def test_11_fx_single_day_outlier_spike_filtered(self) -> None:
+        # 模擬 Yahoo Finance TWD=X 單日異常暴跌針刺（30.0 -> 15.0 -> 30.0），驗證自動過濾防假回撤
+        dates = _gen_weekdays("2011-09-01", "2011-12-30")
+        bars_0050 = {d: {"open": 20.0, "high": 20.0, "low": 20.0, "close": 20.0, "volume": 10000.0} for d in dates}
+        bars_qqq = {d: {"open": 60.0, "high": 60.0, "low": 60.0, "close": 60.0, "volume": 20000.0} for d in dates}
+        fx = {d: 30.0 for d in dates}
+        spike_day = dates[30]
+        fx[spike_day] = 15.0  # 單日驟降 50% 髒報價
+
+        report = run_phase5_long_cycle(
+            trading_dates=dates,
+            bars_by_code={"0050": bars_0050, "QQQ": bars_qqq},
+            fx_bars=fx,
+            include_spy_ref=False,
+        )
+        fx_row = next(r for r in report["coverage"]["rows"] if r["code"] == "USD/TWD")
+        self.assertEqual(fx_row["anomaly_count"], 1)
+        self.assertTrue(any("單日離群髒報價" in w for w in report["coverage"]["warnings"]))
+        static_70_30 = next(r for r in report["results"] if r["key"] == "static_70_30_qqq_annual")
+        # 若沒過濾會出現 -15% 假回撤；過濾後 MDD 應接近 0%
+        self.assertGreater(static_70_30["metrics"]["mdd_pct"], -1.5)
+
 
 if __name__ == "__main__":
     unittest.main()

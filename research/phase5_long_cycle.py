@@ -109,8 +109,15 @@ def _fmt_num(val: Optional[float], digits: int = 2) -> str:
 def _extract_fx_close_map(
     trading_dates: Sequence[str],
     fx_bars: Optional[Dict[str, Any]],
+    max_daily_jump_pct: float = 15.0,
+    min_valid_fx: float = 20.0,
+    max_valid_fx: float = 45.0,
 ) -> Dict[str, float]:
-    """對 USD/TWD 匯率序列進行無前視偏差前值填補（支援 float 或 OHLC dict）。"""
+    """對 USD/TWD 匯率序列進行無前視偏差前值填補與單日離群髒報價過濾。
+
+    Yahoo Finance 的 TWD=X 偶有單日異常針刺（例如 2011 年底與 2015 年初單日驟降），
+    凡超出合理台幣區間 [20, 45] 或相較前一有效匯率單日跳動 >= 15% 者視為髒報價，改沿用前值。
+    """
     if not fx_bars:
         return {}
     out: Dict[str, float] = {}
@@ -122,7 +129,14 @@ def _extract_fx_close_map(
             val = float(raw.get("close", 0.0) or raw.get("open", 0.0) or 0.0)
         elif raw is not None:
             val = float(raw or 0.0)
-        if val > 0:
+
+        is_valid = min_valid_fx <= val <= max_valid_fx
+        if is_valid and last_fx is not None and max_daily_jump_pct > 0:
+            jump_pct = abs((val / last_fx) - 1.0) * 100.0
+            if jump_pct >= max_daily_jump_pct:
+                is_valid = False
+
+        if is_valid:
             last_fx = val
             out[day] = val
         elif last_fx is not None:
@@ -395,24 +409,38 @@ def check_data_coverage(
 
     if fx_bars is not None:
         fx_valid = []
+        fx_outliers = []
+        fx_last: Optional[float] = None
         for d in dates:
             raw = fx_bars.get(d)
             val = float(raw.get("close", 0.0) or 0.0) if isinstance(raw, dict) else float(raw or 0.0)
             if val > 0:
-                fx_valid.append(d)
+                is_outlier = not (20.0 <= val <= 45.0)
+                if not is_outlier and fx_last is not None and abs((val / fx_last) - 1.0) * 100.0 >= 15.0:
+                    is_outlier = True
+                if is_outlier:
+                    fx_outliers.append({"date": d, "value": round(val, 4), "prev": round(fx_last, 4) if fx_last else None})
+                else:
+                    fx_valid.append(d)
+                    fx_last = val
         fx_first = fx_valid[0] if fx_valid else None
-        fx_last = fx_valid[-1] if fx_valid else None
-        fx_span = [d for d in dates if fx_first <= d <= fx_last] if (fx_first and fx_last) else []
+        fx_last_d = fx_valid[-1] if fx_valid else None
+        fx_span = [d for d in dates if fx_first <= d <= fx_last_d] if (fx_first and fx_last_d) else []
         fx_cov = round((len(fx_valid) / len(fx_span)) * 100.0, 2) if fx_span else 0.0
-        if fx_first and fx_last:
+        if fx_first and fx_last_d:
             first_dates_req.append(fx_first)
-            last_dates_req.append(fx_last)
+            last_dates_req.append(fx_last_d)
         else:
             warnings.append("USD/TWD 匯率序列無有效資料。")
+        if fx_outliers:
+            warnings.append(
+                f"USD/TWD 匯率已自動過濾 {len(fx_outliers)} 筆單日離群髒報價（>= ±15% 或超出 [20, 45]，"
+                f"首筆 {fx_outliers[0]['date']}={fx_outliers[0]['value']}），改沿用前值防假針刺。"
+            )
         rows.append({
             "code": "USD/TWD",
             "first_date": fx_first,
-            "last_date": fx_last,
+            "last_date": fx_last_d,
             "valid_days": len(fx_valid),
             "span_days": len(fx_span),
             "missing_days": max(0, len(fx_span) - len(fx_valid)),
@@ -420,8 +448,8 @@ def check_data_coverage(
             "div_events": 0,
             "div_years_covered": 0,
             "span_years": len({d[:4] for d in fx_span}),
-            "anomaly_count": 0,
-            "anomalies": [],
+            "anomaly_count": len(fx_outliers),
+            "anomalies": fx_outliers,
         })
 
     common_start = max(first_dates_req) if first_dates_req else (dates[0] if dates else None)
