@@ -193,6 +193,7 @@
       - 2022–2023 非大牛市期間（0050 僅 `-0.21%`），衛星 A（YoY≥20%+60MA 前 5 檔）逆勢 `+61.70%`、衛星 B（加創 12M 新高）`+12.31%` 且 MDD `-20.43%`。
       - **分析師裁決**：方向正確，但受現行 `top100.json` 存活者偏差、全期間 MDD `-39% ~ -45%` 與高換手成本（`65% ~ 84%`）影響，列為後續「降換手＋去存活者偏差」衛星倉研究方向；線上 `v6.1` 續鎖至 `2027/4`。
     - **路線 B（本地 Ollama `qwen2.5:7b` 離線新聞情緒標籤庫）**：已於 `.gitignore` 隔離本機 `local_lab/` 建置 `ollama_news_tagger.py`（單向 Pull `global_brief.json`、6 欄位防幻覺 Schema、`record_id` 增量去重、結束強制 `keep_alive: 0` 秒釋放 RTX 3070 Ti 顯存，絕不回寫主線與 Git），正式啟動長期樣本累積。
+      - **2027 驗證期 Colab GPU 候選工具箱（累積滿 6–12 個月真實樣本後啟用，目前不動工）**：① **私有資料集多模型基準評測**（以實盤累積新聞＋事後漲跌在 Colab GPU 批次盲測比較不同開源模型與 Prompt 準確率）；② **Unsloth LoRA 微調 GGUF**（以人工／分析師校準樣本微調台股專屬 7B 小模型並匯出 GGUF 回本機 Ollama）；未來若有重型 Colab Notebook 則可一併導入 `google.colab.userdata` 密鑰管理與 `threading.Timer` 逾時自動斷線保險絲。
 
 ---
 
