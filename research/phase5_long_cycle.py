@@ -53,6 +53,7 @@ __all__ = [
     "DEFAULT_US_FX_FRICTION_PCT",
     "check_data_coverage",
     "format_data_coverage_markdown",
+    "sanitize_yf_0050_split_glitch",
     "build_fx_adjusted_tr_series",
     "simulate_buy_and_hold_reinvest",
     "simulate_static_allocation",
@@ -186,6 +187,73 @@ def _backward_adjust_for_splits(
     return adj_bars, adj_divs
 
 
+def sanitize_yf_0050_split_glitch(
+    bars_0050: Dict[str, Dict[str, float]],
+    divs_0050: Optional[Dict[str, float]] = None,
+    split_ratio: float = 4.0,
+) -> Tuple[Dict[str, Dict[str, float]], Dict[str, float], Dict[str, Any]]:
+    """自動偵測並修復 Yahoo Finance 0050.TW 歷史拆股還原斷層（冪等安全，絕不重複縮放）。
+
+    已知 Yahoo Finance 髒資料實測口徑（0050 於 2025/6 執行 1 拆 4）：
+    1. 股價斷層：2014-01-02（含）起已除以 4，但 2014-01-02 之前漏除以 4（單日出現約 -75% 假跳空）。
+    2. 配息斷層：2015-10-26（含）起已除以 4（0.50 元），但 2013-10-24（1.35 元）與
+       2014-10-24（1.55 元）仍為未除 4 原始值。
+    若未來 Yahoo Finance 官方修正該斷層，偵測條件不成立時將自動跳過，不會重複除以 4。
+    """
+    adj_bars: Dict[str, Dict[str, float]] = {d: dict(b) for d, b in (bars_0050 or {}).items()}
+    adj_divs: Dict[str, float] = {d: float(v) for d, v in (divs_0050 or {}).items()}
+
+    sorted_dates = sorted(adj_bars.keys())
+    price_split_date: Optional[str] = None
+    price_jump_pct: Optional[float] = None
+    prev_close: Optional[float] = None
+
+    for d in sorted_dates:
+        c = float(adj_bars[d].get("close", 0.0) or 0.0)
+        if c <= 0:
+            continue
+        if prev_close is not None and prev_close > 0 and "2014-01-01" <= d <= "2014-01-15":
+            ret_pct = ((c / prev_close) - 1.0) * 100.0
+            if ret_pct <= -65.0:
+                price_split_date = d
+                price_jump_pct = round(ret_pct, 2)
+                break
+        prev_close = c
+
+    price_fixed_days = 0
+    if price_split_date is not None:
+        for d in sorted_dates:
+            if d < price_split_date:
+                nb = adj_bars[d]
+                for k in ("open", "high", "low", "close"):
+                    if k in nb and nb[k] is not None:
+                        nb[k] = float(nb[k]) / split_ratio
+                price_fixed_days += 1
+
+    div_fixed_records: List[Dict[str, Any]] = []
+    for d in sorted(adj_divs.keys()):
+        amt = float(adj_divs[d] or 0.0)
+        if "2008-01-01" <= d < "2015-01-01" and amt >= 1.0:
+            new_amt = round(amt / split_ratio, 6)
+            adj_divs[d] = new_amt
+            div_fixed_records.append({
+                "date": d,
+                "before": round(amt, 6),
+                "after": new_amt,
+            })
+
+    summary: Dict[str, Any] = {
+        "applied": bool(price_fixed_days > 0 or div_fixed_records),
+        "split_ratio": split_ratio,
+        "price_split_date": price_split_date,
+        "price_jump_pct": price_jump_pct,
+        "price_fixed_days": price_fixed_days,
+        "div_fixed_count": len(div_fixed_records),
+        "div_fixed_records": div_fixed_records,
+    }
+    return adj_bars, adj_divs, summary
+
+
 def check_data_coverage(
     trading_dates: Sequence[str],
     bars_by_code: Dict[str, Dict[str, Dict[str, float]]],
@@ -194,8 +262,9 @@ def check_data_coverage(
     required_codes: Optional[Sequence[str]] = None,
     splits_by_code: Optional[Dict[str, Dict[str, float]]] = None,
     split_anomaly_threshold_pct: float = 30.0,
+    div_yield_anomaly_threshold_pct: float = 8.0,
 ) -> Dict[str, Any]:
-    """檢查各標的實際可用起算日、交易日覆蓋率、年度配息筆數與疑似未還原拆股異常跳空。"""
+    """檢查各標的實際可用起算日、交易日覆蓋率、年度配息筆數、疑似未還原拆股跳空與異常高單筆配息。"""
     dates = list(trading_dates)
     rows: List[Dict[str, Any]] = []
     warnings: List[str] = []
@@ -252,6 +321,31 @@ def check_data_coverage(
         div_years = sorted({str(d)[:4] for d in div_dates})
         span_years = sorted({str(d)[:4] for d in span_days})
 
+        # 檢查單筆配息殖利率是否異常（抓出 Yahoo Finance 漏除拆股倍數導致之假高息）
+        div_anomalies: List[Dict[str, Any]] = []
+        if div_yield_anomaly_threshold_pct > 0 and div_dates and valid_days:
+            last_close_by_day: Dict[str, float] = {}
+            running_close = 0.0
+            for d in dates:
+                b = day_bars.get(d)
+                c = float(b.get("close", 0.0) or 0.0) if b else 0.0
+                if c > 0:
+                    running_close = c
+                if running_close > 0:
+                    last_close_by_day[d] = running_close
+            for d in sorted(div_dates):
+                amt = float(day_divs.get(d, 0.0) or 0.0)
+                ref_c = last_close_by_day.get(d, 0.0)
+                if ref_c > 0 and amt > 0:
+                    y_pct = (amt / ref_c) * 100.0
+                    if y_pct >= div_yield_anomaly_threshold_pct:
+                        div_anomalies.append({
+                            "date": d,
+                            "amount": round(amt, 6),
+                            "ref_close": round(ref_c, 4),
+                            "yield_pct": round(y_pct, 2),
+                        })
+
         if norm in req_norms:
             if first_d and last_d:
                 first_dates_req.append(first_d)
@@ -274,6 +368,14 @@ def check_data_coverage(
                 f"首筆 {first_a['date']} {first_a['ret_pct']:+.1f}%），請確認是否漏調股票拆分或髒資料。"
             )
 
+        if div_anomalies:
+            first_da = div_anomalies[0]
+            warnings.append(
+                f"{norm} 偵測到 {len(div_anomalies)} 筆單筆異常高配息（>= {div_yield_anomaly_threshold_pct:.0f}%，"
+                f"首筆 {first_da['date']} 配 {first_da['amount']} / 價 {first_da['ref_close']} = {first_da['yield_pct']:.1f}%），"
+                f"請確認配息是否漏除拆股倍數。"
+            )
+
         rows.append({
             "code": norm,
             "first_date": first_d,
@@ -287,6 +389,8 @@ def check_data_coverage(
             "span_years": len(span_years),
             "anomaly_count": len(anomalies),
             "anomalies": anomalies,
+            "div_anomaly_count": len(div_anomalies),
+            "div_anomalies": div_anomalies,
         })
 
     if fx_bars is not None:
@@ -1014,6 +1118,16 @@ def format_phase5_long_cycle_markdown(report: Dict[str, Any]) -> str:
                 f"CAGR `{_fmt_pct(ref['cagr_pct'])}`、MDD `{_fmt_pct(ref['mdd_pct'])}`"
             )
 
+    # ^TWII 2008 金融海嘯參考（補足 yfinance 0050 僅從 2009 起算之盲區）
+    twii_ref = report.get("twii_2008_reference")
+    if twii_ref:
+        sections.extend([
+            "",
+            "### 附註｜2008 金融海嘯大盤參考（`^TWII` 價格指數，補足 `0050.TW` 2009 起算盲區）",
+            f"- 觀測區間：`{twii_ref['start_date']}` ～ `{twii_ref['end_date']}`（有效 `{twii_ref['n_days']}` 日），"
+            f"`^TWII` 期間最大回撤（MDD）：`{_fmt_pct(twii_ref['mdd_pct'])}`（不含息價格指數，僅供海嘯極端跌幅尺度參考）。",
+        ])
+
     return "\n".join(sections)
 
 
@@ -1199,6 +1313,29 @@ def run_phase5_long_cycle(
         if summary:
             usd_raw_ref[u_code] = summary
 
+    twii_2008_ref: Optional[Dict[str, Any]] = None
+    twii_bars = _lookup_code_map(bars_by_code, "^TWII")
+    if twii_bars:
+        twii_curve = [
+            {"date": d, "equity": float(twii_bars[d]["close"])}
+            for d in trading_dates
+            if "2008-01-01" <= d <= "2009-03-31"
+            and d in twii_bars
+            and float(twii_bars[d].get("close", 0.0) or 0.0) > 0
+        ]
+        if len(twii_curve) >= 20:
+            c2008 = calc_crisis_drawdowns(
+                twii_curve,
+                crisis_windows=(("2008 金融海嘯", "2008-01-01", "2009-03-31"),),
+            )[0]
+            if c2008.get("mdd_pct") is not None:
+                twii_2008_ref = {
+                    "start_date": twii_curve[0]["date"],
+                    "end_date": twii_curve[-1]["date"],
+                    "n_days": len(twii_curve),
+                    "mdd_pct": c2008["mdd_pct"],
+                }
+
     report: Dict[str, Any] = {
         "coverage": coverage,
         "active_dates": active_dates,
@@ -1208,6 +1345,7 @@ def run_phase5_long_cycle(
         "crisis_windows": list(crisis_windows),
         "results": results,
         "usd_raw_reference": usd_raw_ref,
+        "twii_2008_reference": twii_2008_ref,
     }
     report["markdown"] = format_phase5_long_cycle_markdown(report)
     return report

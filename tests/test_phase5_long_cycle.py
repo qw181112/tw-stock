@@ -26,6 +26,7 @@ from research.phase5_long_cycle import (  # noqa: E402
     calc_whipsaw_stats,
     check_data_coverage,
     run_phase5_long_cycle,
+    sanitize_yf_0050_split_glitch,
     simulate_buy_and_hold_reinvest,
     simulate_static_allocation,
 )
@@ -331,6 +332,97 @@ class TestPhase5LongCycle(unittest.TestCase):
         for res in report["results"]:
             # 拆股日平盤（200 -> 50，1 拆 4），任何策略 MDD 都不應超過 -2%（絕無 -75% 假虧損）
             self.assertGreater(res["metrics"]["mdd_pct"], -2.0, f"{res['key']} 拆股出現假回撤")
+
+    def test_09_sanitize_yf_0050_split_glitch_and_div_anomaly_guard(self) -> None:
+        # 完整重現 Yahoo Finance 0050.TW 實測髒資料：
+        # 1) < 2014-01-02 股價漏除以 4（58.7 -> 14.6375）
+        # 2) 2013-10-24 (1.35) 與 2014-10-24 (1.55) 配息漏除以 4；2015-10-26 (0.50) 已除以 4
+        dates = _gen_weekdays("2013-10-01", "2015-12-31")
+        bars_0050: Dict[str, Dict[str, float]] = {}
+        bars_qqq: Dict[str, Dict[str, float]] = {}
+        fx: Dict[str, float] = {}
+        for d in dates:
+            px50 = 58.7 if d < "2014-01-02" else 14.6375
+            bars_0050[d] = {"open": px50, "high": px50, "low": px50, "close": px50, "volume": 20000.0}
+            bars_qqq[d] = {"open": 100.0, "high": 100.0, "low": 100.0, "close": 100.0, "volume": 50000.0}
+            fx[d] = 30.0
+
+        divs_0050 = {
+            "2013-10-24": 1.35,
+            "2014-10-24": 1.55,
+            "2015-10-26": 0.50,
+        }
+
+        # 清洗前：健檢應同時抓到 1 筆單日異常跳空 + 1 筆 2014-10-24 異常高配息（1.55 / 14.6375 = 10.6%）
+        cov_raw = check_data_coverage(
+            trading_dates=dates,
+            bars_by_code={"0050": bars_0050, "QQQ": bars_qqq},
+            dividends_by_code={"0050": divs_0050},
+            fx_bars=fx,
+        )
+        row_raw = next(r for r in cov_raw["rows"] if r["code"] == "0050")
+        self.assertEqual(row_raw["anomaly_count"], 1)
+        self.assertEqual(row_raw["div_anomaly_count"], 1)
+        self.assertTrue(any("單筆異常高配息" in w for w in cov_raw["warnings"]))
+
+        # 清洗後：2014-01-02 前股價除以 4、2013/2014 配息除以 4、2015-10-26 維持 0.50
+        clean_b, clean_d, info = sanitize_yf_0050_split_glitch(bars_0050, divs_0050)
+        self.assertTrue(info["applied"])
+        self.assertEqual(info["price_split_date"], "2014-01-02")
+        self.assertGreater(info["price_fixed_days"], 50)
+        self.assertEqual(info["div_fixed_count"], 2)
+        self.assertAlmostEqual(clean_b["2013-12-31"]["close"], 58.7 / 4.0, places=4)
+        self.assertAlmostEqual(clean_b["2014-01-02"]["close"], 14.6375, places=4)
+        self.assertAlmostEqual(clean_d["2013-10-24"], 0.3375, places=6)
+        self.assertAlmostEqual(clean_d["2014-10-24"], 0.3875, places=6)
+        self.assertAlmostEqual(clean_d["2015-10-26"], 0.50, places=6)
+
+        # 冪等防呆：再執行一次絕不可重複縮放
+        clean_b2, clean_d2, info2 = sanitize_yf_0050_split_glitch(clean_b, clean_d)
+        self.assertFalse(info2["applied"])
+        self.assertAlmostEqual(clean_b2["2013-12-31"]["close"], 58.7 / 4.0, places=4)
+        self.assertAlmostEqual(clean_d2["2014-10-24"], 0.3875, places=6)
+
+        # 清洗後健檢應完全乾淨（0 筆跳空、0 筆異常配息）
+        cov_clean = check_data_coverage(
+            trading_dates=dates,
+            bars_by_code={"0050": clean_b, "QQQ": bars_qqq},
+            dividends_by_code={"0050": clean_d},
+            fx_bars=fx,
+        )
+        row_clean = next(r for r in cov_clean["rows"] if r["code"] == "0050")
+        self.assertEqual(row_clean["anomaly_count"], 0)
+        self.assertEqual(row_clean["div_anomaly_count"], 0)
+
+    def test_10_twii_2008_crisis_reference_when_0050_starts_2009(self) -> None:
+        # 驗證當 0050 自 2009 起算、^TWII 自 2008 起算時，報表附註會誠實呈現 ^TWII 2008 海嘯 MDD
+        dates = _gen_weekdays("2008-01-02", "2009-06-30")
+        bars_twii: Dict[str, Dict[str, float]] = {}
+        bars_0050: Dict[str, Dict[str, float]] = {}
+        bars_qqq: Dict[str, Dict[str, float]] = {}
+        fx: Dict[str, float] = {}
+        for d in dates:
+            # 模擬 2008 大盤從 9000 腰斬至 4500（MDD -50%）
+            if d < "2008-11-20":
+                tw_px = 9000.0 if d < "2008-06-01" else 4500.0
+            else:
+                tw_px = 5000.0
+            bars_twii[d] = {"open": tw_px, "high": tw_px, "low": tw_px, "close": tw_px, "volume": 100000.0}
+            bars_qqq[d] = {"open": 40.0, "high": 40.0, "low": 40.0, "close": 40.0, "volume": 50000.0}
+            fx[d] = 32.0
+            if d >= "2009-01-02":
+                bars_0050[d] = {"open": 10.0, "high": 10.0, "low": 10.0, "close": 10.0, "volume": 20000.0}
+
+        report = run_phase5_long_cycle(
+            trading_dates=dates,
+            bars_by_code={"0050": bars_0050, "QQQ": bars_qqq, "^TWII": bars_twii},
+            fx_bars=fx,
+            include_spy_ref=False,
+        )
+        self.assertIsNotNone(report["twii_2008_reference"])
+        self.assertAlmostEqual(report["twii_2008_reference"]["mdd_pct"], -50.0, places=1)
+        self.assertIn("2008 金融海嘯大盤參考", report["markdown"])
+        self.assertIn("-50.00%", report["markdown"])
 
 
 if __name__ == "__main__":
