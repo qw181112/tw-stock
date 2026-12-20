@@ -63,7 +63,7 @@
   * 透過個人專屬 Apps Script 網址雙向同步網頁正式持股與自選組合（`SyncData` 分頁，內建 `A2:A4` 最近 3 版自動滾動備份防誤覆蓋），支援一鍵複製手機專屬同步連結；API Key 與本機快取絕不上傳雲端。
   * **個人交易帳本自動雲端備份（`TradeJournal` 分頁）**：每次記帳（`buy`/`sell`/`dividend`/`undo`/`config`）自動安全備份至獨立 `TradeJournal` 分頁（先 `journal_ping` 驗證，絕不影響 `SyncData`），搭配 `python trade_assistant.py backup / restore` 與 [RECOVERY_GUIDE.md](RECOVERY_GUIDE.md) 換機 5 分鐘即可完整復原。
 * **每日雙時段彩色 Email 戰報與雙保險排程（Apps Script ＋ GitHub Actions）**：
-  * **07:50 / 08:15 盤前國際總經刷新（`morning_global_brief.yml` ＋ GAS `triggerGithubMorningBrief` 雙保險）**：開盤前更新輕量 `global_brief.json`（約 6 KB），並於部署前通過契約閘門檢查。
+  * **07:50 / 08:15 / 08:35 盤前國際總經刷新（`morning_global_brief.yml` ＋ GAS `triggerGithubMorningBrief` 多重備援）**：開盤前更新輕量 `global_brief.json`（約 6 KB），並於部署前通過契約閘門檢查。
   * **11:00 盤中戰情速報（`sendIntradayStockAlert`）**：透過證交所 MIS ＋ Yahoo Finance 並行即時報價比對持股與雙策略前 10。
   * **16:15 自動觸發掃盤（`triggerGithubDailyScan` ＋ `daily_scan.yml`）**：盤後先跑策略邏輯與指標費率單元測試，掃盤完成後再通過 **JSON 資料契約 Quality Gate**（檢查 Schema、數值有效性與最低安全檔數 `>= 60` 檔防限流洗版），全數綠燈才自動提交部署至 GitHub Pages。
   * **17:00–18:00 盤後戰報日報（`sendDailyStockReport`）**：內建 150 秒總時間安全上限與雲端選股延遲舊檔紅字警告，寄送含大盤摘要、`BFI82U` 拆分明細、分流持股健檢與集中度警示、雙策略精選與 AI 盤後點評的彩色 HTML 日報。

@@ -8,13 +8,17 @@
 
 from __future__ import annotations
 
+import base64
 import datetime as dt
+import html
 import os
 import re
 import shutil
 import time
 import zipfile
 from typing import Any, Callable, Dict, List, Optional, Tuple
+
+INLINE_DOWNLOAD_MAX_BYTES = 15 * 1024 * 1024  # 15 MB 以下直接內嵌 Base64 下載，斷線後仍可點按鈕重下
 
 
 def _safe_slug(text: str, default: str = "report") -> str:
@@ -163,23 +167,83 @@ def create_timestamped_bundle(
     return ReportBundle(run_name=slug, output_dir=run_dir, title=title, metadata=metadata)
 
 
+def build_inline_zip_download_html(zip_path: str, auto_trigger: bool = True) -> str:
+    """產生內嵌 Base64 ZIP 的下載按鈕 HTML（Colab 斷線後仍可從瀏覽器端直接點擊下載）。"""
+    abs_path = os.path.abspath(zip_path)
+    filename = os.path.basename(abs_path)
+    with open(abs_path, "rb") as f:
+        raw_bytes = f.read()
+    size_kb = max(1, round(len(raw_bytes) / 1024.0))
+    b64_data = base64.b64encode(raw_bytes).decode("ascii")
+    safe_name = html.escape(filename, quote=True)
+    elem_id = f"meridian_dl_{_safe_slug(os.path.splitext(filename)[0])}"
+    auto_js = (
+        f"<script>(function(){{try{{setTimeout(function(){{"
+        f"var a=document.getElementById('{elem_id}');if(a)a.click();"
+        f"}},150);}}catch(e){{}}}})();</script>"
+        if auto_trigger
+        else ""
+    )
+    return (
+        '<div style="margin:10px 0;padding:12px 14px;border:1px solid #cbd5e1;'
+        'border-radius:8px;background:#f8fafc;font-family:sans-serif;">'
+        f'<a id="{elem_id}" href="data:application/zip;base64,{b64_data}" '
+        f'download="{safe_name}" '
+        'style="display:inline-block;padding:8px 16px;background:#2563eb;color:#ffffff;'
+        'text-decoration:none;border-radius:6px;font-weight:600;">'
+        f"📥 點此下載報告包（{safe_name} · {size_kb:,} KB）</a>"
+        '<div style="margin-top:6px;font-size:12px;color:#475569;">'
+        "已內嵌檔案至瀏覽器記憶體：若瀏覽器阻擋自動下載，或 Colab 隨後已斷開連線，點擊上方按鈕仍可完整下載。"
+        "</div></div>"
+        + auto_js
+    )
+
+
+def disconnect_colab_runtime(
+    wait_sec: int = 5,
+    _colab_runtime: Any = None,
+    _sleep_fn: Optional[Callable[[float], None]] = None,
+) -> bool:
+    """緩衝指定秒數後呼叫 `google.colab.runtime.unassign()` 強制釋放 Colab 連線。"""
+    sleep_fn = _sleep_fn or time.sleep
+    runtime_mod = _colab_runtime
+    if runtime_mod is None:
+        try:
+            from google.colab import runtime as runtime_mod  # type: ignore
+        except ImportError:
+            runtime_mod = None
+    if runtime_mod is None or not hasattr(runtime_mod, "unassign"):
+        print("[自動斷線] 非 Colab 環境（略過 runtime.unassign）。")
+        return False
+    if wait_sec > 0:
+        print(f"[自動斷線] 緩衝 {wait_sec} 秒後釋放 Colab 執行階段...")
+        sleep_fn(wait_sec)
+    print("[自動斷線] 正在釋放 Colab 執行階段，避免背景白燒額度...")
+    runtime_mod.unassign()
+    return True
+
+
 def finish_colab_run(
     bundle: ReportBundle,
     save_to_drive: bool = False,
     drive_folder: str = "/content/drive/MyDrive/Meridian_Reports",
     auto_disconnect: bool = True,
-    download_wait_sec: int = 15,
+    download_wait_sec: int = 5,
+    prefer_inline_download: bool = True,
     _colab_files: Any = None,
     _colab_drive: Any = None,
     _colab_runtime: Any = None,
+    _colab_display: Optional[Callable[[Any], None]] = None,
     _sleep_fn: Optional[Callable[[float], None]] = None,
 ) -> Dict[str, Any]:
     """Colab 結尾收割：產出報告包、下載 ZIP（或存 Google Drive）並可選自動斷線釋放資源。
 
-    預設行為（`save_to_drive=False, auto_disconnect=True`）：
+    預設行為（`save_to_drive=False, prefer_inline_download=True`）：
     1. 寫出 `report_summary.md` 並打包所有圖表為 `.zip`。
-    2. 觸發瀏覽器下載 `.zip`，等待 `download_wait_sec` 秒確保下載完成。
-    3. 呼叫 `google.colab.runtime.unassign()` 立即釋放 Colab 連線。
+    2. 檔案 <= 15 MB 時優先以 Base64 內嵌至瀏覽器觸發下載並保留手動按鈕（斷線後仍可點按鈕下載）；
+       超過 15 MB 或未啟用內嵌時才退回 `google.colab.files.download()`。
+    3. 若 `auto_disconnect=True`，則緩衝後呼叫 `disconnect_colab_runtime()` 釋放連線
+       （實務上建議搭配 Notebook 拆成「13A 下載 + 13B 斷線」兩個 Cell 最穩）。
     """
     sleep_fn = _sleep_fn or time.sleep
     md_path = bundle.write_markdown()
@@ -190,6 +254,7 @@ def finish_colab_run(
         "zip_path": zip_path,
         "drive_saved_path": None,
         "downloaded": False,
+        "download_mode": "none",
         "disconnected": False,
         "sections_count": len(bundle.sections),
         "charts_count": len(bundle.charts),
@@ -217,38 +282,53 @@ def finish_colab_run(
                 if os.path.isfile(src_f):
                     shutil.copy2(src_f, os.path.join(dst_charts, fname))
         result["drive_saved_path"] = target_dir
+        result["download_mode"] = "google_drive"
         print(f"[Meridian 報告包] 已寫入 Google Drive：{target_dir}")
         if drive_mod is not None and hasattr(drive_mod, "flush_and_unmount"):
             drive_mod.flush_and_unmount()
     else:
-        files_mod = _colab_files
-        if files_mod is None:
-            try:
-                from google.colab import files as files_mod  # type: ignore
-            except ImportError:
-                files_mod = None
-        if files_mod is not None:
-            files_mod.download(zip_path)
+        zip_size = os.path.getsize(zip_path) if os.path.exists(zip_path) else 0
+        used_inline = False
+
+        if prefer_inline_download and zip_size <= INLINE_DOWNLOAD_MAX_BYTES:
+            if _colab_display is not None:
+                _colab_display(build_inline_zip_download_html(zip_path, auto_trigger=True))
+                used_inline = True
+            elif _colab_files is None:
+                try:
+                    import google.colab  # type: ignore  # noqa: F401
+                    from IPython.display import HTML, display  # type: ignore
+
+                    display(HTML(build_inline_zip_download_html(zip_path, auto_trigger=True)))
+                    used_inline = True
+                except ImportError:
+                    used_inline = False
+
+        if used_inline:
             result["downloaded"] = True
-            print(f"[Meridian 報告包] 已觸發瀏覽器下載：{os.path.basename(zip_path)}")
-            if auto_disconnect and download_wait_sec > 0:
-                print(f"[自動斷線] 等待 {download_wait_sec} 秒確保檔案下載完成後釋放連線...")
-                sleep_fn(download_wait_sec)
+            result["download_mode"] = "inline_base64"
+            print(f"[Meridian 報告包] 已內嵌至瀏覽器並觸發下載：{os.path.basename(zip_path)}")
         else:
-            print(f"[Meridian 報告包] 非 Colab 環境，報告包已存於：{zip_path}")
+            files_mod = _colab_files
+            if files_mod is None:
+                try:
+                    from google.colab import files as files_mod  # type: ignore
+                except ImportError:
+                    files_mod = None
+            if files_mod is not None:
+                files_mod.download(zip_path)
+                result["downloaded"] = True
+                result["download_mode"] = "colab_files"
+                print(f"[Meridian 報告包] 已觸發瀏覽器下載：{os.path.basename(zip_path)}")
+            else:
+                print(f"[Meridian 報告包] 非 Colab 環境，報告包已存於：{zip_path}")
 
     if auto_disconnect:
-        runtime_mod = _colab_runtime
-        if runtime_mod is None:
-            try:
-                from google.colab import runtime as runtime_mod  # type: ignore
-            except ImportError:
-                runtime_mod = None
-        if runtime_mod is not None and hasattr(runtime_mod, "unassign"):
-            print("[自動斷線] 正在釋放 Colab 執行階段，避免背景白燒額度...")
-            runtime_mod.unassign()
-            result["disconnected"] = True
-        else:
-            print("[自動斷線] 非 Colab 環境（略過 runtime.unassign）。")
+        wait_before_off = download_wait_sec if result["downloaded"] else 0
+        result["disconnected"] = disconnect_colab_runtime(
+            wait_sec=wait_before_off,
+            _colab_runtime=_colab_runtime,
+            _sleep_fn=sleep_fn,
+        )
 
     return result

@@ -7,7 +7,9 @@ import zipfile
 
 from research.report_exporter import (
     ReportBundle,
+    build_inline_zip_download_html,
     create_timestamped_bundle,
+    disconnect_colab_runtime,
     finish_colab_run,
 )
 from research.run_local_report import parse_args
@@ -166,6 +168,41 @@ class TestReportExporter(unittest.TestCase):
         self.assertTrue(args_custom.no_chart)
         self.assertTrue(args_custom.no_zip)
         self.assertEqual(args_custom.max_stocks, 50)
+
+    def test_06_inline_base64_download_and_standalone_disconnect(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            bundle = ReportBundle("colab_inline", os.path.join(tmp, "run4"))
+            bundle.add_section("內嵌測試", "斷線後仍可點按鈕下載")
+            bundle.save_figure(_DummyFig(), "inline_fig.png", "內嵌圖")
+
+            rendered_html = []
+            res = finish_colab_run(
+                bundle,
+                save_to_drive=False,
+                auto_disconnect=False,
+                prefer_inline_download=True,
+                _colab_display=lambda h: rendered_html.append(h),
+            )
+            self.assertTrue(res["downloaded"])
+            self.assertEqual(res["download_mode"], "inline_base64")
+            self.assertFalse(res["disconnected"])
+            self.assertEqual(len(rendered_html), 1)
+            self.assertIn("data:application/zip;base64,", rendered_html[0])
+            self.assertIn("點此下載報告包", rendered_html[0])
+
+            html_manual = build_inline_zip_download_html(res["zip_path"], auto_trigger=False)
+            self.assertNotIn("<script>", html_manual)
+
+            mock_runtime = _MockRuntime()
+            slept = []
+            ok = disconnect_colab_runtime(
+                wait_sec=5,
+                _colab_runtime=mock_runtime,
+                _sleep_fn=lambda s: slept.append(s),
+            )
+            self.assertTrue(ok)
+            self.assertEqual(slept, [5])
+            self.assertTrue(mock_runtime.unassigned)
 
 
 if __name__ == "__main__":
