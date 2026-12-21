@@ -1,54 +1,54 @@
 {
-  "updatedAt": "2026-12-22 01:55",
+  "updatedAt": "2026-12-22 02:16",
   "globalQuotes": [
     {
       "sym": "NQ=F",
       "label": "那斯達克期指 (NQ=F)",
-      "price": 28142.75,
-      "diff": 772.07,
-      "chgPct": 2.82
+      "price": 28100.5,
+      "diff": 729.82,
+      "chgPct": 2.67
     },
     {
       "sym": "ES=F",
       "label": "標普500期指 (ES=F)",
-      "price": 7410.25,
-      "diff": 195.19,
-      "chgPct": 2.71
+      "price": 7405.0,
+      "diff": 189.94,
+      "chgPct": 2.63
     },
     {
       "sym": "^SOX",
       "label": "費城半導體 (^SOX)",
-      "price": 10002.35,
-      "diff": -192.06,
-      "chgPct": -1.88
+      "price": 10006.35,
+      "diff": -188.06,
+      "chgPct": -1.84
     },
     {
       "sym": "TSM",
       "label": "台積電 ADR (TSM)",
-      "price": 356.21,
-      "diff": 1.15,
-      "chgPct": 0.32
+      "price": 356.38,
+      "diff": 1.33,
+      "chgPct": 0.37
     },
     {
       "sym": "NVDA",
       "label": "輝達 (NVDA)",
-      "price": 142.18,
-      "diff": 0.96,
-      "chgPct": 0.68
+      "price": 141.88,
+      "diff": 0.66,
+      "chgPct": 0.47
     },
     {
       "sym": "AAPL",
       "label": "蘋果 (AAPL)",
-      "price": 341.05,
-      "diff": 3.29,
-      "chgPct": 0.97
+      "price": 341.29,
+      "diff": 3.53,
+      "chgPct": 1.05
     },
     {
       "sym": "^TNX",
       "label": "美10年債殖利率 (^TNX)",
-      "price": 5.013,
-      "diff": 0.034,
-      "chgPct": 0.68
+      "price": 5.016,
+      "diff": 0.037,
+      "chgPct": 0.74
     },
     {
       "sym": "DX-Y.NYB",
@@ -60,14 +60,35 @@
     {
       "sym": "TWD=X",
       "label": "美元兌台幣 (USD/TWD)",
-      "price": 33.016,
-      "diff": -0.083,
+      "price": 33.017,
+      "diff": -0.082,
       "chgPct": -0.25
     }
   ],
   "news": [
     {
       "source": "Yahoo 國際財經",
+      "title": "英歐達成電動車原產地協議 暫緩10%關稅至2028年底",
+      "pubDate": "Mon, 21 Dec 2026 18:04:26 GMT",
+      "link": "https://tw.news.yahoo.com/%E8%8B%B1%E6%AD%90%E9%81%94%E6%88%90%E9%9B%BB%E5%8B%95%E8%BB%8A%E5%8E%9F%E7%94%A2%E5%9C%B0%E5%8D%94%E8%AD%B0-%E6%9A%AB%E7%B7%A910-%E9%97%9C%E7%A8%85%E8%87%B32028%E5%B9%B4%E5%BA%95-180426629.html",
+      "isRed": true
+    },
+    {
+      "source": "CMoney投資網誌",
+      "title": "【即時新聞】輝達(NVDA)6天飆漲25%，專家揭露AI晶片巨頭恐臨四大長線逆風",
+      "pubDate": "Mon, 21 Dec 2026 18:01:53 GMT",
+      "link": "https://news.google.com/rss/articles/CBMikAFBVV95cUxPbXVSZUNORWczZG5PZ3Q2MEI2QnhUdWxid3ZNTklraGtCNVNJVWZNMWJQQjg4bm93X0hWbUVzdjZNVUdUQTdrZmZ5TUxJSDBPaTQyT0ZHZkpvcnczZW16cklRcjhBS0N0ODY2RE01UXpYTVNxRTVLMkx3bXVpeHp6MFpkbFJVUTBtM0NvV3ZLMnU?oc=5",
+      "isRed": true
+    },
+    {
+      "source": "Yahoo 國際財經",
+      "title": "歐盟與英國再延電動車關稅 盼減輕車廠負擔",
+      "pubDate": "Mon, 21 Dec 2026 17:49:36 GMT",
+      "link": "https://tw.news.yahoo.com/%E6%AD%90%E7%9B%9F%E8%88%87%E8%8B%B1%E5%9C%8B%E5%86%8D%E5%BB%B6%E9%9B%BB%E5%8B%95%E8%BB%8A%E9%97%9C%E7%A8%85-%E7%9B%BC%E6%B8%9B%E8%BC%95%E8%BB%8A%E5%BB%A0%E8%B2%A0%E6%93%94-174936577.html",
+      "isRed": true
+    },
+    {
+      "source": "Yahoo 台股新聞",
       "title": "美股早盤／台股回4萬再等等？美股四指僅費半跌逾1% Anthropic重挫8%、台積電ADR反漲近1%",
       "pubDate": "Mon, 21 Dec 2026 14:48:00 GMT",
       "link": "https://tw.stock.yahoo.com/news/%E7%BE%8E%E8%82%A1%E6%97%A9%E7%9B%A4-%E5%8F%B0%E8%82%A1%E5%9B%9E4%E8%90%AC%E5%86%8D%E7%AD%89%E7%AD%89-%E7%BE%8E%E8%82%A1%E5%9B%9B%E6%8C%87%E5%83%85%E8%B2%BB%E5%8D%8A%E8%B7%8C%E9%80%BE1-anthropic%E9%87%8D%E6%8C%AB8-%E5%8F%B0%E7%A9%8D%E9%9B%BBadr%E5%8F%8D%E6%BC%B2%E8%BF%911-144800620.html",
@@ -88,18 +109,32 @@
       "isRed": true
     },
     {
-      "source": "永豐金證券",
-      "title": "【美股盤前1221】這週觀察PCE！費半還能夠持續上漲嗎？｜豐雲學堂 2026 年 12 月",
-      "pubDate": "Mon, 21 Dec 2026 08:17:24 GMT",
-      "link": "https://news.google.com/rss/articles/CBMi6wJBVV95cUxNc3FJMnFYREJ0bFZtU043aG56Xzh1a0c2b0RhS3VLSFdTS3c5T3J1WU4xLU9VQjdaZG8xeXkyRzdEZE96WmUxT0hZdDZRMnAxekJraXZOSUoyWWN2TGxKTF85QkxRMGh4WXFVaEtGODc5TkxyNHQ0VFBsUkJScFVqUWdielJCaHB2UnlnV1dQUU5ka2xSMVc1eHFlRVQxZGlJWWxNbFJRR2JrV0hhS1JhdHBZSk5XWjFhQm4tYUxBZVlhb0FOTGtWbmwwZTBuOFpqWVV6eGlPZzFMa1BiSmpjWTJIRktmNVczVTVlZFBCbjlNTHhYcFI0MS03R2J1R1NwN1ZLSXFCNG45Z0hQbGtPS2JTemFSMmRqTnZEM3lKa3FrRm5VdU9TRHBHNldHQnhyZWFmaFJTbmRnY1hiTHdIanB5cnhWaC1Ubi1ja2Uwa1NWeDV3TXhFZmswcGI1QURQSFpFQUdVSGxWUjQ?oc=5",
-      "isRed": true
+      "source": "Yahoo 台股新聞",
+      "title": "台股狂飆1083點！葉育碩：W底越來越完整 只差「帶量突破這關」",
+      "pubDate": "Mon, 21 Dec 2026 18:07:00 GMT",
+      "link": "https://tw.news.yahoo.com/%E5%8F%B0%E8%82%A1%E7%8B%82%E9%A3%861083%E9%BB%9E-%E8%91%89%E8%82%B2%E7%A2%A9-w%E5%BA%95%E8%B6%8A%E4%BE%86%E8%B6%8A%E5%AE%8C%E6%95%B4-%E5%8F%AA%E5%B7%AE-%E5%B8%B6%E9%87%8F%E7%AA%81%E7%A0%B4%E9%80%99%E9%97%9C-180700323.html",
+      "isRed": false
     },
     {
-      "source": "永豐金證券",
-      "title": "【1221台股盤前】輝達暫時過關激勵台美股齊揚，挑戰月線差一步！央行升息半碼外資回頭買超208億元，營收亮眼法人買鎖定【長華*】【聯發科】【天鈺】｜豐雲學堂2026 年 12 月",
-      "pubDate": "Mon, 21 Dec 2026 00:15:01 GMT",
-      "link": "https://news.google.com/rss/articles/CBMinAZBVV95cUxPRzFvc013eDNFXzQ1Ul9MaHhmV1g3dXd6cnI3NU85UTFtQ2k1aXQ1eTJ0enllTFg2eG5Kb1I2azBnVmh1SExfcGJiUXE5dFJ6LWFrRWpqRlVHdDVYR00yci1fcDYzUks3OEVTZF9wWXNQazNBLV9ZN1ZNbk0wVHQ4MV9TZlBMMTBjS3ctX2VXNm9OZy1OWG1tZVFITTBQTDBfTktHXzZxYTEzNTJrQXVEMkc3M2pGQmFfaWVZdks3UWxwSnhIcDlXdjJTSEN4N2ZrTnpnLUZlMC1lcFUyN3lZSEFpdGJLOXJqcnRieHdhX2sxTW9wOGhsMEdlcmFCTTdtUFFDTFJJblpsY1FkbHlocXZtUklrQVRJN1pKNXFvcC1BWkxSc3A5WkhOZDQ0LXBJS1V2cE5YX0w3NUROX2xGTDFQZlZ0blkwRXlaRUZ1UjNuMnVaMkh3dkY5TFppT1Y4aGNUYXdlYm9oVnFHOUFJSGVkdWFGT1JvcDRkTnMtWmxqNFhwYkVvSjdEclBlYXE1N3hpbTNpaGl5VWE2bndlQnltOElheFpPVVpJY24wbXJyWWx6eUdfclJPWjVodHpCUG4yaGYwZUJUS1VZbkJkWWNlckRkVjZCd01NblBnSnBLbks4ZnJkbGZDbHBCVmloUmRVUmN3dFU3MXFWcFNBTGFaQnRjdHRrcmVXUUd3aVJObjJBNG9UMEM1OWQtUENpeFpwY3NscnRsLUthVFVxcFNiQUZzcnM1Q1AteEtLYWNONThYOXBIZlNmQ3U3NmV2TGYybXRya1lZRjdwNzluYV9YYXpLdjlxblJxOExVam12VEpHQmI1Y0RNekItbHdPZi1KRFdXY2xzSDFZaURiR1NHeE45RW43cTBkam44ZWhKckc0R0FZTHoyd21lUzJqNHEtMWwtRnVBU3d6SnMtQnVjWWxQSHdPNmh2UmJCaXhPZnBtcnQ1X2dha0dNN2NoNEFyeHFzc3hGeWpQQUpxX2dNdldaeC15bmJoeTN6aVk3SmhhYk5pdGdNYTRESGhEcVNMQ0ttT1diOHBI?oc=5",
-      "isRed": true
+      "source": "UDN",
+      "title": "十檔日股ETF績效出色",
+      "pubDate": "Mon, 21 Dec 2026 17:53:55 GMT",
+      "link": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE1RSzl3aF9iVDJxc1NNNFdlQ0xwWGhnMFB5cnVTVXd4SFkwcmg1T2FqNUNOazk3cy1kakE4UEZHcFFkazdxdzVpMWV0ZlJFV2o4VlRF0gFYQVVfeXFMTWIwRU1Pa1FiYTJKclRYbG1HQVNVWnZUMHFUeUhSMTBoMEJYQWJELVNUWVR0eHdMTnEyengySnlxMzNkMDMxejFYNkViUWRUNUZTN3pSVHg5Mg?oc=5",
+      "isRed": false
+    },
+    {
+      "source": "UDN",
+      "title": "38檔ETF投資人數寫新高",
+      "pubDate": "Mon, 21 Dec 2026 17:53:50 GMT",
+      "link": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE5vSXRENVNnb1FQMFZ1eHRiUWhaUWl6ZkREcGZBbzcwNTlNOG1CQjBnTmI1WjByWDBHMlFKZmJ4UUctTUlIdWNvaEpDZkJ5QjdE0gFWQVVfeXFMUGFDNlBPVEdTNFdqbWVWcGw4cXFOXzNHdXhQZlY5Q3l1amFsZVhLV2Nxc3BJU01XaEFVeDdxQUZfWVBnTXNCX0QtZkdoWnE1Y2dtLUlTdFE?oc=5",
+      "isRed": false
+    },
+    {
+      "source": "UDN",
+      "title": "15檔主動式ETF定期定額增溫",
+      "pubDate": "Mon, 21 Dec 2026 17:53:50 GMT",
+      "link": "https://news.google.com/rss/articles/CBMiU0FVX3lxTFB1ZjFHQjhZbEs2eG5jckg2QTk1MXNxRzlxQVRMRTFxYkpJNEhrM19EZnVhdUdxRXNNcVNtdTdHcURvTUl5TDA3VGE0T0VSUklvZUow0gFYQVVfeXFMTjhmQjJLX3BsTENjN2hvWXNabFF4Q3o2ZnVxdkRFcHlaQjVNaGNQRlBlQWFMR1JnN1ZDS2RrOE5mR05qMklfanZRV1hZU1VCVFFTUVUxemR1Sw?oc=5",
+      "isRed": false
     },
     {
       "source": "Yahoo 國際財經",
@@ -117,58 +152,23 @@
     },
     {
       "source": "Yahoo 國際財經",
+      "title": "《跌勢美股特報》COCO,BOOT,UCTT,ICHR等10檔",
+      "pubDate": "Mon, 21 Dec 2026 16:45:00 GMT",
+      "link": "https://tw.stock.yahoo.com/news/%E8%B7%8C%E5%8B%A2%E7%BE%8E%E8%82%A1%E7%89%B9%E5%A0%B1-coco-boot-uctt-ichr%E7%AD%8910%E6%AA%94-164500525.html",
+      "isRed": false
+    },
+    {
+      "source": "Yahoo 國際財經",
+      "title": "《強勢美股特報》ADIG,AGNT,CARG,LIF等10檔",
+      "pubDate": "Mon, 21 Dec 2026 16:45:00 GMT",
+      "link": "https://tw.stock.yahoo.com/news/%E5%BC%B7%E5%8B%A2%E7%BE%8E%E8%82%A1%E7%89%B9%E5%A0%B1-adig-agnt-carg-lif%E7%AD%8910%E6%AA%94-164500664.html",
+      "isRed": false
+    },
+    {
+      "source": "Yahoo 國際財經",
       "title": "美戰略石油儲備降至2.594億桶 創1982年來新低",
       "pubDate": "Mon, 21 Dec 2026 16:40:29 GMT",
       "link": "https://tw.news.yahoo.com/%E7%BE%8E%E6%88%B0%E7%95%A5%E7%9F%B3%E6%B2%B9%E5%84%B2%E5%82%99%E9%99%8D%E8%87%B32-594%E5%84%84%E6%A1%B6-%E5%89%B51982%E5%B9%B4%E4%BE%86%E6%96%B0%E4%BD%8E-164029460.html",
-      "isRed": false
-    },
-    {
-      "source": "CMoney投資網誌",
-      "title": "【即時新聞】台積電(2330)產能上看22萬片，小摩微幅下修CoWoS需求預估！",
-      "pubDate": "Mon, 21 Dec 2026 16:29:48 GMT",
-      "link": "https://news.google.com/rss/articles/CBMikAFBVV95cUxQLXF1S3ZsNlViNmNGSXFsX2Z6YTd3bXBBQXliTllfanJMT1JRb1RKYlJMSnNBa2M3Q2VBWEthdzJKMDVmOXJ5UTlBNDdDTV9ySktYZEtWQkNLUDhSQzB4dThRNmxNY1FWQWtaSnJPNElQU3NRVjktTjJ6LXlzTFhkX0FQWlFQbGR2VXJ0ckMwSy0?oc=5",
-      "isRed": false
-    },
-    {
-      "source": "Yahoo 台股新聞",
-      "title": "台股反彈逾4600點！專家點出法人轉向 最怕「這類人」又衝進來",
-      "pubDate": "Mon, 21 Dec 2026 16:16:00 GMT",
-      "link": "https://tw.news.yahoo.com/%E5%8F%B0%E8%82%A1%E5%8F%8D%E5%BD%88%E9%80%BE4600%E9%BB%9E-%E5%B0%88%E5%AE%B6%E9%BB%9E%E5%87%BA%E6%B3%95%E4%BA%BA%E8%BD%89%E5%90%91-%E6%9C%80%E6%80%95-%E9%80%99%E9%A1%9E%E4%BA%BA-%E5%8F%88%E8%A1%9D%E9%80%B2%E4%BE%86-161600847.html",
-      "isRed": false
-    },
-    {
-      "source": "鉅亨網",
-      "title": "輝達GPU價格下跌「不用擔心」？Jefferies：Blackwell再降價48%仍能維持獲利",
-      "pubDate": "Mon, 21 Dec 2026 16:11:51 GMT",
-      "link": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE9tRkQ5NjJVTGVLWUVObFhiOHIzYlEyY3ZiTXJ2OG1ZMGNIVGttUEc2QTEzYlpZWVFOczlodERRVmYwRGZtSl9Vb0U5NzB0YmM?oc=5",
-      "isRed": false
-    },
-    {
-      "source": "udn",
-      "title": "市場憂心日半導體設備股下跌| 國際焦點| 全球",
-      "pubDate": "Mon, 21 Dec 2026 16:05:46 GMT",
-      "link": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE9WTExFNHVCNWhrTFZIOEUtUWQ0akVCRjhyUjVqaHpHbmJwS3ZGTWlKaHhuQjEtWEFJbGdIcGhVNjFkRnR2cmNOZjFzM3pNRXBH?oc=5",
-      "isRed": false
-    },
-    {
-      "source": "Yahoo 國際財經",
-      "title": "《強勢美股特報》SPXC,CAR,CRS,HRB等10檔",
-      "pubDate": "Mon, 21 Dec 2026 16:03:00 GMT",
-      "link": "https://tw.stock.yahoo.com/news/%E5%BC%B7%E5%8B%A2%E7%BE%8E%E8%82%A1%E7%89%B9%E5%A0%B1-spxc-car-crs-hrb%E7%AD%8910%E6%AA%94-160300037.html",
-      "isRed": false
-    },
-    {
-      "source": "Yahoo 國際財經",
-      "title": "《跌勢美股特報》FIVE,ELF,CELH,BBWI等10檔",
-      "pubDate": "Mon, 21 Dec 2026 15:58:00 GMT",
-      "link": "https://tw.stock.yahoo.com/news/%E8%B7%8C%E5%8B%A2%E7%BE%8E%E8%82%A1%E7%89%B9%E5%A0%B1-five-elf-celh-bbwi%E7%AD%8910%E6%AA%94-155800604.html",
-      "isRed": false
-    },
-    {
-      "source": "Yahoo 台股新聞",
-      "title": "記憶體、機器人、資安輪番漲！陳重銘揭題材股操作心法 台股回彈波就看「1數據」 揭曉",
-      "pubDate": "Mon, 21 Dec 2026 15:45:00 GMT",
-      "link": "https://tw.stock.yahoo.com/news/%E8%A8%98%E6%86%B6%E9%AB%94-%E6%A9%9F%E5%99%A8%E4%BA%BA-%E8%B3%87%E5%AE%89%E8%BC%AA%E7%95%AA%E6%BC%B2-%E9%99%B3%E9%87%8D%E9%8A%98%E6%8F%AD%E9%A1%8C%E6%9D%90%E8%82%A1%E6%93%8D%E4%BD%9C%E5%BF%83%E6%B3%95-%E5%8F%B0%E8%82%A1%E5%9B%9E%E5%BD%88%E6%B3%A2%E5%B0%B1%E7%9C%8B-154500135.html",
       "isRed": false
     }
   ],
