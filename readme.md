@@ -82,3 +82,9 @@
 ## 免責聲明
 
 本工具所提供之技術指標計算、數據整理與 AI 白話解讀僅供個人盤後復盤、盤中觀察與投資學習參考，**不構成任何買賣邀約或投資建議**；投資決策與風險請自行評估與承擔。
+
+---
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
