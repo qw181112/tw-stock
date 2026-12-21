@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-18 16:12",
+  "updatedAt": "2026-12-21 16:11",
   "tradingDates": [
     "2026-11-27",
     "2026-11-30",
@@ -17,7 +17,8 @@
     "2026-12-15",
     "2026-12-16",
     "2026-12-17",
-    "2026-12-18"
+    "2026-12-18",
+    "2026-12-21"
   ],
   "days": {
     "2026-11-27": {
@@ -40,7 +41,20 @@
           "momentumScore": 0,
           "breakoutTier": "",
           "warnings": [],
-          "hasWarning": false
+          "hasWarning": false,
+          "evalT10": {
+            "entryDate": "2026-11-30",
+            "exitDate": "2026-12-14",
+            "entryPrice": 2280.0,
+            "exitPriceAdj": 2057.01,
+            "t10RetPct": -9.78,
+            "bench0050RetPct": -10.17,
+            "t10ExcessPct": 0.38,
+            "mfePct": 1.54,
+            "maePct": -11.53,
+            "exDivGapTotal": 7.01,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "0050",
@@ -51,7 +65,20 @@
           "momentumScore": 0,
           "breakoutTier": "",
           "warnings": [],
-          "hasWarning": false
+          "hasWarning": false,
+          "evalT10": {
+            "entryDate": "2026-11-30",
+            "exitDate": "2026-12-14",
+            "entryPrice": 96.9,
+            "exitPriceAdj": 87.05,
+            "t10RetPct": -10.17,
+            "bench0050RetPct": -10.17,
+            "t10ExcessPct": 0.0,
+            "mfePct": 2.37,
+            "maePct": -11.09,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "2603",
@@ -62,7 +89,20 @@
           "momentumScore": 0,
           "breakoutTier": "",
           "warnings": [],
-          "hasWarning": false
+          "hasWarning": false,
+          "evalT10": {
+            "entryDate": "2026-11-30",
+            "exitDate": "2026-12-14",
+            "entryPrice": 254.5,
+            "exitPriceAdj": 251.5,
+            "t10RetPct": -1.18,
+            "bench0050RetPct": -10.17,
+            "t10ExcessPct": 8.99,
+            "mfePct": 5.89,
+            "maePct": -1.18,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "2882",
@@ -73,7 +113,20 @@
           "momentumScore": 0,
           "breakoutTier": "",
           "warnings": [],
-          "hasWarning": false
+          "hasWarning": false,
+          "evalT10": {
+            "entryDate": "2026-11-30",
+            "exitDate": "2026-12-14",
+            "entryPrice": 104.5,
+            "exitPriceAdj": 93.5,
+            "t10RetPct": -10.53,
+            "bench0050RetPct": -10.17,
+            "t10ExcessPct": -0.36,
+            "mfePct": -0.48,
+            "maePct": -10.91,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "3231",
@@ -84,7 +137,20 @@
           "momentumScore": 0,
           "breakoutTier": "",
           "warnings": [],
-          "hasWarning": false
+          "hasWarning": false,
+          "evalT10": {
+            "entryDate": "2026-11-30",
+            "exitDate": "2026-12-14",
+            "entryPrice": 167.0,
+            "exitPriceAdj": 146.5,
+            "t10RetPct": -12.28,
+            "bench0050RetPct": -10.17,
+            "t10ExcessPct": -2.11,
+            "mfePct": 0.0,
+            "maePct": -12.28,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "2881",
@@ -95,7 +161,20 @@
           "momentumScore": 0,
           "breakoutTier": "",
           "warnings": [],
-          "hasWarning": false
+          "hasWarning": false,
+          "evalT10": {
+            "entryDate": "2026-11-30",
+            "exitDate": "2026-12-14",
+            "entryPrice": 141.0,
+            "exitPriceAdj": 120.5,
+            "t10RetPct": -14.54,
+            "bench0050RetPct": -10.17,
+            "t10ExcessPct": -4.37,
+            "mfePct": -0.35,
+            "maePct": -15.96,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "2357",
@@ -106,7 +185,20 @@
           "momentumScore": 0,
           "breakoutTier": "",
           "warnings": [],
-          "hasWarning": false
+          "hasWarning": false,
+          "evalT10": {
+            "entryDate": "2026-11-30",
+            "exitDate": "2026-12-14",
+            "entryPrice": 818.0,
+            "exitPriceAdj": 742.0,
+            "t10RetPct": -9.29,
+            "bench0050RetPct": -10.17,
+            "t10ExcessPct": 0.87,
+            "mfePct": 0.0,
+            "maePct": -9.29,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "2379",
@@ -117,7 +209,20 @@
           "momentumScore": 0,
           "breakoutTier": "",
           "warnings": [],
-          "hasWarning": false
+          "hasWarning": false,
+          "evalT10": {
+            "entryDate": "2026-11-30",
+            "exitDate": "2026-12-14",
+            "entryPrice": 736.0,
+            "exitPriceAdj": 657.0,
+            "t10RetPct": -10.73,
+            "bench0050RetPct": -10.17,
+            "t10ExcessPct": -0.57,
+            "mfePct": -0.82,
+            "maePct": -12.64,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "1216",
@@ -128,7 +233,20 @@
           "momentumScore": 0,
           "breakoutTier": "",
           "warnings": [],
-          "hasWarning": false
+          "hasWarning": false,
+          "evalT10": {
+            "entryDate": "2026-11-30",
+            "exitDate": "2026-12-14",
+            "entryPrice": 77.6,
+            "exitPriceAdj": 78.5,
+            "t10RetPct": 1.16,
+            "bench0050RetPct": -10.17,
+            "t10ExcessPct": 11.32,
+            "mfePct": 1.16,
+            "maePct": 1.16,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "00919",
@@ -139,7 +257,20 @@
           "momentumScore": 0,
           "breakoutTier": "",
           "warnings": [],
-          "hasWarning": false
+          "hasWarning": false,
+          "evalT10": {
+            "entryDate": "2026-11-30",
+            "exitDate": "2026-12-14",
+            "entryPrice": 28.92,
+            "exitPriceAdj": 26.5,
+            "t10RetPct": -8.37,
+            "bench0050RetPct": -10.17,
+            "t10ExcessPct": 1.8,
+            "mfePct": 0.03,
+            "maePct": -8.4,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         }
       ],
       "strategyB": [],
@@ -155,7 +286,20 @@
           "warnings": [
             "警示"
           ],
-          "hasWarning": true
+          "hasWarning": true,
+          "evalT10": {
+            "entryDate": "2026-11-30",
+            "exitDate": "2026-12-14",
+            "entryPrice": 53.1,
+            "exitPriceAdj": 50.7,
+            "t10RetPct": -4.52,
+            "bench0050RetPct": -10.17,
+            "t10ExcessPct": 5.65,
+            "mfePct": -4.52,
+            "maePct": -4.52,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "2355",
@@ -168,7 +312,20 @@
           "warnings": [
             "警示"
           ],
-          "hasWarning": true
+          "hasWarning": true,
+          "evalT10": {
+            "entryDate": "2026-11-30",
+            "exitDate": "2026-12-14",
+            "entryPrice": 65.1,
+            "exitPriceAdj": 58.4,
+            "t10RetPct": -10.29,
+            "bench0050RetPct": -10.17,
+            "t10ExcessPct": -0.13,
+            "mfePct": 17.82,
+            "maePct": -10.29,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "6271",
@@ -181,7 +338,20 @@
           "warnings": [
             "警示"
           ],
-          "hasWarning": true
+          "hasWarning": true,
+          "evalT10": {
+            "entryDate": "2026-11-30",
+            "exitDate": "2026-12-14",
+            "entryPrice": 204.0,
+            "exitPriceAdj": 196.0,
+            "t10RetPct": -3.92,
+            "bench0050RetPct": -10.17,
+            "t10ExcessPct": 6.24,
+            "mfePct": 10.78,
+            "maePct": -3.92,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         }
       ],
       "priceMap": {
@@ -307,7 +477,20 @@
           "momentumScore": 0,
           "breakoutTier": "",
           "warnings": [],
-          "hasWarning": false
+          "hasWarning": false,
+          "evalT10": {
+            "entryDate": "2026-12-01",
+            "exitDate": "2026-12-15",
+            "entryPrice": 67.7,
+            "exitPriceAdj": 55.3,
+            "t10RetPct": -18.32,
+            "bench0050RetPct": -13.18,
+            "t10ExcessPct": -5.14,
+            "mfePct": -1.77,
+            "maePct": -18.32,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "2881",
@@ -318,7 +501,20 @@
           "momentumScore": 0,
           "breakoutTier": "",
           "warnings": [],
-          "hasWarning": false
+          "hasWarning": false,
+          "evalT10": {
+            "entryDate": "2026-12-01",
+            "exitDate": "2026-12-15",
+            "entryPrice": 140.5,
+            "exitPriceAdj": 117.5,
+            "t10RetPct": -16.37,
+            "bench0050RetPct": -13.18,
+            "t10ExcessPct": -3.19,
+            "mfePct": -1.78,
+            "maePct": -16.37,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "2883",
@@ -329,7 +525,20 @@
           "momentumScore": 0,
           "breakoutTier": "",
           "warnings": [],
-          "hasWarning": false
+          "hasWarning": false,
+          "evalT10": {
+            "entryDate": "2026-12-01",
+            "exitDate": "2026-12-15",
+            "entryPrice": 30.7,
+            "exitPriceAdj": 26.95,
+            "t10RetPct": -12.21,
+            "bench0050RetPct": -13.18,
+            "t10ExcessPct": 0.96,
+            "mfePct": 0.16,
+            "maePct": -12.21,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "3045",
@@ -340,7 +549,20 @@
           "momentumScore": 0,
           "breakoutTier": "",
           "warnings": [],
-          "hasWarning": false
+          "hasWarning": false,
+          "evalT10": {
+            "entryDate": "2026-12-01",
+            "exitDate": "2026-12-15",
+            "entryPrice": 123.5,
+            "exitPriceAdj": 131.0,
+            "t10RetPct": 6.07,
+            "bench0050RetPct": -13.18,
+            "t10ExcessPct": 19.25,
+            "mfePct": 6.07,
+            "maePct": -2.02,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "2603",
@@ -351,7 +573,20 @@
           "momentumScore": 0,
           "breakoutTier": "",
           "warnings": [],
-          "hasWarning": false
+          "hasWarning": false,
+          "evalT10": {
+            "entryDate": "2026-12-01",
+            "exitDate": "2026-12-15",
+            "entryPrice": 254.0,
+            "exitPriceAdj": 247.0,
+            "t10RetPct": -2.76,
+            "bench0050RetPct": -13.18,
+            "t10ExcessPct": 10.42,
+            "mfePct": 6.1,
+            "maePct": -2.76,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "1216",
@@ -384,7 +619,20 @@
           "momentumScore": 0,
           "breakoutTier": "",
           "warnings": [],
-          "hasWarning": false
+          "hasWarning": false,
+          "evalT10": {
+            "entryDate": "2026-12-01",
+            "exitDate": "2026-12-15",
+            "entryPrice": 71.3,
+            "exitPriceAdj": 73.0,
+            "t10RetPct": 2.38,
+            "bench0050RetPct": -13.18,
+            "t10ExcessPct": 15.56,
+            "mfePct": 6.17,
+            "maePct": -4.49,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "1303",
@@ -395,7 +643,20 @@
           "momentumScore": 0,
           "breakoutTier": "",
           "warnings": [],
-          "hasWarning": false
+          "hasWarning": false,
+          "evalT10": {
+            "entryDate": "2026-12-01",
+            "exitDate": "2026-12-15",
+            "entryPrice": 267.0,
+            "exitPriceAdj": 186.5,
+            "t10RetPct": -30.15,
+            "bench0050RetPct": -13.18,
+            "t10ExcessPct": -16.97,
+            "mfePct": 2.81,
+            "maePct": -30.15,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "3008",
@@ -406,7 +667,20 @@
           "momentumScore": 0,
           "breakoutTier": "",
           "warnings": [],
-          "hasWarning": false
+          "hasWarning": false,
+          "evalT10": {
+            "entryDate": "2026-12-01",
+            "exitDate": "2026-12-15",
+            "entryPrice": 4755.0,
+            "exitPriceAdj": 3875.0,
+            "t10RetPct": -18.51,
+            "bench0050RetPct": -13.18,
+            "t10ExcessPct": -5.33,
+            "mfePct": -2.21,
+            "maePct": -18.51,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         }
       ],
       "strategyB": [
@@ -430,7 +704,20 @@
           "momentumScore": 66,
           "breakoutTier": "CANDIDATE",
           "warnings": [],
-          "hasWarning": false
+          "hasWarning": false,
+          "evalT10": {
+            "entryDate": "2026-12-01",
+            "exitDate": "2026-12-15",
+            "entryPrice": 215.0,
+            "exitPriceAdj": 186.0,
+            "t10RetPct": -13.49,
+            "bench0050RetPct": -13.18,
+            "t10ExcessPct": -0.31,
+            "mfePct": 6.98,
+            "maePct": -13.49,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "2618",
@@ -443,7 +730,20 @@
           "warnings": [
             "警示"
           ],
-          "hasWarning": true
+          "hasWarning": true,
+          "evalT10": {
+            "entryDate": "2026-12-01",
+            "exitDate": "2026-12-15",
+            "entryPrice": 47.9,
+            "exitPriceAdj": 43.35,
+            "t10RetPct": -9.5,
+            "bench0050RetPct": -13.18,
+            "t10ExcessPct": 3.68,
+            "mfePct": -2.19,
+            "maePct": -10.86,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "2355",
@@ -456,7 +756,20 @@
           "warnings": [
             "警示"
           ],
-          "hasWarning": true
+          "hasWarning": true,
+          "evalT10": {
+            "entryDate": "2026-12-01",
+            "exitDate": "2026-12-15",
+            "entryPrice": 71.6,
+            "exitPriceAdj": 57.4,
+            "t10RetPct": -19.83,
+            "bench0050RetPct": -13.18,
+            "t10ExcessPct": -6.66,
+            "mfePct": 7.12,
+            "maePct": -19.83,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "2413",
@@ -469,7 +782,20 @@
           "warnings": [
             "警示"
           ],
-          "hasWarning": true
+          "hasWarning": true,
+          "evalT10": {
+            "entryDate": "2026-12-01",
+            "exitDate": "2026-12-15",
+            "entryPrice": 59.6,
+            "exitPriceAdj": 51.8,
+            "t10RetPct": -13.09,
+            "bench0050RetPct": -13.18,
+            "t10ExcessPct": 0.09,
+            "mfePct": -1.68,
+            "maePct": -14.09,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "6271",
@@ -497,7 +823,20 @@
           "warnings": [
             "急漲"
           ],
-          "hasWarning": true
+          "hasWarning": true,
+          "evalT10": {
+            "entryDate": "2026-12-01",
+            "exitDate": "2026-12-15",
+            "entryPrice": 6150.0,
+            "exitPriceAdj": 6005.0,
+            "t10RetPct": -2.36,
+            "bench0050RetPct": -13.18,
+            "t10ExcessPct": 10.82,
+            "mfePct": 9.43,
+            "maePct": -3.82,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "2887",
@@ -510,7 +849,20 @@
           "warnings": [
             "警示"
           ],
-          "hasWarning": true
+          "hasWarning": true,
+          "evalT10": {
+            "entryDate": "2026-12-01",
+            "exitDate": "2026-12-15",
+            "entryPrice": 34.3,
+            "exitPriceAdj": 29.25,
+            "t10RetPct": -14.72,
+            "bench0050RetPct": -13.18,
+            "t10ExcessPct": -1.55,
+            "mfePct": -1.17,
+            "maePct": -14.72,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "3711",
@@ -523,7 +875,20 @@
           "warnings": [
             "急漲"
           ],
-          "hasWarning": true
+          "hasWarning": true,
+          "evalT10": {
+            "entryDate": "2026-12-01",
+            "exitDate": "2026-12-15",
+            "entryPrice": 571.0,
+            "exitPriceAdj": 482.5,
+            "t10RetPct": -15.5,
+            "bench0050RetPct": -13.18,
+            "t10ExcessPct": -2.32,
+            "mfePct": 2.98,
+            "maePct": -15.5,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "2379",
@@ -536,7 +901,20 @@
           "warnings": [
             "警示"
           ],
-          "hasWarning": true
+          "hasWarning": true,
+          "evalT10": {
+            "entryDate": "2026-12-01",
+            "exitDate": "2026-12-15",
+            "entryPrice": 730.0,
+            "exitPriceAdj": 629.0,
+            "t10RetPct": -13.84,
+            "bench0050RetPct": -13.18,
+            "t10ExcessPct": -0.66,
+            "mfePct": -0.14,
+            "maePct": -13.84,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "6271",
@@ -564,7 +942,20 @@
             "急漲",
             "警示"
           ],
-          "hasWarning": true
+          "hasWarning": true,
+          "evalT10": {
+            "entryDate": "2026-12-01",
+            "exitDate": "2026-12-15",
+            "entryPrice": 71.6,
+            "exitPriceAdj": 57.4,
+            "t10RetPct": -19.83,
+            "bench0050RetPct": -13.18,
+            "t10ExcessPct": -6.66,
+            "mfePct": 7.12,
+            "maePct": -19.83,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "2618",
@@ -578,7 +969,20 @@
             "急漲",
             "警示"
           ],
-          "hasWarning": true
+          "hasWarning": true,
+          "evalT10": {
+            "entryDate": "2026-12-01",
+            "exitDate": "2026-12-15",
+            "entryPrice": 47.9,
+            "exitPriceAdj": 43.35,
+            "t10RetPct": -9.5,
+            "bench0050RetPct": -13.18,
+            "t10ExcessPct": 3.68,
+            "mfePct": -2.19,
+            "maePct": -10.86,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "2413",
@@ -592,7 +996,20 @@
             "急漲",
             "警示"
           ],
-          "hasWarning": true
+          "hasWarning": true,
+          "evalT10": {
+            "entryDate": "2026-12-01",
+            "exitDate": "2026-12-15",
+            "entryPrice": 59.6,
+            "exitPriceAdj": 51.8,
+            "t10RetPct": -13.09,
+            "bench0050RetPct": -13.18,
+            "t10ExcessPct": 0.09,
+            "mfePct": -1.68,
+            "maePct": -14.09,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         }
       ],
       "priceMap": {
@@ -718,7 +1135,20 @@
           "momentumScore": 0,
           "breakoutTier": "",
           "warnings": [],
-          "hasWarning": false
+          "hasWarning": false,
+          "evalT10": {
+            "entryDate": "2026-12-02",
+            "exitDate": "2026-12-16",
+            "entryPrice": 254.0,
+            "exitPriceAdj": 196.0,
+            "t10RetPct": -22.83,
+            "bench0050RetPct": -11.1,
+            "t10ExcessPct": -11.73,
+            "mfePct": 8.07,
+            "maePct": -26.57,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "2603",
@@ -729,7 +1159,20 @@
           "momentumScore": 0,
           "breakoutTier": "",
           "warnings": [],
-          "hasWarning": false
+          "hasWarning": false,
+          "evalT10": {
+            "entryDate": "2026-12-02",
+            "exitDate": "2026-12-16",
+            "entryPrice": 256.0,
+            "exitPriceAdj": 243.5,
+            "t10RetPct": -4.88,
+            "bench0050RetPct": -11.1,
+            "t10ExcessPct": 6.22,
+            "mfePct": 5.27,
+            "maePct": -4.88,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "2412",
@@ -740,7 +1183,20 @@
           "momentumScore": 0,
           "breakoutTier": "",
           "warnings": [],
-          "hasWarning": false
+          "hasWarning": false,
+          "evalT10": {
+            "entryDate": "2026-12-02",
+            "exitDate": "2026-12-16",
+            "entryPrice": 161.0,
+            "exitPriceAdj": 173.5,
+            "t10RetPct": 7.76,
+            "bench0050RetPct": -11.1,
+            "t10ExcessPct": 18.86,
+            "mfePct": 7.76,
+            "maePct": -0.93,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "6446",
@@ -751,7 +1207,20 @@
           "momentumScore": 0,
           "breakoutTier": "",
           "warnings": [],
-          "hasWarning": false
+          "hasWarning": false,
+          "evalT10": {
+            "entryDate": "2026-12-02",
+            "exitDate": "2026-12-16",
+            "entryPrice": 1235.0,
+            "exitPriceAdj": 1220.0,
+            "t10RetPct": -1.21,
+            "bench0050RetPct": -11.1,
+            "t10ExcessPct": 9.89,
+            "mfePct": 7.29,
+            "maePct": -2.02,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "2618",
@@ -762,7 +1231,20 @@
           "momentumScore": 0,
           "breakoutTier": "",
           "warnings": [],
-          "hasWarning": false
+          "hasWarning": false,
+          "evalT10": {
+            "entryDate": "2026-12-02",
+            "exitDate": "2026-12-16",
+            "entryPrice": 46.85,
+            "exitPriceAdj": 44.35,
+            "t10RetPct": -5.34,
+            "bench0050RetPct": -11.1,
+            "t10ExcessPct": 5.76,
+            "mfePct": -0.21,
+            "maePct": -8.86,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "2892",
@@ -773,7 +1255,20 @@
           "momentumScore": 0,
           "breakoutTier": "",
           "warnings": [],
-          "hasWarning": false
+          "hasWarning": false,
+          "evalT10": {
+            "entryDate": "2026-12-02",
+            "exitDate": "2026-12-16",
+            "entryPrice": 37.9,
+            "exitPriceAdj": 34.25,
+            "t10RetPct": -9.63,
+            "bench0050RetPct": -11.1,
+            "t10ExcessPct": 1.47,
+            "mfePct": 0.26,
+            "maePct": -9.63,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "6672",
@@ -784,7 +1279,20 @@
           "momentumScore": 0,
           "breakoutTier": "",
           "warnings": [],
-          "hasWarning": false
+          "hasWarning": false,
+          "evalT10": {
+            "entryDate": "2026-12-02",
+            "exitDate": "2026-12-16",
+            "entryPrice": 423.0,
+            "exitPriceAdj": 343.0,
+            "t10RetPct": -18.91,
+            "bench0050RetPct": -11.1,
+            "t10ExcessPct": -7.81,
+            "mfePct": 9.57,
+            "maePct": -26.24,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "2468",
@@ -795,7 +1303,20 @@
           "momentumScore": 0,
           "breakoutTier": "",
           "warnings": [],
-          "hasWarning": false
+          "hasWarning": false,
+          "evalT10": {
+            "entryDate": "2026-12-02",
+            "exitDate": "2026-12-16",
+            "entryPrice": 68.9,
+            "exitPriceAdj": 70.7,
+            "t10RetPct": 2.61,
+            "bench0050RetPct": -11.1,
+            "t10ExcessPct": 13.71,
+            "mfePct": 9.87,
+            "maePct": -1.16,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "2887",
@@ -806,7 +1327,20 @@
           "momentumScore": 0,
           "breakoutTier": "",
           "warnings": [],
-          "hasWarning": false
+          "hasWarning": false,
+          "evalT10": {
+            "entryDate": "2026-12-02",
+            "exitDate": "2026-12-16",
+            "entryPrice": 33.9,
+            "exitPriceAdj": 29.35,
+            "t10RetPct": -13.42,
+            "bench0050RetPct": -11.1,
+            "t10ExcessPct": -2.32,
+            "mfePct": -0.15,
+            "maePct": -13.72,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "2465",
@@ -817,7 +1351,20 @@
           "momentumScore": 0,
           "breakoutTier": "",
           "warnings": [],
-          "hasWarning": false
+          "hasWarning": false,
+          "evalT10": {
+            "entryDate": "2026-12-02",
+            "exitDate": "2026-12-16",
+            "entryPrice": 122.0,
+            "exitPriceAdj": 85.0,
+            "t10RetPct": -30.33,
+            "bench0050RetPct": -11.1,
+            "t10ExcessPct": -19.23,
+            "mfePct": 9.84,
+            "maePct": -30.33,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         }
       ],
       "strategyB": [
@@ -830,7 +1377,20 @@
           "momentumScore": 94,
           "breakoutTier": "CANDIDATE",
           "warnings": [],
-          "hasWarning": false
+          "hasWarning": false,
+          "evalT10": {
+            "entryDate": "2026-12-02",
+            "exitDate": "2026-12-16",
+            "entryPrice": 3930.0,
+            "exitPriceAdj": 4495.0,
+            "t10RetPct": 14.38,
+            "bench0050RetPct": -11.1,
+            "t10ExcessPct": 25.48,
+            "mfePct": 14.38,
+            "maePct": -4.2,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "2337",
@@ -841,7 +1401,20 @@
           "momentumScore": 78,
           "breakoutTier": "CANDIDATE",
           "warnings": [],
-          "hasWarning": false
+          "hasWarning": false,
+          "evalT10": {
+            "entryDate": "2026-12-02",
+            "exitDate": "2026-12-16",
+            "entryPrice": 71.0,
+            "exitPriceAdj": 60.8,
+            "t10RetPct": -14.37,
+            "bench0050RetPct": -11.1,
+            "t10ExcessPct": -3.27,
+            "mfePct": 4.65,
+            "maePct": -20.28,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "3450",
@@ -852,7 +1425,20 @@
           "momentumScore": 76,
           "breakoutTier": "CANDIDATE",
           "warnings": [],
-          "hasWarning": false
+          "hasWarning": false,
+          "evalT10": {
+            "entryDate": "2026-12-02",
+            "exitDate": "2026-12-16",
+            "entryPrice": 305.0,
+            "exitPriceAdj": 239.5,
+            "t10RetPct": -21.48,
+            "bench0050RetPct": -11.1,
+            "t10ExcessPct": -10.38,
+            "mfePct": 7.21,
+            "maePct": -21.48,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "2327",
@@ -863,7 +1449,20 @@
           "momentumScore": 71,
           "breakoutTier": "CANDIDATE",
           "warnings": [],
-          "hasWarning": false
+          "hasWarning": false,
+          "evalT10": {
+            "entryDate": "2026-12-02",
+            "exitDate": "2026-12-16",
+            "entryPrice": 374.0,
+            "exitPriceAdj": 336.5,
+            "t10RetPct": -10.03,
+            "bench0050RetPct": -11.1,
+            "t10ExcessPct": 1.07,
+            "mfePct": 6.82,
+            "maePct": -13.37,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "4958",
@@ -874,7 +1473,20 @@
           "momentumScore": 71,
           "breakoutTier": "CANDIDATE",
           "warnings": [],
-          "hasWarning": false
+          "hasWarning": false,
+          "evalT10": {
+            "entryDate": "2026-12-02",
+            "exitDate": "2026-12-16",
+            "entryPrice": 408.0,
+            "exitPriceAdj": 284.5,
+            "t10RetPct": -30.27,
+            "bench0050RetPct": -11.1,
+            "t10ExcessPct": -19.17,
+            "mfePct": 4.17,
+            "maePct": -33.95,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "3044",
@@ -885,7 +1497,20 @@
           "momentumScore": 67,
           "breakoutTier": "CANDIDATE",
           "warnings": [],
-          "hasWarning": false
+          "hasWarning": false,
+          "evalT10": {
+            "entryDate": "2026-12-02",
+            "exitDate": "2026-12-16",
+            "entryPrice": 522.0,
+            "exitPriceAdj": 495.0,
+            "t10RetPct": -5.17,
+            "bench0050RetPct": -11.1,
+            "t10ExcessPct": 5.93,
+            "mfePct": 2.68,
+            "maePct": -9.1,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "6239",
@@ -896,7 +1521,20 @@
           "momentumScore": 63,
           "breakoutTier": "CANDIDATE",
           "warnings": [],
-          "hasWarning": false
+          "hasWarning": false,
+          "evalT10": {
+            "entryDate": "2026-12-02",
+            "exitDate": "2026-12-16",
+            "entryPrice": 215.5,
+            "exitPriceAdj": 179.5,
+            "t10RetPct": -16.71,
+            "bench0050RetPct": -11.1,
+            "t10ExcessPct": -5.61,
+            "mfePct": 0.7,
+            "maePct": -16.71,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "3715",
@@ -910,7 +1548,20 @@
             "5日大漲",
             "警示"
           ],
-          "hasWarning": true
+          "hasWarning": true,
+          "evalT10": {
+            "entryDate": "2026-12-02",
+            "exitDate": "2026-12-16",
+            "entryPrice": 162.0,
+            "exitPriceAdj": 159.5,
+            "t10RetPct": -1.54,
+            "bench0050RetPct": -11.1,
+            "t10ExcessPct": 9.56,
+            "mfePct": 6.17,
+            "maePct": -10.8,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "2355",
@@ -924,7 +1575,20 @@
             "5日大漲",
             "警示"
           ],
-          "hasWarning": true
+          "hasWarning": true,
+          "evalT10": {
+            "entryDate": "2026-12-02",
+            "exitDate": "2026-12-16",
+            "entryPrice": 69.8,
+            "exitPriceAdj": 58.6,
+            "t10RetPct": -16.05,
+            "bench0050RetPct": -11.1,
+            "t10ExcessPct": -4.95,
+            "mfePct": 9.89,
+            "maePct": -17.77,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "3491",
@@ -938,7 +1602,20 @@
             "5日大漲",
             "警示"
           ],
-          "hasWarning": true
+          "hasWarning": true,
+          "evalT10": {
+            "entryDate": "2026-12-02",
+            "exitDate": "2026-12-16",
+            "entryPrice": 1635.0,
+            "exitPriceAdj": 1470.0,
+            "t10RetPct": -10.09,
+            "bench0050RetPct": -11.1,
+            "t10ExcessPct": 1.01,
+            "mfePct": 9.79,
+            "maePct": -15.6,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         }
       ],
       "warnedHighScore": [
@@ -953,7 +1630,20 @@
           "warnings": [
             "急漲"
           ],
-          "hasWarning": true
+          "hasWarning": true,
+          "evalT10": {
+            "entryDate": "2026-12-02",
+            "exitDate": "2026-12-16",
+            "entryPrice": 66.1,
+            "exitPriceAdj": 53.3,
+            "t10RetPct": -19.36,
+            "bench0050RetPct": -11.1,
+            "t10ExcessPct": -8.26,
+            "mfePct": 3.93,
+            "maePct": -19.36,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "3701",
@@ -967,7 +1657,20 @@
             "5日大漲",
             "警示"
           ],
-          "hasWarning": true
+          "hasWarning": true,
+          "evalT10": {
+            "entryDate": "2026-12-02",
+            "exitDate": "2026-12-16",
+            "entryPrice": 60.8,
+            "exitPriceAdj": 53.3,
+            "t10RetPct": -12.34,
+            "bench0050RetPct": -11.1,
+            "t10ExcessPct": -1.24,
+            "mfePct": 7.24,
+            "maePct": -12.34,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "3711",
@@ -980,7 +1683,20 @@
           "warnings": [
             "警示"
           ],
-          "hasWarning": true
+          "hasWarning": true,
+          "evalT10": {
+            "entryDate": "2026-12-02",
+            "exitDate": "2026-12-16",
+            "entryPrice": 564.0,
+            "exitPriceAdj": 492.0,
+            "t10RetPct": -12.77,
+            "bench0050RetPct": -11.1,
+            "t10ExcessPct": -1.67,
+            "mfePct": 4.26,
+            "maePct": -14.45,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "2301",
@@ -993,7 +1709,20 @@
           "warnings": [
             "警示"
           ],
-          "hasWarning": true
+          "hasWarning": true,
+          "evalT10": {
+            "entryDate": "2026-12-02",
+            "exitDate": "2026-12-16",
+            "entryPrice": 209.5,
+            "exitPriceAdj": 194.5,
+            "t10RetPct": -7.16,
+            "bench0050RetPct": -11.1,
+            "t10ExcessPct": 3.94,
+            "mfePct": 9.79,
+            "maePct": -11.22,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "3167",
@@ -1007,7 +1736,20 @@
             "5日大漲",
             "急漲"
           ],
-          "hasWarning": true
+          "hasWarning": true,
+          "evalT10": {
+            "entryDate": "2026-12-02",
+            "exitDate": "2026-12-16",
+            "entryPrice": 671.0,
+            "exitPriceAdj": 521.0,
+            "t10RetPct": -22.35,
+            "bench0050RetPct": -11.1,
+            "t10ExcessPct": -11.26,
+            "mfePct": 9.99,
+            "maePct": -25.71,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "2455",
@@ -1022,7 +1764,20 @@
             "急漲",
             "警示"
           ],
-          "hasWarning": true
+          "hasWarning": true,
+          "evalT10": {
+            "entryDate": "2026-12-02",
+            "exitDate": "2026-12-16",
+            "entryPrice": 337.0,
+            "exitPriceAdj": 284.5,
+            "t10RetPct": -15.58,
+            "bench0050RetPct": -11.1,
+            "t10ExcessPct": -4.48,
+            "mfePct": 7.12,
+            "maePct": -15.58,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "1815",
@@ -1035,7 +1790,20 @@
           "warnings": [
             "急漲"
           ],
-          "hasWarning": true
+          "hasWarning": true,
+          "evalT10": {
+            "entryDate": "2026-12-02",
+            "exitDate": "2026-12-16",
+            "entryPrice": 120.5,
+            "exitPriceAdj": 97.0,
+            "t10RetPct": -19.5,
+            "bench0050RetPct": -11.1,
+            "t10ExcessPct": -8.4,
+            "mfePct": 9.96,
+            "maePct": -19.5,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "6147",
@@ -1049,7 +1817,20 @@
             "急漲",
             "警示"
           ],
-          "hasWarning": true
+          "hasWarning": true,
+          "evalT10": {
+            "entryDate": "2026-12-02",
+            "exitDate": "2026-12-16",
+            "entryPrice": 145.0,
+            "exitPriceAdj": 129.5,
+            "t10RetPct": -10.69,
+            "bench0050RetPct": -11.1,
+            "t10ExcessPct": 0.41,
+            "mfePct": 3.45,
+            "maePct": -17.59,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "3008",
@@ -1063,7 +1844,20 @@
             "5日大漲",
             "警示"
           ],
-          "hasWarning": true
+          "hasWarning": true,
+          "evalT10": {
+            "entryDate": "2026-12-02",
+            "exitDate": "2026-12-16",
+            "entryPrice": 4405.0,
+            "exitPriceAdj": 4050.0,
+            "t10RetPct": -8.06,
+            "bench0050RetPct": -11.1,
+            "t10ExcessPct": 3.04,
+            "mfePct": 5.56,
+            "maePct": -12.03,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "3406",
@@ -1077,7 +1871,20 @@
             "5日大漲",
             "急漲"
           ],
-          "hasWarning": true
+          "hasWarning": true,
+          "evalT10": {
+            "entryDate": "2026-12-02",
+            "exitDate": "2026-12-16",
+            "entryPrice": 796.0,
+            "exitPriceAdj": 624.0,
+            "t10RetPct": -21.61,
+            "bench0050RetPct": -11.1,
+            "t10ExcessPct": -10.51,
+            "mfePct": 3.27,
+            "maePct": -22.36,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         }
       ],
       "priceMap": {
@@ -1223,7 +2030,20 @@
           "momentumScore": 0,
           "breakoutTier": "",
           "warnings": [],
-          "hasWarning": false
+          "hasWarning": false,
+          "evalT10": {
+            "entryDate": "2026-12-03",
+            "exitDate": "2026-12-17",
+            "entryPrice": 68.7,
+            "exitPriceAdj": 58.6,
+            "t10RetPct": -14.7,
+            "bench0050RetPct": -9.32,
+            "t10ExcessPct": -5.38,
+            "mfePct": -3.64,
+            "maePct": -22.42,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "2603",
@@ -1234,7 +2054,20 @@
           "momentumScore": 0,
           "breakoutTier": "",
           "warnings": [],
-          "hasWarning": false
+          "hasWarning": false,
+          "evalT10": {
+            "entryDate": "2026-12-03",
+            "exitDate": "2026-12-17",
+            "entryPrice": 269.5,
+            "exitPriceAdj": 252.0,
+            "t10RetPct": -6.49,
+            "bench0050RetPct": -9.32,
+            "t10ExcessPct": 2.83,
+            "mfePct": -1.11,
+            "maePct": -9.65,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "2468",
@@ -1245,7 +2078,20 @@
           "momentumScore": 0,
           "breakoutTier": "",
           "warnings": [],
-          "hasWarning": false
+          "hasWarning": false,
+          "evalT10": {
+            "entryDate": "2026-12-03",
+            "exitDate": "2026-12-17",
+            "entryPrice": 75.7,
+            "exitPriceAdj": 74.3,
+            "t10RetPct": -1.85,
+            "bench0050RetPct": -9.32,
+            "t10ExcessPct": 7.48,
+            "mfePct": -0.53,
+            "maePct": -10.04,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "2618",
@@ -1256,7 +2102,20 @@
           "momentumScore": 0,
           "breakoutTier": "",
           "warnings": [],
-          "hasWarning": false
+          "hasWarning": false,
+          "evalT10": {
+            "entryDate": "2026-12-03",
+            "exitDate": "2026-12-17",
+            "entryPrice": 46.75,
+            "exitPriceAdj": 45.6,
+            "t10RetPct": -2.46,
+            "bench0050RetPct": -9.32,
+            "t10ExcessPct": 6.86,
+            "mfePct": -2.46,
+            "maePct": -8.66,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "3661",
@@ -1267,7 +2126,20 @@
           "momentumScore": 0,
           "breakoutTier": "",
           "warnings": [],
-          "hasWarning": false
+          "hasWarning": false,
+          "evalT10": {
+            "entryDate": "2026-12-03",
+            "exitDate": "2026-12-17",
+            "entryPrice": 4200.0,
+            "exitPriceAdj": 4480.0,
+            "t10RetPct": 6.67,
+            "bench0050RetPct": -9.32,
+            "t10ExcessPct": 15.99,
+            "mfePct": 7.02,
+            "maePct": -10.36,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "2465",
@@ -1278,7 +2150,20 @@
           "momentumScore": 0,
           "breakoutTier": "",
           "warnings": [],
-          "hasWarning": false
+          "hasWarning": false,
+          "evalT10": {
+            "entryDate": "2026-12-03",
+            "exitDate": "2026-12-17",
+            "entryPrice": 134.0,
+            "exitPriceAdj": 93.5,
+            "t10RetPct": -30.22,
+            "bench0050RetPct": -9.32,
+            "t10ExcessPct": -20.9,
+            "mfePct": -14.93,
+            "maePct": -36.57,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "3231",
@@ -1289,7 +2174,20 @@
           "momentumScore": 0,
           "breakoutTier": "",
           "warnings": [],
-          "hasWarning": false
+          "hasWarning": false,
+          "evalT10": {
+            "entryDate": "2026-12-03",
+            "exitDate": "2026-12-17",
+            "entryPrice": 167.0,
+            "exitPriceAdj": 144.0,
+            "t10RetPct": -13.77,
+            "bench0050RetPct": -9.32,
+            "t10ExcessPct": -4.45,
+            "mfePct": -1.8,
+            "maePct": -15.57,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "2412",
@@ -1300,7 +2198,20 @@
           "momentumScore": 0,
           "breakoutTier": "",
           "warnings": [],
-          "hasWarning": false
+          "hasWarning": false,
+          "evalT10": {
+            "entryDate": "2026-12-03",
+            "exitDate": "2026-12-17",
+            "entryPrice": 159.5,
+            "exitPriceAdj": 171.0,
+            "t10RetPct": 7.21,
+            "bench0050RetPct": -9.32,
+            "t10ExcessPct": 16.53,
+            "mfePct": 8.78,
+            "maePct": 0.94,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "2357",
@@ -1311,7 +2222,20 @@
           "momentumScore": 0,
           "breakoutTier": "",
           "warnings": [],
-          "hasWarning": false
+          "hasWarning": false,
+          "evalT10": {
+            "entryDate": "2026-12-03",
+            "exitDate": "2026-12-17",
+            "entryPrice": 818.0,
+            "exitPriceAdj": 759.0,
+            "t10RetPct": -7.21,
+            "bench0050RetPct": -9.32,
+            "t10ExcessPct": 2.11,
+            "mfePct": -2.44,
+            "maePct": -12.84,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "2454",
@@ -1322,7 +2246,20 @@
           "momentumScore": 0,
           "breakoutTier": "",
           "warnings": [],
-          "hasWarning": false
+          "hasWarning": false,
+          "evalT10": {
+            "entryDate": "2026-12-03",
+            "exitDate": "2026-12-17",
+            "entryPrice": 3995.0,
+            "exitPriceAdj": 3610.0,
+            "t10RetPct": -9.64,
+            "bench0050RetPct": -9.32,
+            "t10ExcessPct": -0.31,
+            "mfePct": -3.63,
+            "maePct": -16.02,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         }
       ],
       "strategyB": [
@@ -1338,7 +2275,20 @@
             "5日大漲",
             "警示"
           ],
-          "hasWarning": true
+          "hasWarning": true,
+          "evalT10": {
+            "entryDate": "2026-12-03",
+            "exitDate": "2026-12-17",
+            "entryPrice": 235.5,
+            "exitPriceAdj": 186.0,
+            "t10RetPct": -21.02,
+            "bench0050RetPct": -9.32,
+            "t10ExcessPct": -11.69,
+            "mfePct": -4.03,
+            "maePct": -29.09,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "6173",
@@ -1366,7 +2316,20 @@
             "5日大漲",
             "警示"
           ],
-          "hasWarning": true
+          "hasWarning": true,
+          "evalT10": {
+            "entryDate": "2026-12-03",
+            "exitDate": "2026-12-17",
+            "entryPrice": 612.0,
+            "exitPriceAdj": 585.0,
+            "t10RetPct": -4.41,
+            "bench0050RetPct": -9.32,
+            "t10ExcessPct": 4.91,
+            "mfePct": -4.41,
+            "maePct": -18.14,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "7717",
@@ -1380,7 +2343,20 @@
             "5日大漲",
             "警示"
           ],
-          "hasWarning": true
+          "hasWarning": true,
+          "evalT10": {
+            "entryDate": "2026-12-03",
+            "exitDate": "2026-12-17",
+            "entryPrice": 700.0,
+            "exitPriceAdj": 780.0,
+            "t10RetPct": 11.43,
+            "bench0050RetPct": -9.32,
+            "t10ExcessPct": 20.75,
+            "mfePct": 14.71,
+            "maePct": -2.57,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "4958",
@@ -1394,7 +2370,20 @@
             "5日大漲",
             "警示"
           ],
-          "hasWarning": true
+          "hasWarning": true,
+          "evalT10": {
+            "entryDate": "2026-12-03",
+            "exitDate": "2026-12-17",
+            "entryPrice": 425.0,
+            "exitPriceAdj": 309.0,
+            "t10RetPct": -27.29,
+            "bench0050RetPct": -9.32,
+            "t10ExcessPct": -17.97,
+            "mfePct": -4.35,
+            "maePct": -36.59,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         }
       ],
       "warnedHighScore": [
@@ -1424,7 +2413,20 @@
             "5日大漲",
             "警示"
           ],
-          "hasWarning": true
+          "hasWarning": true,
+          "evalT10": {
+            "entryDate": "2026-12-03",
+            "exitDate": "2026-12-17",
+            "entryPrice": 132.5,
+            "exitPriceAdj": 106.5,
+            "t10RetPct": -19.62,
+            "bench0050RetPct": -9.32,
+            "t10ExcessPct": -10.3,
+            "mfePct": -5.28,
+            "maePct": -26.79,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "3044",
@@ -1438,7 +2440,20 @@
             "5日大漲",
             "警示"
           ],
-          "hasWarning": true
+          "hasWarning": true,
+          "evalT10": {
+            "entryDate": "2026-12-03",
+            "exitDate": "2026-12-17",
+            "entryPrice": 536.0,
+            "exitPriceAdj": 534.0,
+            "t10RetPct": -0.37,
+            "bench0050RetPct": -9.32,
+            "t10ExcessPct": 8.95,
+            "mfePct": -0.37,
+            "maePct": -11.47,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "3711",
@@ -1452,7 +2467,20 @@
             "5日大漲",
             "警示"
           ],
-          "hasWarning": true
+          "hasWarning": true,
+          "evalT10": {
+            "entryDate": "2026-12-03",
+            "exitDate": "2026-12-17",
+            "entryPrice": 588.0,
+            "exitPriceAdj": 534.0,
+            "t10RetPct": -9.18,
+            "bench0050RetPct": -9.32,
+            "t10ExcessPct": 0.14,
+            "mfePct": -1.53,
+            "maePct": -17.94,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "3653",
@@ -1466,7 +2494,20 @@
             "5日大漲",
             "警示"
           ],
-          "hasWarning": true
+          "hasWarning": true,
+          "evalT10": {
+            "entryDate": "2026-12-03",
+            "exitDate": "2026-12-17",
+            "entryPrice": 5415.0,
+            "exitPriceAdj": 5505.0,
+            "t10RetPct": 1.66,
+            "bench0050RetPct": -9.32,
+            "t10ExcessPct": 10.99,
+            "mfePct": 1.66,
+            "maePct": -15.24,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "6805",
@@ -1480,7 +2521,20 @@
             "5日大漲",
             "警示"
           ],
-          "hasWarning": true
+          "hasWarning": true,
+          "evalT10": {
+            "entryDate": "2026-12-03",
+            "exitDate": "2026-12-17",
+            "entryPrice": 1950.0,
+            "exitPriceAdj": 1380.0,
+            "t10RetPct": -29.23,
+            "bench0050RetPct": -9.32,
+            "t10ExcessPct": -19.91,
+            "mfePct": -2.56,
+            "maePct": -34.62,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "2455",
@@ -1494,7 +2548,20 @@
             "5日大漲",
             "警示"
           ],
-          "hasWarning": true
+          "hasWarning": true,
+          "evalT10": {
+            "entryDate": "2026-12-03",
+            "exitDate": "2026-12-17",
+            "entryPrice": 361.0,
+            "exitPriceAdj": 311.0,
+            "t10RetPct": -13.85,
+            "bench0050RetPct": -9.32,
+            "t10ExcessPct": -4.53,
+            "mfePct": -3.6,
+            "maePct": -21.19,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "2049",
@@ -1507,7 +2574,20 @@
           "warnings": [
             "警示"
           ],
-          "hasWarning": true
+          "hasWarning": true,
+          "evalT10": {
+            "entryDate": "2026-12-03",
+            "exitDate": "2026-12-17",
+            "entryPrice": 303.0,
+            "exitPriceAdj": 291.5,
+            "t10RetPct": -3.8,
+            "bench0050RetPct": -9.32,
+            "t10ExcessPct": 5.53,
+            "mfePct": 5.28,
+            "maePct": -9.57,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "6173",
@@ -1535,7 +2615,20 @@
             "5日大漲",
             "警示"
           ],
-          "hasWarning": true
+          "hasWarning": true,
+          "evalT10": {
+            "entryDate": "2026-12-03",
+            "exitDate": "2026-12-17",
+            "entryPrice": 425.0,
+            "exitPriceAdj": 309.0,
+            "t10RetPct": -27.29,
+            "bench0050RetPct": -9.32,
+            "t10ExcessPct": -17.97,
+            "mfePct": -4.35,
+            "maePct": -36.59,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         }
       ],
       "priceMap": {
@@ -1681,7 +2774,20 @@
           "momentumScore": 0,
           "breakoutTier": "",
           "warnings": [],
-          "hasWarning": false
+          "hasWarning": false,
+          "evalT10": {
+            "entryDate": "2026-12-04",
+            "exitDate": "2026-12-18",
+            "entryPrice": 263.0,
+            "exitPriceAdj": 197.0,
+            "t10RetPct": -25.1,
+            "bench0050RetPct": -6.64,
+            "t10ExcessPct": -18.46,
+            "mfePct": -6.08,
+            "maePct": -29.09,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "6672",
@@ -1692,7 +2798,20 @@
           "momentumScore": 0,
           "breakoutTier": "",
           "warnings": [],
-          "hasWarning": false
+          "hasWarning": false,
+          "evalT10": {
+            "entryDate": "2026-12-04",
+            "exitDate": "2026-12-18",
+            "entryPrice": 463.5,
+            "exitPriceAdj": 359.0,
+            "t10RetPct": -22.55,
+            "bench0050RetPct": -6.64,
+            "t10ExcessPct": -15.91,
+            "mfePct": -9.92,
+            "maePct": -32.69,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "2412",
@@ -1703,7 +2822,20 @@
           "momentumScore": 0,
           "breakoutTier": "",
           "warnings": [],
-          "hasWarning": false
+          "hasWarning": false,
+          "evalT10": {
+            "entryDate": "2026-12-04",
+            "exitDate": "2026-12-18",
+            "entryPrice": 161.0,
+            "exitPriceAdj": 172.5,
+            "t10RetPct": 7.14,
+            "bench0050RetPct": -6.64,
+            "t10ExcessPct": 13.78,
+            "mfePct": 7.76,
+            "maePct": 2.17,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "6446",
@@ -1714,7 +2846,20 @@
           "momentumScore": 0,
           "breakoutTier": "",
           "warnings": [],
-          "hasWarning": false
+          "hasWarning": false,
+          "evalT10": {
+            "entryDate": "2026-12-04",
+            "exitDate": "2026-12-18",
+            "entryPrice": 1250.0,
+            "exitPriceAdj": 1225.0,
+            "t10RetPct": -2.0,
+            "bench0050RetPct": -6.64,
+            "t10ExcessPct": 4.64,
+            "mfePct": 6.0,
+            "maePct": -3.2,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "2379",
@@ -1725,7 +2870,20 @@
           "momentumScore": 0,
           "breakoutTier": "",
           "warnings": [],
-          "hasWarning": false
+          "hasWarning": false,
+          "evalT10": {
+            "entryDate": "2026-12-04",
+            "exitDate": "2026-12-18",
+            "entryPrice": 696.0,
+            "exitPriceAdj": 703.0,
+            "t10RetPct": 1.01,
+            "bench0050RetPct": -6.64,
+            "t10ExcessPct": 7.64,
+            "mfePct": 4.02,
+            "maePct": -9.63,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "2618",
@@ -1736,7 +2894,20 @@
           "momentumScore": 0,
           "breakoutTier": "",
           "warnings": [],
-          "hasWarning": false
+          "hasWarning": false,
+          "evalT10": {
+            "entryDate": "2026-12-04",
+            "exitDate": "2026-12-18",
+            "entryPrice": 44.85,
+            "exitPriceAdj": 45.05,
+            "t10RetPct": 0.45,
+            "bench0050RetPct": -6.64,
+            "t10ExcessPct": 7.08,
+            "mfePct": 1.67,
+            "maePct": -4.79,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "2603",
@@ -1747,7 +2918,20 @@
           "momentumScore": 0,
           "breakoutTier": "",
           "warnings": [],
-          "hasWarning": false
+          "hasWarning": false,
+          "evalT10": {
+            "entryDate": "2026-12-04",
+            "exitDate": "2026-12-18",
+            "entryPrice": 266.5,
+            "exitPriceAdj": 251.5,
+            "t10RetPct": -5.63,
+            "bench0050RetPct": -6.64,
+            "t10ExcessPct": 1.01,
+            "mfePct": -1.31,
+            "maePct": -8.63,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "2882",
@@ -1758,7 +2942,20 @@
           "momentumScore": 0,
           "breakoutTier": "",
           "warnings": [],
-          "hasWarning": false
+          "hasWarning": false,
+          "evalT10": {
+            "entryDate": "2026-12-04",
+            "exitDate": "2026-12-18",
+            "entryPrice": 96.6,
+            "exitPriceAdj": 94.2,
+            "t10RetPct": -2.48,
+            "bench0050RetPct": -6.64,
+            "t10ExcessPct": 4.15,
+            "mfePct": -1.04,
+            "maePct": -6.21,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "2891",
@@ -1769,7 +2966,20 @@
           "momentumScore": 0,
           "breakoutTier": "",
           "warnings": [],
-          "hasWarning": false
+          "hasWarning": false,
+          "evalT10": {
+            "entryDate": "2026-12-04",
+            "exitDate": "2026-12-18",
+            "entryPrice": 63.6,
+            "exitPriceAdj": 52.8,
+            "t10RetPct": -16.98,
+            "bench0050RetPct": -6.64,
+            "t10ExcessPct": -10.34,
+            "mfePct": -2.99,
+            "maePct": -16.98,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "2368",
@@ -1780,7 +2990,20 @@
           "momentumScore": 0,
           "breakoutTier": "",
           "warnings": [],
-          "hasWarning": false
+          "hasWarning": false,
+          "evalT10": {
+            "entryDate": "2026-12-04",
+            "exitDate": "2026-12-18",
+            "entryPrice": 868.0,
+            "exitPriceAdj": 680.0,
+            "t10RetPct": -21.66,
+            "bench0050RetPct": -6.64,
+            "t10ExcessPct": -15.02,
+            "mfePct": -9.33,
+            "maePct": -28.23,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         }
       ],
       "strategyB": [
@@ -1810,7 +3033,20 @@
             "5日大漲",
             "警示"
           ],
-          "hasWarning": true
+          "hasWarning": true,
+          "evalT10": {
+            "entryDate": "2026-12-04",
+            "exitDate": "2026-12-18",
+            "entryPrice": 132.0,
+            "exitPriceAdj": 114.5,
+            "t10RetPct": -13.26,
+            "bench0050RetPct": -6.64,
+            "t10ExcessPct": -6.62,
+            "mfePct": -7.58,
+            "maePct": -19.7,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "6443",
@@ -1824,7 +3060,20 @@
             "5日大漲",
             "警示"
           ],
-          "hasWarning": true
+          "hasWarning": true,
+          "evalT10": {
+            "entryDate": "2026-12-04",
+            "exitDate": "2026-12-18",
+            "entryPrice": 27.0,
+            "exitPriceAdj": 23.0,
+            "t10RetPct": -14.81,
+            "bench0050RetPct": -6.64,
+            "t10ExcessPct": -8.18,
+            "mfePct": -14.44,
+            "maePct": -19.07,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "4576",
@@ -1838,7 +3087,20 @@
             "5日大漲",
             "警示"
           ],
-          "hasWarning": true
+          "hasWarning": true,
+          "evalT10": {
+            "entryDate": "2026-12-04",
+            "exitDate": "2026-12-18",
+            "entryPrice": 237.0,
+            "exitPriceAdj": 262.0,
+            "t10RetPct": 10.55,
+            "bench0050RetPct": -6.64,
+            "t10ExcessPct": 17.19,
+            "mfePct": 10.55,
+            "maePct": -8.44,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "3105",
@@ -1852,7 +3114,20 @@
             "5日大漲",
             "警示"
           ],
-          "hasWarning": true
+          "hasWarning": true,
+          "evalT10": {
+            "entryDate": "2026-12-04",
+            "exitDate": "2026-12-18",
+            "entryPrice": 584.0,
+            "exitPriceAdj": 586.0,
+            "t10RetPct": 0.34,
+            "bench0050RetPct": -6.64,
+            "t10ExcessPct": 6.98,
+            "mfePct": 0.34,
+            "maePct": -14.21,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "2313",
@@ -1866,7 +3141,20 @@
             "5日大漲",
             "警示"
           ],
-          "hasWarning": true
+          "hasWarning": true,
+          "evalT10": {
+            "entryDate": "2026-12-04",
+            "exitDate": "2026-12-18",
+            "entryPrice": 217.0,
+            "exitPriceAdj": 187.0,
+            "t10RetPct": -13.82,
+            "bench0050RetPct": -6.64,
+            "t10ExcessPct": -7.19,
+            "mfePct": 4.15,
+            "maePct": -23.04,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "2464",
@@ -1880,7 +3168,20 @@
             "5日大漲",
             "警示"
           ],
-          "hasWarning": true
+          "hasWarning": true,
+          "evalT10": {
+            "entryDate": "2026-12-04",
+            "exitDate": "2026-12-18",
+            "entryPrice": 179.0,
+            "exitPriceAdj": 198.5,
+            "t10RetPct": 10.89,
+            "bench0050RetPct": -6.64,
+            "t10ExcessPct": 17.53,
+            "mfePct": 10.89,
+            "maePct": -13.41,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "2367",
@@ -1894,7 +3195,20 @@
             "5日大漲",
             "警示"
           ],
-          "hasWarning": true
+          "hasWarning": true,
+          "evalT10": {
+            "entryDate": "2026-12-04",
+            "exitDate": "2026-12-18",
+            "entryPrice": 42.7,
+            "exitPriceAdj": 37.15,
+            "t10RetPct": -13.0,
+            "bench0050RetPct": -6.64,
+            "t10ExcessPct": -6.36,
+            "mfePct": -13.0,
+            "maePct": -20.26,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "3529",
@@ -1908,7 +3222,20 @@
             "5日大漲",
             "警示"
           ],
-          "hasWarning": true
+          "hasWarning": true,
+          "evalT10": {
+            "entryDate": "2026-12-04",
+            "exitDate": "2026-12-18",
+            "entryPrice": 2595.0,
+            "exitPriceAdj": 3470.0,
+            "t10RetPct": 33.72,
+            "bench0050RetPct": -6.64,
+            "t10ExcessPct": 40.36,
+            "mfePct": 35.65,
+            "maePct": 9.83,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "1815",
@@ -1922,7 +3249,20 @@
             "5日大漲",
             "警示"
           ],
-          "hasWarning": true
+          "hasWarning": true,
+          "evalT10": {
+            "entryDate": "2026-12-04",
+            "exitDate": "2026-12-18",
+            "entryPrice": 125.5,
+            "exitPriceAdj": 100.0,
+            "t10RetPct": -20.32,
+            "bench0050RetPct": -6.64,
+            "t10ExcessPct": -13.68,
+            "mfePct": -9.56,
+            "maePct": -22.71,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         }
       ],
       "warnedHighScore": [
@@ -1938,7 +3278,20 @@
             "5日大漲",
             "警示"
           ],
-          "hasWarning": true
+          "hasWarning": true,
+          "evalT10": {
+            "entryDate": "2026-12-04",
+            "exitDate": "2026-12-18",
+            "entryPrice": 66.2,
+            "exitPriceAdj": 54.1,
+            "t10RetPct": -18.28,
+            "bench0050RetPct": -6.64,
+            "t10ExcessPct": -11.64,
+            "mfePct": -2.42,
+            "maePct": -19.49,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "2465",
@@ -1965,7 +3318,20 @@
             "5日大漲",
             "警示"
           ],
-          "hasWarning": true
+          "hasWarning": true,
+          "evalT10": {
+            "entryDate": "2026-12-04",
+            "exitDate": "2026-12-18",
+            "entryPrice": 396.5,
+            "exitPriceAdj": 390.5,
+            "t10RetPct": -1.51,
+            "bench0050RetPct": -6.64,
+            "t10ExcessPct": 5.13,
+            "mfePct": 3.28,
+            "maePct": -6.43,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "3443",
@@ -1979,7 +3345,20 @@
             "5日大漲",
             "警示"
           ],
-          "hasWarning": true
+          "hasWarning": true,
+          "evalT10": {
+            "entryDate": "2026-12-04",
+            "exitDate": "2026-12-18",
+            "entryPrice": 6730.0,
+            "exitPriceAdj": 6760.0,
+            "t10RetPct": 0.45,
+            "bench0050RetPct": -6.64,
+            "t10ExcessPct": 7.08,
+            "mfePct": 2.45,
+            "maePct": -12.11,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "3189",
@@ -1993,7 +3372,20 @@
             "5日大漲",
             "警示"
           ],
-          "hasWarning": true
+          "hasWarning": true,
+          "evalT10": {
+            "entryDate": "2026-12-04",
+            "exitDate": "2026-12-18",
+            "entryPrice": 577.0,
+            "exitPriceAdj": 411.0,
+            "t10RetPct": -28.77,
+            "bench0050RetPct": -6.64,
+            "t10ExcessPct": -22.13,
+            "mfePct": -9.88,
+            "maePct": -32.58,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "2887",
@@ -2006,7 +3398,20 @@
           "warnings": [
             "5日大漲"
           ],
-          "hasWarning": true
+          "hasWarning": true,
+          "evalT10": {
+            "entryDate": "2026-12-04",
+            "exitDate": "2026-12-18",
+            "entryPrice": 33.45,
+            "exitPriceAdj": 30.55,
+            "t10RetPct": -8.67,
+            "bench0050RetPct": -6.64,
+            "t10ExcessPct": -2.03,
+            "mfePct": -4.04,
+            "maePct": -12.56,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "8039",
@@ -2020,7 +3425,20 @@
             "5日大漲",
             "警示"
           ],
-          "hasWarning": true
+          "hasWarning": true,
+          "evalT10": {
+            "entryDate": "2026-12-04",
+            "exitDate": "2026-12-18",
+            "entryPrice": 164.5,
+            "exitPriceAdj": 140.0,
+            "t10RetPct": -14.89,
+            "bench0050RetPct": -6.64,
+            "t10ExcessPct": -8.25,
+            "mfePct": -8.81,
+            "maePct": -23.71,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "2313",
@@ -2034,7 +3452,20 @@
             "5日大漲",
             "警示"
           ],
-          "hasWarning": true
+          "hasWarning": true,
+          "evalT10": {
+            "entryDate": "2026-12-04",
+            "exitDate": "2026-12-18",
+            "entryPrice": 217.0,
+            "exitPriceAdj": 187.0,
+            "t10RetPct": -13.82,
+            "bench0050RetPct": -6.64,
+            "t10ExcessPct": -7.19,
+            "mfePct": 4.15,
+            "maePct": -23.04,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "2464",
@@ -2048,7 +3479,20 @@
             "5日大漲",
             "警示"
           ],
-          "hasWarning": true
+          "hasWarning": true,
+          "evalT10": {
+            "entryDate": "2026-12-04",
+            "exitDate": "2026-12-18",
+            "entryPrice": 179.0,
+            "exitPriceAdj": 198.5,
+            "t10RetPct": 10.89,
+            "bench0050RetPct": -6.64,
+            "t10ExcessPct": 17.53,
+            "mfePct": 10.89,
+            "maePct": -13.41,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "4576",
@@ -2062,7 +3506,20 @@
             "5日大漲",
             "警示"
           ],
-          "hasWarning": true
+          "hasWarning": true,
+          "evalT10": {
+            "entryDate": "2026-12-04",
+            "exitDate": "2026-12-18",
+            "entryPrice": 237.0,
+            "exitPriceAdj": 262.0,
+            "t10RetPct": 10.55,
+            "bench0050RetPct": -6.64,
+            "t10ExcessPct": 17.19,
+            "mfePct": 10.55,
+            "maePct": -8.44,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         }
       ],
       "priceMap": {
@@ -2208,7 +3665,20 @@
           "momentumScore": 0,
           "breakoutTier": "",
           "warnings": [],
-          "hasWarning": false
+          "hasWarning": false,
+          "evalT10": {
+            "entryDate": "2026-12-07",
+            "exitDate": "2026-12-21",
+            "entryPrice": 2570.0,
+            "exitPriceAdj": 2485.0,
+            "t10RetPct": -3.31,
+            "bench0050RetPct": 1.64,
+            "t10ExcessPct": -4.94,
+            "mfePct": 4.86,
+            "maePct": -14.2,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 1
+          }
         },
         {
           "code": "3231",
@@ -2219,7 +3689,20 @@
           "momentumScore": 0,
           "breakoutTier": "",
           "warnings": [],
-          "hasWarning": false
+          "hasWarning": false,
+          "evalT10": {
+            "entryDate": "2026-12-07",
+            "exitDate": "2026-12-21",
+            "entryPrice": 157.0,
+            "exitPriceAdj": 152.5,
+            "t10RetPct": -2.87,
+            "bench0050RetPct": 1.64,
+            "t10ExcessPct": -4.5,
+            "mfePct": 1.27,
+            "maePct": -10.19,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 1
+          }
         },
         {
           "code": "2412",
@@ -2230,7 +3713,20 @@
           "momentumScore": 0,
           "breakoutTier": "",
           "warnings": [],
-          "hasWarning": false
+          "hasWarning": false,
+          "evalT10": {
+            "entryDate": "2026-12-07",
+            "exitDate": "2026-12-21",
+            "entryPrice": 166.0,
+            "exitPriceAdj": 172.5,
+            "t10RetPct": 3.92,
+            "bench0050RetPct": 1.64,
+            "t10ExcessPct": 2.28,
+            "mfePct": 4.52,
+            "maePct": -0.9,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 1
+          }
         },
         {
           "code": "2357",
@@ -2241,7 +3737,20 @@
           "momentumScore": 0,
           "breakoutTier": "",
           "warnings": [],
-          "hasWarning": false
+          "hasWarning": false,
+          "evalT10": {
+            "entryDate": "2026-12-07",
+            "exitDate": "2026-12-21",
+            "entryPrice": 750.0,
+            "exitPriceAdj": 792.0,
+            "t10RetPct": 5.6,
+            "bench0050RetPct": 1.64,
+            "t10ExcessPct": 3.96,
+            "mfePct": 7.33,
+            "maePct": -4.93,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 1
+          }
         },
         {
           "code": "6446",
@@ -2252,7 +3761,20 @@
           "momentumScore": 0,
           "breakoutTier": "",
           "warnings": [],
-          "hasWarning": false
+          "hasWarning": false,
+          "evalT10": {
+            "entryDate": "2026-12-07",
+            "exitDate": "2026-12-21",
+            "entryPrice": 1240.0,
+            "exitPriceAdj": 1290.0,
+            "t10RetPct": 4.03,
+            "bench0050RetPct": 1.64,
+            "t10ExcessPct": 2.4,
+            "mfePct": 6.85,
+            "maePct": -2.42,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 1
+          }
         },
         {
           "code": "3044",
@@ -2263,7 +3785,20 @@
           "momentumScore": 0,
           "breakoutTier": "",
           "warnings": [],
-          "hasWarning": false
+          "hasWarning": false,
+          "evalT10": {
+            "entryDate": "2026-12-07",
+            "exitDate": "2026-12-21",
+            "entryPrice": 477.0,
+            "exitPriceAdj": 524.0,
+            "t10RetPct": 9.85,
+            "bench0050RetPct": 1.64,
+            "t10ExcessPct": 8.22,
+            "mfePct": 14.05,
+            "maePct": -0.52,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 1
+          }
         },
         {
           "code": "2466",
@@ -2274,7 +3809,20 @@
           "momentumScore": 0,
           "breakoutTier": "",
           "warnings": [],
-          "hasWarning": false
+          "hasWarning": false,
+          "evalT10": {
+            "entryDate": "2026-12-07",
+            "exitDate": "2026-12-21",
+            "entryPrice": 404.5,
+            "exitPriceAdj": 405.0,
+            "t10RetPct": 0.12,
+            "bench0050RetPct": 1.64,
+            "t10ExcessPct": -1.51,
+            "mfePct": 6.06,
+            "maePct": -8.28,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 1
+          }
         },
         {
           "code": "2885",
@@ -2285,7 +3833,20 @@
           "momentumScore": 0,
           "breakoutTier": "",
           "warnings": [],
-          "hasWarning": false
+          "hasWarning": false,
+          "evalT10": {
+            "entryDate": "2026-12-07",
+            "exitDate": "2026-12-21",
+            "entryPrice": 61.3,
+            "exitPriceAdj": 60.1,
+            "t10RetPct": -1.96,
+            "bench0050RetPct": 1.64,
+            "t10ExcessPct": -3.59,
+            "mfePct": 1.47,
+            "maePct": -10.28,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 1
+          }
         },
         {
           "code": "2603",
@@ -2296,7 +3857,20 @@
           "momentumScore": 0,
           "breakoutTier": "",
           "warnings": [],
-          "hasWarning": false
+          "hasWarning": false,
+          "evalT10": {
+            "entryDate": "2026-12-07",
+            "exitDate": "2026-12-21",
+            "entryPrice": 260.0,
+            "exitPriceAdj": 262.0,
+            "t10RetPct": 0.77,
+            "bench0050RetPct": 1.64,
+            "t10ExcessPct": -0.87,
+            "mfePct": 1.15,
+            "maePct": -6.35,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 1
+          }
         },
         {
           "code": "4916",
@@ -2307,7 +3881,20 @@
           "momentumScore": 0,
           "breakoutTier": "",
           "warnings": [],
-          "hasWarning": false
+          "hasWarning": false,
+          "evalT10": {
+            "entryDate": "2026-12-07",
+            "exitDate": "2026-12-21",
+            "entryPrice": 103.0,
+            "exitPriceAdj": 111.0,
+            "t10RetPct": 7.77,
+            "bench0050RetPct": 1.64,
+            "t10ExcessPct": 6.13,
+            "mfePct": 16.99,
+            "maePct": -0.49,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 1
+          }
         }
       ],
       "strategyB": [
@@ -2323,7 +3910,20 @@
             "5日大漲",
             "警示"
           ],
-          "hasWarning": true
+          "hasWarning": true,
+          "evalT10": {
+            "entryDate": "2026-12-07",
+            "exitDate": "2026-12-21",
+            "entryPrice": 81.6,
+            "exitPriceAdj": 98.3,
+            "t10RetPct": 20.47,
+            "bench0050RetPct": 1.64,
+            "t10ExcessPct": 18.83,
+            "mfePct": 26.84,
+            "maePct": -9.44,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 1
+          }
         },
         {
           "code": "3661",
@@ -2337,7 +3937,20 @@
             "5日大漲",
             "警示"
           ],
-          "hasWarning": true
+          "hasWarning": true,
+          "evalT10": {
+            "entryDate": "2026-12-07",
+            "exitDate": "2026-12-21",
+            "entryPrice": 4085.0,
+            "exitPriceAdj": 4695.0,
+            "t10RetPct": 14.93,
+            "bench0050RetPct": 1.64,
+            "t10ExcessPct": 13.3,
+            "mfePct": 16.89,
+            "maePct": -7.83,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 1
+          }
         },
         {
           "code": "4576",
@@ -2351,7 +3964,20 @@
             "5日大漲",
             "警示"
           ],
-          "hasWarning": true
+          "hasWarning": true,
+          "evalT10": {
+            "entryDate": "2026-12-07",
+            "exitDate": "2026-12-21",
+            "entryPrice": 224.5,
+            "exitPriceAdj": 311.0,
+            "t10RetPct": 38.53,
+            "bench0050RetPct": 1.64,
+            "t10ExcessPct": 36.89,
+            "mfePct": 28.29,
+            "maePct": -3.34,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 1
+          }
         },
         {
           "code": "3443",
@@ -2365,7 +3991,20 @@
             "5日大漲",
             "警示"
           ],
-          "hasWarning": true
+          "hasWarning": true,
+          "evalT10": {
+            "entryDate": "2026-12-07",
+            "exitDate": "2026-12-21",
+            "entryPrice": 6460.0,
+            "exitPriceAdj": 6800.0,
+            "t10RetPct": 5.26,
+            "bench0050RetPct": 1.64,
+            "t10ExcessPct": 3.63,
+            "mfePct": 11.22,
+            "maePct": -8.44,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 1
+          }
         },
         {
           "code": "6213",
@@ -2379,7 +4018,20 @@
             "5日大漲",
             "警示"
           ],
-          "hasWarning": true
+          "hasWarning": true,
+          "evalT10": {
+            "entryDate": "2026-12-07",
+            "exitDate": "2026-12-21",
+            "entryPrice": 528.0,
+            "exitPriceAdj": 458.5,
+            "t10RetPct": -13.16,
+            "bench0050RetPct": 1.64,
+            "t10ExcessPct": -14.8,
+            "mfePct": 5.68,
+            "maePct": -18.94,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 1
+          }
         }
       ],
       "warnedHighScore": [
@@ -2395,7 +4047,20 @@
             "5日大漲",
             "警示"
           ],
-          "hasWarning": true
+          "hasWarning": true,
+          "evalT10": {
+            "entryDate": "2026-12-07",
+            "exitDate": "2026-12-21",
+            "entryPrice": 59.6,
+            "exitPriceAdj": 54.0,
+            "t10RetPct": -9.4,
+            "bench0050RetPct": 1.64,
+            "t10ExcessPct": -11.03,
+            "mfePct": 8.39,
+            "maePct": -10.57,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 1
+          }
         },
         {
           "code": "6672",
@@ -2409,7 +4074,20 @@
             "5日大漲",
             "警示"
           ],
-          "hasWarning": true
+          "hasWarning": true,
+          "evalT10": {
+            "entryDate": "2026-12-07",
+            "exitDate": "2026-12-21",
+            "entryPrice": 417.5,
+            "exitPriceAdj": 350.0,
+            "t10RetPct": -16.17,
+            "bench0050RetPct": 1.64,
+            "t10ExcessPct": -17.8,
+            "mfePct": -4.43,
+            "maePct": -25.27,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 1
+          }
         },
         {
           "code": "3443",
@@ -2423,7 +4101,20 @@
             "5日大漲",
             "警示"
           ],
-          "hasWarning": true
+          "hasWarning": true,
+          "evalT10": {
+            "entryDate": "2026-12-07",
+            "exitDate": "2026-12-21",
+            "entryPrice": 6460.0,
+            "exitPriceAdj": 6800.0,
+            "t10RetPct": 5.26,
+            "bench0050RetPct": 1.64,
+            "t10ExcessPct": 3.63,
+            "mfePct": 11.22,
+            "maePct": -8.44,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 1
+          }
         },
         {
           "code": "4958",
@@ -2437,7 +4128,20 @@
             "5日大漲",
             "警示"
           ],
-          "hasWarning": true
+          "hasWarning": true,
+          "evalT10": {
+            "entryDate": "2026-12-07",
+            "exitDate": "2026-12-21",
+            "entryPrice": 366.0,
+            "exitPriceAdj": 295.0,
+            "t10RetPct": -19.4,
+            "bench0050RetPct": 1.64,
+            "t10ExcessPct": -21.04,
+            "mfePct": 0.0,
+            "maePct": -26.37,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 1
+          }
         },
         {
           "code": "3406",
@@ -2450,7 +4154,20 @@
           "warnings": [
             "警示"
           ],
-          "hasWarning": true
+          "hasWarning": true,
+          "evalT10": {
+            "entryDate": "2026-12-07",
+            "exitDate": "2026-12-21",
+            "entryPrice": 702.0,
+            "exitPriceAdj": 682.0,
+            "t10RetPct": -2.85,
+            "bench0050RetPct": 1.64,
+            "t10ExcessPct": -4.49,
+            "mfePct": 3.13,
+            "maePct": -11.97,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 1
+          }
         },
         {
           "code": "3167",
@@ -2464,7 +4181,20 @@
             "5日大漲",
             "警示"
           ],
-          "hasWarning": true
+          "hasWarning": true,
+          "evalT10": {
+            "entryDate": "2026-12-07",
+            "exitDate": "2026-12-21",
+            "entryPrice": 640.0,
+            "exitPriceAdj": 556.0,
+            "t10RetPct": -13.12,
+            "bench0050RetPct": 1.64,
+            "t10ExcessPct": -14.76,
+            "mfePct": -1.25,
+            "maePct": -22.11,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 1
+          }
         },
         {
           "code": "2455",
@@ -2478,7 +4208,20 @@
             "5日大漲",
             "警示"
           ],
-          "hasWarning": true
+          "hasWarning": true,
+          "evalT10": {
+            "entryDate": "2026-12-07",
+            "exitDate": "2026-12-21",
+            "entryPrice": 313.5,
+            "exitPriceAdj": 301.0,
+            "t10RetPct": -3.99,
+            "bench0050RetPct": 1.64,
+            "t10ExcessPct": -5.62,
+            "mfePct": 6.06,
+            "maePct": -10.53,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 1
+          }
         },
         {
           "code": "3006",
@@ -2492,7 +4235,20 @@
             "5日大漲",
             "警示"
           ],
-          "hasWarning": true
+          "hasWarning": true,
+          "evalT10": {
+            "entryDate": "2026-12-07",
+            "exitDate": "2026-12-21",
+            "entryPrice": 200.0,
+            "exitPriceAdj": 187.0,
+            "t10RetPct": -6.5,
+            "bench0050RetPct": 1.64,
+            "t10ExcessPct": -8.14,
+            "mfePct": 0.0,
+            "maePct": -16.0,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 1
+          }
         },
         {
           "code": "1815",
@@ -2506,7 +4262,20 @@
             "5日大漲",
             "警示"
           ],
-          "hasWarning": true
+          "hasWarning": true,
+          "evalT10": {
+            "entryDate": "2026-12-07",
+            "exitDate": "2026-12-21",
+            "entryPrice": 113.0,
+            "exitPriceAdj": 99.2,
+            "t10RetPct": -12.21,
+            "bench0050RetPct": 1.64,
+            "t10ExcessPct": -13.85,
+            "mfePct": 0.44,
+            "maePct": -14.16,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 1
+          }
         },
         {
           "code": "6173",
@@ -8805,6 +10574,1650 @@
         "6925": 114.5,
         "7717": 765.0,
         "8069": 137.5
+      }
+    },
+    "2026-12-21": {
+      "date": "2026-12-21",
+      "strategyVersion": "v6.1",
+      "updatedAt": "2026-12-21 16:08",
+      "benchmark0050": 93.15,
+      "taiexClose": 39520.69,
+      "usdTwd": 33.105,
+      "aboveMa20Pct": 56.7,
+      "highVolatility": true,
+      "avgRange5Pct": 3.17,
+      "thermoLow": 45,
+      "thermoHigh": 60,
+      "thermoRegime": "中性震盪",
+      "topSubSectors": [
+        {
+          "name": "數位雲端",
+          "count": 2,
+          "upCount": 2,
+          "aboveMa20Count": 2,
+          "avgChgPct": 8.66,
+          "leaderCode": "7765",
+          "leaderName": "中華資安",
+          "leaderChgPct": 9.88
+        },
+        {
+          "name": "航運",
+          "count": 3,
+          "upCount": 3,
+          "aboveMa20Count": 3,
+          "avgChgPct": 5.17,
+          "leaderCode": "2618",
+          "leaderName": "長榮航",
+          "leaderChgPct": 5.77
+        },
+        {
+          "name": "電機重電",
+          "count": 6,
+          "upCount": 5,
+          "aboveMa20Count": 5,
+          "avgChgPct": 4.05,
+          "leaderCode": "2049",
+          "leaderName": "上銀",
+          "leaderChgPct": 9.91
+        }
+      ],
+      "strategyA": [
+        {
+          "code": "3715",
+          "name": "定穎投控",
+          "subSector": "電子工",
+          "price": 155.5,
+          "isEtf": false,
+          "score": 100,
+          "momentumScore": 0,
+          "breakoutTier": "",
+          "rs5": -2.02,
+          "rs20": 17.54,
+          "atrPct": 10.57,
+          "volPeakDistPct": -3.22,
+          "noPeWarning": true,
+          "marginKnifeWarning": false,
+          "marginNet5": 2963,
+          "warnings": [],
+          "hasWarning": false,
+          "pressureWarning": false,
+          "coreWarning": false
+        },
+        {
+          "code": "6446",
+          "name": "藥華藥",
+          "subSector": "生技醫療",
+          "price": 1290.0,
+          "isEtf": false,
+          "score": 100,
+          "momentumScore": 0,
+          "breakoutTier": "",
+          "rs5": -0.12,
+          "rs20": 7.82,
+          "atrPct": 5.7,
+          "volPeakDistPct": 0.39,
+          "noPeWarning": false,
+          "marginKnifeWarning": false,
+          "marginNet5": -62,
+          "warnings": [],
+          "hasWarning": false,
+          "pressureWarning": false,
+          "coreWarning": false
+        },
+        {
+          "code": "2355",
+          "name": "敬鵬",
+          "subSector": "電子工",
+          "price": 59.5,
+          "isEtf": false,
+          "score": 98,
+          "momentumScore": 0,
+          "breakoutTier": "",
+          "rs5": -4.85,
+          "rs20": 3.65,
+          "atrPct": 10.49,
+          "volPeakDistPct": 27.23,
+          "noPeWarning": false,
+          "marginKnifeWarning": false,
+          "marginNet5": -1084,
+          "warnings": [],
+          "hasWarning": false,
+          "pressureWarning": false,
+          "coreWarning": false
+        },
+        {
+          "code": "2603",
+          "name": "長榮",
+          "subSector": "航運",
+          "price": 262.0,
+          "isEtf": false,
+          "score": 98,
+          "momentumScore": 0,
+          "breakoutTier": "",
+          "rs5": -2.56,
+          "rs20": 4.37,
+          "atrPct": 3.45,
+          "volPeakDistPct": 0.76,
+          "noPeWarning": false,
+          "marginKnifeWarning": false,
+          "marginNet5": 427,
+          "warnings": [],
+          "hasWarning": false,
+          "pressureWarning": false,
+          "coreWarning": false
+        },
+        {
+          "code": "2618",
+          "name": "長榮航",
+          "subSector": "航運",
+          "price": 47.65,
+          "isEtf": false,
+          "score": 95,
+          "momentumScore": 0,
+          "breakoutTier": "",
+          "rs5": -0.49,
+          "rs20": 0.45,
+          "atrPct": 4.28,
+          "volPeakDistPct": 4.83,
+          "noPeWarning": false,
+          "marginKnifeWarning": false,
+          "marginNet5": 12,
+          "warnings": [],
+          "hasWarning": false,
+          "pressureWarning": false,
+          "coreWarning": false
+        },
+        {
+          "code": "4916",
+          "name": "事欣科",
+          "subSector": "電子工",
+          "price": 111.0,
+          "isEtf": false,
+          "score": 93,
+          "momentumScore": 0,
+          "breakoutTier": "",
+          "rs5": 1.56,
+          "rs20": 26.7,
+          "atrPct": 9.33,
+          "volPeakDistPct": 8.11,
+          "noPeWarning": false,
+          "marginKnifeWarning": false,
+          "marginNet5": 2900,
+          "warnings": [],
+          "hasWarning": false,
+          "pressureWarning": false,
+          "coreWarning": false
+        },
+        {
+          "code": "2468",
+          "name": "華經",
+          "subSector": "資訊服務",
+          "price": 71.7,
+          "isEtf": false,
+          "score": 93,
+          "momentumScore": 0,
+          "breakoutTier": "",
+          "rs5": -7.56,
+          "rs20": 3.12,
+          "atrPct": 9.4,
+          "volPeakDistPct": -3.63,
+          "noPeWarning": false,
+          "marginKnifeWarning": false,
+          "marginNet5": 415,
+          "warnings": [],
+          "hasWarning": false,
+          "pressureWarning": false,
+          "coreWarning": false
+        },
+        {
+          "code": "3044",
+          "name": "健鼎",
+          "subSector": "電子工",
+          "price": 524.0,
+          "isEtf": false,
+          "score": 93,
+          "momentumScore": 0,
+          "breakoutTier": "",
+          "rs5": 1.2,
+          "rs20": 11.06,
+          "atrPct": 6.64,
+          "volPeakDistPct": 3.82,
+          "noPeWarning": false,
+          "marginKnifeWarning": false,
+          "marginNet5": -589,
+          "warnings": [],
+          "hasWarning": false,
+          "pressureWarning": false,
+          "coreWarning": false
+        },
+        {
+          "code": "2412",
+          "name": "中華電",
+          "subSector": "通信網路",
+          "price": 172.5,
+          "isEtf": false,
+          "score": 90,
+          "momentumScore": 0,
+          "breakoutTier": "",
+          "rs5": -4.66,
+          "rs20": -2.5,
+          "atrPct": 2.05,
+          "volPeakDistPct": -1.16,
+          "noPeWarning": false,
+          "marginKnifeWarning": false,
+          "marginNet5": 152,
+          "warnings": [],
+          "hasWarning": false,
+          "pressureWarning": false,
+          "coreWarning": false
+        },
+        {
+          "code": "3045",
+          "name": "台灣大",
+          "subSector": "通信網路",
+          "price": 127.5,
+          "isEtf": false,
+          "score": 90,
+          "momentumScore": 0,
+          "breakoutTier": "",
+          "rs5": -8.65,
+          "rs20": -3.7,
+          "atrPct": 2.64,
+          "volPeakDistPct": 2.35,
+          "noPeWarning": false,
+          "marginKnifeWarning": false,
+          "marginNet5": 10,
+          "warnings": [],
+          "hasWarning": false,
+          "pressureWarning": false,
+          "coreWarning": false
+        }
+      ],
+      "strategyB": [
+        {
+          "code": "3029",
+          "name": "零壹",
+          "subSector": "資訊服務",
+          "price": 171.5,
+          "isEtf": false,
+          "score": 76,
+          "momentumScore": 100,
+          "breakoutTier": "MAIN",
+          "rs5": 7.6,
+          "rs20": 52.92,
+          "atrPct": 7.33,
+          "volPeakDistPct": -7.87,
+          "noPeWarning": false,
+          "marginKnifeWarning": false,
+          "marginNet5": 1,
+          "warnings": [],
+          "hasWarning": false,
+          "pressureWarning": false,
+          "coreWarning": false
+        },
+        {
+          "code": "2382",
+          "name": "廣達",
+          "subSector": "電子工",
+          "price": 285.5,
+          "isEtf": false,
+          "score": 48,
+          "momentumScore": 66,
+          "breakoutTier": "CANDIDATE",
+          "rs5": 1.01,
+          "rs20": 3.73,
+          "atrPct": 3.26,
+          "volPeakDistPct": -1.05,
+          "noPeWarning": false,
+          "marginKnifeWarning": false,
+          "marginNet5": -634,
+          "warnings": [],
+          "hasWarning": false,
+          "pressureWarning": false,
+          "coreWarning": false
+        },
+        {
+          "code": "8234",
+          "name": "新漢",
+          "subSector": "電腦週邊",
+          "price": 82.8,
+          "isEtf": false,
+          "score": 76,
+          "momentumScore": 87,
+          "breakoutTier": "MAIN",
+          "rs5": 26.18,
+          "rs20": 91.44,
+          "atrPct": 7.29,
+          "volPeakDistPct": 0.12,
+          "noPeWarning": false,
+          "marginKnifeWarning": false,
+          "marginNet5": null,
+          "warnings": [
+            "5日大漲"
+          ],
+          "hasWarning": true,
+          "pressureWarning": false,
+          "coreWarning": true
+        },
+        {
+          "code": "4576",
+          "name": "大銀微系統",
+          "subSector": "電機重電",
+          "price": 311.0,
+          "isEtf": false,
+          "score": 76,
+          "momentumScore": 79,
+          "breakoutTier": "MAIN",
+          "rs5": 31.8,
+          "rs20": 84.62,
+          "atrPct": 7.64,
+          "volPeakDistPct": 1.77,
+          "noPeWarning": false,
+          "marginKnifeWarning": false,
+          "marginNet5": 101,
+          "warnings": [
+            "5日大漲",
+            "前波壓力"
+          ],
+          "hasWarning": true,
+          "pressureWarning": true,
+          "coreWarning": true
+        },
+        {
+          "code": "3529",
+          "name": "力旺",
+          "subSector": "半導體",
+          "price": 3815.0,
+          "isEtf": false,
+          "score": 71,
+          "momentumScore": 79,
+          "breakoutTier": "MAIN",
+          "rs5": 5.48,
+          "rs20": 93.96,
+          "atrPct": 7.8,
+          "volPeakDistPct": -22.02,
+          "noPeWarning": false,
+          "marginKnifeWarning": false,
+          "marginNet5": null,
+          "warnings": [
+            "急漲"
+          ],
+          "hasWarning": true,
+          "pressureWarning": false,
+          "coreWarning": true
+        },
+        {
+          "code": "2049",
+          "name": "上銀",
+          "subSector": "電機重電",
+          "price": 382.5,
+          "isEtf": false,
+          "score": 76,
+          "momentumScore": 85,
+          "breakoutTier": "CANDIDATE",
+          "rs5": 27.95,
+          "rs20": 36.17,
+          "atrPct": 6.44,
+          "volPeakDistPct": 0.0,
+          "noPeWarning": false,
+          "marginKnifeWarning": false,
+          "marginNet5": 1184,
+          "warnings": [
+            "5日大漲",
+            "急漲"
+          ],
+          "hasWarning": true,
+          "pressureWarning": false,
+          "coreWarning": true
+        },
+        {
+          "code": "6285",
+          "name": "啟碁",
+          "subSector": "電子工",
+          "price": 277.0,
+          "isEtf": false,
+          "score": 76,
+          "momentumScore": 80,
+          "breakoutTier": "CANDIDATE",
+          "rs5": 28.72,
+          "rs20": 49.14,
+          "atrPct": 6.78,
+          "volPeakDistPct": -4.33,
+          "noPeWarning": false,
+          "marginKnifeWarning": false,
+          "marginNet5": 217,
+          "warnings": [
+            "5日大漲",
+            "急漲"
+          ],
+          "hasWarning": true,
+          "pressureWarning": false,
+          "coreWarning": true
+        },
+        {
+          "code": "2395",
+          "name": "研華",
+          "subSector": "電子工",
+          "price": 853.0,
+          "isEtf": false,
+          "score": 76,
+          "momentumScore": 73,
+          "breakoutTier": "CANDIDATE",
+          "rs5": 19.45,
+          "rs20": 51.78,
+          "atrPct": 5.38,
+          "volPeakDistPct": 0.0,
+          "noPeWarning": false,
+          "marginKnifeWarning": false,
+          "marginNet5": 968,
+          "warnings": [
+            "5日大漲",
+            "急漲"
+          ],
+          "hasWarning": true,
+          "pressureWarning": false,
+          "coreWarning": true
+        },
+        {
+          "code": "2379",
+          "name": "瑞昱",
+          "subSector": "半導體",
+          "price": 773.0,
+          "isEtf": false,
+          "score": 76,
+          "momentumScore": 73,
+          "breakoutTier": "CANDIDATE",
+          "rs5": 10.93,
+          "rs20": 8.71,
+          "atrPct": 5.55,
+          "volPeakDistPct": 0.0,
+          "noPeWarning": false,
+          "marginKnifeWarning": false,
+          "marginNet5": -4,
+          "warnings": [
+            "5日大漲",
+            "急漲"
+          ],
+          "hasWarning": true,
+          "pressureWarning": false,
+          "coreWarning": true
+        },
+        {
+          "code": "2451",
+          "name": "創見",
+          "subSector": "半導體",
+          "price": 280.5,
+          "isEtf": false,
+          "score": 76,
+          "momentumScore": 68,
+          "breakoutTier": "CANDIDATE",
+          "rs5": 21.65,
+          "rs20": 13.55,
+          "atrPct": 5.17,
+          "volPeakDistPct": 1.96,
+          "noPeWarning": false,
+          "marginKnifeWarning": false,
+          "marginNet5": -243,
+          "warnings": [
+            "5日大漲",
+            "前波壓力"
+          ],
+          "hasWarning": true,
+          "pressureWarning": true,
+          "coreWarning": true
+        }
+      ],
+      "warnedHighScore": [
+        {
+          "code": "3491",
+          "name": "昇達科",
+          "subSector": "通信網路",
+          "price": 1600.0,
+          "isEtf": false,
+          "score": 96,
+          "momentumScore": 0,
+          "breakoutTier": "",
+          "rs5": 9.21,
+          "rs20": 19.62,
+          "atrPct": 9.58,
+          "volPeakDistPct": 11.56,
+          "noPeWarning": false,
+          "marginKnifeWarning": false,
+          "marginNet5": null,
+          "warnings": [
+            "5日大漲"
+          ],
+          "hasWarning": true,
+          "pressureWarning": false,
+          "coreWarning": true
+        },
+        {
+          "code": "6213",
+          "name": "聯茂",
+          "subSector": "電子工",
+          "price": 458.5,
+          "isEtf": false,
+          "score": 83,
+          "momentumScore": 0,
+          "breakoutTier": "",
+          "rs5": -0.1,
+          "rs20": 9.9,
+          "atrPct": 11.47,
+          "volPeakDistPct": 14.72,
+          "noPeWarning": false,
+          "marginKnifeWarning": false,
+          "marginNet5": -448,
+          "warnings": [
+            "爆量"
+          ],
+          "hasWarning": true,
+          "pressureWarning": false,
+          "coreWarning": true
+        },
+        {
+          "code": "3661",
+          "name": "世芯-KY",
+          "subSector": "半導體",
+          "price": 4695.0,
+          "isEtf": false,
+          "score": 76,
+          "momentumScore": 0,
+          "breakoutTier": "",
+          "rs5": 9.48,
+          "rs20": 24.52,
+          "atrPct": 7.61,
+          "volPeakDistPct": 2.66,
+          "noPeWarning": false,
+          "marginKnifeWarning": false,
+          "marginNet5": 276,
+          "warnings": [
+            "5日大漲"
+          ],
+          "hasWarning": true,
+          "pressureWarning": false,
+          "coreWarning": true
+        },
+        {
+          "code": "6285",
+          "name": "啟碁",
+          "subSector": "電子工",
+          "price": 277.0,
+          "isEtf": false,
+          "score": 76,
+          "momentumScore": 80,
+          "breakoutTier": "CANDIDATE",
+          "rs5": 28.72,
+          "rs20": 49.14,
+          "atrPct": 6.78,
+          "volPeakDistPct": -4.33,
+          "noPeWarning": false,
+          "marginKnifeWarning": false,
+          "marginNet5": 217,
+          "warnings": [
+            "5日大漲",
+            "急漲"
+          ],
+          "hasWarning": true,
+          "pressureWarning": false,
+          "coreWarning": true
+        },
+        {
+          "code": "2395",
+          "name": "研華",
+          "subSector": "電子工",
+          "price": 853.0,
+          "isEtf": false,
+          "score": 76,
+          "momentumScore": 73,
+          "breakoutTier": "CANDIDATE",
+          "rs5": 19.45,
+          "rs20": 51.78,
+          "atrPct": 5.38,
+          "volPeakDistPct": 0.0,
+          "noPeWarning": false,
+          "marginKnifeWarning": false,
+          "marginNet5": 968,
+          "warnings": [
+            "5日大漲",
+            "急漲"
+          ],
+          "hasWarning": true,
+          "pressureWarning": false,
+          "coreWarning": true
+        },
+        {
+          "code": "8996",
+          "name": "高力",
+          "subSector": "電機重電",
+          "price": 1395.0,
+          "isEtf": false,
+          "score": 76,
+          "momentumScore": 0,
+          "breakoutTier": "",
+          "rs5": 13.01,
+          "rs20": 55.23,
+          "atrPct": 8.93,
+          "volPeakDistPct": -3.94,
+          "noPeWarning": false,
+          "marginKnifeWarning": false,
+          "marginNet5": 482,
+          "warnings": [
+            "5日大漲"
+          ],
+          "hasWarning": true,
+          "pressureWarning": false,
+          "coreWarning": true
+        },
+        {
+          "code": "2049",
+          "name": "上銀",
+          "subSector": "電機重電",
+          "price": 382.5,
+          "isEtf": false,
+          "score": 76,
+          "momentumScore": 85,
+          "breakoutTier": "CANDIDATE",
+          "rs5": 27.95,
+          "rs20": 36.17,
+          "atrPct": 6.44,
+          "volPeakDistPct": 0.0,
+          "noPeWarning": false,
+          "marginKnifeWarning": false,
+          "marginNet5": 1184,
+          "warnings": [
+            "5日大漲",
+            "急漲"
+          ],
+          "hasWarning": true,
+          "pressureWarning": false,
+          "coreWarning": true
+        },
+        {
+          "code": "7765",
+          "name": "中華資安",
+          "subSector": "數位雲端",
+          "price": 567.0,
+          "isEtf": false,
+          "score": 76,
+          "momentumScore": 0,
+          "breakoutTier": "",
+          "rs5": 17.2,
+          "rs20": 102.64,
+          "atrPct": 8.48,
+          "volPeakDistPct": -18.87,
+          "noPeWarning": false,
+          "marginKnifeWarning": false,
+          "marginNet5": 96,
+          "warnings": [
+            "5日大漲",
+            "急漲"
+          ],
+          "hasWarning": true,
+          "pressureWarning": false,
+          "coreWarning": true
+        },
+        {
+          "code": "2379",
+          "name": "瑞昱",
+          "subSector": "半導體",
+          "price": 773.0,
+          "isEtf": false,
+          "score": 76,
+          "momentumScore": 73,
+          "breakoutTier": "CANDIDATE",
+          "rs5": 10.93,
+          "rs20": 8.71,
+          "atrPct": 5.55,
+          "volPeakDistPct": 0.0,
+          "noPeWarning": false,
+          "marginKnifeWarning": false,
+          "marginNet5": -4,
+          "warnings": [
+            "5日大漲",
+            "急漲"
+          ],
+          "hasWarning": true,
+          "pressureWarning": false,
+          "coreWarning": true
+        },
+        {
+          "code": "2451",
+          "name": "創見",
+          "subSector": "半導體",
+          "price": 280.5,
+          "isEtf": false,
+          "score": 76,
+          "momentumScore": 68,
+          "breakoutTier": "CANDIDATE",
+          "rs5": 21.65,
+          "rs20": 13.55,
+          "atrPct": 5.17,
+          "volPeakDistPct": 1.96,
+          "noPeWarning": false,
+          "marginKnifeWarning": false,
+          "marginNet5": -243,
+          "warnings": [
+            "5日大漲",
+            "前波壓力"
+          ],
+          "hasWarning": true,
+          "pressureWarning": true,
+          "coreWarning": true
+        }
+      ],
+      "priceMap": {
+        "3715": 155.5,
+        "6446": 1290.0,
+        "2355": 59.5,
+        "2603": 262.0,
+        "2618": 47.65,
+        "4916": 111.0,
+        "2468": 71.7,
+        "3044": 524.0,
+        "2412": 172.5,
+        "3045": 127.5,
+        "2885": 60.1,
+        "3293": 839.0,
+        "3711": 548.0,
+        "2301": 215.5,
+        "3105": 579.0,
+        "2454": 3830.0,
+        "2330": 2195.0,
+        "1301": 61.1,
+        "3231": 152.5,
+        "2357": 792.0,
+        "6672": 350.0,
+        "6505": 73.0,
+        "2615": 104.0,
+        "2884": 38.2,
+        "3653": 5220.0,
+        "3008": 4225.0,
+        "3029": 171.5,
+        "3081": 1580.0,
+        "1303": 201.0,
+        "2881": 129.5,
+        "6199": 187.0,
+        "3017": 2485.0,
+        "2882": 96.5,
+        "3406": 682.0,
+        "2409": 22.8,
+        "2883": 28.9,
+        "2360": 1040.0,
+        "2455": 301.0,
+        "2327": 355.0,
+        "2345": 1840.0,
+        "2317": 228.0,
+        "2492": 232.0,
+        "3324": 914.0,
+        "6147": 139.0,
+        "2408": 299.5,
+        "0050": 93.15,
+        "2344": 103.5,
+        "3167": 556.0,
+        "6770": 49.15,
+        "2887": 31.7,
+        "2337": 62.4,
+        "8299": 1530.0,
+        "2383": 3725.0,
+        "3443": 6800.0,
+        "3189": 431.0,
+        "2368": 664.0,
+        "2303": 88.6,
+        "3026": 343.5,
+        "3665": 1310.0,
+        "8358": 255.0,
+        "3374": 272.0,
+        "2449": 176.0,
+        "4958": 295.0,
+        "00406A": 6.44,
+        "6805": 1360.0,
+        "009816": 13.6,
+        "1815": 99.2,
+        "3037": 651.0,
+        "2382": 285.5,
+        "3702": 86.1,
+        "2376": 238.0,
+        "3481": 32.45,
+        "3036": 188.5,
+        "3491": 1600.0,
+        "6213": 458.5,
+        "3661": 4695.0,
+        "6285": 277.0,
+        "2395": 853.0,
+        "8996": 1395.0,
+        "2049": 382.5,
+        "7765": 567.0,
+        "2379": 773.0,
+        "2451": 280.5,
+        "3035": 200.0,
+        "6416": 170.0,
+        "4576": 311.0,
+        "8234": 82.8,
+        "3147": 390.0,
+        "6690": 366.0,
+        "3163": 379.5,
+        "2464": 195.5,
+        "3529": 3815.0,
+        "2471": 98.3,
+        "2308": 1110.0,
+        "6442": 1010.0,
+        "3533": 1805.0,
+        "6614": 83.9,
+        "6669": 1675.0,
+        "7750": 1630.0,
+        "1519": 619.0,
+        "5269": 1290.0,
+        "3260": 329.5,
+        "2886": 44.35,
+        "2313": 180.0,
+        "6488": 569.0,
+        "2880": 36.0,
+        "00632R": 10.96,
+        "6223": 3465.0,
+        "1802": 54.0,
+        "2059": 5850.0,
+        "7769": 2820.0,
+        "2890": 34.05,
+        "2891": 55.3,
+        "00631L": 25.51,
+        "00685L": 8.22,
+        "6515": 3065.0,
+        "8046": 519.0,
+        "2374": 58.2,
+        "00981A": 21.16,
+        "5274": 11885.0,
+        "1216": 77.2,
+        "1795": 176.5,
+        "2367": 35.95,
+        "2413": 51.7,
+        "2465": 112.5,
+        "2466": 405.0,
+        "2610": 21.3,
+        "2892": 34.3,
+        "3006": 187.0,
+        "3450": 261.0,
+        "3605": 110.5,
+        "3701": 52.6,
+        "3704": 46.25,
+        "5876": 50.3,
+        "6239": 192.5,
+        "6271": 202.5,
+        "6443": 23.35,
+        "6526": 765.0,
+        "8039": 133.5,
+        "2221": 122.5,
+        "3564": 69.9,
+        "6148": 44.5,
+        "6150": 86.6,
+        "6173": 148.5,
+        "6245": 154.0,
+        "6925": 115.5,
+        "7717": 743.0,
+        "8069": 146.0
+      },
+      "exDivEvents": {
+        "2330": {
+          "date": "2026-12-10",
+          "gap": 7.01
+        },
+        "2345": {
+          "date": "2026-12-04",
+          "gap": 8.81
+        },
+        "8299": {
+          "date": "2026-12-15",
+          "gap": 60.47
+        },
+        "00406A": {
+          "date": "2026-12-02",
+          "gap": 0.14
+        },
+        "00981A": {
+          "date": "2026-12-16",
+          "gap": 0.16
+        }
+      },
+      "ohlcMap": {
+        "00406A": {
+          "h": 6.7,
+          "l": 6.3,
+          "c": 6.34
+        },
+        "0050": {
+          "h": 92.7,
+          "l": 89.5,
+          "c": 90.0
+        },
+        "00631L": {
+          "h": 25.1,
+          "l": 23.62,
+          "c": 23.79
+        },
+        "00632R": {
+          "h": 11.42,
+          "l": 11.03,
+          "c": 11.37
+        },
+        "00685L": {
+          "h": 8.08,
+          "l": 7.61,
+          "c": 7.66
+        },
+        "009816": {
+          "h": 13.58,
+          "l": 13.14,
+          "c": 13.2
+        },
+        "00981A": {
+          "h": 22.0,
+          "l": 20.55,
+          "c": 20.75
+        },
+        "1216": {
+          "h": 77.7,
+          "l": 76.3,
+          "c": 77.2
+        },
+        "1301": {
+          "h": 59.0,
+          "l": 56.1,
+          "c": 57.7
+        },
+        "1303": {
+          "h": 224.5,
+          "l": 196.5,
+          "c": 197.0
+        },
+        "1519": {
+          "h": 628.0,
+          "l": 591.0,
+          "c": 617.0
+        },
+        "1795": {
+          "h": 177.0,
+          "l": 168.0,
+          "c": 176.5
+        },
+        "1802": {
+          "h": 63.5,
+          "l": 53.3,
+          "c": 54.1
+        },
+        "2049": {
+          "h": 352.5,
+          "l": 333.0,
+          "c": 348.0
+        },
+        "2059": {
+          "h": 6345.0,
+          "l": 5800.0,
+          "c": 5860.0
+        },
+        "2301": {
+          "h": 222.5,
+          "l": 210.0,
+          "c": 211.0
+        },
+        "2303": {
+          "h": 90.2,
+          "l": 84.2,
+          "c": 86.0
+        },
+        "2308": {
+          "h": 1100.0,
+          "l": 1035.0,
+          "c": 1050.0
+        },
+        "2313": {
+          "h": 193.0,
+          "l": 179.5,
+          "c": 187.0
+        },
+        "2317": {
+          "h": 222.5,
+          "l": 217.5,
+          "c": 222.5
+        },
+        "2327": {
+          "h": 363.0,
+          "l": 341.0,
+          "c": 346.5
+        },
+        "2330": {
+          "h": 2165.0,
+          "l": 2105.0,
+          "c": 2125.0
+        },
+        "2337": {
+          "h": 64.6,
+          "l": 60.3,
+          "c": 62.4
+        },
+        "2344": {
+          "h": 113.0,
+          "l": 101.5,
+          "c": 101.5
+        },
+        "2345": {
+          "h": 1890.0,
+          "l": 1815.0,
+          "c": 1840.0
+        },
+        "2355": {
+          "h": 65.5,
+          "l": 59.0,
+          "c": 60.4
+        },
+        "2357": {
+          "h": 805.0,
+          "l": 765.0,
+          "c": 768.0
+        },
+        "2360": {
+          "h": 1090.0,
+          "l": 958.0,
+          "c": 987.0
+        },
+        "2367": {
+          "h": 38.9,
+          "l": 35.5,
+          "c": 35.95
+        },
+        "2368": {
+          "h": 750.0,
+          "l": 663.0,
+          "c": 680.0
+        },
+        "2374": {
+          "h": 63.8,
+          "l": 58.0,
+          "c": 58.4
+        },
+        "2376": {
+          "h": 246.0,
+          "l": 233.5,
+          "c": 238.0
+        },
+        "2379": {
+          "h": 745.0,
+          "l": 678.0,
+          "c": 703.0
+        },
+        "2382": {
+          "h": 282.5,
+          "l": 272.5,
+          "c": 281.0
+        },
+        "2383": {
+          "h": 4240.0,
+          "l": 3700.0,
+          "c": 3780.0
+        },
+        "2395": {
+          "h": 776.0,
+          "l": 723.0,
+          "c": 776.0
+        },
+        "2408": {
+          "h": 320.0,
+          "l": 288.5,
+          "c": 289.0
+        },
+        "2409": {
+          "h": 23.8,
+          "l": 22.1,
+          "c": 22.2
+        },
+        "2412": {
+          "h": 172.5,
+          "l": 169.0,
+          "c": 172.5
+        },
+        "2413": {
+          "h": 54.5,
+          "l": 50.3,
+          "c": 51.7
+        },
+        "2449": {
+          "h": 179.5,
+          "l": 165.0,
+          "c": 171.0
+        },
+        "2451": {
+          "h": 280.0,
+          "l": 260.0,
+          "c": 260.5
+        },
+        "2454": {
+          "h": 3790.0,
+          "l": 3570.0,
+          "c": 3630.0
+        },
+        "2455": {
+          "h": 327.0,
+          "l": 280.5,
+          "c": 288.5
+        },
+        "2464": {
+          "h": 198.5,
+          "l": 186.0,
+          "c": 198.5
+        },
+        "2465": {
+          "h": 112.5,
+          "l": 105.0,
+          "c": 112.5
+        },
+        "2466": {
+          "h": 429.0,
+          "l": 395.5,
+          "c": 405.0
+        },
+        "2468": {
+          "h": 76.9,
+          "l": 68.8,
+          "c": 71.1
+        },
+        "2471": {
+          "h": 103.5,
+          "l": 93.2,
+          "c": 95.2
+        },
+        "2492": {
+          "h": 248.5,
+          "l": 220.0,
+          "c": 225.5
+        },
+        "2603": {
+          "h": 257.0,
+          "l": 251.0,
+          "c": 251.5
+        },
+        "2610": {
+          "h": 21.8,
+          "l": 21.3,
+          "c": 21.3
+        },
+        "2615": {
+          "h": 100.5,
+          "l": 98.1,
+          "c": 98.5
+        },
+        "2618": {
+          "h": 45.55,
+          "l": 44.35,
+          "c": 45.05
+        },
+        "2880": {
+          "h": 39.15,
+          "l": 37.0,
+          "c": 37.0
+        },
+        "2881": {
+          "h": 132.5,
+          "l": 126.0,
+          "c": 128.5
+        },
+        "2882": {
+          "h": 96.9,
+          "l": 93.6,
+          "c": 94.2
+        },
+        "2883": {
+          "h": 28.45,
+          "l": 27.45,
+          "c": 28.05
+        },
+        "2884": {
+          "h": 38.9,
+          "l": 38.0,
+          "c": 38.0
+        },
+        "2885": {
+          "h": 59.4,
+          "l": 57.9,
+          "c": 58.4
+        },
+        "2886": {
+          "h": 46.95,
+          "l": 44.75,
+          "c": 44.75
+        },
+        "2887": {
+          "h": 31.25,
+          "l": 30.15,
+          "c": 30.55
+        },
+        "2890": {
+          "h": 36.9,
+          "l": 34.5,
+          "c": 34.5
+        },
+        "2891": {
+          "h": 55.9,
+          "l": 52.8,
+          "c": 52.8
+        },
+        "2892": {
+          "h": 35.0,
+          "l": 34.0,
+          "c": 34.3
+        },
+        "3006": {
+          "h": 195.5,
+          "l": 184.5,
+          "c": 187.0
+        },
+        "3008": {
+          "h": 4455.0,
+          "l": 3965.0,
+          "c": 4030.0
+        },
+        "3017": {
+          "h": 2695.0,
+          "l": 2460.0,
+          "c": 2505.0
+        },
+        "3026": {
+          "h": 385.0,
+          "l": 339.5,
+          "c": 349.0
+        },
+        "3029": {
+          "h": 173.5,
+          "l": 157.0,
+          "c": 161.5
+        },
+        "3035": {
+          "h": 203.5,
+          "l": 190.0,
+          "c": 193.0
+        },
+        "3036": {
+          "h": 197.0,
+          "l": 188.0,
+          "c": 194.0
+        },
+        "3037": {
+          "h": 700.0,
+          "l": 613.0,
+          "c": 633.0
+        },
+        "3044": {
+          "h": 544.0,
+          "l": 514.0,
+          "c": 524.0
+        },
+        "3045": {
+          "h": 129.5,
+          "l": 127.0,
+          "c": 128.5
+        },
+        "3167": {
+          "h": 599.0,
+          "l": 521.0,
+          "c": 537.0
+        },
+        "3189": {
+          "h": 466.5,
+          "l": 403.0,
+          "c": 411.0
+        },
+        "3231": {
+          "h": 152.5,
+          "l": 146.5,
+          "c": 148.5
+        },
+        "3406": {
+          "h": 724.0,
+          "l": 653.0,
+          "c": 676.0
+        },
+        "3443": {
+          "h": 7185.0,
+          "l": 6620.0,
+          "c": 6760.0
+        },
+        "3450": {
+          "h": 280.0,
+          "l": 255.5,
+          "c": 261.0
+        },
+        "3481": {
+          "h": 33.3,
+          "l": 30.65,
+          "c": 31.15
+        },
+        "3533": {
+          "h": 1835.0,
+          "l": 1725.0,
+          "c": 1770.0
+        },
+        "3605": {
+          "h": 120.5,
+          "l": 103.5,
+          "c": 110.5
+        },
+        "3653": {
+          "h": 5700.0,
+          "l": 5225.0,
+          "c": 5425.0
+        },
+        "3661": {
+          "h": 4775.0,
+          "l": 4500.0,
+          "c": 4585.0
+        },
+        "3665": {
+          "h": 1405.0,
+          "l": 1290.0,
+          "c": 1335.0
+        },
+        "3701": {
+          "h": 59.6,
+          "l": 52.1,
+          "c": 52.6
+        },
+        "3702": {
+          "h": 87.9,
+          "l": 84.8,
+          "c": 85.2
+        },
+        "3704": {
+          "h": 49.7,
+          "l": 46.2,
+          "c": 46.25
+        },
+        "3711": {
+          "h": 560.0,
+          "l": 525.0,
+          "c": 526.0
+        },
+        "3715": {
+          "h": 176.5,
+          "l": 155.5,
+          "c": 160.5
+        },
+        "4576": {
+          "h": 288.0,
+          "l": 282.0,
+          "c": 288.0
+        },
+        "4916": {
+          "h": 120.5,
+          "l": 110.0,
+          "c": 115.5
+        },
+        "4958": {
+          "h": 321.0,
+          "l": 290.5,
+          "c": 294.0
+        },
+        "5269": {
+          "h": 1290.0,
+          "l": 1170.0,
+          "c": 1210.0
+        },
+        "5876": {
+          "h": 50.9,
+          "l": 49.9,
+          "c": 50.3
+        },
+        "6213": {
+          "h": 558.0,
+          "l": 465.5,
+          "c": 471.0
+        },
+        "6239": {
+          "h": 200.5,
+          "l": 189.0,
+          "c": 192.5
+        },
+        "6271": {
+          "h": 215.5,
+          "l": 200.0,
+          "c": 202.5
+        },
+        "6285": {
+          "h": 265.0,
+          "l": 243.0,
+          "c": 252.0
+        },
+        "6416": {
+          "h": 166.5,
+          "l": 151.0,
+          "c": 159.5
+        },
+        "6442": {
+          "h": 1010.0,
+          "l": 914.0,
+          "c": 942.0
+        },
+        "6443": {
+          "h": 23.7,
+          "l": 22.15,
+          "c": 23.35
+        },
+        "6446": {
+          "h": 1300.0,
+          "l": 1210.0,
+          "c": 1225.0
+        },
+        "6505": {
+          "h": 75.9,
+          "l": 70.9,
+          "c": 72.3
+        },
+        "6515": {
+          "h": 3560.0,
+          "l": 3015.0,
+          "c": 3105.0
+        },
+        "6526": {
+          "h": 814.0,
+          "l": 754.0,
+          "c": 765.0
+        },
+        "6614": {
+          "h": 89.7,
+          "l": 76.3,
+          "c": 78.1
+        },
+        "6669": {
+          "h": 1670.0,
+          "l": 1575.0,
+          "c": 1600.0
+        },
+        "6672": {
+          "h": 399.0,
+          "l": 357.0,
+          "c": 359.0
+        },
+        "6770": {
+          "h": 50.8,
+          "l": 46.85,
+          "c": 47.4
+        },
+        "6805": {
+          "h": 1485.0,
+          "l": 1350.0,
+          "c": 1380.0
+        },
+        "7750": {
+          "h": 1665.0,
+          "l": 1440.0,
+          "c": 1630.0
+        },
+        "7765": {
+          "h": 538.0,
+          "l": 487.0,
+          "c": 516.0
+        },
+        "7769": {
+          "h": 3005.0,
+          "l": 2670.0,
+          "c": 2750.0
+        },
+        "8039": {
+          "h": 146.0,
+          "l": 130.5,
+          "c": 133.5
+        },
+        "8046": {
+          "h": 550.0,
+          "l": 488.5,
+          "c": 505.0
+        },
+        "8996": {
+          "h": 1365.0,
+          "l": 1280.0,
+          "c": 1360.0
+        },
+        "1815": {
+          "h": 102.5,
+          "l": 98.5,
+          "c": 99.2
+        },
+        "2221": {
+          "h": 129.0,
+          "l": 122.5,
+          "c": 122.5
+        },
+        "3081": {
+          "h": 1600.0,
+          "l": 1470.0,
+          "c": 1580.0
+        },
+        "3105": {
+          "h": 623.0,
+          "l": 574.0,
+          "c": 579.0
+        },
+        "3147": {
+          "h": 401.0,
+          "l": 372.5,
+          "c": 390.0
+        },
+        "3163": {
+          "h": 379.5,
+          "l": 344.0,
+          "c": 379.5
+        },
+        "3260": {
+          "h": 329.5,
+          "l": 306.0,
+          "c": 329.5
+        },
+        "3293": {
+          "h": 844.0,
+          "l": 810.0,
+          "c": 839.0
+        },
+        "3324": {
+          "h": 935.0,
+          "l": 887.0,
+          "c": 914.0
+        },
+        "3374": {
+          "h": 278.5,
+          "l": 265.5,
+          "c": 272.0
+        },
+        "3491": {
+          "h": 1680.0,
+          "l": 1580.0,
+          "c": 1600.0
+        },
+        "3529": {
+          "h": 3815.0,
+          "l": 3760.0,
+          "c": 3815.0
+        },
+        "3564": {
+          "h": 69.9,
+          "l": 65.0,
+          "c": 69.9
+        },
+        "5274": {
+          "h": 12890.0,
+          "l": 11695.0,
+          "c": 11885.0
+        },
+        "6147": {
+          "h": 143.0,
+          "l": 135.0,
+          "c": 139.0
+        },
+        "6148": {
+          "h": 46.95,
+          "l": 44.25,
+          "c": 44.5
+        },
+        "6150": {
+          "h": 88.0,
+          "l": 83.5,
+          "c": 86.6
+        },
+        "6173": {
+          "h": 155.0,
+          "l": 148.0,
+          "c": 148.5
+        },
+        "6199": {
+          "h": 188.5,
+          "l": 186.0,
+          "c": 187.0
+        },
+        "6223": {
+          "h": 3740.0,
+          "l": 3445.0,
+          "c": 3465.0
+        },
+        "6245": {
+          "h": 154.0,
+          "l": 154.0,
+          "c": 154.0
+        },
+        "6488": {
+          "h": 580.0,
+          "l": 516.0,
+          "c": 569.0
+        },
+        "6690": {
+          "h": 366.0,
+          "l": 347.0,
+          "c": 366.0
+        },
+        "6925": {
+          "h": 121.5,
+          "l": 115.5,
+          "c": 115.5
+        },
+        "7717": {
+          "h": 775.0,
+          "l": 734.0,
+          "c": 743.0
+        },
+        "8069": {
+          "h": 147.5,
+          "l": 138.5,
+          "c": 146.0
+        },
+        "8234": {
+          "h": 82.9,
+          "l": 76.7,
+          "c": 82.8
+        },
+        "8299": {
+          "h": 1535.0,
+          "l": 1475.0,
+          "c": 1530.0
+        },
+        "8358": {
+          "h": 266.5,
+          "l": 250.5,
+          "c": 255.0
+        }
       }
     }
   }
