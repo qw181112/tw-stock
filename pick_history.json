@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-21 16:11",
+  "updatedAt": "2026-12-22 01:56",
   "tradingDates": [
     "2026-11-27",
     "2026-11-30",
@@ -10579,10 +10579,10 @@
     "2026-12-21": {
       "date": "2026-12-21",
       "strategyVersion": "v6.1",
-      "updatedAt": "2026-12-21 16:08",
+      "updatedAt": "2026-12-22 01:52",
       "benchmark0050": 93.15,
       "taiexClose": 39520.69,
-      "usdTwd": 33.105,
+      "usdTwd": 33.045,
       "aboveMa20Pct": 56.7,
       "highVolatility": true,
       "avgRange5Pct": 3.17,
@@ -10601,6 +10601,16 @@
           "leaderChgPct": 9.88
         },
         {
+          "name": "電腦週邊",
+          "count": 3,
+          "upCount": 3,
+          "aboveMa20Count": 3,
+          "avgChgPct": 5.71,
+          "leaderCode": "2395",
+          "leaderName": "研華",
+          "leaderChgPct": 9.92
+        },
+        {
           "name": "航運",
           "count": 3,
           "upCount": 3,
@@ -10609,16 +10619,6 @@
           "leaderCode": "2618",
           "leaderName": "長榮航",
           "leaderChgPct": 5.77
-        },
-        {
-          "name": "電機重電",
-          "count": 6,
-          "upCount": 5,
-          "aboveMa20Count": 5,
-          "avgChgPct": 4.05,
-          "leaderCode": "2049",
-          "leaderName": "上銀",
-          "leaderChgPct": 9.91
         }
       ],
       "strategyA": [
@@ -10637,7 +10637,7 @@
           "volPeakDistPct": -3.22,
           "noPeWarning": true,
           "marginKnifeWarning": false,
-          "marginNet5": 2963,
+          "marginNet5": 1645,
           "warnings": [],
           "hasWarning": false,
           "pressureWarning": false,
@@ -10658,7 +10658,7 @@
           "volPeakDistPct": 0.39,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": -62,
+          "marginNet5": -154,
           "warnings": [],
           "hasWarning": false,
           "pressureWarning": false,
@@ -10679,7 +10679,7 @@
           "volPeakDistPct": 27.23,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": -1084,
+          "marginNet5": 1438,
           "warnings": [],
           "hasWarning": false,
           "pressureWarning": false,
@@ -10700,7 +10700,7 @@
           "volPeakDistPct": 0.76,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": 427,
+          "marginNet5": 232,
           "warnings": [],
           "hasWarning": false,
           "pressureWarning": false,
@@ -10721,7 +10721,7 @@
           "volPeakDistPct": 4.83,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": 12,
+          "marginNet5": -2064,
           "warnings": [],
           "hasWarning": false,
           "pressureWarning": false,
@@ -10741,8 +10741,8 @@
           "atrPct": 9.33,
           "volPeakDistPct": 8.11,
           "noPeWarning": false,
-          "marginKnifeWarning": false,
-          "marginNet5": 2900,
+          "marginKnifeWarning": true,
+          "marginNet5": 2995,
           "warnings": [],
           "hasWarning": false,
           "pressureWarning": false,
@@ -10763,7 +10763,7 @@
           "volPeakDistPct": -3.63,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": 415,
+          "marginNet5": 251,
           "warnings": [],
           "hasWarning": false,
           "pressureWarning": false,
@@ -10784,7 +10784,7 @@
           "volPeakDistPct": 3.82,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": -589,
+          "marginNet5": -390,
           "warnings": [],
           "hasWarning": false,
           "pressureWarning": false,
@@ -10805,7 +10805,7 @@
           "volPeakDistPct": -1.16,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": 152,
+          "marginNet5": 42,
           "warnings": [],
           "hasWarning": false,
           "pressureWarning": false,
@@ -10826,7 +10826,7 @@
           "volPeakDistPct": 2.35,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": 10,
+          "marginNet5": 98,
           "warnings": [],
           "hasWarning": false,
           "pressureWarning": false,
@@ -10849,7 +10849,28 @@
           "volPeakDistPct": -7.87,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": 1,
+          "marginNet5": 718,
+          "warnings": [],
+          "hasWarning": false,
+          "pressureWarning": false,
+          "coreWarning": false
+        },
+        {
+          "code": "3293",
+          "name": "鈊象",
+          "subSector": "文化創意",
+          "price": 839.0,
+          "isEtf": false,
+          "score": 88,
+          "momentumScore": 77,
+          "breakoutTier": "CANDIDATE",
+          "rs5": -1.2,
+          "rs20": 3.77,
+          "atrPct": 3.33,
+          "volPeakDistPct": -2.98,
+          "noPeWarning": false,
+          "marginKnifeWarning": false,
+          "marginNet5": -39,
           "warnings": [],
           "hasWarning": false,
           "pressureWarning": false,
@@ -10858,7 +10879,7 @@
         {
           "code": "2382",
           "name": "廣達",
-          "subSector": "電子工",
+          "subSector": "電腦週邊",
           "price": 285.5,
           "isEtf": false,
           "score": 48,
@@ -10870,7 +10891,7 @@
           "volPeakDistPct": -1.05,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": -634,
+          "marginNet5": -628,
           "warnings": [],
           "hasWarning": false,
           "pressureWarning": false,
@@ -10891,7 +10912,7 @@
           "volPeakDistPct": 0.12,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": null,
+          "marginNet5": 1535,
           "warnings": [
             "5日大漲"
           ],
@@ -10906,7 +10927,7 @@
           "price": 311.0,
           "isEtf": false,
           "score": 76,
-          "momentumScore": 79,
+          "momentumScore": 86,
           "breakoutTier": "MAIN",
           "rs5": 31.8,
           "rs20": 84.62,
@@ -10914,7 +10935,7 @@
           "volPeakDistPct": 1.77,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": 101,
+          "marginNet5": 496,
           "warnings": [
             "5日大漲",
             "前波壓力"
@@ -10930,7 +10951,7 @@
           "price": 3815.0,
           "isEtf": false,
           "score": 71,
-          "momentumScore": 79,
+          "momentumScore": 86,
           "breakoutTier": "MAIN",
           "rs5": 5.48,
           "rs20": 93.96,
@@ -10938,7 +10959,7 @@
           "volPeakDistPct": -22.02,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": null,
+          "marginNet5": -1,
           "warnings": [
             "急漲"
           ],
@@ -10961,7 +10982,7 @@
           "volPeakDistPct": 0.0,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": 1184,
+          "marginNet5": 1062,
           "warnings": [
             "5日大漲",
             "急漲"
@@ -10973,7 +10994,7 @@
         {
           "code": "6285",
           "name": "啟碁",
-          "subSector": "電子工",
+          "subSector": "通信網路",
           "price": 277.0,
           "isEtf": false,
           "score": 76,
@@ -10985,7 +11006,7 @@
           "volPeakDistPct": -4.33,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": 217,
+          "marginNet5": 542,
           "warnings": [
             "5日大漲",
             "急漲"
@@ -10997,7 +11018,7 @@
         {
           "code": "2395",
           "name": "研華",
-          "subSector": "電子工",
+          "subSector": "電腦週邊",
           "price": 853.0,
           "isEtf": false,
           "score": 76,
@@ -11009,31 +11030,7 @@
           "volPeakDistPct": 0.0,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": 968,
-          "warnings": [
-            "5日大漲",
-            "急漲"
-          ],
-          "hasWarning": true,
-          "pressureWarning": false,
-          "coreWarning": true
-        },
-        {
-          "code": "2379",
-          "name": "瑞昱",
-          "subSector": "半導體",
-          "price": 773.0,
-          "isEtf": false,
-          "score": 76,
-          "momentumScore": 73,
-          "breakoutTier": "CANDIDATE",
-          "rs5": 10.93,
-          "rs20": 8.71,
-          "atrPct": 5.55,
-          "volPeakDistPct": 0.0,
-          "noPeWarning": false,
-          "marginKnifeWarning": false,
-          "marginNet5": -4,
+          "marginNet5": 1029,
           "warnings": [
             "5日大漲",
             "急漲"
@@ -11057,7 +11054,7 @@
           "volPeakDistPct": 1.96,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": -243,
+          "marginNet5": -260,
           "warnings": [
             "5日大漲",
             "前波壓力"
@@ -11083,7 +11080,7 @@
           "volPeakDistPct": 11.56,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": null,
+          "marginNet5": 232,
           "warnings": [
             "5日大漲"
           ],
@@ -11105,8 +11102,8 @@
           "atrPct": 11.47,
           "volPeakDistPct": 14.72,
           "noPeWarning": false,
-          "marginKnifeWarning": false,
-          "marginNet5": -448,
+          "marginKnifeWarning": true,
+          "marginNet5": 1974,
           "warnings": [
             "爆量"
           ],
@@ -11129,7 +11126,7 @@
           "volPeakDistPct": 2.66,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": 276,
+          "marginNet5": 479,
           "warnings": [
             "5日大漲"
           ],
@@ -11140,7 +11137,7 @@
         {
           "code": "6285",
           "name": "啟碁",
-          "subSector": "電子工",
+          "subSector": "通信網路",
           "price": 277.0,
           "isEtf": false,
           "score": 76,
@@ -11152,7 +11149,7 @@
           "volPeakDistPct": -4.33,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": 217,
+          "marginNet5": 542,
           "warnings": [
             "5日大漲",
             "急漲"
@@ -11164,7 +11161,7 @@
         {
           "code": "2395",
           "name": "研華",
-          "subSector": "電子工",
+          "subSector": "電腦週邊",
           "price": 853.0,
           "isEtf": false,
           "score": 76,
@@ -11176,7 +11173,7 @@
           "volPeakDistPct": 0.0,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": 968,
+          "marginNet5": 1029,
           "warnings": [
             "5日大漲",
             "急漲"
@@ -11200,7 +11197,7 @@
           "volPeakDistPct": -3.94,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": 482,
+          "marginNet5": 339,
           "warnings": [
             "5日大漲"
           ],
@@ -11223,7 +11220,7 @@
           "volPeakDistPct": 0.0,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": 1184,
+          "marginNet5": 1062,
           "warnings": [
             "5日大漲",
             "急漲"
@@ -11247,7 +11244,7 @@
           "volPeakDistPct": -18.87,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": 96,
+          "marginNet5": 422,
           "warnings": [
             "5日大漲",
             "急漲"
@@ -11263,15 +11260,15 @@
           "price": 773.0,
           "isEtf": false,
           "score": 76,
-          "momentumScore": 73,
-          "breakoutTier": "CANDIDATE",
+          "momentumScore": 0,
+          "breakoutTier": "",
           "rs5": 10.93,
           "rs20": 8.71,
           "atrPct": 5.55,
           "volPeakDistPct": 0.0,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": -4,
+          "marginNet5": 431,
           "warnings": [
             "5日大漲",
             "急漲"
@@ -11295,7 +11292,7 @@
           "volPeakDistPct": 1.96,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": -243,
+          "marginNet5": -260,
           "warnings": [
             "5日大漲",
             "前波壓力"
@@ -11368,15 +11365,16 @@
         "8358": 255.0,
         "3374": 272.0,
         "2449": 176.0,
+        "1802": 54.0,
         "4958": 295.0,
         "00406A": 6.44,
-        "6805": 1360.0,
         "009816": 13.6,
         "1815": 99.2,
         "3037": 651.0,
         "2382": 285.5,
         "3702": 86.1,
         "2376": 238.0,
+        "00981A": 21.16,
         "3481": 32.45,
         "3036": 188.5,
         "3491": 1600.0,
@@ -11414,17 +11412,16 @@
         "2880": 36.0,
         "00632R": 10.96,
         "6223": 3465.0,
-        "1802": 54.0,
         "2059": 5850.0,
         "7769": 2820.0,
-        "2890": 34.05,
+        "6805": 1360.0,
         "2891": 55.3,
         "00631L": 25.51,
         "00685L": 8.22,
         "6515": 3065.0,
         "8046": 519.0,
         "2374": 58.2,
-        "00981A": 21.16,
+        "2890": 34.05,
         "5274": 11885.0,
         "1216": 77.2,
         "1795": 176.5,
