@@ -7738,7 +7738,8 @@ function doPost(e) {
           showToast('請先點右上角齒輪設定 Cloudflare 代理網址與通關密碼，即可從手機一鍵連回家裡電腦哨兵');
           return;
         }
-        const pendingWin = window.open('about:blank', '_blank');
+        const winName = 'meridian_sentinel_' + Date.now();
+        const pendingWin = window.open('about:blank', winName);
         try {
           const resp = await fetch(`${proxyUrl}/api/sentinel-url`, {
             headers: { 'X-Meridian-Token': proxyToken },
@@ -7746,8 +7747,24 @@ function doPost(e) {
           });
           const data = await resp.json();
           if (resp.ok && data && data.active && data.url) {
-            if (pendingWin) pendingWin.location.href = data.url;
-            else window.location.href = data.url;
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = data.url.replace(/\/+$/, '') + '/login';
+            if (pendingWin) form.target = winName;
+            form.style.display = 'none';
+            const pwdInput = document.createElement('input');
+            pwdInput.type = 'hidden';
+            pwdInput.name = 'password';
+            pwdInput.value = proxyToken;
+            const nextInput = document.createElement('input');
+            nextInput.type = 'hidden';
+            nextInput.name = 'next';
+            nextInput.value = '/';
+            form.appendChild(pwdInput);
+            form.appendChild(nextInput);
+            document.body.appendChild(form);
+            form.submit();
+            form.remove();
             return;
           }
           if (!isMobile) {
