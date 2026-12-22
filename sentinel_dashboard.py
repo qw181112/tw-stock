@@ -20,6 +20,8 @@ from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import intraday_sentinel as sentinel
+import sentinel_remote_auth as remote_auth
+import sentinel_tunnel as remote_tunnel
 
 DEFAULT_HOST = "127.0.0.1"
 DEFAULT_PORT = 8765
@@ -208,6 +210,24 @@ DASHBOARD_HTML = """<!DOCTYPE html>
     font-weight: 600;
   }
   .banner.show { display: block; }
+  .tunnel-bar {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    background: #FFFFFF;
+    border: 1px solid #BFDBFE;
+    border-left: 3px solid #2563EB;
+    color: #1E3A8A;
+    border-radius: 12px;
+    padding: 10px 14px;
+    margin-bottom: 16px;
+    font-size: 12px;
+  }
+  .tunnel-bar.show { display: flex; }
+  .tunnel-bar.err { border-color: #FECACA; border-left-color: #DC2626; color: #991B1B; background: #FEF2F2; }
+  .tunnel-url { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 700; color: #1D4ED8; word-break: break-all; }
 
   /* 大盤 4 格卡片 */
   .market-grid {
@@ -351,10 +371,14 @@ DASHBOARD_HTML = """<!DOCTYPE html>
       </label>
       <span id="updated-text" class="countdown num">更新：--</span>
       <span id="countdown-text" class="countdown num">下次巡檢：--s</span>
-      <a href="https://qw181112.github.io/tw-stock/" target="_blank" rel="noopener noreferrer" class="btn" style="text-decoration:none;display:inline-flex;align-items:center;gap:4px;" title="開啟 Meridian 子午線線上盤後復盤看板">線上看板 ↗</a>
+      <a href="https://meridian-tw.pages.dev/" target="_blank" rel="noopener noreferrer" class="btn" style="text-decoration:none;display:inline-flex;align-items:center;gap:4px;" title="開啟 Meridian 子午線線上盤後復盤看板">線上看板 ↗</a>
+      <button id="tunnel-btn" class="btn" style="display:none" onclick="toggleTunnel()" title="啟動免費 Cloudflare Quick Tunnel 供手機遠端檢視（需密碼登入）">📱 手機遠端</button>
+      <a id="logout-btn" href="/logout" class="btn" style="display:none;text-decoration:none;" title="登出遠端連線">登出</a>
       <button id="refresh-btn" class="btn primary" onclick="manualRefresh()">立即刷新</button>
     </div>
   </div>
+
+  <div id="tunnel-bar" class="tunnel-bar"></div>
 
   <div id="washout-banner" class="banner">
     🌊 洗盤日警報已觸發：今日 11:10 只看不買，統一延後至 13:05 尾盤確認止穩再動作。
@@ -447,6 +471,7 @@ DASHBOARD_HTML = """<!DOCTYPE html>
     if (typeof data.notifyEnabled === 'boolean') {
       document.getElementById('notify-toggle').checked = data.notifyEnabled;
     }
+    renderTunnelBar(data);
 
     // 1) 大盤與雙大哥卡片
     const mGrid = document.getElementById('market-grid');
@@ -674,12 +699,80 @@ DASHBOARD_HTML = """<!DOCTYPE html>
     `;
   }
 
+  function renderTunnelBar(data) {
+    const isLocal = data && data.isLocal !== false;
+    const t = (data && data.remoteTunnel) || {};
+    const tBtn = document.getElementById('tunnel-btn');
+    const lBtn = document.getElementById('logout-btn');
+    const bar = document.getElementById('tunnel-bar');
+    if (tBtn) {
+      tBtn.style.display = isLocal ? 'inline-flex' : 'none';
+      tBtn.textContent = t.running ? '📱 關閉遠端' : '📱 手機遠端';
+    }
+    if (lBtn) {
+      lBtn.style.display = isLocal ? 'none' : 'inline-flex';
+    }
+    if (!bar) return;
+    if (!isLocal) {
+      bar.className = 'tunnel-bar';
+      bar.innerHTML = '';
+      return;
+    }
+    if (t.running && t.url) {
+      bar.className = 'tunnel-bar show';
+      bar.innerHTML = `
+        <div>
+          <strong>📱 手機遠端通道已開啟：</strong>
+          <a class="tunnel-url" href="${esc(t.url)}" target="_blank" rel="noopener noreferrer">${esc(t.url)}</a>
+          <span style="color:var(--muted);margin-left:6px">（手機開啟後請輸入 .cf_proxy_token 通關密碼）</span>
+        </div>
+        <button class="btn" style="padding:4px 10px;font-size:12px" onclick="copyTunnelUrl('${esc(t.url)}')">複製網址</button>
+      `;
+    } else if (t.error) {
+      bar.className = 'tunnel-bar show err';
+      bar.innerHTML = `<div><strong>遠端通道狀態：</strong>${esc(t.error)}</div>`;
+    } else {
+      bar.className = 'tunnel-bar';
+      bar.innerHTML = '';
+    }
+  }
+
+  async function copyTunnelUrl(url) {
+    try {
+      await navigator.clipboard.writeText(url);
+      alert('已複製手機遠端網址：\\n' + url);
+    } catch (_) {
+      prompt('請複製以下手機遠端網址：', url);
+    }
+  }
+
+  async function toggleTunnel() {
+    const btn = document.getElementById('tunnel-btn');
+    if (btn) btn.disabled = true;
+    try {
+      const r = await fetch('/api/tunnel/toggle', { method: 'POST', cache: 'no-store' });
+      const res = await r.json();
+      if (latestData) {
+        latestData.remoteTunnel = res.tunnel || res;
+        renderTunnelBar(latestData);
+      }
+    } catch (e) {
+      console.error(e);
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
   async function fetchSnapshot(forceRefresh) {
     const btn = document.getElementById('refresh-btn');
     if (forceRefresh) btn.disabled = true;
     try {
       const url = forceRefresh ? '/api/snapshot?refresh=1' : '/api/snapshot';
       const r = await fetch(url, { cache: 'no-store' });
+      if (r.status === 401) {
+        window.location.reload();
+        return;
+      }
       const data = await r.json();
       if (data.pollInterval) pollInterval = data.pollInterval;
       renderAll(data);
@@ -720,15 +813,53 @@ DASHBOARD_HTML = """<!DOCTYPE html>
 
 
 class DashboardController:
-    """管理哨兵快照快取、背景定時巡檢與桌面通知開關"""
+    """管理哨兵快照快取、背景定時巡檢、桌面通知與免費遠端通道開關"""
 
-    def __init__(self, interval=60, notify_enabled=True, state_store=None):
+    def __init__(
+        self,
+        interval=60,
+        notify_enabled=True,
+        state_store=None,
+        local_url=None,
+        remote_token=None,
+        tunnel_manager=None,
+    ):
         self.interval = max(30, int(interval))
         self.notify_enabled = bool(notify_enabled)
         self.state_store = state_store or sentinel.SentinelStateStore()
+        self.local_url = local_url or f"http://{DEFAULT_HOST}:{DEFAULT_PORT}"
+        self._explicit_remote_token = remote_token
+        self.tunnel_manager = tunnel_manager or remote_tunnel.QuickTunnelManager(local_url=self.local_url)
         self._lock = threading.Lock()
         self._snapshot = None
         self._stop_event = threading.Event()
+
+    def get_remote_token(self):
+        return remote_auth.load_proxy_token(explicit_token=self._explicit_remote_token)
+
+    def get_tunnel_public_status(self):
+        st = self.tunnel_manager.status()
+        return {
+            "ok": bool(st.get("ok")),
+            "installed": bool(st.get("installed", True)),
+            "running": bool(st.get("running")),
+            "url": st.get("url"),
+            "error": st.get("error"),
+        }
+
+    def start_tunnel(self, timeout=20.0):
+        self.tunnel_manager.start(timeout=timeout)
+        return self.get_tunnel_public_status()
+
+    def stop_tunnel(self):
+        self.tunnel_manager.stop()
+        return self.get_tunnel_public_status()
+
+    def toggle_tunnel(self):
+        st = self.tunnel_manager.status()
+        if st.get("running"):
+            return self.stop_tunnel()
+        return self.start_tunnel()
 
     def refresh_once(self, trigger_alerts=True):
         snap = sentinel.build_dashboard_snapshot(
@@ -741,6 +872,7 @@ class DashboardController:
         snap["notifyEnabled"] = self.notify_enabled
         snap["pollInterval"] = self.interval
         snap["newsMuseum"] = load_news_museum()
+        snap["remoteTunnel"] = self.get_tunnel_public_status()
         with self._lock:
             self._snapshot = snap
         return snap
@@ -754,6 +886,7 @@ class DashboardController:
         out["notifyEnabled"] = self.notify_enabled
         out["pollInterval"] = self.interval
         out["newsMuseum"] = load_news_museum()
+        out["remoteTunnel"] = self.get_tunnel_public_status()
         return out
 
     def set_notify(self, enabled):
@@ -781,6 +914,10 @@ class DashboardController:
 
     def stop(self):
         self._stop_event.set()
+        try:
+            self.tunnel_manager.stop()
+        except Exception:
+            pass
 
 
 def make_handler(controller):
@@ -788,39 +925,142 @@ def make_handler(controller):
         def log_message(self, format, *args):
             return
 
-        def _send_bytes(self, body, content_type, status=200):
+        def _send_bytes(self, body, content_type, status=200, extra_headers=None):
             self.send_response(status)
             self.send_header("Content-Type", content_type)
             self.send_header("Cache-Control", "no-store")
             self.send_header("Content-Length", str(len(body)))
+            if extra_headers:
+                for k, v in extra_headers.items():
+                    self.send_header(k, v)
             self.end_headers()
             self.wfile.write(body)
 
+        def _read_body(self, max_bytes=4096):
+            try:
+                length = int(self.headers.get("Content-Length") or 0)
+            except ValueError:
+                return b""
+            if length <= 0:
+                return b""
+            return self.rfile.read(min(length, max_bytes))
+
+        def _remote_token(self):
+            getter = getattr(controller, "get_remote_token", None)
+            if callable(getter):
+                return getter()
+            return remote_auth.load_proxy_token()
+
+        def _handle_logout(self):
+            clear_cookie = remote_auth.build_clear_cookie_header(
+                secure=remote_auth.is_https_request(self.headers)
+            )
+            self._send_bytes(
+                b"",
+                "text/plain; charset=utf-8",
+                status=303,
+                extra_headers={"Set-Cookie": clear_cookie, "Location": "/"},
+            )
+
+        def _require_auth(self, parsed_path):
+            token = self._remote_token()
+            if remote_auth.is_authorized_request(self.headers, self.client_address, token):
+                return True
+            if remote_auth.is_api_path(parsed_path):
+                self._send_bytes(
+                    remote_auth.build_unauthorized_json_bytes(),
+                    "application/json; charset=utf-8",
+                    status=401,
+                )
+                return False
+            page = remote_auth.build_login_page_html(
+                next_path=self.path,
+                token_configured=bool(token),
+            )
+            self._send_bytes(page.encode("utf-8"), "text/html; charset=utf-8", status=401)
+            return False
+
         def do_GET(self):
             parsed = urllib.parse.urlparse(self.path)
+            if parsed.path == "/logout":
+                self._handle_logout()
+                return
+            if not self._require_auth(parsed.path):
+                return
+
             if parsed.path in ("/", "/index.html"):
                 self._send_bytes(DASHBOARD_HTML.encode("utf-8"), "text/html; charset=utf-8")
                 return
             if parsed.path == "/api/snapshot":
                 qs = urllib.parse.parse_qs(parsed.query)
                 force_refresh = qs.get("refresh", ["0"])[0] == "1"
-                snap = controller.get_snapshot(force_refresh=force_refresh)
+                snap = dict(controller.get_snapshot(force_refresh=force_refresh))
+                is_local = remote_auth.is_local_request(self.headers, self.client_address)
+                snap["isLocal"] = is_local
+                if not is_local:
+                    snap.pop("remoteTunnel", None)
                 body = json.dumps(snap, ensure_ascii=False).encode("utf-8")
+                self._send_bytes(body, "application/json; charset=utf-8")
+                return
+            if parsed.path == "/api/tunnel/status":
+                if not remote_auth.is_local_request(self.headers, self.client_address):
+                    body = json.dumps({"ok": False, "error": "local_only"}, ensure_ascii=False).encode("utf-8")
+                    self._send_bytes(body, "application/json; charset=utf-8", status=403)
+                    return
+                body = json.dumps(controller.get_tunnel_public_status(), ensure_ascii=False).encode("utf-8")
                 self._send_bytes(body, "application/json; charset=utf-8")
                 return
             self._send_bytes(b"Not Found", "text/plain; charset=utf-8", status=404)
 
         def do_POST(self):
             parsed = urllib.parse.urlparse(self.path)
+            if parsed.path == "/logout":
+                self._handle_logout()
+                return
+            if parsed.path == "/login":
+                token = self._remote_token()
+                raw = self._read_body(max_bytes=4096)
+                pwd, nxt = remote_auth.parse_login_body(raw, self.headers.get("Content-Type", ""))
+                if not remote_auth.verify_password(pwd, token):
+                    page = remote_auth.build_login_page_html(
+                        error_msg="通關密碼錯誤，請重新輸入。",
+                        next_path=nxt,
+                        token_configured=bool(token),
+                    )
+                    self._send_bytes(page.encode("utf-8"), "text/html; charset=utf-8", status=401)
+                    return
+                cookie_hdr = remote_auth.build_set_cookie_header(
+                    token,
+                    secure=remote_auth.is_https_request(self.headers),
+                )
+                self._send_bytes(
+                    b"",
+                    "text/plain; charset=utf-8",
+                    status=303,
+                    extra_headers={"Set-Cookie": cookie_hdr, "Location": nxt},
+                )
+                return
+
+            if not self._require_auth(parsed.path):
+                return
+
             if parsed.path == "/api/notify":
-                length = int(self.headers.get("Content-Length") or 0)
-                raw = self.rfile.read(length) if length > 0 else b"{}"
+                raw = self._read_body(max_bytes=2048) or b"{}"
                 try:
                     payload = json.loads(raw.decode("utf-8"))
                     controller.set_notify(bool(payload.get("enabled", True)))
                 except Exception:
                     pass
                 body = json.dumps({"ok": True, "enabled": controller.notify_enabled}).encode("utf-8")
+                self._send_bytes(body, "application/json; charset=utf-8")
+                return
+            if parsed.path == "/api/tunnel/toggle":
+                if not remote_auth.is_local_request(self.headers, self.client_address):
+                    body = json.dumps({"ok": False, "error": "local_only"}, ensure_ascii=False).encode("utf-8")
+                    self._send_bytes(body, "application/json; charset=utf-8", status=403)
+                    return
+                st = controller.toggle_tunnel()
+                body = json.dumps({"ok": st.get("ok", False), "tunnel": st}, ensure_ascii=False).encode("utf-8")
                 self._send_bytes(body, "application/json; charset=utf-8")
                 return
             self._send_bytes(b"Not Found", "text/plain; charset=utf-8", status=404)
@@ -843,6 +1083,7 @@ def main():
     parser.add_argument("--no-browser", action="store_true", help="啟動時不自動開啟瀏覽器")
     parser.add_argument("--no-notify", action="store_true", help="預設關閉 Windows 桌面彈窗")
     parser.add_argument("--auto-exit", action="store_true", help="排程專用：非平日 09:15–13:25 自動靜默結束，13:25 後自動收工")
+    parser.add_argument("--tunnel", action="store_true", help="啟動免費 Cloudflare Quick Tunnel 供手機遠端密碼登入檢視")
     args = parser.parse_args()
 
     if should_exit_before_start(args.auto_exit):
@@ -855,7 +1096,11 @@ def main():
             webbrowser.open(url)
         return
 
-    controller = DashboardController(interval=args.interval, notify_enabled=not args.no_notify)
+    controller = DashboardController(
+        interval=args.interval,
+        notify_enabled=not args.no_notify,
+        local_url=f"http://{args.host}:{args.port}",
+    )
     try:
         server = ExclusiveThreadingHTTPServer((args.host, args.port), make_handler(controller))
     except OSError:
@@ -874,6 +1119,12 @@ def main():
     )
 
     print(f"✅ 白色極簡風儀表板已啟動：{url}")
+    if args.tunnel:
+        st = controller.start_tunnel()
+        if st.get("ok") and st.get("url"):
+            print(f"📱 手機遠端網址：{st['url']}（開啟後請輸入 .cf_proxy_token 通關密碼）")
+        elif st.get("error"):
+            print(f"⚠️ 遠端通道未啟用：{st['error']}")
     print("   關閉此視窗即可停止盤中哨兵（按 Ctrl+C 結束）。")
     if not args.no_browser:
         threading.Timer(0.6, lambda: webbrowser.open(url)).start()
