@@ -14,7 +14,7 @@
 | **核心原則** | **100% 免費、0 伺服器、零維運成本**，專注於「盤後復盤與明日策略規劃」（非盤中即時看盤軟體） |
 
 ### 核心元件與原則
-1. **`index.html`**（目前 **Meridian 子午線 v6.5.5**）：純前端單檔 Web App（Tailwind + Chart.js + TradingView `lightweight-charts@4.2.3`），內建雙風格（`pro` 看盤風 / `minimal` 極簡護眼風）× 深淺雙主題、`Geist` + `PingFang TC / Noto Sans TC` + `Geist Mono` 字型、全站單色 SVG、BYOK 模式（Gemini API Key 僅存瀏覽器 `localStorage`，本機快取 `cacheSchema: 2` 統一對齊 7 陣列 280 筆）。Tab 1「明日策略總表」首屏預設展開大盤溫度計＋觀察清單＋持股健檢，將「選股實測成績單」與「盤後三則戰報＋AI 總教練」改為預設收合並記憶狀態（`tw_v6_pick_collapsed` / `tw_v6_brief_collapsed`）；Tab 3「盤中助手」內建「盤中檢查哨 ＆ 今日帶我走」與電腦版「本機哨兵 ↗」一鍵導向；Tab 4 採頁內雙模式切換（`[ 總經與大盤 ]` vs `[ 個股線圖與籌碼 ]`，跳轉看線圖自動切至個股模式並捲回頁頂），內建國際總經與財經快訊、`BFI82U` 三大法人買賣明細表，個股技術圖為 `lightweight-charts` 真 K 線＋底部成交量＋`MA20/MA60/MA240` 換行點擊開關＋`yy-MM-dd` 精簡台灣日期格式＋與 KD/RSI 副圖雙圖同步縮放／平移／十字準線（手機支援單點釘選與一鍵「查價」模式）。
+1. **`index.html`**（目前 **Meridian 子午線 v6.6**）：純前端單檔 Web App（Tailwind + Chart.js + TradingView `lightweight-charts@4.2.3`），內建雙風格（`pro` 看盤風 / `minimal` 極簡護眼風）× 深淺雙主題、`Geist` + `PingFang TC / Noto Sans TC` + `Geist Mono` 字型、全站單色 SVG、BYOK 模式（Gemini API Key 與選填之個人 Cloudflare Worker 代理設定僅存瀏覽器 `localStorage`，本機快取 `cacheSchema: 2` 統一對齊 7 陣列 280 筆）。Tab 1「明日策略總表」首屏預設展開大盤溫度計＋觀察清單＋持股健檢，將「選股實測成績單」與「盤後三則戰報＋AI 總教練」改為預設收合並記憶狀態（`tw_v6_pick_collapsed` / `tw_v6_brief_collapsed`）；Tab 3「盤中助手」內建「盤中檢查哨 ＆ 今日帶我走」、一鍵「即時價」（透過個人 Cloudflare Worker 串接富果三層即時報價與五檔價差）與電腦版「本機哨兵 ↗」一鍵導向；Tab 4 採頁內雙模式切換（`[ 總經與大盤 ]` vs `[ 個股線圖與籌碼 ]`，跳轉看線圖自動切至個股模式並捲回頁頂），內建國際總經與財經快訊、`BFI82U` 三大法人買賣明細表，個股技術圖為 `lightweight-charts` 真 K 線＋底部成交量＋`MA20/MA60/MA240` 換行點擊開關＋`yy-MM-dd` 精簡台灣日期格式＋與 KD/RSI 副圖雙圖同步縮放／平移／十字準線（手機支援單點釘選與一鍵「查價」模式）。
 2. **`scan_top100.py`**、**`macro_news_brief.py`** ＆ **`pick_tracker.py`（選股成績單）**：
    - `.github/workflows/daily_scan.yml`（台北時間平日 16:17 / 16:43 雙備援排程＋同日已更新自動跳過＋掃盤前跑 `test_strategy_rules` / `test_indicators_and_fees`、提交前跑 `test_data_contracts` Quality Gate 把關＋`git pull --rebase`）：抓取 **TWSE 上市前 100 名 ＋ TPEx 上櫃前 20 名（共 120 檔）**、FinMind 400 日線、證交所 T86 ＋上櫃近 5 日三大法人買賣超、上市櫃官方月營收年增率 `revYoY` 產出 `top100.json`，同步執行 `macro_news_brief.py --write-json` 更新 `global_brief.json`，並自動跑 `python pick_tracker.py record` 追加每日選股快照至 `pick_history.json` 與輕量 `pick_summary.json`（支援 `backfill` 與 `report --detail` 雙軌「選股日收盤 vs 隔日收盤」對 `0050` 超額報酬與警示避雷驗證）；另設有 `.github/workflows/ci_tests.yml` 於程式碼 Push / PR 時自動執行 113 項 Python 單元／契約測試與 `node tests/verify_frontend.js` 前端靜態完整性檢查（詳見 `tests/TEST_STRATEGY.md`）。
    - `.github/workflows/morning_global_brief.yml`（台北時間平日 07:50 / 08:15 / 08:35 三備援排程＋同日盤前已更新自動跳過＋`git pull --rebase`）：盤前單獨執行 `macro_news_brief.py --write-json` 更新輕量 `global_brief.json`（約 6 KB，若遇證交所維護自動保留前次 `sblRows`），不碰 850 KB 的 `top100.json`。
@@ -98,7 +98,7 @@
 ## 四、開發協作紀律與注意事項
 
 1. **先討論確認再寫碼**：修改任何策略條件、UI 或邏輯前，先說明方案並確認後再改檔。
-2. **版號遞增與文件同步**：每次修改 `index.html` 必須同步更新版號（啟動畫面底部＋`#help-modal`＋`#settings-modal` 三處一起改並全檔搜尋確認零殘留；目前為 **`v6.5.5`**，下一版為 `v6.5.6` 或 `v6.6`），並一併更新 `readme.md` 與 `PROJECT_MEMORY.md`。
+2. **版號遞增與文件同步**：每次修改 `index.html` 必須同步更新版號（啟動畫面底部＋`#help-modal`＋`#settings-modal` 三處一起改並全檔搜尋確認零殘留；目前為 **`v6.6`**，下一版為 `v6.6.1` 或 `v6.7`），並一併更新 `readme.md` 與 `PROJECT_MEMORY.md`。
 3. **改完必驗證**：
    - `scan_top100.py`：`python3 -m py_compile` ＋ 單元測試。
    - `index.html`：檢查所有 `<script>` 區塊 `node --check`、無重複 DOM ID、AI 模型政策檢查。
@@ -198,6 +198,9 @@
     - **三層免費即時報價核心（`fugle_quote.py`、`trade_assistant.py`、`intraday_check.py`）**：第一順位接入免費 **Fugle 富果 MarketData REST API**（無期限 60 req/min，讀本機 `.fugle_key` 或 `FUGLE_API_KEY`，支援個股、ETF 與加權指數 `IX0001` 與五檔買一／賣一），無 Key 或遇限流自動無縫降級 **TWSE MIS（補齊 Python 3.13 SSL 相容）→ Yahoo Finance**；`trade_assistant.py check` 補印整股五檔價差（`> 0.5%` 亮黃燈提醒）。
     - **純 Python 零 AI 額度盤中哨兵（`intraday_sentinel.py`、`sentinel_dashboard.py`、`啟動盤中哨兵.bat`）**：嚴格依分析師 4 項規則（平日 `09:15–13:25` 每 60 秒巡檢、原型 ETF 永不停損、已減半／獲利 `>= +8%` 自動上移成本保本、破防 `0–2%` 靜音留尾盤、破逾 `2%` 或單筆虧近 3,000 元立即升級穿透、停利減碼即時提醒、大盤洗盤日濾網、每日同檔同類型最多 1 次防洗版、候選清單純參考絕不彈買點通知、合法 Tick Size 對齊、防雷獨立徽章與 `10MA 乖離`）。
     - **Windows 實機打磨與視覺整合**：支援 `--auto-exit` 搭配無黑窗排程 `Meridian_Intraday_Sentinel`（13:25 自動結束）、關閉 `SO_REUSEADDR`＋探測單實例防雙開、4K High-DPI「未點擊不消失」白色極簡提醒卡（純標準庫自繪子午線黑底白 M 圖示）、整合本機唯讀「消息博物館」頁籤（讀 `local_lab/news_tags.jsonl`，無檔自動優雅降級）、以及 `index.html v6.5.5` Tab 3「本機哨兵 ↗」↔ 哨兵儀表板「線上看板 ↗」雙向互跳；新增 `tests/test_intraday_sentinel.py`（18 項），全站測試升級 **113 / 113 PASS**。
+21. **v6.6（Cloudflare Pages 商用網址支援 ＋ 專屬免費 Cloudflare Worker 富果三層即時報價與 Workers AI 第 4 順位終極備援，2026-12-22；線上 `v6.1` 選股核心維持絕對鎖定不動）**：
+    - **零依賴 Cloudflare Worker（`cloudflare_worker/worker.js`、`wrangler.toml`、`README.md`）**：以 Cloudflare Secrets 安全託管 `FUGLE_API_KEY` 與個人通關密碼 `MERIDIAN_TOKEN`（嚴守個人使用、防陌生人盜用額度），提供 `/api/health`、`/api/quote`（15 秒 Edge 快取＋`Fugle → TWSE MIS → Yahoo` 三層備援＋五檔買賣價差）與 `/api/ai`（Cloudflare Workers AI 免費 10,000 Neurons/日第 4 順位備援），CORS 白名單僅放行 GitHub Pages、`*.pages.dev` 與本機 localhost。
+    - **前端整合（`index.html v6.6`）**：`#settings-modal` 新增 Cloudflare 代理網址與通關密碼（僅存瀏覽器 `localStorage`，支援一鍵連線測試）；Tab 3 盤中檢查哨新增「**即時價**」鈕自動帶入富果即時價與五檔價差提醒（`> 0.5%` 亮黃燈）；`callGeminiAI()` 維持 Gemini 3.5/3.8/4 主力，全部忙碌時自動切換 Cloudflare Workers AI 免費備援。新增 `tests/test_cloudflare_worker.js`（5 項）併入 `ci_tests.yml`，全站自動化測試升級 **118 項全綠燈（113 Python ＋ 5 Worker ＋ 前端靜態檢查）**。
 
 ---
 

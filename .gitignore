@@ -18,3 +18,5 @@ research/outputs/
 sentinel_state.json
 latest_sentinel_alerts.md
 DEV_JOURNEY.md
+.wrangler/
+.dev.vars

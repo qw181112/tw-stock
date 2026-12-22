@@ -1,4 +1,4 @@
-# Meridian 子午線 · 台股策略與紀律看板（v6.5.5）
+# Meridian 子午線 · 台股策略與紀律看板（v6.6）
 
 [![CI Quality Gate](https://github.com/qw181112/tw-stock/actions/workflows/ci_tests.yml/badge.svg)](https://github.com/qw181112/tw-stock/actions/workflows/ci_tests.yml)
 [![Daily TWSE Top 100 Scan](https://github.com/qw181112/tw-stock/actions/workflows/daily_scan.yml/badge.svg)](https://github.com/qw181112/tw-stock/actions/workflows/daily_scan.yml)
@@ -75,8 +75,8 @@
 * **Gemini AI 模型與省額度機制**：
   * 預設優先順序為 **`gemini-3.5-flash-lite`（免費 500 次/天、約 4 秒快速回覆） → `gemini-3.8-flash` → `gemini-4-hydrogen`（備援）**，嚴禁退回舊世代（`1.5/2.0/2.5`）；同交易日、同標的與同持股組合自動讀取本機快取（0 重複呼叫）。
 
-* **四層自動化測試與品質閘門（零外部框架依賴・`ci_tests.yml`，共 113 項）**：
-  * 涵蓋 **策略核心邏輯層**（`tests/test_strategy_rules.py`）、**技術指標與稅費熔斷邊界層**（`tests/test_indicators_and_fees.py`）、**盤中哨兵與三層即時報價層**（`tests/test_intraday_sentinel.py`）、**靜態 JSON 資料契約閘門**（`tests/test_data_contracts.py`）與 **前端 SPA 語法／DOM ID 唯一性檢查**（`tests/verify_frontend.js`），完整測試設計見 [tests/TEST_STRATEGY.md](tests/TEST_STRATEGY.md)。
+* **四層自動化測試與品質閘門（零外部框架依賴・`ci_tests.yml`，共 118 項：113 Python ＋ 5 Cloudflare Worker ＋ 前端靜態檢查）**：
+  * 涵蓋 **策略核心邏輯層**（`tests/test_strategy_rules.py`）、**技術指標與稅費熔斷邊界層**（`tests/test_indicators_and_fees.py`）、**盤中哨兵與三層即時報價層**（`tests/test_intraday_sentinel.py`）、**Cloudflare Worker 免費即時報價與 AI 備援代理層**（`tests/test_cloudflare_worker.js`，詳見 [cloudflare_worker/README.md](./cloudflare_worker/README.md)）、**靜態 JSON 資料契約閘門**（`tests/test_data_contracts.py`）與 **前端 SPA 語法／DOM ID 唯一性檢查**（`tests/verify_frontend.js`），完整測試設計見 [tests/TEST_STRATEGY.md](tests/TEST_STRATEGY.md)。
 
 > 詳細設定教學請見 [user_guide.md](user_guide.md)；換新電腦災難復原步驟請見 [RECOVERY_GUIDE.md](RECOVERY_GUIDE.md)。
 

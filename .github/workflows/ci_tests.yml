@@ -6,6 +6,7 @@ on:
     paths:
       - '**.py'
       - 'index.html'
+      - 'cloudflare_worker/**'
       - 'research/**'
       - 'tests/**'
       - '.github/workflows/ci_tests.yml'
@@ -30,3 +31,6 @@ jobs:
 
       - name: Run Frontend SPA static integrity check
         run: node tests/verify_frontend.js
+
+      - name: Run Cloudflare Worker unit tests
+        run: node tests/test_cloudflare_worker.js

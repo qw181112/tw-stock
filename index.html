@@ -710,7 +710,7 @@
         <div class="splash-shimmer w-14 h-full rounded-full bg-slate-500/70"></div>
       </div>
     </div>
-    <div class="absolute bottom-8 text-[11px] opacity-40 tracking-wider font-mono">MERIDIAN · v6.5.5</div>
+    <div class="absolute bottom-8 text-[11px] opacity-40 tracking-wider font-mono">MERIDIAN · v6.6</div>
   </div>
 
   <!-- Toast -->
@@ -799,7 +799,7 @@
         </div>
         <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400 font-mono">
           <span>Meridian 子午線 · 台股策略與紀律看板</span>
-          <span>v6.5.5</span>
+          <span>v6.6</span>
         </div>
       </div>
     </div>
@@ -844,6 +844,20 @@
         </div>
       </div>
 
+      <div class="border-t border-slate-200/80 pt-3.5 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <label for="cf-proxy-url-input" class="block text-xs font-bold text-slate-800">Cloudflare 即時報價與 AI 備援代理（選填）</label>
+          <span class="text-[10px] text-emerald-600 font-semibold">僅存本機 · 個人專屬</span>
+        </div>
+        <input id="cf-proxy-url-input" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" placeholder="https://meridian-proxy.<你的子網域>.workers.dev" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        <input id="cf-proxy-token-input" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" placeholder="個人通關密碼（對應 Worker Secret：MERIDIAN_TOKEN）" class="secret-masked w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        <div class="flex items-center gap-2">
+          <button id="cf-proxy-save-btn" type="button" class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">儲存並測試連線</button>
+          <button id="cf-proxy-clear-btn" type="button" class="px-3.5 py-1.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-xs font-medium text-slate-600">清除代理</button>
+        </div>
+        <p id="cf-proxy-status" class="text-[11px] text-slate-500 hidden"></p>
+      </div>
+
       <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 space-y-2 text-xs text-slate-600">
         <p class="font-bold text-slate-800">提醒：設定後異動會自動同步</p>
         <p>只要儲存好網址，以後新增／刪除持股或自選股時都會自動上傳至 Google Sheets；打開網頁時也會自動從試算表拉取最新清單。</p>
@@ -853,7 +867,7 @@
       </div>
       <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400 font-mono">
         <span>Meridian 子午線</span>
-        <span>v6.5.5</span>
+        <span>v6.6</span>
       </div>
     </div>
   </div>
@@ -1292,10 +1306,13 @@
                 <label for="cp-budget-input" class="block text-[11px] font-semibold text-slate-600">本次預計投入 (元)</label>
                 <input id="cp-budget-input" type="number" step="5000" value="30000" class="w-full rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs tabular-nums focus:outline-none focus:ring-2 focus:ring-blue-500" />
               </div>
-              <label class="space-y-1">
-                <span class="text-[11px] font-semibold text-slate-600">盤中現價 (選填)</span>
-                <input id="cp-price-input" type="number" step="0.1" placeholder="留空用收盤價" class="w-full rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs tabular-nums focus:outline-none focus:ring-2 focus:ring-blue-500" />
-              </label>
+              <div class="space-y-1">
+                <label for="cp-price-input" class="block text-[11px] font-semibold text-slate-600">盤中現價 (選填)</label>
+                <div class="flex gap-1">
+                  <input id="cp-price-input" type="number" step="0.1" placeholder="留空用收盤價" class="min-w-0 flex-1 rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs tabular-nums focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                  <button id="cp-live-quote-btn" type="button" title="透過個人 Cloudflare Worker 抓取富果即時報價與五檔價差" class="shrink-0 px-2 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold whitespace-nowrap transition-colors">即時價</button>
+                </div>
+              </div>
               <label class="col-span-2 sm:col-span-1 space-y-1">
                 <span class="text-[11px] font-semibold text-slate-600">檢核策略</span>
                 <select id="cp-strat-select" class="w-full rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500">
@@ -1308,6 +1325,7 @@
             </div>
 
             <div id="cp-code-hint" class="hidden flex flex-wrap items-center gap-1.5 text-xs"></div>
+            <div id="cp-live-quote-meta" class="hidden rounded-xl bg-emerald-50/80 border border-emerald-200/80 px-3 py-1.5 text-[11px] text-emerald-900 flex flex-wrap items-center justify-between gap-2"></div>
 
             <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
               <div id="cp-quick-picks" class="flex flex-wrap items-center gap-1.5"></div>
@@ -2380,6 +2398,8 @@ function doPost(e) {
         state.geminiKey = localStorage.getItem('tw_v4_gemini_key') || '';
         state.geminiModel = localStorage.getItem('tw_v4_gemini_model') || '';
         state.geminiDetectedModel = localStorage.getItem('tw_v4_gemini_detected_model') || '';
+        state.cfProxyUrl = (localStorage.getItem('tw_v6_cf_proxy_url') || '').replace(/\/+$/, '');
+        state.cfProxyToken = localStorage.getItem('tw_v6_cf_proxy_token') || '';
         const ts = Number(localStorage.getItem('tw_v4_updated_at') || 0);
         if (ts > 0) state.updatedAt = ts;
       } catch (e) {}
@@ -6455,8 +6475,65 @@ function doPost(e) {
       return cleanAiText(text);
     }
 
+    async function callCloudflareFallbackAI(promptText) {
+      if (!state.cfProxyUrl || !state.cfProxyToken) return null;
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 35000);
+      try {
+        const res = await fetch(`${state.cfProxyUrl}/api/ai`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Meridian-Token': state.cfProxyToken
+          },
+          signal: ctrl.signal,
+          body: JSON.stringify({ prompt: promptText })
+        });
+        if (!res.ok) return null;
+        const data = await res.json();
+        if (data && data.ok && data.text) {
+          return `${cleanAiText(data.text)}\n（由 Cloudflare Workers AI 免費備援生成）`;
+        }
+        return null;
+      } catch (e) {
+        return null;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    async function fetchCloudflareLiveQuote(symbol) {
+      const code = String(symbol || '').trim().toUpperCase();
+      if (!code) throw new Error('請先輸入台股代號');
+      if (!state.cfProxyUrl || !state.cfProxyToken) {
+        throw new Error('請先於右上角「雲端同步」設定 Cloudflare 代理網址與個人通關密碼');
+      }
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 12000);
+      try {
+        const res = await fetch(`${state.cfProxyUrl}/api/quote?symbol=${encodeURIComponent(code)}`, {
+          headers: { 'X-Meridian-Token': state.cfProxyToken },
+          signal: ctrl.signal
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok || !data.quote) {
+          throw new Error(data.error || `即時報價失敗 (HTTP ${res.status})`);
+        }
+        return data.quote;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
     async function callGeminiAI(promptText) {
-      if (!state.geminiKey) throw new Error('請先於右上角「雲端同步」設定 Google AI Studio API Key');
+      const hasCfFallback = Boolean(state.cfProxyUrl && state.cfProxyToken);
+      if (!state.geminiKey) {
+        if (hasCfFallback) {
+          const cfReply = await callCloudflareFallbackAI(promptText);
+          if (cfReply) return cfReply;
+        }
+        throw new Error('請先於右上角「雲端同步」設定 Google AI Studio API Key');
+      }
       const queue = [];
       if (state.geminiModel) queue.push(state.geminiModel.trim());
       GEMINI_DEFAULT_MODELS.forEach(m => { if (!queue.includes(m)) queue.push(m); });
@@ -6480,6 +6557,10 @@ function doPost(e) {
           if (st === 429 || st === 503) {
             continue;
           }
+          if (hasCfFallback) {
+            const cfReply = await callCloudflareFallbackAI(promptText);
+            if (cfReply) return cfReply;
+          }
           throw err;
         }
       }
@@ -6494,6 +6575,10 @@ function doPost(e) {
             }
           }
         }
+      }
+      if (hasCfFallback) {
+        const cfReply = await callCloudflareFallbackAI(promptText);
+        if (cfReply) return cfReply;
       }
       throw new Error('目前 AI 額度忙碌中或無可用模型，請稍候再試');
     }
@@ -7565,6 +7650,69 @@ function doPost(e) {
       document.getElementById('gs-url-input').value = state.gsUrl || '';
       document.getElementById('gemini-key-input').value = state.geminiKey || '';
       document.getElementById('gemini-model-input').value = state.geminiModel || '';
+      const cfUrlInp = document.getElementById('cf-proxy-url-input');
+      const cfTokInp = document.getElementById('cf-proxy-token-input');
+      const cfStatusEl = document.getElementById('cf-proxy-status');
+      if (cfUrlInp) cfUrlInp.value = state.cfProxyUrl || '';
+      if (cfTokInp) cfTokInp.value = state.cfProxyToken || '';
+      const cfSaveBtn = document.getElementById('cf-proxy-save-btn');
+      if (cfSaveBtn) {
+        cfSaveBtn.addEventListener('click', async () => {
+          const urlVal = (cfUrlInp ? cfUrlInp.value : '').trim().replace(/\/+$/, '');
+          const tokVal = (cfTokInp ? cfTokInp.value : '').trim();
+          state.cfProxyUrl = urlVal;
+          state.cfProxyToken = tokVal;
+          try {
+            localStorage.setItem('tw_v6_cf_proxy_url', urlVal);
+            localStorage.setItem('tw_v6_cf_proxy_token', tokVal);
+          } catch (e) {}
+          if (!urlVal) {
+            showToast('已清除 Cloudflare 代理網址');
+            return;
+          }
+          if (cfStatusEl) {
+            cfStatusEl.textContent = '連線測試中...';
+            cfStatusEl.className = 'text-[11px] text-slate-500';
+            cfStatusEl.classList.remove('hidden');
+          }
+          try {
+            const headers = tokVal ? { 'X-Meridian-Token': tokVal } : {};
+            const res = await fetch(`${urlVal}/api/health`, { headers });
+            const info = await res.json();
+            if (!res.ok || !info.ok) throw new Error(`HTTP ${res.status}`);
+            const tokOk = info.tokenValid !== false;
+            const msg = tokOk
+              ? `連線成功｜富果金鑰：${info.hasFugle ? '已就緒' : '未設定'}｜Workers AI 備援：${info.hasAI ? '已就緒' : '未綁定'}`
+              : '已連上 Worker，但通關密碼（MERIDIAN_TOKEN）不符，請檢查';
+            if (cfStatusEl) {
+              cfStatusEl.textContent = msg;
+              cfStatusEl.className = tokOk ? 'text-[11px] text-emerald-700 font-semibold' : 'text-[11px] text-rose-600 font-semibold';
+            }
+            showToast(tokOk ? 'Cloudflare 代理連線成功' : '通關密碼驗證失敗');
+          } catch (e) {
+            if (cfStatusEl) {
+              cfStatusEl.textContent = `連線失敗：${e.message || '請檢查 Worker 網址與 CORS 設定'}`;
+              cfStatusEl.className = 'text-[11px] text-rose-600 font-semibold';
+            }
+            showToast('Cloudflare 代理連線失敗');
+          }
+        });
+      }
+      const cfClearBtn = document.getElementById('cf-proxy-clear-btn');
+      if (cfClearBtn) {
+        cfClearBtn.addEventListener('click', () => {
+          state.cfProxyUrl = '';
+          state.cfProxyToken = '';
+          if (cfUrlInp) cfUrlInp.value = '';
+          if (cfTokInp) cfTokInp.value = '';
+          if (cfStatusEl) cfStatusEl.classList.add('hidden');
+          try {
+            localStorage.removeItem('tw_v6_cf_proxy_url');
+            localStorage.removeItem('tw_v6_cf_proxy_token');
+          } catch (e) {}
+          showToast('已清除本機 Cloudflare 代理設定');
+        });
+      }
       document.getElementById('gemini-save-btn').addEventListener('click', () => {
         state.geminiKey = document.getElementById('gemini-key-input').value.trim();
         state.geminiModel = document.getElementById('gemini-model-input').value.trim();
@@ -8334,6 +8482,51 @@ function doPost(e) {
           const aiBox = document.getElementById('cp-ai-box');
           if (aiBox) aiBox.classList.add('hidden');
           renderCopilotPanel();
+        });
+      }
+      const cpLiveQuoteBtn = document.getElementById('cp-live-quote-btn');
+      if (cpLiveQuoteBtn) {
+        cpLiveQuoteBtn.addEventListener('click', async () => {
+          const rawCode = ((document.getElementById('cp-code-input') || {}).value || '').trim();
+          const item = resolveCopilotStock(rawCode);
+          const sym = (item && item.code) || (rawCode.match(/\b\d{4,6}[A-Z]?\b/i) || [])[0] || '';
+          const metaEl = document.getElementById('cp-live-quote-meta');
+          if (!sym) {
+            showToast('請先輸入台股代號（例如 2330）');
+            return;
+          }
+          if (!state.cfProxyUrl || !state.cfProxyToken) {
+            showToast('請先於設定填入 Cloudflare 代理網址與通關密碼');
+            document.getElementById('settings-modal').classList.remove('hidden');
+            return;
+          }
+          const origText = cpLiveQuoteBtn.textContent;
+          cpLiveQuoteBtn.disabled = true;
+          cpLiveQuoteBtn.textContent = '抓取中';
+          try {
+            const q = await fetchCloudflareLiveQuote(sym);
+            if (cpPriceInputEl && q.price) {
+              cpPriceInputEl.value = q.price;
+            }
+            if (metaEl) {
+              const sign = q.chgPct >= 0 ? '+' : '';
+              const bookTxt = (q.bestBid && q.bestAsk)
+                ? `｜五檔 買 ${q.bestBid} / 賣 ${q.bestAsk}${q.spreadPct !== null ? `（價差 ${q.spreadPct}%）` : ''}`
+                : '';
+              const wideWarn = (q.spreadPct !== null && q.spreadPct > 0.5)
+                ? '<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-semibold">價差偏寬，零股請掛限價</span>'
+                : '';
+              metaEl.innerHTML = `<span><b>${escapeHtmlGlobal(q.code)} ${escapeHtmlGlobal(q.name || '')}</b> 現價 <b>${q.price}</b>（${sign}${q.chgPct}%）· ${escapeHtmlGlobal(q.source)} ${escapeHtmlGlobal(q.quoteTime || '')}${escapeHtmlGlobal(bookTxt)}</span>${wideWarn}`;
+              metaEl.classList.remove('hidden');
+            }
+            renderCopilotPanel();
+            showToast(`已帶入 ${q.code} 即時價 ${q.price} 元`);
+          } catch (e) {
+            showToast(e.message || '抓取即時價失敗');
+          } finally {
+            cpLiveQuoteBtn.disabled = false;
+            cpLiveQuoteBtn.textContent = origText;
+          }
         });
       }
       const cpToggleBtn = document.getElementById('copilot-toggle-btn');
