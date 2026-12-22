@@ -12,11 +12,11 @@
 
 > **100% 免費、零月租、零主機費** 的台股盤後復盤、雙策略選股與交易紀律輔助系統。
 >
-> 整合 **GitHub Pages + GitHub Actions + Google Sheets + Apps Script + Google AI Studio + TradingView Lightweight Charts**，協助投資人在每個交易日快速掌握大盤強弱、盤中即時價位對照、檢查持股風險並規劃明日雙策略觀察名單。
+> 整合 **Cloudflare Pages / Workers / KV + GitHub Pages（備援）+ GitHub Actions + Google Sheets + Apps Script + Google AI Studio + TradingView Lightweight Charts**，協助投資人在每個交易日快速掌握大盤強弱、盤中即時價位對照、檢查持股風險並規劃明日雙策略觀察名單。
 
 ## 核心特色
 
-* **完全免費、無伺服器架構**：前端託管於 GitHub Pages，每日盤前／盤後自動掃描由 GitHub Actions 執行，個人持股與交易帳本雲端備份使用 Google Sheets / Apps Script，AI 解析採 BYOK 模式串接個人 Google AI Studio 免費層級金鑰。
+* **完全免費、無伺服器架構**：前端主站託管於 Cloudflare Pages（GitHub Pages 同步備援），每日盤前／盤後自動掃描由 GitHub Actions 執行，個人持股與交易帳本雲端備份使用 Google Sheets / Apps Script；AI 解析採 BYOK 模式串接個人 Google AI Studio 免費層級金鑰，並可選配個人專屬免費 **Cloudflare Worker + KV 代理**（提供富果三層即時報價、Workers AI 第 4 順位免費備援與本機盤中哨兵固定入口）。
 
 * **雙策略選股架構（v5.0 核心升級・上市 100 ＋ 上櫃 20）**：
   * **策略 A｜穩健低接（買黑不買紅）**：依支撐、均線（跌破 60MA 季線加重扣分防接刀）、KD/RSI、官方月營收年增率、流動性、近 5 日三大法人籌碼，以及 **v5.0 止跌承接濾網**（收紅 K 或長下影線 `>= 0.4` 加 5 分）綜合評分；單日急漲或 5 日累計大漲 `> +15%` 標記警示排後。
@@ -43,7 +43,7 @@
 * **AI 持股組合體檢師**：一鍵分析整包持股的配置、重疊性、極小零股與再平衡方向。
 
 ### 3. 盤中助手
-* **盤中檢查哨 ＆ 今日帶我走**：免設定 AI Key 即可當作盤中資金與風險計算機——支援全市場 1,800+ 檔代號／中文股名即時候選、自由填寫本金與預計投入金額、填入券商當下零股現價，秒算可買股數、手續費、防守價最大虧損、單檔／同族群佔比、處置／除息／60 日大量壓力提醒與紅綠燈判定；電腦版標題列另提供 **`本機哨兵 ↗`** 一鍵導向本機盤中即時儀表板（`127.0.0.1:8765`）。
+* **盤中檢查哨 ＆ 今日帶我走**：免設定 AI Key 即可當作盤中資金與風險計算機——支援全市場 1,800+ 檔代號／中文股名即時候選、自由填寫本金與預計投入金額，設定個人 Cloudflare 代理後可一鍵點「**即時價**」自動帶入富果三層即時報價與五檔價差提醒（`> 0.5%` 亮黃燈），秒算可買股數、手續費、防守價最大虧損、單檔／同族群佔比、處置／除息／60 日大量壓力提醒與紅綠燈判定；標題列另提供 **`盤中哨兵 ↗`**，電腦版直開本機儀表板（`127.0.0.1:8765`）、手機／遠端透過免費 KV 固定入口隱藏 POST 自動登入一鍵直達。
 * **快速查價與 60 日走勢**：支援中文股名搜尋並連動上方檢查哨，提供 TradingView 風格十字準線、底部懸停日期膠囊、右側現價標籤與零股分批試算。
 
 ### 4. 大盤・匯率・指標（頁內雙模式切換・v6.5）
@@ -71,9 +71,9 @@
   * **`macro_news_brief.py`（平日 10:00）**：彙整國際財經快訊、美股半導體報價與 `TWT93U` 借券餘額並存為 `latest_macro_brief.md`。
   * **`intraday_check.py`（平日 11:00／13:00）**：盤中即時報價整合近 5 日法人、10MA 正乖離率過熱提醒與近 20 日關鍵長紅 K 低點，並自動存檔 `latest_intraday_brief.md` / `latest_close_brief.md`。
   * **`trade_assistant.py`（盤中帶你走／檢查哨與週報）**：提供 `guide`（含權值雙大哥 `2330`/`2454`、10MA 乖離與關鍵紅 K 低點）、`check <代號> <預算> [--price]`（0 延遲手動價、整股五檔價差防滑價提示、零股試算與 `-5%` 降速／`-10%` 熔斷紅綠燈檢核）、私密記帳與自動雲端備份（`backup`/`restore`）及每週五對比 `0050` 大盤之策略勝率週報。
-  * **本機盤中即時哨兵與白色極簡儀表板（`fugle_quote.py` / `intraday_sentinel.py` / `sentinel_dashboard.py` / `sentinel_remote_auth.py` / `sentinel_tunnel.py`）**：雙擊 `啟動盤中哨兵.bat` 或執行 `python sentinel_dashboard.py`（可加 `--tunnel` 或於本機看板點「📱 手機遠端」開啟免費 Cloudflare Quick Tunnel 供手機密碼登入檢視）即可於 `http://127.0.0.1:8765/` 開啟（免 Key 直接優雅降級 TWSE MIS / Yahoo；若於根目錄放置免費富果 `.fugle_key` 或設定 `FUGLE_API_KEY` 環境變數即自動升級富果真即時報價），平日 `09:15–13:25` 每 60 秒背景巡檢持股防線與大盤洗盤日，觸發時彈出 Windows High-DPI 置頂提醒卡（未點擊不消失），並內建「線上看板 ↗」雙向互跳與本機唯讀「消息博物館」頁籤。
+  * **本機盤中即時哨兵與白色極簡儀表板（`fugle_quote.py` / `intraday_sentinel.py` / `sentinel_dashboard.py` / `sentinel_remote_auth.py` / `sentinel_tunnel.py`）**：雙擊 `啟動盤中哨兵.bat` 或執行 `python sentinel_dashboard.py` 即可於 `http://127.0.0.1:8765/` 開啟（免 Key 自動降級 TWSE MIS / Yahoo；放妥免費富果 `.fugle_key` 即升級真即時報價），支援 **手機直向卡片 RWD** 與 **HMAC-SHA256 `HttpOnly` Cookie 安全登入**；平日 `09:15–13:25` 無黑窗排程自動加上 `--tunnel` 開啟免費 Cloudflare Quick Tunnel 並同步至 `MERIDIAN_KV` 固定入口（13:25 收盤自動斷開清除），每 60 秒背景巡檢持股防線與大盤洗盤日，觸發時彈出 Windows High-DPI 置頂提醒卡（未點擊不消失），並內建「線上看板 ↗」雙向互跳與本機唯讀「消息博物館」頁籤。
 * **Gemini AI 模型與省額度機制**：
-  * 預設優先順序為 **`gemini-3.5-flash-lite`（免費 500 次/天、約 4 秒快速回覆） → `gemini-3.8-flash` → `gemini-4-hydrogen`（備援）**，嚴禁退回舊世代（`1.5/2.0/2.5`）；同交易日、同標的與同持股組合自動讀取本機快取（0 重複呼叫）。
+  * 預設優先順序為 **`gemini-3.5-flash-lite`（免費 500 次/天、約 4 秒快速回覆） → `gemini-3.8-flash` → `gemini-4-hydrogen`（備援）**，若三組皆忙碌且已設定個人 Cloudflare 代理，自動切換 **第 4 順位 Cloudflare Workers AI 免費備援（每日 10,000 Neurons）**，嚴禁退回舊世代（`1.5/2.0/2.5`）；同交易日、同標的與同持股組合自動讀取本機快取（0 重複呼叫）。
 
 * **四層自動化測試與品質閘門（零外部框架依賴・`ci_tests.yml`，共 127 項：122 Python ＋ 5 Cloudflare Worker ＋ 前端靜態檢查）**：
   * 涵蓋 **策略核心邏輯層**（`tests/test_strategy_rules.py`）、**技術指標與稅費熔斷邊界層**（`tests/test_indicators_and_fees.py`）、**盤中哨兵、三層即時報價與遠端安全認證層**（`tests/test_intraday_sentinel.py`、`tests/test_sentinel_remote.py`）、**Cloudflare Worker 免費即時報價與 AI 備援代理層**（`tests/test_cloudflare_worker.js`，詳見 [cloudflare_worker/README.md](./cloudflare_worker/README.md)）、**靜態 JSON 資料契約閘門**（`tests/test_data_contracts.py`）與 **前端 SPA 語法／DOM ID 唯一性檢查**（`tests/verify_frontend.js`），完整測試設計見 [tests/TEST_STRATEGY.md](tests/TEST_STRATEGY.md)。
