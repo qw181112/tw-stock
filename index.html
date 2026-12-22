@@ -3269,11 +3269,24 @@ function doPost(e) {
 
     let latestBriefText = '';
 
+    const GITHUB_PAGES_DATA_BASE = 'https://qw181112.github.io/tw-stock/';
+    async function fetchCloudJson(filename) {
+      const isPagesMirror = String(window.location.hostname || '').endsWith('.pages.dev');
+      const urls = isPagesMirror
+        ? [`${GITHUB_PAGES_DATA_BASE}${filename}?t=${Date.now()}`, `./${filename}?t=${Date.now()}`]
+        : [`./${filename}?t=${Date.now()}`];
+      for (const u of urls) {
+        try {
+          const r = await fetch(u);
+          if (r.ok) return await r.json();
+        } catch (e) {}
+      }
+      return null;
+    }
+
     async function loadPickSummary() {
       try {
-        const rp = await fetch('./pick_summary.json?t=' + Date.now());
-        if (!rp.ok) return false;
-        const data = await rp.json();
+        const data = await fetchCloudJson('pick_summary.json');
         if (!data || !data.scopes) return false;
         state.pickSummary = data;
         if (!state.pickScope) {
@@ -8571,9 +8584,9 @@ function doPost(e) {
 
       // Try loading cloud-generated top100.json (0 API quota!)
       try {
-        const r100 = await fetch('./top100.json?t=' + Date.now());
-        if (r100.ok) {
-          state.top100 = await r100.json();
+        const d100 = await fetchCloudJson('top100.json');
+        if (d100) {
+          state.top100 = d100;
           if (state.top100 && state.top100.macro) {
             applyMacroFromTop100(state.top100.macro);
           }
@@ -8586,9 +8599,9 @@ function doPost(e) {
 
       // Try loading cloud-generated global_brief.json (08:15 & 16:15 auto-updated!)
       try {
-        const rgb = await fetch('./global_brief.json?t=' + Date.now());
-        if (rgb.ok) {
-          state.globalBrief = await rgb.json();
+        const dgb = await fetchCloudJson('global_brief.json');
+        if (dgb) {
+          state.globalBrief = dgb;
           renderGlobalBriefPanel();
           renderCopilotPanel();
         }

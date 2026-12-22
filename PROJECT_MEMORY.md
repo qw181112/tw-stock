@@ -10,7 +10,7 @@
 | --- | --- |
 | **專案名稱** | Meridian 子午線 · 台股策略與紀律看板 |
 | **GitHub Repository** | `qw181112/tw-stock` |
-| **GitHub Pages** | `https://qw181112.github.io/tw-stock/` |
+| **正式網址（Cloudflare Pages）** | `https://meridian-tw.pages.dev/`（備援鏡像：`https://qw181112.github.io/tw-stock/`） |
 | **核心原則** | **100% 免費、0 伺服器、零維運成本**，專注於「盤後復盤與明日策略規劃」（非盤中即時看盤軟體） |
 
 ### 核心元件與原則
@@ -19,7 +19,7 @@
    - `.github/workflows/daily_scan.yml`（台北時間平日 16:17 / 16:43 雙備援排程＋同日已更新自動跳過＋掃盤前跑 `test_strategy_rules` / `test_indicators_and_fees`、提交前跑 `test_data_contracts` Quality Gate 把關＋`git pull --rebase`）：抓取 **TWSE 上市前 100 名 ＋ TPEx 上櫃前 20 名（共 120 檔）**、FinMind 400 日線、證交所 T86 ＋上櫃近 5 日三大法人買賣超、上市櫃官方月營收年增率 `revYoY` 產出 `top100.json`，同步執行 `macro_news_brief.py --write-json` 更新 `global_brief.json`，並自動跑 `python pick_tracker.py record` 追加每日選股快照至 `pick_history.json` 與輕量 `pick_summary.json`（支援 `backfill` 與 `report --detail` 雙軌「選股日收盤 vs 隔日收盤」對 `0050` 超額報酬與警示避雷驗證）；另設有 `.github/workflows/ci_tests.yml` 於程式碼 Push / PR 時自動執行 113 項 Python 單元／契約測試與 `node tests/verify_frontend.js` 前端靜態完整性檢查（詳見 `tests/TEST_STRATEGY.md`）。
    - `.github/workflows/morning_global_brief.yml`（台北時間平日 07:50 / 08:15 / 08:35 三備援排程＋同日盤前已更新自動跳過＋`git pull --rebase`）：盤前單獨執行 `macro_news_brief.py --write-json` 更新輕量 `global_brief.json`（約 6 KB，若遇證交所維護自動保留前次 `sblRows`），不碰 850 KB 的 `top100.json`。
 3. **`apps_script_daily_report.gs`**（已透過 `clasp` 同步雲端）：部署於 Google Sheets 的 Apps Script，負責 `doGet`/`doPost` 跨裝置雲端同步（`SyncData` 與獨立 `TradeJournal` 分頁）、每日 11:00 盤中速報、16:15–16:30 透過 `triggerGithubDailyScan()` 準時叫醒 GitHub Actions、每日 17:00–18:00 寄出手機友善彩色 HTML 盤後戰報，以及每日 21:00–22:00 `syncYuantaDcaFromGmail()` 唯讀解析元大定期定額通知信並自動重算均價寫入 `SyncData`（`DCA_START_DATE = "2026-12-12"`、附 `DcaLog` 稽核與 `messageId` 防重複入帳）。
-4. **三端一致原則 & 隱私邊界**：`scan_top100.py`、`index.html`、`.gs` 三端的所有門檻、排序、溫度計與 AI 解讀口徑**必須永遠 100% 對齊**；本機私密檔案（`.agents/`、`trade_journal.json`、`我的20萬實測帳本.md`、`.sync_url`、`.fugle_key`、`sentinel_state.json`、`latest_sentinel_alerts.md`、`DEV_JOURNEY.md`、`local_lab/`、`gas_clasp/`、`backup/`、`latest_*_brief.md`）皆已納入 `.gitignore`，嚴禁推上公開 GitHub。
+4. **三端一致原則 & 隱私邊界**：`scan_top100.py`、`index.html`、`.gs` 三端的所有門檻、排序、溫度計與 AI 解讀口徑**必須永遠 100% 對齊**；本機私密檔案（`.agents/`、`trade_journal.json`、`我的20萬實測帳本.md`、`.sync_url`、`.fugle_key`、`.cf_proxy_token`、`.wrangler/`、`.dev.vars`、`sentinel_state.json`、`latest_sentinel_alerts.md`、`DEV_JOURNEY.md`、`local_lab/`、`gas_clasp/`、`backup/`、`latest_*_brief.md`）皆已納入 `.gitignore`，嚴禁推上公開 GitHub。
 
 ---
 
@@ -200,7 +200,7 @@
     - **Windows 實機打磨與視覺整合**：支援 `--auto-exit` 搭配無黑窗排程 `Meridian_Intraday_Sentinel`（13:25 自動結束）、關閉 `SO_REUSEADDR`＋探測單實例防雙開、4K High-DPI「未點擊不消失」白色極簡提醒卡（純標準庫自繪子午線黑底白 M 圖示）、整合本機唯讀「消息博物館」頁籤（讀 `local_lab/news_tags.jsonl`，無檔自動優雅降級）、以及 `index.html v6.5.5` Tab 3「本機哨兵 ↗」↔ 哨兵儀表板「線上看板 ↗」雙向互跳；新增 `tests/test_intraday_sentinel.py`（18 項），全站測試升級 **113 / 113 PASS**。
 21. **v6.6（Cloudflare Pages 商用網址支援 ＋ 專屬免費 Cloudflare Worker 富果三層即時報價與 Workers AI 第 4 順位終極備援，2026-12-22；線上 `v6.1` 選股核心維持絕對鎖定不動）**：
     - **零依賴 Cloudflare Worker（`cloudflare_worker/worker.js`、`wrangler.toml`、`README.md`）**：以 Cloudflare Secrets 安全託管 `FUGLE_API_KEY` 與個人通關密碼 `MERIDIAN_TOKEN`（嚴守個人使用、防陌生人盜用額度），提供 `/api/health`、`/api/quote`（15 秒 Edge 快取＋`Fugle → TWSE MIS → Yahoo` 三層備援＋五檔買賣價差）與 `/api/ai`（Cloudflare Workers AI 免費 10,000 Neurons/日第 4 順位備援），CORS 白名單僅放行 GitHub Pages、`*.pages.dev` 與本機 localhost。
-    - **前端整合（`index.html v6.6`）**：`#settings-modal` 新增 Cloudflare 代理網址與通關密碼（僅存瀏覽器 `localStorage`，支援一鍵連線測試）；Tab 3 盤中檢查哨新增「**即時價**」鈕自動帶入富果即時價與五檔價差提醒（`> 0.5%` 亮黃燈）；`callGeminiAI()` 維持 Gemini 3.5/3.8/4 主力，全部忙碌時自動切換 Cloudflare Workers AI 免費備援。新增 `tests/test_cloudflare_worker.js`（5 項）併入 `ci_tests.yml`，全站自動化測試升級 **118 項全綠燈（113 Python ＋ 5 Worker ＋ 前端靜態檢查）**。
+    - **前端整合（`index.html v6.6`）**：已透過 Cloudflare Pages 部署正式商用網址 **`https://meridian-tw.pages.dev/`**（瀏覽 `*.pages.dev` 時自動讀取每日 GitHub Actions 最新 `top100.json` / `global_brief.json` / `pick_summary.json`）；Worker 正式代理網址為 `https://meridian-proxy.stillread.workers.dev`；`#settings-modal` 新增 Cloudflare 代理網址與通關密碼（僅存瀏覽器 `localStorage`，支援一鍵連線測試）；Tab 3 盤中檢查哨新增「**即時價**」鈕自動帶入富果即時價與五檔價差提醒（`> 0.5%` 亮黃燈）；`callGeminiAI()` 維持 Gemini 3.5/3.8/4 主力，全部忙碌時自動切換 Cloudflare Workers AI 免費備援。新增 `tests/test_cloudflare_worker.js`（5 項）併入 `ci_tests.yml`，全站自動化測試升級 **118 項全綠燈（113 Python ＋ 5 Worker ＋ 前端靜態檢查）**。
 
 ---
 

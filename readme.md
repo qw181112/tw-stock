@@ -8,7 +8,7 @@
 
 📊 **五年量價版量化回測（Google Colab 免費 CPU）**：點擊上方 `Open in Colab` 徽章開啟 [meridian_backtest_colab.ipynb](./research/meridian_backtest_colab.ipynb)，完全獨立於線上系統與 `v6.1` 門檻。**已知限制**：免費歷史資料不含 5 年每日 T86 法人籌碼、月營收 YoY、融資接刀／處置股與台指期正價差，因此本回測正名為「量價版回測」（策略 B 主結論以「正統突破」為主、策略 A 附 75/80/85 分敏感度，並以每日動態 120 檔股池與等權基準緩解存活者偏差）。
 
-🔗 **線上直接使用**：[https://qw181112.github.io/tw-stock/](https://qw181112.github.io/tw-stock/)
+🔗 **線上直接使用（Cloudflare Pages 主站）**：[https://meridian-tw.pages.dev/](https://meridian-tw.pages.dev/)（備援鏡像：[GitHub Pages](https://qw181112.github.io/tw-stock/)）
 
 > **100% 免費、零月租、零主機費** 的台股盤後復盤、雙策略選股與交易紀律輔助系統。
 >
