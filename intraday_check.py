@@ -10,10 +10,16 @@
 import argparse
 import json
 import os
+import ssl
 import sys
 import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
+
+try:
+    from fugle_quote import fetch_fugle_quotes_batch as _fetch_fugle_quotes_batch
+except Exception:
+    _fetch_fugle_quotes_batch = None
 
 TZ_TW = timezone(timedelta(hours=8))
 TOP100_URL = "https://qw181112.github.io/tw-stock/top100.json"
@@ -23,9 +29,22 @@ HEADERS = {
 }
 
 
-def http_get_json(url, timeout=12):
-    req = urllib.request.Request(url, headers=HEADERS)
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
+def _build_ssl_context():
+    ctx = ssl.create_default_context()
+    if hasattr(ssl, "VERIFY_X509_STRICT"):
+        ctx.verify_flags &= ~ssl.VERIFY_X509_STRICT
+    return ctx
+
+
+SSL_CONTEXT = _build_ssl_context()
+
+
+def http_get_json(url, timeout=12, extra_headers=None):
+    hdrs = dict(HEADERS)
+    if extra_headers:
+        hdrs.update(extra_headers)
+    req = urllib.request.Request(url, headers=hdrs)
+    with urllib.request.urlopen(req, timeout=timeout, context=SSL_CONTEXT) as resp:
         if getattr(resp, "status", 200) != 200:
             return None
         raw = resp.read().decode("utf-8", errors="replace")
@@ -132,7 +151,11 @@ def fetch_twse_mis_quotes(codes):
         ex_ch = urllib.parse.quote("|".join([f"tse_{c}.tw|otc_{c}.tw" for c in chunk]), safe="|")
         url = f"https://mis.twse.com.tw/stock/api/getStockInfo.jsp?ex_ch={ex_ch}&json=1&delay=0"
         try:
-            data = http_get_json(url, timeout=12)
+            data = http_get_json(
+                url,
+                timeout=12,
+                extra_headers={"Referer": "https://mis.twse.com.tw/stock/fibest.jsp"},
+            )
             if not isinstance(data, dict):
                 continue
             for row in data.get("msgArray") or []:
@@ -329,7 +352,18 @@ def main():
             seen.add(c)
             all_codes.append(c)
 
-    quotes = fetch_twse_mis_quotes(all_codes)
+    # 三層即時報價：① Fugle 富果（有設 .fugle_key 優先）→ ② TWSE MIS → ③ Yahoo Finance 備援
+    quotes = {}
+    if _fetch_fugle_quotes_batch is not None:
+        try:
+            fugle_res = _fetch_fugle_quotes_batch(all_codes)
+            if isinstance(fugle_res, dict):
+                quotes.update(fugle_res)
+        except Exception:
+            pass
+    mis_missing = [c for c in all_codes if c not in quotes]
+    if mis_missing:
+        quotes.update(fetch_twse_mis_quotes(mis_missing))
     # 補抓 MIS 沒抓到的代號（透過 Yahoo Finance 備援）
     for c in all_codes:
         if c not in quotes:

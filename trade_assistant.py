@@ -18,6 +18,11 @@ import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
 
+try:
+    from fugle_quote import fetch_fugle_quotes_batch as _fetch_fugle_quotes_batch
+except Exception:
+    _fetch_fugle_quotes_batch = None
+
 TZ_TW = timezone(timedelta(hours=8))
 TOP100_URL = "https://qw181112.github.io/tw-stock/top100.json"
 GLOBAL_BRIEF_URL = "https://qw181112.github.io/tw-stock/global_brief.json"
@@ -394,11 +399,24 @@ def _is_trial_session_now(now_tw=None):
 
 
 def fetch_live_quotes_batch(codes, market_map=None):
-    """批量向證交所 TWSE/TPEx MIS 抓取即時報價（帶 Referer、節流間隔與 z=='-' 五檔回退＋重試，減少掉入 Yahoo 延遲備援）"""
+    """三層即時報價引擎：① 富果 Fugle 免費即時 API（有設 .fugle_key 優先）→ ② TWSE/TPEx MIS → ③ Yahoo Finance 備援"""
     market_map = market_map or {}
     uniq_codes = list(dict.fromkeys(str(c).strip().upper() for c in codes if c))
     results = {}
     if not uniq_codes:
+        return results
+
+    # 第一順位：富果 Fugle MarketData 免費即時行情（60 次/分，真即時＋五檔）
+    if _fetch_fugle_quotes_batch is not None:
+        try:
+            fugle_res = _fetch_fugle_quotes_batch(uniq_codes)
+            if isinstance(fugle_res, dict):
+                results.update(fugle_res)
+        except Exception:
+            pass
+
+    remaining_for_mis = [c for c in uniq_codes if c not in results]
+    if not remaining_for_mis:
         return results
 
     mis_headers = {
@@ -433,12 +451,14 @@ def fetch_live_quotes_batch(codes, market_map=None):
             o = safe_float(row.get("o"))
             h = safe_float(row.get("h"))
             l = safe_float(row.get("l"))
+            bids = [v for v in (safe_float(x) for x in str(row.get("b", "")).split("_")) if v and v > 0]
+            asks = [v for v in (safe_float(x) for x in str(row.get("a", "")).split("_")) if v and v > 0]
+            best_bid = round(bids[0], 2) if bids else None
+            best_ask = round(asks[0], 2) if asks else None
             is_trial = False
             used_book = False
             price = z_price
             if price is None:
-                bids = [v for v in (safe_float(x) for x in str(row.get("b", "")).split("_")) if v and v > 0]
-                asks = [v for v in (safe_float(x) for x in str(row.get("a", "")).split("_")) if v and v > 0]
                 if bids and asks:
                     price = bids[0]
                     used_book = True
@@ -474,6 +494,8 @@ def fetch_live_quotes_batch(codes, market_map=None):
                     "low": round(l, 2) if l else None,
                     "diff": round(diff, 2),
                     "chgPct": round(chg_pct, 2),
+                    "bestBid": best_bid,
+                    "bestAsk": best_ask,
                     "quoteTime": q_time,
                     "isTrial": is_trial,
                     "source": src_label,
@@ -481,8 +503,8 @@ def fetch_live_quotes_batch(codes, market_map=None):
 
     # 每批最多 15 檔，批次間加短暫間隔防限流；若有缺漏間隔 0.45 秒重試一次
     batch_size = 15
-    for idx_start in range(0, len(uniq_codes), batch_size):
-        chunk = uniq_codes[idx_start:idx_start + batch_size]
+    for idx_start in range(0, len(remaining_for_mis), batch_size):
+        chunk = remaining_for_mis[idx_start:idx_start + batch_size]
         if idx_start > 0:
             time.sleep(0.35)
         try:
@@ -504,6 +526,15 @@ def fetch_live_quotes_batch(codes, market_map=None):
             if yq:
                 results[c] = yq
     return results
+
+
+def calc_bid_ask_spread(best_bid, best_ask):
+    """計算整股即時五檔買一／賣一價差百分比 (賣一 - 買一) / 買一 * 100；缺值回傳 None"""
+    b = safe_float(best_bid)
+    a = safe_float(best_ask)
+    if not b or not a or b <= 0 or a < b:
+        return None
+    return round(((a - b) / b) * 100.0, 2)
 
 
 def fetch_live_quote(code, market_hint=None):
@@ -857,6 +888,12 @@ def cmd_check(args):
 
     if quote.get("isTrial"):
         yellow_flags.append("目前報價為證交所試撮價（尚未真實成交），請待 09:15 後依真實成交價與零股五檔確認")
+    spread_pct = calc_bid_ask_spread(quote.get("bestBid"), quote.get("bestAsk"))
+    if spread_pct is not None and spread_pct > 0.5:
+        yellow_flags.append(
+            f"整股五檔價差偏大（買一 {quote['bestBid']} / 賣一 {quote['bestAsk']}，價差 {spread_pct:.2f}% > 0.5%），"
+            "建議掛買一耐心等限價，勿急著吃賣一（盤中零股請對照元大投資先生零股五檔）"
+        )
     if 900 <= (now_tw.hour * 100 + now_tw.minute) < 915 and now_tw.weekday() < 5:
         yellow_flags.append("目前為開盤前 15 分鐘高波動時段，建議先觀察不急著市價下單")
     if shares <= 0:
@@ -947,6 +984,12 @@ def cmd_check(args):
     print(f"- **整股參考價**：{price:,.2f} 元（{quote['diff']:+.2f} / {chg_pct:+.2f}% · {quote['source']}{qt_str}）")
     if h and l:
         print(f"- **今日區間**：開 {quote.get('open') or '--'} ／ 高 {h} ／ 低 {l}")
+    if spread_pct is not None:
+        sp_warn = " ⚠️ 價差偏大（> 0.5%），建議掛買一耐心等限價" if spread_pct > 0.5 else ""
+        print(
+            f"- **整股五檔價差參考**：買一 {quote['bestBid']} ／ 賣一 {quote['bestAsk']}（價差 {spread_pct:.2f}%{sp_warn}；"
+            "實際盤中零股仍對照元大投資先生零股五檔）"
+        )
     print(f"- **零股試算**：預算 {budget:,.0f} 元 → 可買 **{shares:,} 股**（成交額約 {est_cost:,.0f} 元 ＋ 預估手續費 {est_fee} 元；下單請看券商 App「盤中零股五檔」掛限價單）")
     print(f"- **20 萬實測水位檢核**：買進後單檔佔比 **{new_single_ratio * 100:.1f}%**｜總持股比例 **{new_holding_ratio * 100:.1f}%**（大盤溫度計建議：{thermo_label}）")
     print(f"- **本金保護狀態**：{cb_msg}")

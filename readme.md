@@ -1,4 +1,4 @@
-# Meridian 子午線 · 台股策略與紀律看板（v6.5.4）
+# Meridian 子午線 · 台股策略與紀律看板（v6.5.5）
 
 [![CI Quality Gate](https://github.com/qw181112/tw-stock/actions/workflows/ci_tests.yml/badge.svg)](https://github.com/qw181112/tw-stock/actions/workflows/ci_tests.yml)
 [![Daily TWSE Top 100 Scan](https://github.com/qw181112/tw-stock/actions/workflows/daily_scan.yml/badge.svg)](https://github.com/qw181112/tw-stock/actions/workflows/daily_scan.yml)
@@ -43,7 +43,7 @@
 * **AI 持股組合體檢師**：一鍵分析整包持股的配置、重疊性、極小零股與再平衡方向。
 
 ### 3. 盤中助手
-* **盤中檢查哨 ＆ 今日帶我走**：免設定 AI Key 即可當作盤中資金與風險計算機——支援全市場 1,800+ 檔代號／中文股名即時候選、自由填寫本金與預計投入金額、填入券商當下零股現價，秒算可買股數、手續費、防守價最大虧損、單檔／同族群佔比、處置／除息／60 日大量壓力提醒與紅綠燈判定。
+* **盤中檢查哨 ＆ 今日帶我走**：免設定 AI Key 即可當作盤中資金與風險計算機——支援全市場 1,800+ 檔代號／中文股名即時候選、自由填寫本金與預計投入金額、填入券商當下零股現價，秒算可買股數、手續費、防守價最大虧損、單檔／同族群佔比、處置／除息／60 日大量壓力提醒與紅綠燈判定；電腦版標題列另提供 **`本機哨兵 ↗`** 一鍵導向本機盤中即時儀表板（`127.0.0.1:8765`）。
 * **快速查價與 60 日走勢**：支援中文股名搜尋並連動上方檢查哨，提供 TradingView 風格十字準線、底部懸停日期膠囊、右側現價標籤與零股分批試算。
 
 ### 4. 大盤・匯率・指標（頁內雙模式切換・v6.5）
@@ -70,12 +70,13 @@
 * **電腦端旗艦三維自動化（Python 標準庫，免安裝套件）**：
   * **`macro_news_brief.py`（平日 10:00）**：彙整國際財經快訊、美股半導體報價與 `TWT93U` 借券餘額並存為 `latest_macro_brief.md`。
   * **`intraday_check.py`（平日 11:00／13:00）**：盤中即時報價整合近 5 日法人、10MA 正乖離率過熱提醒與近 20 日關鍵長紅 K 低點，並自動存檔 `latest_intraday_brief.md` / `latest_close_brief.md`。
-  * **`trade_assistant.py`（盤中帶你走／檢查哨與週報）**：提供 `guide`（含權值雙大哥 `2330`/`2454`、10MA 乖離與關鍵紅 K 低點）、`check <代號> <預算> [--price]`（0 延遲手動價、零股試算與 `-5%` 降速／`-10%` 熔斷紅綠燈檢核）、私密記帳與自動雲端備份（`backup`/`restore`）及每週五對比 `0050` 大盤之策略勝率週報。
+  * **`trade_assistant.py`（盤中帶你走／檢查哨與週報）**：提供 `guide`（含權值雙大哥 `2330`/`2454`、10MA 乖離與關鍵紅 K 低點）、`check <代號> <預算> [--price]`（0 延遲手動價、整股五檔價差防滑價提示、零股試算與 `-5%` 降速／`-10%` 熔斷紅綠燈檢核）、私密記帳與自動雲端備份（`backup`/`restore`）及每週五對比 `0050` 大盤之策略勝率週報。
+  * **本機盤中即時哨兵與白色極簡儀表板（`fugle_quote.py` / `intraday_sentinel.py` / `sentinel_dashboard.py`）**：雙擊 `啟動盤中哨兵.bat` 或執行 `python sentinel_dashboard.py` 即可於 `http://127.0.0.1:8765/` 開啟（免 Key 直接優雅降級 TWSE MIS / Yahoo；若於根目錄放置免費富果 `.fugle_key` 或設定 `FUGLE_API_KEY` 環境變數即自動升級富果真即時報價），平日 `09:15–13:25` 每 60 秒背景巡檢持股防線與大盤洗盤日，觸發時彈出 Windows High-DPI 置頂提醒卡（未點擊不消失），並內建「線上看板 ↗」雙向互跳與本機唯讀「消息博物館」頁籤。
 * **Gemini AI 模型與省額度機制**：
   * 預設優先順序為 **`gemini-3.5-flash-lite`（免費 500 次/天、約 4 秒快速回覆） → `gemini-3.8-flash` → `gemini-4-hydrogen`（備援）**，嚴禁退回舊世代（`1.5/2.0/2.5`）；同交易日、同標的與同持股組合自動讀取本機快取（0 重複呼叫）。
 
-* **四層自動化測試與品質閘門（零外部框架依賴・`ci_tests.yml`）**：
-  * 涵蓋 **策略核心邏輯層**（`tests/test_strategy_rules.py`）、**技術指標與稅費熔斷邊界層**（`tests/test_indicators_and_fees.py`）、**靜態 JSON 資料契約閘門**（`tests/test_data_contracts.py`）與 **前端 SPA 語法／DOM ID 唯一性檢查**（`tests/verify_frontend.js`），完整測試設計見 [tests/TEST_STRATEGY.md](tests/TEST_STRATEGY.md)。
+* **四層自動化測試與品質閘門（零外部框架依賴・`ci_tests.yml`，共 113 項）**：
+  * 涵蓋 **策略核心邏輯層**（`tests/test_strategy_rules.py`）、**技術指標與稅費熔斷邊界層**（`tests/test_indicators_and_fees.py`）、**盤中哨兵與三層即時報價層**（`tests/test_intraday_sentinel.py`）、**靜態 JSON 資料契約閘門**（`tests/test_data_contracts.py`）與 **前端 SPA 語法／DOM ID 唯一性檢查**（`tests/verify_frontend.js`），完整測試設計見 [tests/TEST_STRATEGY.md](tests/TEST_STRATEGY.md)。
 
 > 詳細設定教學請見 [user_guide.md](user_guide.md)；換新電腦災難復原步驟請見 [RECOVERY_GUIDE.md](RECOVERY_GUIDE.md)。
 

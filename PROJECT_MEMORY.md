@@ -14,12 +14,12 @@
 | **核心原則** | **100% 免費、0 伺服器、零維運成本**，專注於「盤後復盤與明日策略規劃」（非盤中即時看盤軟體） |
 
 ### 核心元件與原則
-1. **`index.html`**（目前 **Meridian 子午線 v6.5.4**）：純前端單檔 Web App（Tailwind + Chart.js + TradingView `lightweight-charts@4.2.3`），內建雙風格（`pro` 看盤風 / `minimal` 極簡護眼風）× 深淺雙主題、`Geist` + `PingFang TC / Noto Sans TC` + `Geist Mono` 字型、全站單色 SVG、BYOK 模式（Gemini API Key 僅存瀏覽器 `localStorage`，本機快取 `cacheSchema: 2` 統一對齊 7 陣列 280 筆）。Tab 1「明日策略總表」首屏預設展開大盤溫度計＋觀察清單＋持股健檢，將「選股實測成績單」與「盤後三則戰報＋AI 總教練」改為預設收合並記憶狀態（`tw_v6_pick_collapsed` / `tw_v6_brief_collapsed`）；Tab 3「盤中助手」內建「盤中檢查哨 ＆ 今日帶我走」；Tab 4 採頁內雙模式切換（`[ 總經與大盤 ]` vs `[ 個股線圖與籌碼 ]`，跳轉看線圖自動切至個股模式並捲回頁頂），內建國際總經與財經快訊、`BFI82U` 三大法人買賣明細表，個股技術圖為 `lightweight-charts` 真 K 線＋底部成交量＋`MA20/MA60/MA240` 換行點擊開關＋`yy-MM-dd` 精簡台灣日期格式＋與 KD/RSI 副圖雙圖同步縮放／平移／十字準線（手機支援單點釘選與一鍵「查價」模式）。
+1. **`index.html`**（目前 **Meridian 子午線 v6.5.5**）：純前端單檔 Web App（Tailwind + Chart.js + TradingView `lightweight-charts@4.2.3`），內建雙風格（`pro` 看盤風 / `minimal` 極簡護眼風）× 深淺雙主題、`Geist` + `PingFang TC / Noto Sans TC` + `Geist Mono` 字型、全站單色 SVG、BYOK 模式（Gemini API Key 僅存瀏覽器 `localStorage`，本機快取 `cacheSchema: 2` 統一對齊 7 陣列 280 筆）。Tab 1「明日策略總表」首屏預設展開大盤溫度計＋觀察清單＋持股健檢，將「選股實測成績單」與「盤後三則戰報＋AI 總教練」改為預設收合並記憶狀態（`tw_v6_pick_collapsed` / `tw_v6_brief_collapsed`）；Tab 3「盤中助手」內建「盤中檢查哨 ＆ 今日帶我走」與電腦版「本機哨兵 ↗」一鍵導向；Tab 4 採頁內雙模式切換（`[ 總經與大盤 ]` vs `[ 個股線圖與籌碼 ]`，跳轉看線圖自動切至個股模式並捲回頁頂），內建國際總經與財經快訊、`BFI82U` 三大法人買賣明細表，個股技術圖為 `lightweight-charts` 真 K 線＋底部成交量＋`MA20/MA60/MA240` 換行點擊開關＋`yy-MM-dd` 精簡台灣日期格式＋與 KD/RSI 副圖雙圖同步縮放／平移／十字準線（手機支援單點釘選與一鍵「查價」模式）。
 2. **`scan_top100.py`**、**`macro_news_brief.py`** ＆ **`pick_tracker.py`（選股成績單）**：
-   - `.github/workflows/daily_scan.yml`（台北時間平日 16:17 / 16:43 雙備援排程＋同日已更新自動跳過＋掃盤前跑 `test_strategy_rules` / `test_indicators_and_fees`、提交前跑 `test_data_contracts` Quality Gate 把關＋`git pull --rebase`）：抓取 **TWSE 上市前 100 名 ＋ TPEx 上櫃前 20 名（共 120 檔）**、FinMind 400 日線、證交所 T86 ＋上櫃近 5 日三大法人買賣超、上市櫃官方月營收年增率 `revYoY` 產出 `top100.json`，同步執行 `macro_news_brief.py --write-json` 更新 `global_brief.json`，並自動跑 `python pick_tracker.py record` 追加每日選股快照至 `pick_history.json` 與輕量 `pick_summary.json`（支援 `backfill` 與 `report --detail` 雙軌「選股日收盤 vs 隔日收盤」對 `0050` 超額報酬與警示避雷驗證）；另設有 `.github/workflows/ci_tests.yml` 於程式碼 Push / PR 時自動執行 95 項 Python 單元／契約測試與 `node tests/verify_frontend.js` 前端靜態完整性檢查（詳見 `tests/TEST_STRATEGY.md`）。
+   - `.github/workflows/daily_scan.yml`（台北時間平日 16:17 / 16:43 雙備援排程＋同日已更新自動跳過＋掃盤前跑 `test_strategy_rules` / `test_indicators_and_fees`、提交前跑 `test_data_contracts` Quality Gate 把關＋`git pull --rebase`）：抓取 **TWSE 上市前 100 名 ＋ TPEx 上櫃前 20 名（共 120 檔）**、FinMind 400 日線、證交所 T86 ＋上櫃近 5 日三大法人買賣超、上市櫃官方月營收年增率 `revYoY` 產出 `top100.json`，同步執行 `macro_news_brief.py --write-json` 更新 `global_brief.json`，並自動跑 `python pick_tracker.py record` 追加每日選股快照至 `pick_history.json` 與輕量 `pick_summary.json`（支援 `backfill` 與 `report --detail` 雙軌「選股日收盤 vs 隔日收盤」對 `0050` 超額報酬與警示避雷驗證）；另設有 `.github/workflows/ci_tests.yml` 於程式碼 Push / PR 時自動執行 113 項 Python 單元／契約測試與 `node tests/verify_frontend.js` 前端靜態完整性檢查（詳見 `tests/TEST_STRATEGY.md`）。
    - `.github/workflows/morning_global_brief.yml`（台北時間平日 07:50 / 08:15 / 08:35 三備援排程＋同日盤前已更新自動跳過＋`git pull --rebase`）：盤前單獨執行 `macro_news_brief.py --write-json` 更新輕量 `global_brief.json`（約 6 KB，若遇證交所維護自動保留前次 `sblRows`），不碰 850 KB 的 `top100.json`。
 3. **`apps_script_daily_report.gs`**（已透過 `clasp` 同步雲端）：部署於 Google Sheets 的 Apps Script，負責 `doGet`/`doPost` 跨裝置雲端同步（`SyncData` 與獨立 `TradeJournal` 分頁）、每日 11:00 盤中速報、16:15–16:30 透過 `triggerGithubDailyScan()` 準時叫醒 GitHub Actions、每日 17:00–18:00 寄出手機友善彩色 HTML 盤後戰報，以及每日 21:00–22:00 `syncYuantaDcaFromGmail()` 唯讀解析元大定期定額通知信並自動重算均價寫入 `SyncData`（`DCA_START_DATE = "2026-12-12"`、附 `DcaLog` 稽核與 `messageId` 防重複入帳）。
-4. **三端一致原則 & 隱私邊界**：`scan_top100.py`、`index.html`、`.gs` 三端的所有門檻、排序、溫度計與 AI 解讀口徑**必須永遠 100% 對齊**；本機私密檔案（`.agents/`、`trade_journal.json`、`我的20萬實測帳本.md`、`.sync_url`、`gas_clasp/`、`backup/`、`latest_*_brief.md`）皆已納入 `.gitignore`，嚴禁推上公開 GitHub。
+4. **三端一致原則 & 隱私邊界**：`scan_top100.py`、`index.html`、`.gs` 三端的所有門檻、排序、溫度計與 AI 解讀口徑**必須永遠 100% 對齊**；本機私密檔案（`.agents/`、`trade_journal.json`、`我的20萬實測帳本.md`、`.sync_url`、`.fugle_key`、`sentinel_state.json`、`latest_sentinel_alerts.md`、`DEV_JOURNEY.md`、`local_lab/`、`gas_clasp/`、`backup/`、`latest_*_brief.md`）皆已納入 `.gitignore`，嚴禁推上公開 GitHub。
 
 ---
 
@@ -98,7 +98,7 @@
 ## 四、開發協作紀律與注意事項
 
 1. **先討論確認再寫碼**：修改任何策略條件、UI 或邏輯前，先說明方案並確認後再改檔。
-2. **版號遞增與文件同步**：每次修改 `index.html` 必須同步更新版號（啟動畫面底部＋`#help-modal`＋`#settings-modal` 三處一起改並全檔搜尋確認零殘留；目前為 **`v6.5.4`**，下一版為 `v6.5.5` 或 `v6.6`），並一併更新 `readme.md` 與 `PROJECT_MEMORY.md`。
+2. **版號遞增與文件同步**：每次修改 `index.html` 必須同步更新版號（啟動畫面底部＋`#help-modal`＋`#settings-modal` 三處一起改並全檔搜尋確認零殘留；目前為 **`v6.5.5`**，下一版為 `v6.5.6` 或 `v6.6`），並一併更新 `readme.md` 與 `PROJECT_MEMORY.md`。
 3. **改完必驗證**：
    - `scan_top100.py`：`python3 -m py_compile` ＋ 單元測試。
    - `index.html`：檢查所有 `<script>` 區塊 `node --check`、無重複 DOM ID、AI 模型政策檢查。
@@ -194,6 +194,10 @@
       - **分析師裁決**：方向正確，但受現行 `top100.json` 存活者偏差、全期間 MDD `-39% ~ -45%` 與高換手成本（`65% ~ 84%`）影響，列為後續「降換手＋去存活者偏差」衛星倉研究方向；線上 `v6.1` 續鎖至 `2027/4`。
     - **路線 B（本地 Ollama `qwen2.5:7b` 離線新聞情緒標籤庫）**：已於 `.gitignore` 隔離本機 `local_lab/` 建置 `ollama_news_tagger.py`（單向 Pull `global_brief.json`、6 欄位防幻覺 Schema、`record_id` 增量去重、結束強制 `keep_alive: 0` 秒釋放 RTX 3070 Ti 顯存，絕不回寫主線與 Git），正式啟動長期樣本累積。
       - **2027 驗證期 Colab GPU 候選工具箱（累積滿 6–12 個月真實樣本後啟用，目前不動工）**：① **私有資料集多模型基準評測**（以實盤累積新聞＋事後漲跌在 Colab GPU 批次盲測比較不同開源模型與 Prompt 準確率）；② **Unsloth LoRA 微調 GGUF**（以人工／分析師校準樣本微調台股專屬 7B 小模型並匯出 GGUF 回本機 Ollama）；未來若有重型 Colab Notebook 則可一併導入 `google.colab.userdata` 密鑰管理與 `threading.Timer` 逾時自動斷線保險絲。
+20. **v6.5.5（0 元富果三層即時報價 ＋ 無黑窗 60 秒盤中哨兵與白色極簡儀表板 ＋ 消息博物館 ＋ 線上／本機雙向互跳，2026-12-22 盤中全程實測滿分驗收；線上 `v6.1` 選股核心維持零變動）**：
+    - **三層免費即時報價核心（`fugle_quote.py`、`trade_assistant.py`、`intraday_check.py`）**：第一順位接入免費 **Fugle 富果 MarketData REST API**（無期限 60 req/min，讀本機 `.fugle_key` 或 `FUGLE_API_KEY`，支援個股、ETF 與加權指數 `IX0001` 與五檔買一／賣一），無 Key 或遇限流自動無縫降級 **TWSE MIS（補齊 Python 3.13 SSL 相容）→ Yahoo Finance**；`trade_assistant.py check` 補印整股五檔價差（`> 0.5%` 亮黃燈提醒）。
+    - **純 Python 零 AI 額度盤中哨兵（`intraday_sentinel.py`、`sentinel_dashboard.py`、`啟動盤中哨兵.bat`）**：嚴格依分析師 4 項規則（平日 `09:15–13:25` 每 60 秒巡檢、原型 ETF 永不停損、已減半／獲利 `>= +8%` 自動上移成本保本、破防 `0–2%` 靜音留尾盤、破逾 `2%` 或單筆虧近 3,000 元立即升級穿透、停利減碼即時提醒、大盤洗盤日濾網、每日同檔同類型最多 1 次防洗版、候選清單純參考絕不彈買點通知、合法 Tick Size 對齊、防雷獨立徽章與 `10MA 乖離`）。
+    - **Windows 實機打磨與視覺整合**：支援 `--auto-exit` 搭配無黑窗排程 `Meridian_Intraday_Sentinel`（13:25 自動結束）、關閉 `SO_REUSEADDR`＋探測單實例防雙開、4K High-DPI「未點擊不消失」白色極簡提醒卡（純標準庫自繪子午線黑底白 M 圖示）、整合本機唯讀「消息博物館」頁籤（讀 `local_lab/news_tags.jsonl`，無檔自動優雅降級）、以及 `index.html v6.5.5` Tab 3「本機哨兵 ↗」↔ 哨兵儀表板「線上看板 ↗」雙向互跳；新增 `tests/test_intraday_sentinel.py`（18 項），全站測試升級 **113 / 113 PASS**。
 
 ---
 
@@ -217,3 +221,13 @@
   - **盤中情資最省額度讀取 SOP**：每日 10:05 後直接讀 `latest_macro_brief.md`（10:00 總經）；11:10 直接讀 `latest_intraday_brief.md`（11:00 盤中戰報）；13:05 直接讀 `latest_close_brief.md`（13:00 尾盤戰報），**讀取前務必先核對第一行日期是否為今天**（若檔案尚未產生或日期非今天，再退回 Gmail 唯讀速報與 `trade_assistant.py guide`）。每次 `buy`/`sell` 記帳後順手更新本機 `我的20萬實測帳本.md`。
   - **極致冷靜與客觀分析原則（嚴格遵守）**：盤中分析與交易討論一律保持最冷靜、客觀、數據導向的立場，**絕對不討好、不隨意遷就使用者的主觀判斷**；若使用者的想法存在風險、盲點或盈虧比不佳，必須直接反對並攤開數據（如停損距離、振幅、籌碼鬆動）說明理由。
   - **看盤勢決定出手時間規則（雙時段濾網）**：正常盤／開低止穩盤維持 **11:10** 評估掛穩健低接限價單；若遇「**開高翻黑、早盤振幅逾 400–500 點的極端洗盤日（尤其是週五）**」，11:10 **只看不買**，統一延後至 **13:05 尾盤確認止穩**後再決定是否開新倉，降低單邊下殺日提早進場風險。
+
+---
+
+## 七、長期願景與作品集規劃（待系統收斂完整後執行）
+
+- **全自動作品集 Demo 影片產製（100% 免費自動化管線）**：待整套系統（雲端選股＋盤後看板＋本機富果盤中哨兵＋離線回測與新聞標籤庫）實戰收斂完整後，使用 **Playwright 自動代錄 ＋ FFmpeg 自動剪輯合成**，產出：
+  1. **60～75 秒 1080p MP4 完整展示片**：依序展示五層架構圖、白色極簡盤中哨兵儀表板、GitHub Pages 線上看板、GitHub Actions 排程與自動化測試綠燈。
+  2. **10 秒精華 GIF**：嵌入 `readme.md` 首頁供快速預覽。
+- **隱私與合規防呆**：錄製時一律切換為乾淨的 **Demo 模擬假帳本**，絕不外洩真實持股、個人帳本或任何 API Key，並加註「個人研究與紀律工具，非投資建議，不轉售第三方行情」。
+
