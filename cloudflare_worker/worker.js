@@ -55,7 +55,7 @@ function buildCorsHeaders(origin, env) {
   const allow = origin && isAllowedOrigin(origin, env) ? origin : 'https://meridian-tw.pages.dev';
   return {
     'Access-Control-Allow-Origin': allow,
-    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+    'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type, X-Meridian-Token',
     'Access-Control-Max-Age': '86400',
     'Vary': 'Origin',
@@ -466,6 +466,59 @@ async function handleAiFallback(request, env, origin) {
   return jsonResponse({ ok: false, error: lastErr }, 503, origin, env);
 }
 
+const SENTINEL_KV_KEY = 'sentinel_tunnel_info';
+const SENTINEL_URL_RE = /^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/i;
+
+async function handleSentinelUrl(request, env, origin) {
+  const auth = checkAuth(request, env);
+  if (!auth.ok) return jsonResponse({ ok: false, error: auth.error }, auth.status, origin, env);
+
+  if (!env || !env.MERIDIAN_KV) {
+    return jsonResponse({ ok: false, error: '尚未綁定 MERIDIAN_KV 儲存空間' }, 503, origin, env);
+  }
+
+  if (request.method === 'GET') {
+    const raw = await env.MERIDIAN_KV.get(SENTINEL_KV_KEY);
+    if (!raw) {
+      return jsonResponse({ ok: true, active: false, url: null, updatedAt: null }, 200, origin, env);
+    }
+    try {
+      const info = JSON.parse(raw);
+      return jsonResponse(
+        { ok: true, active: Boolean(info && info.url), url: (info && info.url) || null, updatedAt: (info && info.updatedAt) || null },
+        200,
+        origin,
+        env
+      );
+    } catch (_) {
+      return jsonResponse({ ok: true, active: false, url: null, updatedAt: null }, 200, origin, env);
+    }
+  }
+
+  if (request.method === 'POST') {
+    let body;
+    try {
+      body = await request.json();
+    } catch (_) {
+      return jsonResponse({ ok: false, error: '請求 JSON 格式錯誤' }, 400, origin, env);
+    }
+    const targetUrl = String((body && body.url) || '').trim().replace(/\/+$/, '');
+    if (!SENTINEL_URL_RE.test(targetUrl)) {
+      return jsonResponse({ ok: false, error: '僅接受合法的 https://*.trycloudflare.com 網址' }, 400, origin, env);
+    }
+    const payload = { url: targetUrl, updatedAt: new Date().toISOString() };
+    await env.MERIDIAN_KV.put(SENTINEL_KV_KEY, JSON.stringify(payload), { expirationTtl: 12 * 3600 });
+    return jsonResponse({ ok: true, active: true, ...payload }, 200, origin, env);
+  }
+
+  if (request.method === 'DELETE') {
+    await env.MERIDIAN_KV.delete(SENTINEL_KV_KEY);
+    return jsonResponse({ ok: true, active: false, url: null }, 200, origin, env);
+  }
+
+  return jsonResponse({ ok: false, error: 'Method Not Allowed' }, 405, origin, env);
+}
+
 export default {
   async fetch(request, env, ctx) {
     const origin = request.headers.get('Origin') || '';
@@ -503,6 +556,10 @@ export default {
 
     if (request.method === 'POST' && path === '/api/ai') {
       return handleAiFallback(request, env, origin);
+    }
+
+    if (path === '/api/sentinel-url') {
+      return handleSentinelUrl(request, env, origin);
     }
 
     return jsonResponse({ ok: false, error: 'Not Found' }, 404, origin, env);

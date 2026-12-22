@@ -6,6 +6,11 @@ compatibility_date = "2025-12-01"
 [ai]
 binding = "AI"
 
+# 免費 Workers KV（100,000 次讀/日、1,000 次寫/日，免綁卡）：登記本機哨兵最新 Quick Tunnel 網址
+[[kv_namespaces]]
+binding = "MERIDIAN_KV"
+id = "f2c2d85d7adc413382aeac9758185ab0"
+
 # 請透過 Cloudflare Dashboard 或 wrangler secret 設定以下兩個機密變數（絕不寫死在程式碼中）：
 # npx wrangler secret put FUGLE_API_KEY
 # npx wrangler secret put MERIDIAN_TOKEN

@@ -25,7 +25,30 @@ import sentinel_tunnel as remote_tunnel
 
 DEFAULT_HOST = "127.0.0.1"
 DEFAULT_PORT = 8765
+DEFAULT_CLOUD_PROXY_URL = "https://meridian-proxy.stillread.workers.dev"
 NEWS_MUSEUM_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "local_lab", "news_tags.jsonl")
+
+
+def sync_tunnel_url_to_worker(tunnel_url, token, proxy_url=DEFAULT_CLOUD_PROXY_URL, timeout=6.0):
+    """將免費 Quick Tunnel 網址自動同步（或清除）至專屬 Cloudflare Worker KV（固定入口用）。"""
+    if not token or not proxy_url:
+        return {"ok": False, "skipped": True}
+    endpoint = proxy_url.rstrip("/") + "/api/sentinel-url"
+    headers = {
+        "X-Meridian-Token": str(token).strip(),
+        "User-Agent": "Meridian-Sentinel/6.6",
+    }
+    if tunnel_url:
+        data = json.dumps({"url": str(tunnel_url).strip()}).encode("utf-8")
+        headers["Content-Type"] = "application/json"
+        req = urllib.request.Request(endpoint, data=data, headers=headers, method="POST")
+    else:
+        req = urllib.request.Request(endpoint, headers=headers, method="DELETE")
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            return {"ok": 200 <= getattr(resp, "status", 200) < 300}
+    except Exception as exc:
+        return {"ok": False, "error": str(exc)}
 
 
 def load_news_museum(path=NEWS_MUSEUM_PATH, limit=20):
@@ -271,6 +294,7 @@ DASHBOARD_HTML = """<!DOCTYPE html>
     box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
     display: flex;
     flex-direction: column;
+    min-width: 0;
   }
   .panel-head {
     display: flex; align-items: center; justify-content: space-between;
@@ -336,17 +360,52 @@ DASHBOARD_HTML = """<!DOCTYPE html>
   .alert-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 4px; }
   .alert-title { font-size: 13px; font-weight: 700; }
   .alert-time { font-size: 11px; color: var(--subtle); }
-  .alert-msg { font-size: 12px; color: #374151; line-height: 1.5; }
+  .alert-msg { font-size: 12px; color: #374151; line-height: 1.5; word-break: break-word; overflow-wrap: anywhere; }
 
   /* 候選頁籤 */
-  .tabs { display: inline-flex; background: #F3F4F6; border-radius: 9px; padding: 3px; gap: 2px; }
+  .tabs { display: inline-flex; background: #F3F4F6; border-radius: 9px; padding: 3px; gap: 2px; max-width: 100%; overflow-x: auto; }
   .tab-btn {
-    border: none; background: transparent; color: var(--muted);
+    border: none; background: transparent; color: var(--muted); white-space: nowrap;
     font-size: 12px; font-weight: 600; padding: 5px 12px; border-radius: 7px; cursor: pointer;
   }
   .tab-btn.active { background: #FFFFFF; color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,0.06); }
   .footer {
     margin-top: 16px; text-align: center; font-size: 11px; color: var(--subtle);
+  }
+
+  /* 手機版專屬卡片排版（零切字、免左右滑動） */
+  .m-cards { display: none; }
+  @media (max-width: 640px) {
+    .wrap { padding: 12px 12px 32px; }
+    .topbar { padding: 12px 14px; }
+    .panel { padding: 14px 14px; }
+    .tabs { width: 100%; display: flex; }
+    .tab-btn { flex: 1; text-align: center; padding: 6px 6px; font-size: 11px; }
+    .desktop-table { display: none; }
+    .m-cards { display: flex; flex-direction: column; gap: 10px; }
+    .m-item {
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 12px;
+      background: #FFFFFF;
+    }
+    .m-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .m-item-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px 10px;
+      font-size: 12px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-soft);
+    }
+    .m-kv-label { font-size: 11px; color: var(--muted); }
+    .m-kv-val { font-weight: 600; color: var(--text); }
   }
 </style>
 </head>
@@ -501,7 +560,7 @@ DASHBOARD_HTML = """<!DOCTYPE html>
       hBox.innerHTML = '<div class="empty">目前帳本尚無持倉（可透過 trade_assistant.py 記帳或空手觀察）</div>';
     } else {
       hBox.innerHTML = `
-        <table>
+        <table class="desktop-table">
           <thead>
             <tr>
               <th>標的</th>
@@ -540,6 +599,25 @@ DASHBOARD_HTML = """<!DOCTYPE html>
             `).join('')}
           </tbody>
         </table>
+        <div class="m-cards">
+          ${holdings.map(h => `
+            <div class="m-item">
+              <div class="m-item-top">
+                <div>
+                  <div class="stk-row"><span class="stk-code">${esc(h.code)}</span><span class="stk-name">${esc(h.name)}</span></div>
+                  <div class="cell-sub">${esc(h.strategy)}${h.bias10 != null ? ` · 10MA ${h.bias10 > 0 ? '+' : ''}${Number(h.bias10).toFixed(1)}%` : ''}</div>
+                </div>
+                <span class="tag ${esc(h.statusTone)}">${esc(h.statusLabel)}</span>
+              </div>
+              <div class="m-item-grid num">
+                <div><div class="m-kv-label">現價 / 今日</div><div class="m-kv-val">${fmtPrice(h.price)} <span class="${clsByNum(h.chgPct)}">${fmtPct(h.chgPct)}</span></div></div>
+                <div><div class="m-kv-label">預估損益</div><div class="m-kv-val ${clsByNum(h.netPnl)}">${h.netPnl > 0 ? '+' : ''}${Number(h.netPnl).toLocaleString()} (${fmtPct(h.roiPct)})</div></div>
+                <div><div class="m-kv-label">防守價</div><div class="m-kv-val">${h.stopLoss ? fmtPrice(h.stopLoss) : '--'}${h.isBreakeven ? ' 保本' : ''}</div></div>
+                <div><div class="m-kv-label">目標 / ATR</div><div class="m-kv-val">${h.targetSell ? fmtPrice(h.targetSell) : '--'}${h.atrStop ? ` / ${fmtPrice(h.atrStop)}` : ''}</div></div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
       `;
     }
 
@@ -595,7 +673,7 @@ DASHBOARD_HTML = """<!DOCTYPE html>
       return;
     }
     cBox.innerHTML = summaryBar + `
-      <table style="min-width:680px">
+      <table class="desktop-table" style="min-width:680px">
         <thead>
           <tr>
             <th style="width:11%">日期</th>
@@ -627,6 +705,25 @@ DASHBOARD_HTML = """<!DOCTYPE html>
           }).join('')}
         </tbody>
       </table>
+      <div class="m-cards">
+        ${recent.map(r => {
+          const pol = Number(r.polarity || 0);
+          const polTag = pol > 0
+            ? '<span class="tag xs danger">利多 +1</span>'
+            : (pol < 0 ? '<span class="tag xs good">利空 -1</span>' : '<span class="tag xs">中性 0</span>');
+          const tkText = (r.tickers || []).length ? r.tickers.join(', ') : '';
+          return `
+            <div class="m-item">
+              <div class="m-item-top" style="margin-bottom:6px">
+                <div style="font-size:11px;color:var(--muted)" class="num">${esc(r.date)} · ${esc(r.topic)}</div>
+                ${polTag}
+              </div>
+              <div style="font-size:13px;font-weight:600;line-height:1.45;color:var(--text);word-break:break-word">${esc(r.title)}</div>
+              ${tkText ? `<div class="cell-sub num" style="margin-top:4px">標的：${esc(tkText)}</div>` : ''}
+            </div>
+          `;
+        }).join('')}
+      </div>
     `;
   }
 
@@ -647,7 +744,7 @@ DASHBOARD_HTML = """<!DOCTYPE html>
     }
     const zoneHeader = activeTab === 'steady' ? '建議低接區間' : '層級 · 突破防守';
     cBox.innerHTML = `
-      <table class="fixed-cols" style="min-width:680px">
+      <table class="fixed-cols desktop-table" style="min-width:680px">
         <colgroup>
           <col style="width:28%">
           <col style="width:9%">
@@ -696,6 +793,35 @@ DASHBOARD_HTML = """<!DOCTYPE html>
           }).join('')}
         </tbody>
       </table>
+      <div class="m-cards">
+        ${cands.map(c => {
+          const spHtml = c.spreadPct != null
+            ? (c.spreadPct > 0.5
+                ? `<span class="tag xs warn">價差 ${Number(c.spreadPct).toFixed(2)}%</span>`
+                : `價差 ${Number(c.spreadPct).toFixed(2)}%`)
+            : '--';
+          return `
+          <div class="m-item">
+            <div class="m-item-top">
+              <div>
+                <div class="stk-row">
+                  <span class="stk-code">${esc(c.code)}</span>
+                  <span class="stk-name">${esc(c.name)}</span>
+                  <span class="tag xs">評分 ${c.score != null ? esc(c.score) : '--'}</span>
+                </div>
+                ${(c.badges || []).length ? `<div class="badge-inline" style="margin-top:4px">${c.badges.map(b => `<span class="tag xs ${esc(b.tone)}">${esc(b.label)}</span>`).join('')}</div>` : ''}
+              </div>
+              <span class="tag ${esc(c.tone)}">${esc(c.hint)}</span>
+            </div>
+            <div class="m-item-grid num">
+              <div><div class="m-kv-label">即時價 / 漲跌</div><div class="m-kv-val">${fmtPrice(c.price)} <span class="${clsByNum(c.chgPct)}">${fmtPct(c.chgPct)}</span></div></div>
+              <div><div class="m-kv-label">整股價差</div><div class="m-kv-val">${spHtml}</div></div>
+              <div style="grid-column:1/-1"><div class="m-kv-label">${zoneHeader}</div><div class="m-kv-val">${esc(c.zone)}</div></div>
+            </div>
+          </div>
+        `;
+        }).join('')}
+      </div>
     `;
   }
 
@@ -849,10 +975,14 @@ class DashboardController:
 
     def start_tunnel(self, timeout=20.0):
         self.tunnel_manager.start(timeout=timeout)
-        return self.get_tunnel_public_status()
+        st = self.get_tunnel_public_status()
+        if st.get("ok") and st.get("url"):
+            sync_tunnel_url_to_worker(st["url"], self.get_remote_token())
+        return st
 
     def stop_tunnel(self):
         self.tunnel_manager.stop()
+        sync_tunnel_url_to_worker(None, self.get_remote_token())
         return self.get_tunnel_public_status()
 
     def toggle_tunnel(self):
@@ -915,7 +1045,10 @@ class DashboardController:
     def stop(self):
         self._stop_event.set()
         try:
+            was_running = bool(self.tunnel_manager.status().get("running"))
             self.tunnel_manager.stop()
+            if was_running:
+                sync_tunnel_url_to_worker(None, self.get_remote_token())
         except Exception:
             pass
 
