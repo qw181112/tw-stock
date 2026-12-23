@@ -21,9 +21,24 @@
 
 ## 線上看板實機畫面（深色看盤風）
 
-| 明日策略總表（大盤風險溫度計＋雙策略觀察清單） | 個股指標分析（TradingView 真 K 線＋同步 KD/RSI 副圖） |
-| :---: | :---: |
-| [![明日策略總表](./docs/screenshots/dashboard_overview.png)](./docs/screenshots/dashboard_overview.png) | [![個股真 K 線與動能圖](./docs/screenshots/stock_kline.png)](./docs/screenshots/stock_kline.png) |
+<table>
+  <tr>
+    <th width="50%" align="center">明日策略總表（溫度計＋雙策略選股卡）</th>
+    <th width="50%" align="center">個股指標分析（真 K 線＋KD/RSI＋法人籌碼）</th>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <a href="./docs/screenshots/dashboard_overview.png">
+        <img src="./docs/screenshots/dashboard_overview.png" alt="明日策略總表" width="100%" />
+      </a>
+    </td>
+    <td width="50%" align="center">
+      <a href="./docs/screenshots/stock_kline.png">
+        <img src="./docs/screenshots/stock_kline.png" alt="個股真 K 線與法人籌碼" width="100%" />
+      </a>
+    </td>
+  </tr>
+</table>
 
 ---
 
