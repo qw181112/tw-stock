@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-25 23:44",
+  "updatedAt": "2026-12-26 00:01",
   "globalQuotes": [
     {
       "sym": "NQ=F",
@@ -67,6 +67,13 @@
   ],
   "news": [
     {
+      "source": "Facebook",
+      "title": "在台灣買進口車，都是盤子！ 關稅、貨物稅、奢侈稅…",
+      "pubDate": "Fri, 25 Dec 2026 15:40:09 GMT",
+      "link": "https://news.google.com/rss/articles/CBMi0AJBVV95cUxNYXpKaFdfdHJIVHRPR1htZTVRdldwc1oyREZtbnZaM0RwSkt6M2FpbkMzblFLN2ZUckZ2bm84d1pHWXZvaXRJVlZ3M3pSVXBycDNfd01aR3RDODRzNS1CWV9uYXpSZGJyanU2bEdjQUNGTllNU0w2ZmNwQUotRDNNVTJ4NFpVZDBhcHphUXlYSWxoamtkbGxGVldUTHowZ19pTmUyZVkwMjhvdExBeDFUTEctSFF3aExwVE1tM09UV2xjM2l6ZC1fUE5qaUNoZTM2eS1MM3d6WGxMOW85bGRuN2w3MTFCUkhwYVo0bGwtdEtqWm1YMWxWU0RITHlDd3k1RkhqYzZucWNmSk8tZVJPVTZPcHhkUEFhODZ6eHBSc3pPUV92TV9ldVpsOHZNWDJMRXhtMUJoSjZBeVhVMXo3UEJYT1VkZ0RycXJCaXNUX3g?oc=5",
+      "isRed": true
+    },
+    {
       "source": "Yahoo 國際財經",
       "title": "關稅底定 台積電帶供應鏈赴美 工具機與機械大廠全看好北美市場",
       "pubDate": "Fri, 25 Dec 2026 11:23:38 GMT",
@@ -88,6 +95,13 @@
       "isRed": true
     },
     {
+      "source": "鉅亨網",
+      "title": "華爾街對2027年美股展望分歧大！標普500最高看9000點、AI泡沫與Fed利率成最大變數",
+      "pubDate": "Fri, 25 Dec 2026 10:30:00 GMT",
+      "link": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE9ydllPcXVXbWNfN044WUdqTnVrYXkzNXNYa2hwai1ib2xYend1SGU2WXdsYjhzQkdGcThiTHY3YXhMZUduNjg0LXpfaHhqY2M?oc=5",
+      "isRed": true
+    },
+    {
       "source": "永豐金證券",
       "title": "【1224台股盤前】急殺1,396點外資反手買超約略104億！盤面動能猶存蓄勢反彈，動能排行鎖定【中華資安】【安碁資訊】【浩鼎】｜豐雲學堂2026 年 12 月",
       "pubDate": "Fri, 25 Dec 2026 09:11:15 GMT",
@@ -95,18 +109,11 @@
       "isRed": true
     },
     {
-      "source": "鉅亨網",
-      "title": "川普簽署100%無煙煤關稅！保護美國國內煤礦業",
-      "pubDate": "Fri, 25 Dec 2026 08:06:18 GMT",
-      "link": "https://news.google.com/rss/articles/CBMiT0FVX3lxTFA1dHl2N2YwS2FGZmItZHVwNjJFQWltQm5SZXhWQXBMTmVQd2ZKa1I1dVc5NGdTLWZXZGQ3cVlTSEtCR2UxcDlKM3VSc1RveWs?oc=5",
-      "isRed": true
-    },
-    {
-      "source": "經濟日報",
-      "title": "聯準會升息、美債還能買嗎？ 國銀：可分批鎖利",
-      "pubDate": "Fri, 25 Dec 2026 02:32:54 GMT",
-      "link": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE5uY3FhU3ZuaGlWWXdDSmZIc0t2UWVoMUVsRlNncm5JQkk3QUQ4V2toWlktMzRPQkFDcEh4X1c3SWp0ZnVBRG1QbHhtelBVMEhuM19iZkp1NkN1UdIBX0FVX3lxTE94UFBZcnRvZmdDdk9kU3JqUGwwZ0tOZ3ZySEVRV3BzbUJrb1QwcVVHTHpCUDlFaUZrdzJxTG9ZeFBvYllxb1kyRUJ2LUQyZDdiOHpqWER6REdJQzA5V21F?oc=5",
-      "isRed": true
+      "source": "Yahoo 台股新聞",
+      "title": "中國竊台灣晶片技術「3大手法」曝光！紐時揭不只台積電遭殃：間諜、走私樣樣來",
+      "pubDate": "Fri, 25 Dec 2026 15:47:19 GMT",
+      "link": "https://tw.news.yahoo.com/%E4%B8%AD%E5%9C%8B%E7%AB%8A%E5%8F%B0%E7%81%A3%E6%99%B6%E7%89%87%E6%8A%80%E8%A1%93-3%E5%A4%A7%E6%89%8B%E6%B3%95-%E6%9B%9D%E5%85%89-%E7%B4%90%E6%99%82%E6%8F%AD%E4%B8%8D%E5%8F%AA%E5%8F%B0%E7%A9%8D%E9%9B%BB%E9%81%AD%E6%AE%83-%E9%96%93%E8%AB%9C-154719722.html",
+      "isRed": false
     },
     {
       "source": "經濟日報",
@@ -162,13 +169,6 @@
       "title": "台積電還能再擴張？龔明鑫曝魏哲家「吃光桌上食物」超狂策略：對手永遠追不上",
       "pubDate": "Fri, 25 Dec 2026 13:35:20 GMT",
       "link": "https://tw.stock.yahoo.com/news/%E5%8F%B0%E7%A9%8D%E9%9B%BB%E9%82%84%E8%83%BD%E5%86%8D%E6%93%B4%E5%BC%B5-%E9%BE%94%E6%98%8E%E9%91%AB%E6%9B%9D%E9%AD%8F%E5%93%B2%E5%AE%B6-%E5%90%83%E5%85%89%E6%A1%8C%E4%B8%8A%E9%A3%9F%E7%89%A9-%E8%B6%85%E7%8B%82%E7%AD%96%E7%95%A5-%E5%B0%8D%E6%89%8B%E6%B0%B8%E9%81%A0%E8%BF%BD%E4%B8%8D%E4%B8%8A-133520666.html",
-      "isRed": false
-    },
-    {
-      "source": "Yahoo股市",
-      "title": "人形機器人、無人機、半導體3大題材加持！「汽車零組件廠」再獲美系外資點名減速機最快明年下半年放量",
-      "pubDate": "Fri, 25 Dec 2026 13:30:00 GMT",
-      "link": "https://news.google.com/rss/articles/CBMiygNBVV95cUxORDFlVmlnaWhFdzMwV3RBeEJ0cWROQnU4ZHZKb1hZZVVfQWw0eGlyVEt1djVHWVVKRENmUjV6M3JLUE5NZGhnN2N3YTR0a25KMTlGMUROVzhuS3R1cmlHX0tUOUhyUVRpRmFhWG90bkl6c0tTM05FcTNpLUV2a2lQa2g1aWVzU3hKMnJnWlM0dGNNaEplUmZQRW5WM1BZS0NlMmFjdERSLTBKUjBoTkdXTFFEM3MwNnhtSU96VnFhakcxYnBubk5yQjFaSzlyYVZ4VXc5aDJILVZlbDlGLWRvVG54NDU5LU9QSF83c194N1BDR1ljeXBuRWZNMlFlODFNeldMU3dHT3MzMnh2NGVqZlk0bTZ1c1VxaV9NX3FjZUxqaENkcmJscUEzbGVPRkRCaHJZZEkxQ3FMYWhuRFljMFRsTUtEMGwzLXp6ZklGNDNhVFdYY0tlMVpfcjk3MFctaDVCQ25mM3dBVV85SWQxVEh5bEZBYV9jMkxEY2lwaGxqQ3FzeE9hZkdaVmxhY2I0RVdOOVJhQ1JSdk1HUlJraGg1X3JUSFY1a2dfWGRFSDNuZVA1a2JsSkVUUFlnVnNhNjlfSG5KdDl1QQ?oc=5",
       "isRed": false
     }
   ],
