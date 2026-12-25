@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-24 16:12",
+  "updatedAt": "2026-12-25 16:12",
   "tradingDates": [
     "2026-11-27",
     "2026-11-30",
@@ -5754,7 +5754,7 @@
             "t10RetPct": 8.68,
             "bench0050RetPct": -2.03,
             "t10ExcessPct": 10.71,
-            "mfePct": 9.81,
+            "mfePct": 11.32,
             "maePct": -8.68,
             "exDivGapTotal": 0.0,
             "intradayOhlcDays": 4
@@ -5774,12 +5774,12 @@
             "entryDate": "2026-12-10",
             "exitDate": "2026-12-24",
             "entryPrice": 397.5,
-            "exitPriceAdj": 346.5,
-            "t10RetPct": -12.83,
+            "exitPriceAdj": 365.0,
+            "t10RetPct": -8.18,
             "bench0050RetPct": -2.03,
-            "t10ExcessPct": -10.8,
+            "t10ExcessPct": -6.15,
             "mfePct": 9.43,
-            "maePct": -14.09,
+            "maePct": -14.72,
             "exDivGapTotal": 0.0,
             "intradayOhlcDays": 4
           }
@@ -5805,7 +5805,7 @@
             "mfePct": 3.79,
             "maePct": -4.03,
             "exDivGapTotal": 0.0,
-            "intradayOhlcDays": 3
+            "intradayOhlcDays": 4
           }
         },
         {
@@ -5822,12 +5822,12 @@
             "entryDate": "2026-12-10",
             "exitDate": "2026-12-24",
             "entryPrice": 65.0,
-            "exitPriceAdj": 48.0,
-            "t10RetPct": -26.15,
+            "exitPriceAdj": 47.1,
+            "t10RetPct": -27.54,
             "bench0050RetPct": -2.03,
-            "t10ExcessPct": -24.12,
+            "t10ExcessPct": -25.51,
             "mfePct": -8.31,
-            "maePct": -26.15,
+            "maePct": -27.69,
             "exDivGapTotal": 0.0,
             "intradayOhlcDays": 4
           }
@@ -5875,7 +5875,7 @@
             "bench0050RetPct": -2.03,
             "t10ExcessPct": -9.58,
             "mfePct": -1.21,
-            "maePct": -15.08,
+            "maePct": -13.42,
             "exDivGapTotal": 0.0,
             "intradayOhlcDays": 4
           }
@@ -5899,7 +5899,7 @@
             "bench0050RetPct": -2.03,
             "t10ExcessPct": 0.18,
             "mfePct": 8.62,
-            "maePct": -14.15,
+            "maePct": -9.54,
             "exDivGapTotal": 0.0,
             "intradayOhlcDays": 4
           }
@@ -5923,7 +5923,7 @@
             "bench0050RetPct": -2.03,
             "t10ExcessPct": -7.63,
             "mfePct": 4.63,
-            "maePct": -6.39,
+            "maePct": -10.88,
             "exDivGapTotal": 0.0,
             "intradayOhlcDays": 4
           }
@@ -5973,7 +5973,7 @@
             "mfePct": 11.9,
             "maePct": -11.25,
             "exDivGapTotal": 0.0,
-            "intradayOhlcDays": 3
+            "intradayOhlcDays": 4
           }
         }
       ],
@@ -6001,7 +6001,7 @@
             "mfePct": 3.79,
             "maePct": -4.03,
             "exDivGapTotal": 0.0,
-            "intradayOhlcDays": 3
+            "intradayOhlcDays": 4
           }
         },
         {
@@ -6020,10 +6020,10 @@
             "entryDate": "2026-12-10",
             "exitDate": "2026-12-24",
             "entryPrice": 518.0,
-            "exitPriceAdj": 476.5,
-            "t10RetPct": -8.01,
+            "exitPriceAdj": 482.0,
+            "t10RetPct": -6.95,
             "bench0050RetPct": -2.03,
-            "t10ExcessPct": -5.98,
+            "t10ExcessPct": -4.92,
             "mfePct": 5.21,
             "maePct": -8.4,
             "exDivGapTotal": 0.0,
@@ -6077,7 +6077,7 @@
             "bench0050RetPct": -2.03,
             "t10ExcessPct": -3.61,
             "mfePct": 12.17,
-            "maePct": -11.28,
+            "maePct": -11.87,
             "exDivGapTotal": 0.0,
             "intradayOhlcDays": 4
           }
@@ -6107,7 +6107,7 @@
             "mfePct": 44.73,
             "maePct": -5.91,
             "exDivGapTotal": 0.0,
-            "intradayOhlcDays": 3
+            "intradayOhlcDays": 4
           }
         }
       ],
@@ -6135,7 +6135,7 @@
             "mfePct": 3.79,
             "maePct": -4.03,
             "exDivGapTotal": 0.0,
-            "intradayOhlcDays": 3
+            "intradayOhlcDays": 4
           }
         },
         {
@@ -6155,10 +6155,10 @@
             "entryDate": "2026-12-10",
             "exitDate": "2026-12-24",
             "entryPrice": 518.0,
-            "exitPriceAdj": 476.5,
-            "t10RetPct": -8.01,
+            "exitPriceAdj": 482.0,
+            "t10RetPct": -6.95,
             "bench0050RetPct": -2.03,
-            "t10ExcessPct": -5.98,
+            "t10ExcessPct": -4.92,
             "mfePct": 5.21,
             "maePct": -8.4,
             "exDivGapTotal": 0.0,
@@ -6207,10 +6207,10 @@
             "entryDate": "2026-12-10",
             "exitDate": "2026-12-24",
             "entryPrice": 59.7,
-            "exitPriceAdj": 58.2,
-            "t10RetPct": -2.51,
+            "exitPriceAdj": 59.0,
+            "t10RetPct": -1.17,
             "bench0050RetPct": -2.03,
-            "t10ExcessPct": -0.48,
+            "t10ExcessPct": 0.86,
             "mfePct": 2.85,
             "maePct": -9.38,
             "exDivGapTotal": 0.0,
@@ -6268,7 +6268,7 @@
             "mfePct": 44.73,
             "maePct": -5.91,
             "exDivGapTotal": 0.0,
-            "intradayOhlcDays": 3
+            "intradayOhlcDays": 4
           }
         },
         {
@@ -6293,7 +6293,7 @@
             "bench0050RetPct": -2.03,
             "t10ExcessPct": -3.61,
             "mfePct": 12.17,
-            "maePct": -11.28,
+            "maePct": -11.87,
             "exDivGapTotal": 0.0,
             "intradayOhlcDays": 4
           }
@@ -16224,11 +16224,11 @@
     "2026-12-24": {
       "date": "2026-12-24",
       "strategyVersion": "v6.1",
-      "updatedAt": "2026-12-24 16:08",
+      "updatedAt": "2026-12-25 16:08",
       "benchmark0050": 89.25,
       "taiexClose": 38040.02,
       "usdTwd": 33.045,
-      "aboveMa20Pct": 37.5,
+      "aboveMa20Pct": 39.2,
       "highVolatility": true,
       "avgRange5Pct": 2.74,
       "thermoLow": 25,
@@ -16236,31 +16236,31 @@
       "thermoRegime": "弱勢整理",
       "topSubSectors": [
         {
+          "name": "其他電子",
+          "count": 5,
+          "upCount": 5,
+          "aboveMa20Count": 3,
+          "avgChgPct": 4.54,
+          "leaderCode": "2359",
+          "leaderName": "所羅門",
+          "leaderChgPct": 9.91
+        },
+        {
           "name": "電子工",
-          "count": 29,
-          "upCount": 25,
+          "count": 30,
+          "upCount": 26,
           "aboveMa20Count": 10,
-          "avgChgPct": 4.09,
+          "avgChgPct": 3.97,
           "leaderCode": "3017",
           "leaderName": "奇鋐",
           "leaderChgPct": 9.93
         },
         {
-          "name": "其他電子",
-          "count": 4,
-          "upCount": 4,
-          "aboveMa20Count": 2,
-          "avgChgPct": 3.2,
-          "leaderCode": "2464",
-          "leaderName": "盟立",
-          "leaderChgPct": 7.1
-        },
-        {
           "name": "電機重電",
-          "count": 5,
-          "upCount": 4,
-          "aboveMa20Count": 4,
-          "avgChgPct": 2.59,
+          "count": 6,
+          "upCount": 5,
+          "aboveMa20Count": 5,
+          "avgChgPct": 2.75,
           "leaderCode": "8996",
           "leaderName": "高力",
           "leaderChgPct": 7.05
@@ -16282,7 +16282,7 @@
           "volPeakDistPct": 9.54,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": null,
+          "marginNet5": -1295,
           "warnings": [],
           "hasWarning": false,
           "pressureWarning": false,
@@ -16303,7 +16303,28 @@
           "volPeakDistPct": -5.64,
           "noPeWarning": true,
           "marginKnifeWarning": false,
-          "marginNet5": null,
+          "marginNet5": -2393,
+          "warnings": [],
+          "hasWarning": false,
+          "pressureWarning": false,
+          "coreWarning": false
+        },
+        {
+          "code": "2603",
+          "name": "長榮",
+          "subSector": "航運",
+          "price": 256.0,
+          "isEtf": false,
+          "score": 96,
+          "momentumScore": 0,
+          "breakoutTier": "",
+          "rs5": 2.18,
+          "rs20": 3.63,
+          "atrPct": 3.04,
+          "volPeakDistPct": 3.12,
+          "noPeWarning": false,
+          "marginKnifeWarning": false,
+          "marginNet5": -258,
           "warnings": [],
           "hasWarning": false,
           "pressureWarning": false,
@@ -16324,7 +16345,7 @@
           "volPeakDistPct": 14.83,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": null,
+          "marginNet5": 1689,
           "warnings": [],
           "hasWarning": false,
           "pressureWarning": false,
@@ -16345,26 +16366,26 @@
           "volPeakDistPct": 4.07,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": null,
+          "marginNet5": -613,
           "warnings": [],
           "hasWarning": false,
           "pressureWarning": false,
           "coreWarning": false
         },
         {
-          "code": "2412",
-          "name": "中華電",
-          "subSector": "通信網路",
-          "price": 170.0,
+          "code": "3293",
+          "name": "鈊象",
+          "subSector": "文化創意",
+          "price": 803.0,
           "isEtf": false,
           "score": 93,
           "momentumScore": 0,
           "breakoutTier": "",
-          "rs5": 0.01,
-          "rs20": 4.94,
-          "atrPct": 1.95,
-          "volPeakDistPct": 0.29,
-          "noPeWarning": false,
+          "rs5": -1.36,
+          "rs20": 5.26,
+          "atrPct": 3.43,
+          "volPeakDistPct": 1.37,
+          "noPeWarning": true,
           "marginKnifeWarning": false,
           "marginNet5": null,
           "warnings": [],
@@ -16387,6 +16408,27 @@
           "volPeakDistPct": 11.41,
           "noPeWarning": false,
           "marginKnifeWarning": false,
+          "marginNet5": 4274,
+          "warnings": [],
+          "hasWarning": false,
+          "pressureWarning": false,
+          "coreWarning": false
+        },
+        {
+          "code": "6199",
+          "name": "天品",
+          "subSector": "傳產其他",
+          "price": 190.0,
+          "isEtf": false,
+          "score": 91,
+          "momentumScore": 0,
+          "breakoutTier": "",
+          "rs5": 3.85,
+          "rs20": 12.67,
+          "atrPct": 1.26,
+          "volPeakDistPct": -10.0,
+          "noPeWarning": true,
+          "marginKnifeWarning": false,
           "marginNet5": null,
           "warnings": [],
           "hasWarning": false,
@@ -16408,68 +16450,26 @@
           "volPeakDistPct": 12.52,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": null,
+          "marginNet5": -450,
           "warnings": [],
           "hasWarning": false,
           "pressureWarning": false,
           "coreWarning": false
         },
         {
-          "code": "3293",
-          "name": "鈊象",
-          "subSector": "文化創意",
-          "price": 803.0,
+          "code": "3105",
+          "name": "穩懋",
+          "subSector": "半導體",
+          "price": 537.0,
           "isEtf": false,
           "score": 88,
           "momentumScore": 0,
           "breakoutTier": "",
-          "rs5": -1.36,
-          "rs20": 5.26,
-          "atrPct": 3.43,
-          "volPeakDistPct": 1.37,
-          "noPeWarning": false,
-          "marginKnifeWarning": false,
-          "marginNet5": null,
-          "warnings": [],
-          "hasWarning": false,
-          "pressureWarning": false,
-          "coreWarning": false
-        },
-        {
-          "code": "6199",
-          "name": "天品",
-          "subSector": "傳產其他",
-          "price": 190.0,
-          "isEtf": false,
-          "score": 86,
-          "momentumScore": 0,
-          "breakoutTier": "",
-          "rs5": 3.85,
-          "rs20": 12.67,
-          "atrPct": 1.26,
-          "volPeakDistPct": -10.0,
-          "noPeWarning": false,
-          "marginKnifeWarning": false,
-          "marginNet5": null,
-          "warnings": [],
-          "hasWarning": false,
-          "pressureWarning": false,
-          "coreWarning": false
-        },
-        {
-          "code": "3661",
-          "name": "世芯-KY",
-          "subSector": "電子工",
-          "price": 4125.0,
-          "isEtf": false,
-          "score": 83,
-          "momentumScore": 0,
-          "breakoutTier": "",
-          "rs5": -7.33,
-          "rs20": 13.28,
-          "atrPct": 8.12,
-          "volPeakDistPct": 16.85,
-          "noPeWarning": false,
+          "rs5": -7.62,
+          "rs20": 23.65,
+          "atrPct": 10.76,
+          "volPeakDistPct": 18.44,
+          "noPeWarning": true,
           "marginKnifeWarning": false,
           "marginNet5": null,
           "warnings": [],
@@ -16479,6 +16479,27 @@
         }
       ],
       "strategyB": [
+        {
+          "code": "6416",
+          "name": "瑞祺電通",
+          "subSector": "通信網路",
+          "price": 177.0,
+          "isEtf": false,
+          "score": 76,
+          "momentumScore": 99,
+          "breakoutTier": "MAIN",
+          "rs5": 14.42,
+          "rs20": 64.48,
+          "atrPct": 8.72,
+          "volPeakDistPct": 5.08,
+          "noPeWarning": false,
+          "marginKnifeWarning": false,
+          "marginNet5": -73,
+          "warnings": [],
+          "hasWarning": false,
+          "pressureWarning": false,
+          "coreWarning": false
+        },
         {
           "code": "5388",
           "name": "中磊",
@@ -16494,7 +16515,77 @@
           "volPeakDistPct": -6.39,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": null,
+          "marginNet5": 4037,
+          "warnings": [
+            "5日大漲"
+          ],
+          "hasWarning": true,
+          "pressureWarning": false,
+          "coreWarning": true
+        },
+        {
+          "code": "6214",
+          "name": "精誠",
+          "subSector": "資訊服務",
+          "price": 235.5,
+          "isEtf": false,
+          "score": 76,
+          "momentumScore": 79,
+          "breakoutTier": "MAIN",
+          "rs5": 23.89,
+          "rs20": 39.36,
+          "atrPct": 4.62,
+          "volPeakDistPct": 4.25,
+          "noPeWarning": false,
+          "marginKnifeWarning": false,
+          "marginNet5": 521,
+          "warnings": [
+            "5日大漲",
+            "前波壓力"
+          ],
+          "hasWarning": true,
+          "pressureWarning": true,
+          "coreWarning": true
+        },
+        {
+          "code": "6472",
+          "name": "保瑞",
+          "subSector": "生技醫療",
+          "price": 380.5,
+          "isEtf": false,
+          "score": 51,
+          "momentumScore": 85,
+          "breakoutTier": "CANDIDATE",
+          "rs5": 12.83,
+          "rs20": 38.49,
+          "atrPct": 6.19,
+          "volPeakDistPct": 6.96,
+          "noPeWarning": false,
+          "marginKnifeWarning": false,
+          "marginNet5": 174,
+          "warnings": [
+            "上影線"
+          ],
+          "hasWarning": true,
+          "pressureWarning": false,
+          "coreWarning": true
+        },
+        {
+          "code": "2049",
+          "name": "上銀",
+          "subSector": "電機重電",
+          "price": 394.5,
+          "isEtf": false,
+          "score": 76,
+          "momentumScore": 63,
+          "breakoutTier": "CANDIDATE",
+          "rs5": 23.68,
+          "rs20": 45.52,
+          "atrPct": 7.26,
+          "volPeakDistPct": 6.46,
+          "noPeWarning": false,
+          "marginKnifeWarning": false,
+          "marginNet5": 4398,
           "warnings": [
             "5日大漲"
           ],
@@ -16517,7 +16608,7 @@
           "volPeakDistPct": 1.58,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": null,
+          "marginNet5": -5494,
           "warnings": [
             "前波壓力"
           ],
@@ -16542,7 +16633,7 @@
           "volPeakDistPct": 11.95,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": null,
+          "marginNet5": 10,
           "warnings": [
             "爆量"
           ],
@@ -16565,7 +16656,7 @@
           "volPeakDistPct": 29.18,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": null,
+          "marginNet5": -1103,
           "warnings": [
             "5日大漲"
           ],
@@ -16574,21 +16665,21 @@
           "coreWarning": true
         },
         {
-          "code": "6271",
-          "name": "同欣電",
-          "subSector": "半導體",
-          "price": 202.0,
+          "code": "2049",
+          "name": "上銀",
+          "subSector": "電機重電",
+          "price": 394.5,
           "isEtf": false,
-          "score": 83,
-          "momentumScore": 0,
-          "breakoutTier": "",
-          "rs5": -1.35,
-          "rs20": 10.57,
-          "atrPct": 8.26,
-          "volPeakDistPct": 17.57,
+          "score": 76,
+          "momentumScore": 63,
+          "breakoutTier": "CANDIDATE",
+          "rs5": 23.68,
+          "rs20": 45.52,
+          "atrPct": 7.26,
+          "volPeakDistPct": 6.46,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": null,
+          "marginNet5": 4398,
           "warnings": [
             "5日大漲"
           ],
@@ -16611,7 +16702,7 @@
           "volPeakDistPct": 1.04,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": null,
+          "marginNet5": 344,
           "warnings": [
             "爆量"
           ],
@@ -16634,53 +16725,7 @@
           "volPeakDistPct": -6.39,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": null,
-          "warnings": [
-            "5日大漲"
-          ],
-          "hasWarning": true,
-          "pressureWarning": false,
-          "coreWarning": true
-        },
-        {
-          "code": "2049",
-          "name": "上銀",
-          "subSector": "電機重電",
-          "price": 394.5,
-          "isEtf": false,
-          "score": 76,
-          "momentumScore": 0,
-          "breakoutTier": "",
-          "rs5": 23.68,
-          "rs20": 45.52,
-          "atrPct": 7.26,
-          "volPeakDistPct": 6.46,
-          "noPeWarning": false,
-          "marginKnifeWarning": false,
-          "marginNet5": null,
-          "warnings": [
-            "5日大漲"
-          ],
-          "hasWarning": true,
-          "pressureWarning": false,
-          "coreWarning": true
-        },
-        {
-          "code": "4919",
-          "name": "新唐",
-          "subSector": "半導體",
-          "price": 121.5,
-          "isEtf": false,
-          "score": 76,
-          "momentumScore": 0,
-          "breakoutTier": "",
-          "rs5": 17.42,
-          "rs20": 37.39,
-          "atrPct": 7.84,
-          "volPeakDistPct": 37.45,
-          "noPeWarning": true,
-          "marginKnifeWarning": false,
-          "marginNet5": null,
+          "marginNet5": 4037,
           "warnings": [
             "5日大漲"
           ],
@@ -16703,12 +16748,60 @@
           "volPeakDistPct": -10.02,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": null,
+          "marginNet5": -1372,
           "warnings": [
             "5日大漲"
           ],
           "hasWarning": true,
           "pressureWarning": false,
+          "coreWarning": true
+        },
+        {
+          "code": "4919",
+          "name": "新唐",
+          "subSector": "半導體",
+          "price": 121.5,
+          "isEtf": false,
+          "score": 76,
+          "momentumScore": 0,
+          "breakoutTier": "",
+          "rs5": 17.42,
+          "rs20": 37.39,
+          "atrPct": 7.84,
+          "volPeakDistPct": 37.45,
+          "noPeWarning": true,
+          "marginKnifeWarning": false,
+          "marginNet5": 1502,
+          "warnings": [
+            "5日大漲"
+          ],
+          "hasWarning": true,
+          "pressureWarning": false,
+          "coreWarning": true
+        },
+        {
+          "code": "6214",
+          "name": "精誠",
+          "subSector": "資訊服務",
+          "price": 235.5,
+          "isEtf": false,
+          "score": 76,
+          "momentumScore": 79,
+          "breakoutTier": "MAIN",
+          "rs5": 23.89,
+          "rs20": 39.36,
+          "atrPct": 4.62,
+          "volPeakDistPct": 4.25,
+          "noPeWarning": false,
+          "marginKnifeWarning": false,
+          "marginNet5": 521,
+          "warnings": [
+            "5日大漲",
+            "爆量",
+            "前波壓力"
+          ],
+          "hasWarning": true,
+          "pressureWarning": true,
           "coreWarning": true
         },
         {
@@ -16726,7 +16819,7 @@
           "volPeakDistPct": -1.91,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": null,
+          "marginNet5": -490,
           "warnings": [
             "5日大漲",
             "急漲"
@@ -16750,7 +16843,7 @@
           "volPeakDistPct": -33.14,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": null,
+          "marginNet5": -170,
           "warnings": [
             "5日大漲"
           ],
@@ -16762,32 +16855,33 @@
       "priceMap": {
         "2618": 45.6,
         "3715": 159.5,
+        "2603": 256.0,
         "4916": 104.5,
         "2468": 66.4,
-        "2412": 170.0,
-        "2464": 188.5,
-        "2454": 3515.0,
         "3293": 803.0,
+        "2464": 188.5,
         "6199": 190.0,
+        "2454": 3515.0,
+        "3105": 537.0,
+        "2105": 29.95,
         "3661": 4125.0,
         "3443": 6445.0,
-        "2301": 215.0,
         "8996": 1215.0,
+        "2301": 215.0,
         "2357": 785.0,
-        "3105": 537.0,
-        "1326": 60.1,
         "3491": 1550.0,
         "6285": 278.5,
-        "2451": 297.5,
         "4576": 290.5,
+        "6416": 177.0,
+        "2451": 297.5,
         "1303": 183.5,
-        "0050": 89.25,
         "3711": 508.0,
+        "0050": 89.25,
         "6505": 76.6,
         "2887": 32.1,
         "2317": 225.0,
-        "3704": 54.7,
         "6526": 871.0,
+        "3704": 54.7,
         "6213": 407.5,
         "2303": 82.3,
         "3231": 147.0,
@@ -16795,33 +16889,36 @@
         "5269": 1345.0,
         "3529": 3670.0,
         "2330": 2120.0,
-        "009816": 13.05,
-        "0056": 44.76,
         "2313": 178.5,
         "2471": 94.3,
         "2395": 807.0,
         "3029": 165.5,
-        "2485": 35.05,
+        "6147": 132.0,
+        "6690": 376.0,
+        "5289": 813.0,
+        "8046": 459.5,
         "2880": 36.65,
         "2344": 98.1,
-        "8046": 459.5,
         "2449": 162.0,
         "3406": 650.0,
         "2884": 36.7,
-        "6147": 132.0,
+        "6442": 893.0,
+        "2337": 59.4,
         "6669": 1675.0,
         "2382": 296.0,
-        "6690": 376.0,
-        "5289": 813.0,
+        "6472": 380.5,
+        "1519": 611.0,
+        "3260": 338.0,
         "3189": 357.5,
         "3008": 3870.0,
         "4958": 262.5,
         "6770": 46.65,
         "3481": 30.4,
-        "00919": 26.16,
+        "1815": 86.9,
+        "6223": 2955.0,
         "2492": 211.0,
+        "8299": 1610.0,
         "3702": 94.7,
-        "3260": 338.0,
         "2408": 270.0,
         "2308": 1035.0,
         "2345": 1590.0,
@@ -16830,96 +16927,97 @@
         "3665": 1150.0,
         "2376": 241.0,
         "2409": 21.2,
-        "1815": 86.9,
-        "6223": 2955.0,
-        "8299": 1610.0,
-        "3037": 561.0,
-        "2383": 3250.0,
-        "00406A": 6.02,
-        "2368": 612.0,
-        "00981A": 19.5,
-        "2360": 894.0,
-        "3026": 313.0,
-        "6805": 1200.0,
-        "3167": 483.0,
         "3081": 1285.0,
         "3324": 795.0,
-        "7750": 1590.0,
+        "3037": 561.0,
+        "2383": 3250.0,
+        "2368": 612.0,
+        "00406A": 6.02,
+        "00981A": 19.5,
+        "3026": 313.0,
+        "2360": 894.0,
+        "6805": 1200.0,
+        "3167": 483.0,
         "6274": 520.0,
         "4979": 269.0,
         "8358": 225.0,
-        "8033": 134.0,
-        "2374": 59.7,
+        "7750": 1590.0,
         "3023": 309.5,
         "2355": 58.6,
-        "6271": 202.0,
+        "2049": 394.5,
         "6446": 1440.0,
         "5388": 109.5,
-        "2049": 394.5,
-        "4919": 121.5,
         "3036": 214.5,
+        "4919": 121.5,
+        "6214": 235.5,
         "2316": 157.0,
         "7765": 688.0,
         "2379": 830.0,
         "3596": 208.0,
         "2881": 124.5,
+        "2359": 122.0,
         "3653": 4925.0,
+        "6245": 149.0,
         "00632R": 11.39,
         "3706": 75.1,
-        "6245": 149.0,
-        "3533": 1770.0,
         "6510": 1675.0,
+        "3533": 1770.0,
         "00631L": 23.46,
         "3017": 2325.0,
-        "2455": 267.5,
         "00685L": 7.53,
+        "2455": 267.5,
         "2886": 42.7,
-        "2891": 56.4,
         "5274": 9650.0,
-        "2890": 32.65,
-        "7769": 2450.0,
+        "2891": 56.4,
         "6515": 2640.0,
+        "7769": 2450.0,
+        "2890": 32.65,
         "2059": 5525.0,
-        "1301": 58.2,
-        "1519": 590.0,
-        "1795": 183.0,
-        "2367": 35.65,
-        "2465": 94.6,
-        "2466": 346.5,
-        "2603": 256.5,
-        "2610": 21.05,
-        "2615": 102.5,
-        "2885": 57.6,
-        "2892": 32.65,
-        "3006": 187.0,
-        "3035": 186.0,
-        "3044": 476.5,
+        "1301": 59.0,
+        "1795": 183.5,
+        "2367": 36.4,
+        "2412": 170.0,
+        "2465": 93.4,
+        "2466": 365.0,
+        "2610": 20.95,
+        "2615": 103.0,
+        "2885": 58.1,
+        "2892": 32.55,
+        "3006": 186.0,
+        "3035": 185.5,
+        "3044": 482.0,
         "3045": 125.5,
-        "3605": 99.9,
-        "3701": 48.0,
-        "4540": 66.0,
-        "6416": 169.5,
-        "6443": 23.15,
-        "6614": 85.4,
-        "6672": 302.0,
-        "8039": 116.5
+        "3605": 97.3,
+        "3701": 47.1,
+        "4540": 68.1,
+        "6271": 202.0,
+        "6443": 23.2,
+        "6614": 81.2,
+        "6672": 312.5,
+        "8039": 120.5,
+        "2221": 112.0,
+        "3147": 345.5,
+        "3564": 71.8,
+        "6148": 42.7,
+        "6150": 78.3,
+        "6173": 129.0,
+        "6925": 114.5,
+        "7717": 715.0,
+        "8069": 145.0,
+        "8234": 83.0
       },
       "exDivEvents": {
         "2330": {
           "date": "2026-12-10",
           "gap": 7.01
         },
-        "00919": {
-          "date": "2026-12-16",
-          "gap": 1.25
+        "8299": {
+          "date": "2026-12-15",
+          "gap": 60.47
         },
         "2345": {
           "date": "2026-12-04",
           "gap": 8.81
-        },
-        "8299": {
-          "date": "2026-12-15",
-          "gap": 60.47
         },
         "00406A": {
           "date": "2026-12-02",
@@ -16932,619 +17030,764 @@
       },
       "ohlcMap": {
         "00406A": {
-          "h": 6.2,
-          "l": 5.86,
-          "c": 5.86
+          "h": 6.04,
+          "l": 5.91,
+          "c": 6.02
         },
         "0050": {
-          "h": 90.2,
-          "l": 87.05,
-          "c": 87.05
-        },
-        "0056": {
-          "h": 45.33,
-          "l": 44.25,
-          "c": 44.32
+          "h": 89.7,
+          "l": 88.2,
+          "c": 89.25
         },
         "00631L": {
-          "h": 24.09,
-          "l": 22.3,
-          "c": 22.3
+          "h": 23.73,
+          "l": 22.95,
+          "c": 23.46
         },
         "00632R": {
-          "h": 11.7,
-          "l": 11.26,
-          "c": 11.7
+          "h": 11.55,
+          "l": 11.32,
+          "c": 11.39
         },
         "00685L": {
-          "h": 7.78,
-          "l": 7.19,
-          "c": 7.19
-        },
-        "00919": {
-          "h": 26.31,
-          "l": 25.87,
-          "c": 25.87
-        },
-        "009816": {
-          "h": 13.22,
-          "l": 12.75,
-          "c": 12.75
+          "h": 7.62,
+          "l": 7.36,
+          "c": 7.53
         },
         "00981A": {
-          "h": 19.99,
-          "l": 18.65,
-          "c": 18.65
+          "h": 19.52,
+          "l": 18.97,
+          "c": 19.5
         },
         "1301": {
-          "h": 59.8,
-          "l": 58.1,
-          "c": 58.2
+          "h": 59.7,
+          "l": 58.2,
+          "c": 59.0
         },
         "1303": {
-          "h": 194.5,
-          "l": 180.0,
+          "h": 188.0,
+          "l": 175.5,
           "c": 183.5
         },
-        "1326": {
-          "h": 61.9,
-          "l": 59.4,
-          "c": 59.4
-        },
         "1519": {
-          "h": 618.0,
+          "h": 619.0,
           "l": 588.0,
-          "c": 590.0
+          "c": 611.0
         },
         "1795": {
           "h": 185.5,
-          "l": 177.0,
-          "c": 183.0
+          "l": 181.0,
+          "c": 183.5
         },
         "1802": {
-          "h": 53.3,
-          "l": 49.9,
+          "h": 51.5,
+          "l": 49.1,
           "c": 50.0
         },
         "2049": {
-          "h": 412.0,
-          "l": 371.0,
-          "c": 379.0
+          "h": 398.0,
+          "l": 374.0,
+          "c": 394.5
         },
         "2059": {
-          "h": 5520.0,
-          "l": 5195.0,
-          "c": 5220.0
+          "h": 5620.0,
+          "l": 5350.0,
+          "c": 5525.0
+        },
+        "2105": {
+          "h": 29.95,
+          "l": 27.9,
+          "c": 29.95
         },
         "2301": {
-          "h": 211.0,
-          "l": 201.0,
-          "c": 201.0
+          "h": 216.5,
+          "l": 206.5,
+          "c": 215.0
         },
         "2303": {
-          "h": 86.4,
-          "l": 82.0,
-          "c": 82.1
+          "h": 83.7,
+          "l": 81.3,
+          "c": 82.3
         },
         "2308": {
-          "h": 1085.0,
-          "l": 990.0,
-          "c": 990.0
+          "h": 1070.0,
+          "l": 1005.0,
+          "c": 1035.0
         },
         "2313": {
-          "h": 186.0,
-          "l": 168.0,
-          "c": 171.0
+          "h": 184.5,
+          "l": 173.0,
+          "c": 178.5
         },
         "2316": {
-          "h": 154.0,
-          "l": 142.5,
-          "c": 143.0
+          "h": 157.0,
+          "l": 145.0,
+          "c": 157.0
         },
         "2317": {
-          "h": 225.5,
-          "l": 218.0,
-          "c": 219.5
+          "h": 225.0,
+          "l": 219.0,
+          "c": 225.0
         },
         "2327": {
-          "h": 343.0,
-          "l": 316.5,
-          "c": 319.0
+          "h": 329.0,
+          "l": 315.0,
+          "c": 323.0
         },
         "2330": {
-          "h": 2135.0,
-          "l": 2060.0,
-          "c": 2065.0
+          "h": 2140.0,
+          "l": 2095.0,
+          "c": 2120.0
+        },
+        "2337": {
+          "h": 61.3,
+          "l": 57.9,
+          "c": 59.4
         },
         "2344": {
-          "h": 106.5,
-          "l": 100.0,
-          "c": 100.0
+          "h": 103.0,
+          "l": 97.9,
+          "c": 98.1
         },
         "2345": {
-          "h": 1595.0,
-          "l": 1495.0,
-          "c": 1495.0
+          "h": 1605.0,
+          "l": 1485.0,
+          "c": 1590.0
         },
         "2355": {
           "h": 60.5,
-          "l": 56.3,
-          "c": 58.5
+          "l": 57.7,
+          "c": 58.6
         },
         "2357": {
-          "h": 801.0,
-          "l": 781.0,
-          "c": 781.0
+          "h": 792.0,
+          "l": 775.0,
+          "c": 785.0
+        },
+        "2359": {
+          "h": 122.0,
+          "l": 109.5,
+          "c": 122.0
         },
         "2360": {
-          "h": 988.0,
-          "l": 857.0,
-          "c": 870.0
+          "h": 900.0,
+          "l": 851.0,
+          "c": 894.0
         },
         "2367": {
-          "h": 38.1,
-          "l": 34.75,
-          "c": 35.65
+          "h": 37.65,
+          "l": 35.4,
+          "c": 36.4
         },
         "2368": {
-          "h": 643.0,
-          "l": 583.0,
-          "c": 587.0
-        },
-        "2374": {
-          "h": 63.5,
-          "l": 58.0,
-          "c": 59.5
+          "h": 619.0,
+          "l": 579.0,
+          "c": 612.0
         },
         "2376": {
-          "h": 245.0,
-          "l": 235.0,
-          "c": 236.5
+          "h": 243.0,
+          "l": 236.0,
+          "c": 241.0
         },
         "2379": {
-          "h": 867.0,
-          "l": 823.0,
-          "c": 856.0
+          "h": 863.0,
+          "l": 818.0,
+          "c": 830.0
         },
         "2382": {
-          "h": 289.5,
-          "l": 284.5,
-          "c": 289.5
+          "h": 296.0,
+          "l": 288.5,
+          "c": 296.0
         },
         "2383": {
-          "h": 3425.0,
+          "h": 3295.0,
           "l": 3085.0,
-          "c": 3090.0
+          "c": 3250.0
         },
         "2395": {
-          "h": 833.0,
-          "l": 785.0,
-          "c": 813.0
+          "h": 828.0,
+          "l": 790.0,
+          "c": 807.0
         },
         "2408": {
-          "h": 300.0,
-          "l": 272.5,
-          "c": 276.5
+          "h": 282.5,
+          "l": 263.0,
+          "c": 270.0
         },
         "2409": {
-          "h": 22.6,
-          "l": 21.45,
-          "c": 21.5
+          "h": 22.1,
+          "l": 20.8,
+          "c": 21.2
         },
         "2412": {
-          "h": 173.0,
-          "l": 169.5,
-          "c": 169.5
+          "h": 171.5,
+          "l": 169.0,
+          "c": 170.0
         },
         "2449": {
-          "h": 170.5,
-          "l": 160.0,
-          "c": 162.5
+          "h": 167.5,
+          "l": 158.0,
+          "c": 162.0
         },
         "2451": {
-          "h": 298.5,
-          "l": 283.5,
-          "c": 291.5
+          "h": 298.0,
+          "l": 290.5,
+          "c": 297.5
         },
         "2454": {
-          "h": 3760.0,
-          "l": 3505.0,
-          "c": 3510.0
+          "h": 3645.0,
+          "l": 3510.0,
+          "c": 3515.0
         },
         "2455": {
-          "h": 325.5,
-          "l": 266.5,
-          "c": 266.5
+          "h": 276.0,
+          "l": 253.5,
+          "c": 267.5
         },
         "2464": {
-          "h": 191.5,
-          "l": 174.5,
-          "c": 176.0
+          "h": 191.0,
+          "l": 171.5,
+          "c": 188.5
         },
         "2465": {
-          "h": 103.0,
-          "l": 93.5,
-          "c": 94.6
+          "h": 97.9,
+          "l": 91.5,
+          "c": 93.4
         },
         "2466": {
-          "h": 381.5,
-          "l": 341.5,
-          "c": 346.5
+          "h": 365.0,
+          "l": 339.0,
+          "c": 365.0
         },
         "2468": {
-          "h": 74.3,
-          "l": 69.3,
-          "c": 70.0
+          "h": 71.8,
+          "l": 65.5,
+          "c": 66.4
         },
         "2471": {
-          "h": 108.0,
-          "l": 100.0,
-          "c": 102.0
-        },
-        "2485": {
-          "h": 38.8,
-          "l": 36.2,
-          "c": 38.0
+          "h": 104.5,
+          "l": 92.6,
+          "c": 94.3
         },
         "2492": {
-          "h": 227.5,
-          "l": 205.0,
-          "c": 205.5
+          "h": 216.5,
+          "l": 202.5,
+          "c": 211.0
         },
         "2603": {
-          "h": 260.0,
+          "h": 259.5,
           "l": 255.5,
-          "c": 256.5
+          "c": 256.0
         },
         "2610": {
-          "h": 21.55,
-          "l": 21.05,
-          "c": 21.05
+          "h": 21.35,
+          "l": 20.8,
+          "c": 20.95
         },
         "2615": {
-          "h": 105.0,
-          "l": 101.5,
-          "c": 102.5
+          "h": 103.5,
+          "l": 102.5,
+          "c": 103.0
         },
         "2618": {
-          "h": 46.8,
-          "l": 45.6,
-          "c": 45.7
+          "h": 46.65,
+          "l": 45.1,
+          "c": 45.6
         },
         "2880": {
-          "h": 35.85,
-          "l": 34.6,
-          "c": 35.45
+          "h": 36.65,
+          "l": 35.05,
+          "c": 36.65
         },
         "2881": {
-          "h": 129.5,
-          "l": 124.0,
-          "c": 125.5
+          "h": 127.0,
+          "l": 123.0,
+          "c": 124.5
         },
         "2882": {
-          "h": 97.3,
-          "l": 94.2,
-          "c": 94.2
+          "h": 96.4,
+          "l": 94.7,
+          "c": 95.5
         },
         "2884": {
-          "h": 38.25,
-          "l": 36.6,
-          "c": 37.0
+          "h": 37.2,
+          "l": 36.35,
+          "c": 36.7
         },
         "2885": {
-          "h": 59.4,
-          "l": 57.1,
-          "c": 57.6
+          "h": 58.6,
+          "l": 57.2,
+          "c": 58.1
         },
         "2886": {
-          "h": 43.1,
-          "l": 41.3,
+          "h": 42.85,
+          "l": 41.9,
           "c": 42.7
         },
         "2887": {
-          "h": 31.9,
-          "l": 30.9,
-          "c": 31.45
+          "h": 32.1,
+          "l": 31.2,
+          "c": 32.1
         },
         "2890": {
-          "h": 33.35,
-          "l": 31.7,
-          "c": 31.95
-        },
-        "2891": {
-          "h": 57.1,
-          "l": 55.0,
-          "c": 55.2
-        },
-        "2892": {
-          "h": 33.65,
-          "l": 32.5,
+          "h": 32.65,
+          "l": 31.75,
           "c": 32.65
         },
+        "2891": {
+          "h": 56.8,
+          "l": 55.4,
+          "c": 56.4
+        },
+        "2892": {
+          "h": 32.85,
+          "l": 32.05,
+          "c": 32.55
+        },
         "3006": {
-          "h": 197.5,
-          "l": 187.0,
-          "c": 187.0
-        },
-        "3008": {
-          "h": 4205.0,
-          "l": 3845.0,
-          "c": 3845.0
-        },
-        "3017": {
-          "h": 2355.0,
-          "l": 2115.0,
-          "c": 2115.0
-        },
-        "3023": {
-          "h": 327.5,
-          "l": 296.0,
-          "c": 315.0
-        },
-        "3026": {
-          "h": 342.5,
-          "l": 301.5,
-          "c": 301.5
-        },
-        "3029": {
-          "h": 177.5,
-          "l": 161.0,
-          "c": 164.5
-        },
-        "3035": {
-          "h": 200.5,
-          "l": 183.5,
+          "h": 191.0,
+          "l": 181.5,
           "c": 186.0
         },
+        "3008": {
+          "h": 4020.0,
+          "l": 3830.0,
+          "c": 3870.0
+        },
+        "3017": {
+          "h": 2325.0,
+          "l": 2145.0,
+          "c": 2325.0
+        },
+        "3023": {
+          "h": 346.5,
+          "l": 307.5,
+          "c": 309.5
+        },
+        "3026": {
+          "h": 318.5,
+          "l": 298.0,
+          "c": 313.0
+        },
+        "3029": {
+          "h": 170.5,
+          "l": 161.0,
+          "c": 165.5
+        },
+        "3035": {
+          "h": 192.5,
+          "l": 184.5,
+          "c": 185.5
+        },
         "3036": {
-          "h": 199.5,
-          "l": 189.0,
-          "c": 198.0
+          "h": 214.5,
+          "l": 196.0,
+          "c": 214.5
         },
         "3037": {
-          "h": 590.0,
-          "l": 529.0,
-          "c": 532.0
+          "h": 571.0,
+          "l": 531.0,
+          "c": 561.0
         },
         "3044": {
-          "h": 510.0,
-          "l": 474.5,
-          "c": 476.5
+          "h": 495.0,
+          "l": 476.5,
+          "c": 482.0
         },
         "3045": {
-          "h": 127.5,
-          "l": 125.5,
+          "h": 126.5,
+          "l": 125.0,
           "c": 125.5
         },
         "3167": {
-          "h": 526.0,
-          "l": 473.0,
-          "c": 474.5
+          "h": 487.5,
+          "l": 461.0,
+          "c": 483.0
         },
         "3189": {
-          "h": 397.5,
-          "l": 354.5,
-          "c": 354.5
+          "h": 363.0,
+          "l": 343.0,
+          "c": 357.5
         },
         "3231": {
-          "h": 149.0,
-          "l": 142.5,
-          "c": 143.5
+          "h": 147.5,
+          "l": 143.0,
+          "c": 147.0
         },
         "3406": {
-          "h": 711.0,
+          "h": 677.0,
           "l": 644.0,
-          "c": 655.0
+          "c": 650.0
         },
         "3443": {
-          "h": 6700.0,
-          "l": 6030.0,
-          "c": 6030.0
+          "h": 6535.0,
+          "l": 6140.0,
+          "c": 6445.0
         },
         "3481": {
-          "h": 32.45,
-          "l": 30.5,
-          "c": 30.7
+          "h": 31.4,
+          "l": 29.9,
+          "c": 30.4
         },
         "3533": {
-          "h": 1855.0,
-          "l": 1740.0,
-          "c": 1775.0
+          "h": 1790.0,
+          "l": 1730.0,
+          "c": 1770.0
         },
         "3596": {
-          "h": 208.0,
-          "l": 190.0,
+          "h": 216.0,
+          "l": 201.0,
           "c": 208.0
         },
         "3605": {
-          "h": 112.0,
-          "l": 99.9,
-          "c": 99.9
+          "h": 101.5,
+          "l": 96.1,
+          "c": 97.3
         },
         "3653": {
-          "h": 4865.0,
-          "l": 4470.0,
-          "c": 4480.0
+          "h": 4925.0,
+          "l": 4550.0,
+          "c": 4925.0
         },
         "3661": {
-          "h": 4675.0,
-          "l": 4200.0,
-          "c": 4200.0
+          "h": 4305.0,
+          "l": 4110.0,
+          "c": 4125.0
         },
         "3665": {
-          "h": 1260.0,
-          "l": 1140.0,
-          "c": 1145.0
+          "h": 1175.0,
+          "l": 1135.0,
+          "c": 1150.0
         },
         "3701": {
-          "h": 52.7,
-          "l": 48.0,
-          "c": 48.0
+          "h": 49.6,
+          "l": 47.0,
+          "c": 47.1
         },
         "3702": {
-          "h": 88.4,
-          "l": 84.9,
-          "c": 87.5
+          "h": 96.2,
+          "l": 88.3,
+          "c": 94.7
         },
         "3704": {
-          "h": 57.7,
-          "l": 52.6,
-          "c": 55.9
+          "h": 57.5,
+          "l": 53.0,
+          "c": 54.7
         },
         "3706": {
-          "h": 73.0,
-          "l": 70.7,
-          "c": 73.0
+          "h": 75.1,
+          "l": 72.4,
+          "c": 75.1
         },
         "3711": {
-          "h": 530.0,
-          "l": 496.0,
-          "c": 496.5
+          "h": 529.0,
+          "l": 504.0,
+          "c": 508.0
         },
         "3715": {
-          "h": 156.0,
-          "l": 139.5,
-          "c": 151.5
+          "h": 160.5,
+          "l": 148.0,
+          "c": 159.5
         },
         "4540": {
-          "h": 70.5,
-          "l": 64.5,
-          "c": 66.0
+          "h": 68.8,
+          "l": 65.5,
+          "c": 68.1
         },
         "4576": {
-          "h": 310.0,
-          "l": 286.0,
-          "c": 286.0
+          "h": 298.5,
+          "l": 279.0,
+          "c": 290.5
         },
         "4916": {
-          "h": 116.5,
-          "l": 105.5,
-          "c": 106.5
+          "h": 110.0,
+          "l": 103.0,
+          "c": 104.5
         },
         "4919": {
-          "h": 130.0,
-          "l": 116.0,
-          "c": 117.5
+          "h": 125.5,
+          "l": 115.0,
+          "c": 121.5
         },
         "4958": {
-          "h": 283.0,
-          "l": 258.0,
-          "c": 260.5
+          "h": 266.0,
+          "l": 251.5,
+          "c": 262.5
         },
         "5269": {
-          "h": 1415.0,
-          "l": 1330.0,
-          "c": 1370.0
+          "h": 1395.0,
+          "l": 1280.0,
+          "c": 1345.0
         },
         "5388": {
-          "h": 102.5,
-          "l": 92.9,
-          "c": 102.0
+          "h": 109.5,
+          "l": 99.2,
+          "c": 109.5
         },
         "6213": {
-          "h": 437.0,
-          "l": 392.0,
-          "c": 392.0
+          "h": 420.0,
+          "l": 384.5,
+          "c": 407.5
+        },
+        "6214": {
+          "h": 245.5,
+          "l": 226.5,
+          "c": 235.5
         },
         "6271": {
-          "h": 220.5,
-          "l": 202.0,
-          "c": 204.5
+          "h": 211.0,
+          "l": 200.5,
+          "c": 202.0
         },
         "6285": {
-          "h": 291.0,
+          "h": 285.0,
           "l": 268.0,
-          "c": 282.0
+          "c": 278.5
         },
         "6416": {
-          "h": 173.0,
-          "l": 159.0,
-          "c": 169.5
+          "h": 186.0,
+          "l": 169.5,
+          "c": 177.0
+        },
+        "6442": {
+          "h": 909.0,
+          "l": 862.0,
+          "c": 893.0
         },
         "6443": {
-          "h": 24.65,
-          "l": 23.1,
-          "c": 23.15
+          "h": 23.75,
+          "l": 23.15,
+          "c": 23.2
         },
         "6446": {
-          "h": 1455.0,
-          "l": 1345.0,
-          "c": 1445.0
+          "h": 1475.0,
+          "l": 1395.0,
+          "c": 1440.0
+        },
+        "6472": {
+          "h": 407.0,
+          "l": 367.5,
+          "c": 380.5
         },
         "6505": {
-          "h": 78.9,
+          "h": 77.6,
           "l": 73.5,
-          "c": 75.0
+          "c": 76.6
         },
         "6515": {
-          "h": 2930.0,
-          "l": 2660.0,
-          "c": 2665.0
+          "h": 2750.0,
+          "l": 2600.0,
+          "c": 2640.0
         },
         "6526": {
           "h": 925.0,
-          "l": 858.0,
-          "c": 904.0
+          "l": 867.0,
+          "c": 871.0
         },
         "6614": {
-          "h": 87.5,
-          "l": 83.0,
-          "c": 85.4
+          "h": 88.0,
+          "l": 79.1,
+          "c": 81.2
         },
         "6669": {
-          "h": 1605.0,
-          "l": 1505.0,
-          "c": 1545.0
+          "h": 1680.0,
+          "l": 1570.0,
+          "c": 1675.0
         },
         "6672": {
-          "h": 337.0,
-          "l": 302.0,
-          "c": 302.0
+          "h": 317.0,
+          "l": 299.0,
+          "c": 312.5
         },
         "6770": {
-          "h": 49.9,
-          "l": 47.25,
-          "c": 47.25
+          "h": 48.1,
+          "l": 45.9,
+          "c": 46.65
         },
         "6805": {
-          "h": 1235.0,
-          "l": 1120.0,
-          "c": 1125.0
+          "h": 1200.0,
+          "l": 1105.0,
+          "c": 1200.0
         },
         "7750": {
-          "h": 1760.0,
-          "l": 1615.0,
-          "c": 1615.0
+          "h": 1645.0,
+          "l": 1545.0,
+          "c": 1590.0
         },
         "7765": {
-          "h": 675.0,
-          "l": 628.0,
-          "c": 675.0
+          "h": 730.0,
+          "l": 668.0,
+          "c": 688.0
         },
         "7769": {
-          "h": 2665.0,
-          "l": 2435.0,
-          "c": 2445.0
-        },
-        "8033": {
-          "h": 147.5,
-          "l": 133.0,
-          "c": 136.5
+          "h": 2530.0,
+          "l": 2425.0,
+          "c": 2450.0
         },
         "8039": {
-          "h": 128.5,
-          "l": 115.5,
-          "c": 116.5
+          "h": 121.0,
+          "l": 115.0,
+          "c": 120.5
         },
         "8046": {
-          "h": 490.5,
-          "l": 445.0,
-          "c": 445.0
+          "h": 466.5,
+          "l": 423.5,
+          "c": 459.5
         },
         "8996": {
-          "h": 1280.0,
-          "l": 1135.0,
-          "c": 1135.0
+          "h": 1230.0,
+          "l": 1110.0,
+          "c": 1215.0
+        },
+        "1815": {
+          "h": 92.0,
+          "l": 83.4,
+          "c": 86.9
+        },
+        "2221": {
+          "h": 121.0,
+          "l": 112.0,
+          "c": 112.0
+        },
+        "3081": {
+          "h": 1355.0,
+          "l": 1255.0,
+          "c": 1285.0
+        },
+        "3105": {
+          "h": 553.0,
+          "l": 502.0,
+          "c": 537.0
+        },
+        "3147": {
+          "h": 357.0,
+          "l": 334.0,
+          "c": 345.5
+        },
+        "3260": {
+          "h": 348.0,
+          "l": 326.5,
+          "c": 338.0
+        },
+        "3293": {
+          "h": 816.0,
+          "l": 798.0,
+          "c": 803.0
+        },
+        "3324": {
+          "h": 814.0,
+          "l": 765.0,
+          "c": 795.0
+        },
+        "3491": {
+          "h": 1620.0,
+          "l": 1525.0,
+          "c": 1550.0
+        },
+        "3529": {
+          "h": 3870.0,
+          "l": 3580.0,
+          "c": 3670.0
+        },
+        "3564": {
+          "h": 71.8,
+          "l": 65.3,
+          "c": 71.8
+        },
+        "4979": {
+          "h": 280.5,
+          "l": 263.0,
+          "c": 269.0
+        },
+        "5274": {
+          "h": 10745.0,
+          "l": 9560.0,
+          "c": 9650.0
+        },
+        "5289": {
+          "h": 856.0,
+          "l": 810.0,
+          "c": 813.0
+        },
+        "6147": {
+          "h": 134.0,
+          "l": 127.5,
+          "c": 132.0
+        },
+        "6148": {
+          "h": 47.8,
+          "l": 42.15,
+          "c": 42.7
+        },
+        "6150": {
+          "h": 82.5,
+          "l": 77.4,
+          "c": 78.3
+        },
+        "6173": {
+          "h": 134.0,
+          "l": 126.0,
+          "c": 129.0
+        },
+        "6199": {
+          "h": 190.0,
+          "l": 188.0,
+          "c": 190.0
+        },
+        "6223": {
+          "h": 3010.0,
+          "l": 2840.0,
+          "c": 2955.0
+        },
+        "6245": {
+          "h": 157.0,
+          "l": 145.0,
+          "c": 149.0
+        },
+        "6274": {
+          "h": 532.0,
+          "l": 485.0,
+          "c": 520.0
+        },
+        "6510": {
+          "h": 1735.0,
+          "l": 1615.0,
+          "c": 1675.0
+        },
+        "6690": {
+          "h": 412.0,
+          "l": 363.0,
+          "c": 376.0
+        },
+        "6925": {
+          "h": 124.0,
+          "l": 110.0,
+          "c": 114.5
+        },
+        "7717": {
+          "h": 730.0,
+          "l": 695.0,
+          "c": 715.0
+        },
+        "8069": {
+          "h": 149.0,
+          "l": 141.5,
+          "c": 145.0
+        },
+        "8234": {
+          "h": 84.8,
+          "l": 79.7,
+          "c": 83.0
+        },
+        "8299": {
+          "h": 1615.0,
+          "l": 1550.0,
+          "c": 1610.0
+        },
+        "8358": {
+          "h": 226.0,
+          "l": 215.5,
+          "c": 225.0
         }
       }
     }
