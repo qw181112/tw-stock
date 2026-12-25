@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-25 16:12",
+  "updatedAt": "2026-12-25 23:44",
   "globalQuotes": [
     {
       "sym": "NQ=F",
@@ -60,115 +60,115 @@
     {
       "sym": "TWD=X",
       "label": "美元兌台幣 (USD/TWD)",
-      "price": 32.988,
-      "diff": -0.066,
+      "price": 32.989,
+      "diff": -0.065,
       "chgPct": -0.2
     }
   ],
   "news": [
     {
-      "source": "Yahoo 台股新聞",
-      "title": "台股重挫1396點失守3萬8 外資逆勢買超「這族群」103億！",
-      "pubDate": "Fri, 25 Dec 2026 06:55:00 GMT",
-      "link": "https://tw.news.yahoo.com/%E5%8F%B0%E8%82%A1%E9%87%8D%E6%8C%AB1396%E9%BB%9E%E5%A4%B1%E5%AE%883%E8%90%AC8-%E5%A4%96%E8%B3%87%E9%80%86%E5%8B%A2%E8%B2%B7%E8%B6%85-%E9%80%99%E6%97%8F%E7%BE%A4-103%E5%84%84-065500985.html",
-      "isRed": true
-    },
-    {
-      "source": "翻爆",
-      "title": "美陸關稅戰再休兵半年 爭議仍未解",
-      "pubDate": "Fri, 25 Dec 2026 05:47:11 GMT",
-      "link": "https://news.google.com/rss/articles/CBMiT0FVX3lxTFB6aldjYkhad1VPR1BpNlNCUlhHdDFuTVNSVlZ2b2xBazZEX3ZLaE1lX2NSU21veHZWWlplVlZDdmFJU3I4Z0xyWlB1cWc5VVU?oc=5",
-      "isRed": true
-    },
-    {
       "source": "Yahoo 國際財經",
-      "title": "【觀點】先別期待Fed明年救市！美債恐長居5%、AI迎變現考驗 2027年資產怎麼配？",
-      "pubDate": "Fri, 25 Dec 2026 05:03:46 GMT",
-      "link": "https://tw.news.yahoo.com/%E8%A7%80%E9%BB%9E-%E5%85%88%E5%88%A5%E6%9C%9F%E5%BE%85fed%E6%98%8E%E5%B9%B4%E6%95%91%E5%B8%82-%E7%BE%8E%E5%82%B5%E6%81%90%E9%95%B7%E5%B1%855-ai%E8%BF%8E%E8%AE%8A%E7%8F%BE%E8%80%83%E9%A9%97-2027%E5%B9%B4%E8%B3%87%E7%94%A2%E6%80%8E%E9%BA%BC%E9%85%8D-050346619.html",
+      "title": "關稅底定 台積電帶供應鏈赴美 工具機與機械大廠全看好北美市場",
+      "pubDate": "Fri, 25 Dec 2026 11:23:38 GMT",
+      "link": "https://tw.stock.yahoo.com/news/%E9%97%9C%E7%A8%85%E5%BA%95%E5%AE%9A-%E5%8F%B0%E7%A9%8D%E9%9B%BB%E5%B8%B6%E4%BE%9B%E6%87%89%E9%8F%88%E8%B5%B4%E7%BE%8E-%E5%B7%A5%E5%85%B7%E6%A9%9F%E8%88%87%E6%A9%9F%E6%A2%B0%E5%A4%A7%E5%BB%A0%E5%85%A8%E7%9C%8B%E5%A5%BD%E5%8C%97%E7%BE%8E%E5%B8%82%E5%A0%B4-112338846.html",
+      "isRed": true
+    },
+    {
+      "source": "RFI",
+      "title": "美國專欄 - 美中關稅戰暫緩難解科技對抗",
+      "pubDate": "Fri, 25 Dec 2026 10:55:24 GMT",
+      "link": "https://news.google.com/rss/articles/CBMixAJBVV95cUxPdUdyZDBmeGc3bUtFM2pWUUx6S3BDWHlmdm5pNEc2S1FucXdzTG5ZWm5UVHBoUFBlX0Y1cVRycUVxcGo5bWktZkxwSDhPQlRCd0kwb243NWZDTXJVbWQ4VWRSRkZ1XzZRV1NsVFRIcDVLOFM1blZKaU9SR2FXLW1WS0JZYzJ3R3RtOGlORk0yTS1jTFJPWThwLWwxTmhKZ2hKUk1wb2tib1ZPdDBhTE84RnN1ZVB4eDZENVIwc3FZRElBbjJGT2JFYlRnZXBXZ19hTUtyUzhTWHVQNmhvNks4THJJRGxJUHFxX0FKX09VdWZ5Mlg0VHdXZEpha1E5di0tck4yajB3cWYxckJQZExvblp2WVM2bkVWR3FGdWpJWVpHSFVHLXdUdFdFWnpfLXNwZWNxOWE5c0VULXgzbW1semYtZlY?oc=5",
       "isRed": true
     },
     {
       "source": "Yahoo 台股新聞",
-      "title": "台股跌不下去也漲不上去！他問「限空、跌幅限制全拿掉」會更好？ 內行曝真相：這樣會崩回一萬點",
-      "pubDate": "Fri, 25 Dec 2026 04:50:00 GMT",
-      "link": "https://tw.stock.yahoo.com/news/%E5%8F%B0%E8%82%A1%E8%B7%8C%E4%B8%8D%E4%B8%8B%E5%8E%BB%E4%B9%9F%E6%BC%B2%E4%B8%8D%E4%B8%8A%E5%8E%BB-%E4%BB%96%E5%95%8F-%E9%99%90%E7%A9%BA-%E8%B7%8C%E5%B9%85%E9%99%90%E5%88%B6%E5%85%A8%E6%8B%BF%E6%8E%89-%E6%9C%83%E6%9B%B4%E5%A5%BD-045000421.html",
+      "title": "這15檔外資押寶！川普晶片禁令來襲 台股下周誰搶當2027先鋒？",
+      "pubDate": "Fri, 25 Dec 2026 10:49:11 GMT",
+      "link": "https://tw.stock.yahoo.com/news/%E9%80%9915%E6%AA%94%E5%A4%96%E8%B3%87%E6%8A%BC%E5%AF%B6-%E5%B7%9D%E6%99%AE%E6%99%B6%E7%89%87%E7%A6%81%E4%BB%A4%E4%BE%86%E8%A5%B2-%E5%8F%B0%E8%82%A1%E4%B8%8B%E5%91%A8%E8%AA%B0%E6%90%B6%E7%95%B62027%E5%85%88%E9%8B%92-104911137.html",
       "isRed": true
     },
     {
-      "source": "Yahoo 台股新聞",
-      "title": "台股暴漲768點上演慶祝行情！國家隊出清「瑤池金母師兄弟」1.1萬張 再砍0050捲3.7億元",
-      "pubDate": "Fri, 25 Dec 2026 04:20:00 GMT",
-      "link": "https://tw.stock.yahoo.com/news/%E5%8F%B0%E8%82%A1%E6%9A%B4%E6%BC%B2768%E9%BB%9E%E4%B8%8A%E6%BC%94%E6%85%B6%E7%A5%9D%E8%A1%8C%E6%83%85-%E5%9C%8B%E5%AE%B6%E9%9A%8A%E5%87%BA%E6%B8%85-%E7%91%A4%E6%B1%A0%E9%87%91%E6%AF%8D%E5%B8%AB%E5%85%84%E5%BC%9F-1-1%E8%90%AC%E5%BC%B5-042000604.html",
+      "source": "永豐金證券",
+      "title": "【1224台股盤前】急殺1,396點外資反手買超約略104億！盤面動能猶存蓄勢反彈，動能排行鎖定【中華資安】【安碁資訊】【浩鼎】｜豐雲學堂2026 年 12 月",
+      "pubDate": "Fri, 25 Dec 2026 09:11:15 GMT",
+      "link": "https://news.google.com/rss/articles/CBMilwVBVV95cUxNMlZxUDg0VkU1MG5sSmt1Y0drcUxHNW9UNHg1ZE04UHlXVlAwcEE2cUFzTV91Q3V4UWpXa3ExU3d2ZUFEOURlcDYzbzZkMGhQZ1VuVEFKbGZVa1VmRWlzN3RrRHo4a2pRWnZSV1FjajlnSzBkU2VVMnNDVGtJNFBDdURhVXRoNmtkaTA3eFhKV3dDZDhSRURVRzNWaVpRenUyQmRiWWw5aTlyUjZhSWlqSl96Qmk3ZUptZnZQeXgyVnlTNXAtQUtLWGdJNnlMTEFPTmtWR3g2eldRQ1JMaFE3VWFWNzhscGpUSXJMRktGczU2cmVCSkI2TFBWb180YW10M256SWVjVkpTdkNZOUo4RTA1RWtwOTQyWWRWZU5ZNzhBcmQ1SEQxRjkwbWRucUIyZU94T3hJNW9XTUZ5Z3pTbnBuYXZUTnRpWmZJbEFpam9vbllRZnNfSGVGTVhaeGhmTlNMdmlMVVI3eGU3R3FSRlJad0YxVjRZSDFSSEc3WFpGUkdTb21lal9JS2tQOEZQTi1JS1NCeTFnR280dy1zS1NaRnZPWmpIOUFKT2gxMWdORzNUWnRHbmlvRkdwODAxS2hIU1hkVS0zbW4yNlRuWm9TbVl2c3ZPdnZ2NG1tQWZWU2xWWkhmSC1QVHBDY2xCU1VVenFHWGJVNHQtSlZzUlZVa0J1ZjJLU3o0RVBIdnl6c1JtVWI2bVd5X3lCSFBsd0FyUVFoNHBITWpXVGFfamNxZ2lWUWQyX3Z2SXBMRXRjblhnQUFlR2dNVFdZeUVQMkRRemd1SWlnVDgxQzZ3Rm01VHFsdHN4UThUSVZWbXNkV09nYVNsa3hTUTRwSWxKLUNDUGFiQTZoYWpEUEtnOWpvQW40c2c?oc=5",
       "isRed": true
     },
     {
       "source": "鉅亨網",
-      "title": "華爾街押注聯準會2027年利率走向分歧擴大！最鷹派與最鴿派預測差125個基點",
-      "pubDate": "Fri, 25 Dec 2026 03:50:03 GMT",
-      "link": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE5zWUhraU04MWNLUGpEc3A1V1lrc2ZSbWl2YjIwdHM1YTk3QWxsZllXMW1EUXkxR2dDOUJoeGZTaGhuM3I1RXVHN3JneGpHWWs?oc=5",
+      "title": "川普簽署100%無煙煤關稅！保護美國國內煤礦業",
+      "pubDate": "Fri, 25 Dec 2026 08:06:18 GMT",
+      "link": "https://news.google.com/rss/articles/CBMiT0FVX3lxTFA1dHl2N2YwS2FGZmItZHVwNjJFQWltQm5SZXhWQXBMTmVQd2ZKa1I1dVc5NGdTLWZXZGQ3cVlTSEtCR2UxcDlKM3VSc1RveWs?oc=5",
       "isRed": true
     },
     {
-      "source": "Yahoo 國際財經",
-      "title": "輝達晶片違法走私中國！「關鍵破口」遭點名：黃仁勳最老戰友",
-      "pubDate": "Fri, 25 Dec 2026 07:56:00 GMT",
-      "link": "https://tw.news.yahoo.com/%E8%BC%9D%E9%81%94%E6%99%B6%E7%89%87%E9%81%95%E6%B3%95%E8%B5%B0%E7%A7%81%E4%B8%AD%E5%9C%8B-%E9%97%9C%E9%8D%B5%E7%A0%B4%E5%8F%A3-%E9%81%AD%E9%BB%9E%E5%90%8D-%E9%BB%83%E4%BB%81%E5%8B%B3%E6%9C%80%E8%80%81%E6%88%B0%E5%8F%8B-075600200.html",
-      "isRed": false
+      "source": "經濟日報",
+      "title": "聯準會升息、美債還能買嗎？ 國銀：可分批鎖利",
+      "pubDate": "Fri, 25 Dec 2026 02:32:54 GMT",
+      "link": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE5uY3FhU3ZuaGlWWXdDSmZIc0t2UWVoMUVsRlNncm5JQkk3QUQ4V2toWlktMzRPQkFDcEh4X1c3SWp0ZnVBRG1QbHhtelBVMEhuM19iZkp1NkN1UdIBX0FVX3lxTE94UFBZcnRvZmdDdk9kU3JqUGwwZ0tOZ3ZySEVRV3BzbUJrb1QwcVVHTHpCUDlFaUZrdzJxTG9ZeFBvYllxb1kyRUJ2LUQyZDdiOHpqWER6REdJQzA5V21F?oc=5",
+      "isRed": true
     },
     {
-      "source": "Yahoo 台股新聞",
-      "title": "雞排珍奶真的要發了！郭哲榮曝發放日 台股再喊上看6萬點",
-      "pubDate": "Fri, 25 Dec 2026 07:52:00 GMT",
-      "link": "https://tw.news.yahoo.com/%E9%9B%9E%E6%8E%92%E7%8F%8D%E5%A5%B6%E7%9C%9F%E7%9A%84%E8%A6%81%E7%99%BC%E4%BA%86-%E9%83%AD%E5%93%B2%E6%A6%AE%E6%9B%9D%E7%99%BC%E6%94%BE%E6%97%A5-%E5%8F%B0%E8%82%A1%E5%86%8D%E5%96%8A%E4%B8%8A%E7%9C%8B6%E8%90%AC%E9%BB%9E-075200186.html",
-      "isRed": false
-    },
-    {
-      "source": "Yahoo 台股新聞",
-      "title": "台股強彈768點站回3萬8！郭哲榮喊3大利多上看4.2萬點 點名「這11檔」還沒漲完",
-      "pubDate": "Fri, 25 Dec 2026 07:50:00 GMT",
-      "link": "https://tw.stock.yahoo.com/news/%E5%8F%B0%E8%82%A1%E5%BC%B7%E5%BD%88768%E9%BB%9E%E7%AB%99%E5%9B%9E3%E8%90%AC8-%E9%83%AD%E5%93%B2%E6%A6%AE%E5%96%8A3%E5%A4%A7%E5%88%A9%E5%A4%9A%E4%B8%8A%E7%9C%8B4-2%E8%90%AC%E9%BB%9E-%E9%BB%9E%E5%90%8D-%E9%80%9911%E6%AA%94-075000529.html",
-      "isRed": false
-    },
-    {
-      "source": "Yahoo 國際財經",
-      "title": "華爾街押注美股2027年再創高！標普上看8250點 背後暗藏多重風險",
-      "pubDate": "Fri, 25 Dec 2026 07:35:00 GMT",
-      "link": "https://tw.stock.yahoo.com/news/%E8%8F%AF%E7%88%BE%E8%A1%97%E6%8A%BC%E6%B3%A8%E7%BE%8E%E8%82%A12027%E5%B9%B4%E5%86%8D%E5%89%B5%E9%AB%98-%E6%A8%99%E6%99%AE%E4%B8%8A%E7%9C%8B8250%E9%BB%9E-%E8%83%8C%E5%BE%8C%E6%9A%97%E8%97%8F%E5%A4%9A%E9%87%8D%E9%A2%A8%E9%9A%AA-073500532.html",
-      "isRed": false
-    },
-    {
-      "source": "Yahoo 國際財經",
-      "title": "「女股神」AI持股大洗牌！砸近2,000萬美元加碼台積電 輝達持股近腰斬",
-      "pubDate": "Fri, 25 Dec 2026 07:15:54 GMT",
-      "link": "https://tw.news.yahoo.com/%E5%A5%B3%E8%82%A1%E7%A5%9E-ai%E6%8C%81%E8%82%A1%E5%A4%A7%E6%B4%97%E7%89%8C-%E8%BC%9D%E9%81%94%E9%81%AD%E7%A0%8D%E9%80%BE4%E6%88%90-%E5%8F%B0%E7%A9%8D%E9%9B%BB%E7%8D%B2%E8%BF%912-000%E8%90%AC%E7%BE%8E%E5%85%83%E5%8A%A0%E7%A2%BC-064449741.html",
-      "isRed": false
-    },
-    {
-      "source": "Yahoo 國際財經",
-      "title": "美股連漲多年2027恐拉回？百年統計揭74.1%高勝率 專家打破迷思：別陷「賭徒謬誤」",
-      "pubDate": "Fri, 25 Dec 2026 07:11:00 GMT",
-      "link": "https://tw.stock.yahoo.com/news/%E7%BE%8E%E8%82%A1%E9%80%A3%E6%BC%B2%E5%A4%9A%E5%B9%B42027%E6%81%90%E6%8B%89%E5%9B%9E-%E7%99%BE%E5%B9%B4%E7%B5%B1%E8%A8%88%E6%8F%AD74-1-%E9%AB%98%E5%8B%9D%E7%8E%87-%E5%B0%88%E5%AE%B6%E6%89%93%E7%A0%B4%E8%BF%B7%E6%80%9D-071100859.html",
+      "source": "經濟日報",
+      "title": "12檔雙資力挺股 籌碼穩定 獲外資及投信聯手買超 | 市場焦點 | 證券",
+      "pubDate": "Fri, 25 Dec 2026 15:10:52 GMT",
+      "link": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE9xTzVuMFRKTzZtQTNLNFdtRmdUdGZicFQ4dE9KTlR3UDVNZ0xLU216SU1FajJVMjJJQVNGV2h6MWlTSmJheGVkYjQ0YXA5LTVEWVNhODlHTUp1UQ?oc=5",
       "isRed": false
     },
     {
       "source": "CMoney投資網誌",
-      "title": "輝達Vera Rubin擬改只租不賣，台積電照樣認列3奈米營收-財經焦點情報站",
-      "pubDate": "Fri, 25 Dec 2026 07:06:42 GMT",
-      "link": "https://news.google.com/rss/articles/CBMiggFBVV95cUxPOHhYQmlaa28tcXFEWUlMank5WUY0Sjh1WEV4Z2RjdU9ETzlReHc3aHA2cnM4WnVrbGM0dENtQktLY3dIZWp6RXNGZ3lfN1VpWHFmSnVVczU4dmxiUTdmSVB3ODdjYXpsOVdtdHB1dHBWMWZNU1lONzd0ZFc4ZXBISUJR?oc=5",
+      "title": "【即時新聞】輝達(NVDA)股價自高點跌約40%，解析高管爭議對基本面影響！",
+      "pubDate": "Fri, 25 Dec 2026 15:06:41 GMT",
+      "link": "https://news.google.com/rss/articles/CBMikAFBVV95cUxPeE1qT04xekdzcXJVQ2l3aTJrRDFReHd3N19saFNLT3dTLXZ2SXJYeUxsVW4zSFN6eEZmVFkweWhicldpOWpySldIQ1I5STVsUUZaalNhTzd4NnNGZUswT0xiWVQtMDM1Mmk3dU16UDdDMWFMWG11bEZzNHlINXZ0dHhISXd6ZUp3Y3BmVWxlUEg?oc=5",
+      "isRed": false
+    },
+    {
+      "source": "經濟日報",
+      "title": "佳龍半導體布局奏捷",
+      "pubDate": "Fri, 25 Dec 2026 15:03:09 GMT",
+      "link": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE9XWmY5NEwxNTdJN0I2ak9nSUtSUF9oYlBjVElyaGVrejFLOUJPSDl0ck43dVNEdDVmeENCRzZJZUFzQmVEMVRnWWlSNVU0R3FtMzRKRUVlZ1ZQQdIBX0FVX3lxTE14WnNCb2E3c1Mtb2lNYnNqUmJWYzV3enJJN1VZR05iRXFpX1ZrYXRMb2RGX3oyWS1lanFkTFlVOTNGS0lKdmpCUG5aWnZ3a29SQUJtc2JQTmkzRWpZbUJ3?oc=5",
+      "isRed": false
+    },
+    {
+      "source": "CMoney投資網誌",
+      "title": "【即時新聞】輝達(NVDA)領軍美股迎聖誕行情，Meta遭禁售逆風後續看兩大支撐！",
+      "pubDate": "Fri, 25 Dec 2026 14:46:26 GMT",
+      "link": "https://news.google.com/rss/articles/CBMikAFBVV95cUxQTVJ2Y1hVLWJlMjZuSkl3UEhZUUJxRTgzd0ZINkNhZDc5VWhUejFlZjlxdVFyOWRZQWxsTUZ4WDhhTFFzY2Jsc0RybTI2RGdpNllFdkl3U250UWY1ai1Yd1ZUUFhtTUdPOW5aYXktWjlCODYwRzlBVXBQdGIyYjlqNlhzdVVENEprOVpJaVIydjU?oc=5",
+      "isRed": false
+    },
+    {
+      "source": "Yahoo股市",
+      "title": "美中AI角力台廠挨打？外資示警中國擬限制「光通訊關鍵材料」 聯亞、波若威、華星光恐遭波及",
+      "pubDate": "Fri, 25 Dec 2026 14:40:00 GMT",
+      "link": "https://news.google.com/rss/articles/CBMivwNBVV95cUxQSEU3UjhQZjhDajZ5em5qUmNObDUyZFFrSHk5UVVINHRzcDVtWVBGR3BHVnBFMV9NZVlvcFRMWWhoaWNXS1JScWs5U1dzUHFmek11dTJoVFo4OWZMc0ZMNkVCenFGTjhrSFBZa2ZKTTdFb19McDJJcUgxWnVRWE9zcTlpNU16RlFjSnpfQXh1YjZ0ZE5ydWxady1WblVab19MM19BVVBpOFNSZEY4RU5GZWNaZDlUUFo1Sm91VDN0cVAteFVoY2Q5YlNBdEZJMERGYWpvQWZWZ1ctbDBETDRHMFFScVhYeHFYNWtRVC1tYzdGQmVJaHVsd21LSC03ZWNuaHBHMGZYMDd0alpUdXo1c3BvZ0JxZ2l0Uk5BUmtvQmlfY3J2S2ZOc01JcnNqWXF4Um9FOXZYajFOV3hyTEw1MmNRTHFOZnkyZjJVMG9BX2theTN3OElJUDlQajg5U2I0ZmthYmhXY1JETC1lWi1vWHNKaUtFOElPWk1JbVpxb1NmYm1iOUdhdlZXa3hYSzdQS2Mwenc5UUVvbDdDcGxNZ0FqdWRHeHdnaXFocmU0b2pHY0E2VHdLTFJnUmZhS1E?oc=5",
+      "isRed": false
+    },
+    {
+      "source": "Yahoo 國際財經",
+      "title": "黃仁勳自帶威士忌上台，與資誠美國區執行長一飲而盡！《金融時報》揭輝達審計獨立性遭檢視，資誠已撤回內控有效意見",
+      "pubDate": "Fri, 25 Dec 2026 14:31:49 GMT",
+      "link": "https://tw.news.yahoo.com/%E9%BB%83%E4%BB%81%E5%8B%B3%E8%87%AA%E5%B8%B6%E5%A8%81%E5%A3%AB%E5%BF%8C%E4%B8%8A%E5%8F%B0-%E8%88%87%E8%B3%87%E8%AA%A0%E7%BE%8E%E5%9C%8B%E5%8D%80%E5%9F%B7%E8%A1%8C%E9%95%B7-%E9%A3%B2%E8%80%8C%E7%9B%A1-%E9%87%91%E8%9E%8D%E6%99%82%E5%A0%B1-%E6%8F%AD%E8%BC%9D%E9%81%94%E5%AF%A9%E8%A8%88%E7%8D%A8%E7%AB%8B%E6%80%A7%E9%81%AD%E6%AA%A2%E8%A6%96-143149768.html",
+      "isRed": false
+    },
+    {
+      "source": "Yahoo 國際財經",
+      "title": "馬斯克聖誕願望「探索宇宙」！SpaceX董事會祭10億股績效獎勵：火星須住進100萬人",
+      "pubDate": "Fri, 25 Dec 2026 14:29:00 GMT",
+      "link": "https://tw.stock.yahoo.com/news/%E9%A6%AC%E6%96%AF%E5%85%8B%E8%81%96%E8%AA%95%E9%A1%98%E6%9C%9B-%E6%8E%A2%E7%B4%A2%E5%AE%87%E5%AE%99-spacex%E8%91%A3%E4%BA%8B%E6%9C%83%E7%A5%AD10%E5%84%84%E8%82%A1%E7%B8%BE%E6%95%88%E7%8D%8E%E5%8B%B5-%E7%81%AB%E6%98%9F%E9%A0%88%E4%BD%8F%E9%80%B2100%E8%90%AC%E4%BA%BA-142900949.html",
       "isRed": false
     },
     {
       "source": "Yahoo 台股新聞",
-      "title": "台股年底行情恐泡湯！不敗教主曝一群人意外落跑：不是外資",
-      "pubDate": "Fri, 25 Dec 2026 07:05:30 GMT",
-      "link": "https://tw.stock.yahoo.com/news/%E5%8F%B0%E8%82%A1%E5%B9%B4%E5%BA%95%E8%A1%8C%E6%83%85%E6%81%90%E6%B3%A1%E6%B9%AF-%E4%B8%8D%E6%95%97%E6%95%99%E4%B8%BB%E6%9B%9D-%E7%BE%A4%E4%BA%BA%E6%84%8F%E5%A4%96%E8%90%BD%E8%B7%91-%E4%B8%8D%E6%98%AF%E5%A4%96%E8%B3%87-070530233.html",
+      "title": "台積電還能再擴張？龔明鑫曝魏哲家「吃光桌上食物」超狂策略：對手永遠追不上",
+      "pubDate": "Fri, 25 Dec 2026 13:35:20 GMT",
+      "link": "https://tw.stock.yahoo.com/news/%E5%8F%B0%E7%A9%8D%E9%9B%BB%E9%82%84%E8%83%BD%E5%86%8D%E6%93%B4%E5%BC%B5-%E9%BE%94%E6%98%8E%E9%91%AB%E6%9B%9D%E9%AD%8F%E5%93%B2%E5%AE%B6-%E5%90%83%E5%85%89%E6%A1%8C%E4%B8%8A%E9%A3%9F%E7%89%A9-%E8%B6%85%E7%8B%82%E7%AD%96%E7%95%A5-%E5%B0%8D%E6%89%8B%E6%B0%B8%E9%81%A0%E8%BF%BD%E4%B8%8D%E4%B8%8A-133520666.html",
       "isRed": false
     },
     {
-      "source": "UDN",
-      "title": "「女股神」大舉加碼台積電、近日至少砸近2,000萬美元輝達持股幾腰斬| 全球財經| 全球",
-      "pubDate": "Fri, 25 Dec 2026 07:02:15 GMT",
-      "link": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE55elZNc2x1Sno1WEhTNVpmdVV2NjJ6RzFDZ0NjZXJwVTFyeU9lR2oxQUxrNlhrUGlpVlR6eGhXd1BaaWdCb04waDZMYXZkaTFH?oc=5",
+      "source": "Yahoo股市",
+      "title": "人形機器人、無人機、半導體3大題材加持！「汽車零組件廠」再獲美系外資點名減速機最快明年下半年放量",
+      "pubDate": "Fri, 25 Dec 2026 13:30:00 GMT",
+      "link": "https://news.google.com/rss/articles/CBMiygNBVV95cUxORDFlVmlnaWhFdzMwV3RBeEJ0cWROQnU4ZHZKb1hZZVVfQWw0eGlyVEt1djVHWVVKRENmUjV6M3JLUE5NZGhnN2N3YTR0a25KMTlGMUROVzhuS3R1cmlHX0tUOUhyUVRpRmFhWG90bkl6c0tTM05FcTNpLUV2a2lQa2g1aWVzU3hKMnJnWlM0dGNNaEplUmZQRW5WM1BZS0NlMmFjdERSLTBKUjBoTkdXTFFEM3MwNnhtSU96VnFhakcxYnBubk5yQjFaSzlyYVZ4VXc5aDJILVZlbDlGLWRvVG54NDU5LU9QSF83c194N1BDR1ljeXBuRWZNMlFlODFNeldMU3dHT3MzMnh2NGVqZlk0bTZ1c1VxaV9NX3FjZUxqaENkcmJscUEzbGVPRkRCaHJZZEkxQ3FMYWhuRFljMFRsTUtEMGwzLXp6ZklGNDNhVFdYY0tlMVpfcjk3MFctaDVCQ25mM3dBVV85SWQxVEh5bEZBYV9jMkxEY2lwaGxqQ3FzeE9hZkdaVmxhY2I0RVdOOVJhQ1JSdk1HUlJraGg1X3JUSFY1a2dfWGRFSDNuZVA1a2JsSkVUUFlnVnNhNjlfSG5KdDl1QQ?oc=5",
       "isRed": false
     }
   ],
