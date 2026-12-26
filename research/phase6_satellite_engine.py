@@ -1,10 +1,13 @@
-"""Meridian 子午線 · 月營收衛星倉 v2 回測引擎（去存活者偏差＋降換手＋大盤開關）。
+"""Meridian 子午線 · 月營收衛星倉 v2 回測引擎（去存活者偏差＋降換手＋大盤開關＋含息暖機）。
 
 設計邊界與防失真紀律（純 Python 標準庫、繁體中文註解）：
-1. 隔離區模組：位於 desktop_dev/，絕不修改線上 v6.1 門檻或外層核心模組。
+1. 研究層模組：位於 research/，絕不修改線上 v6.1 門檻或線上核心模組。
 2. 嚴格無前視偏差（Zero Lookahead）：
    - 月營收透過 research/phase5_revenue_lab.py 嚴格對齊次月 11 日（含）以後才生效。
-   - 每日 PIT 母池由 desktop_dev/satellite_v2_universe.py 僅以 <= d 歷史成交值建構。
+   - 每日 PIT 母池由 research/phase6_satellite_universe.py 僅以 <= d 歷史成交值建構。
+   - 支援完整暖機期（backtest_start_date）：先吃入暖機日線計算 60MA、20 日均成交值與大盤開關，
+     再從起算日執行交易與淨值計算，消除首季均線為 0 強制空手之失真。
+   - 支援個股現金股利入帳與因果含息還原價 60MA（避免除息日假破季線誤賣）。
    - 每月訊號日收盤確認目標持股，於次一交易日（T+1）開盤價執行換股。
 3. 降換手進出緩衝帶（Hysteresis Buffer）：
    - 新買進須符合 YoY >= buy_min_yoy、站上 ma_period（若啟用則創 12M 新高）且排名前 top_k。
@@ -17,6 +20,8 @@
 from __future__ import annotations
 
 import os
+import random
+import statistics
 import sys
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
@@ -33,6 +38,7 @@ from research.phase6_satellite_universe import (  # noqa: E402
 from research.backtest_engine import (  # noqa: E402
     calc_portfolio_metrics,
     calc_trade_cost,
+    calc_trade_cost_detail,
 )
 from research.phase4_lab import _normalize_code  # noqa: E402
 from research.phase5_revenue_lab import (  # noqa: E402
@@ -45,14 +51,17 @@ from research.phase5_revenue_lab import (  # noqa: E402
 __all__ = [
     "revenue_available_date",
     "calc_subperiod_metrics",
+    "scan_price_anomalies",
+    "format_price_anomalies_markdown",
     "simulate_revenue_satellite_v2",
+    "simulate_random_monkey_benchmark",
     "simulate_core_satellite_blend",
     "format_satellite_v2_markdown",
 ]
 
 
 # =====================================================================
-# 1. 內部輔助：因果均線、零股買進試算與子期間指標
+# 1. 內部輔助：因果含息均線、異常跳空健檢、零股買進試算與子期間指標
 # =====================================================================
 
 def _precompute_causal_features(
@@ -60,17 +69,24 @@ def _precompute_causal_features(
     bars_by_code: Dict[str, Dict[str, Dict[str, float]]],
     ma_period: int = 60,
     liq_window: int = 20,
+    dividends_by_code: Optional[Dict[str, Dict[str, float]]] = None,
 ) -> Dict[str, Dict[str, Dict[str, float]]]:
-    """嚴格因果預計算各股每日收盤價、ma_period 均線與近 liq_window 日均成交值。"""
+    """嚴格因果預計算各股每日收盤價、含息還原價、ma_period 含息均線與近 liq_window 日均成交值。"""
     ma_n = max(1, int(ma_period))
     liq_n = max(1, int(liq_window))
+    norm_divs: Dict[str, Dict[str, float]] = {
+        _normalize_code(k): v for k, v in (dividends_by_code or {}).items()
+    }
     features: Dict[str, Dict[str, Dict[str, float]]] = {}
 
     for code, day_bars in bars_by_code.items():
-        closes: List[float] = []
+        div_map = norm_divs.get(code, {})
+        adj_closes: List[float] = []
         turnovers: List[float] = []
-        close_sum = 0.0
+        adj_sum = 0.0
         to_sum = 0.0
+        tr_factor = 1.0
+        prev_close = 0.0
         code_feats: Dict[str, Dict[str, float]] = {}
 
         for d in market_dates:
@@ -80,28 +96,102 @@ def _precompute_causal_features(
             c = float(b.get("close", 0.0) or 0.0)
             if c <= 0:
                 continue
+            # 嚴格因果含息還原係數：除息日將現金股利再投入，避免除息向下跳空造成假破季線
+            dv = float(div_map.get(d, 0.0) or 0.0)
+            if dv > 0.0 and prev_close > dv:
+                tr_factor *= prev_close / (prev_close - dv)
+            adj_c = c * tr_factor
+            prev_close = c
+
             v = max(0.0, float(b.get("volume", 0.0) or 0.0))
             to_val = c * v
 
-            closes.append(c)
-            close_sum += c
-            if len(closes) > ma_n:
-                close_sum -= closes[-ma_n - 1]
+            adj_closes.append(adj_c)
+            adj_sum += adj_c
+            if len(adj_closes) > ma_n:
+                adj_sum -= adj_closes[-ma_n - 1]
 
             turnovers.append(to_val)
             to_sum += to_val
             if len(turnovers) > liq_n:
                 to_sum -= turnovers[-liq_n - 1]
 
-            ma_val = (close_sum / ma_n) if len(closes) >= ma_n else 0.0
+            ma_val = (adj_sum / ma_n) if len(adj_closes) >= ma_n else 0.0
             avg_to = (to_sum / min(len(turnovers), liq_n)) if turnovers else 0.0
             code_feats[d] = {
                 "close": c,
+                "adj_close": adj_c,
                 "ma": ma_val,
                 "avg_turnover": avg_to,
             }
         features[code] = code_feats
     return features
+
+
+def scan_price_anomalies(
+    bars_by_code: Dict[str, Dict[str, Dict[str, float]]],
+    threshold_pct: float = 30.0,
+    start_date: Optional[str] = None,
+) -> List[Dict[str, Any]]:
+    """掃描母池所有個股之單日異常跳空（>= ±threshold_pct），只標註揭露絕不自動剔除。"""
+    thresh = abs(float(threshold_pct))
+    norm_bars = {_normalize_code(k): v for k, v in (bars_by_code or {}).items()}
+    anomalies: List[Dict[str, Any]] = []
+
+    for code, day_bars in sorted(norm_bars.items()):
+        prev_d = ""
+        prev_c = 0.0
+        for d in sorted(day_bars.keys()):
+            if start_date and d < start_date:
+                b_pre = day_bars.get(d)
+                c_pre = float(b_pre.get("close", 0.0) or 0.0) if b_pre else 0.0
+                if c_pre > 0:
+                    prev_d = d
+                    prev_c = c_pre
+                continue
+            b = day_bars.get(d)
+            c = float(b.get("close", 0.0) or 0.0) if b else 0.0
+            if c <= 0:
+                continue
+            if prev_c > 0:
+                chg_pct = ((c - prev_c) / prev_c) * 100.0
+                if abs(chg_pct) >= thresh:
+                    anomalies.append({
+                        "code": code,
+                        "prev_date": prev_d,
+                        "date": d,
+                        "prev_close": round(prev_c, 2),
+                        "close": round(c, 2),
+                        "change_pct": round(chg_pct, 2),
+                    })
+            prev_d = d
+            prev_c = c
+
+    anomalies.sort(key=lambda x: abs(float(x["change_pct"])), reverse=True)
+    return anomalies
+
+
+def format_price_anomalies_markdown(
+    anomalies: Sequence[Dict[str, Any]],
+    threshold_pct: float = 30.0,
+) -> str:
+    """將單日異常跳空掃描清單格式化為繁中 Markdown 健檢表（僅揭露不剔除）。"""
+    lines = [
+        f"### 資料健檢｜單日異常跳空掃描（門檻 `>= ±{threshold_pct:.0f}%`，僅標註揭露不自動剔除）",
+    ]
+    if not anomalies:
+        lines.append("- ✅ 全母池無單日 `>= ±30%` 異常跳空（未發現明顯未還原減資／拆股髒資料）。")
+        return "\n".join(lines)
+
+    lines.append(f"- ⚠️ 共偵測到 **{len(anomalies)}** 筆單日異常跳空事件（保留實測，供分析師檢視判斷）：")
+    lines.append("| 股票代號 | 前交易日 | 跳空日 | 前收盤 | 當日收盤 | 單日漲跌幅 |")
+    lines.append("| --- | --- | --- | ---: | ---: | ---: |")
+    for item in anomalies:
+        lines.append(
+            f"| `{item['code']}` | {item['prev_date']} | {item['date']} | "
+            f"{item['prev_close']:.2f} | {item['close']:.2f} | {item['change_pct']:+.2f}% |"
+        )
+    return "\n".join(lines)
 
 
 def _precompute_regime_flags(
@@ -251,6 +341,8 @@ def simulate_revenue_satellite_v2(
     market_dates: Sequence[str],
     bench_0050_bars: Optional[Dict[str, Dict[str, float]]] = None,
     pit_universe_by_date: Optional[Dict[str, Sequence[str]]] = None,
+    dividends_by_code: Optional[Dict[str, Dict[str, float]]] = None,
+    backtest_start_date: Optional[str] = None,
     top_k: int = 5,
     hold_rank_buffer: int = 15,
     buy_min_yoy: float = 20.0,
@@ -260,12 +352,17 @@ def simulate_revenue_satellite_v2(
     regime_ma_period: Optional[int] = None,
     delisting_haircut: float = 0.0,
     initial_capital: float = 200_000.0,
-    slippage_rate: float = 0.001,
+    slippage_rate: float = 0.003,
     fee_discount: float = 0.6,
 ) -> Dict[str, Any]:
-    """模擬月營收衛星倉 v2（去存活者偏差＋降換手緩衝帶＋大盤開關＋下市強制清算）。"""
-    dates = [str(d) for d in (market_dates or ())]
-    if not dates:
+    """模擬月營收衛星倉 v2（去存活者偏差＋暖機期＋個股含息＋降換手緩衝帶＋大盤開關＋下市強制清算）。"""
+    all_dates = [str(d) for d in (market_dates or ())]
+    bt_dates = (
+        [d for d in all_dates if d >= str(backtest_start_date)]
+        if backtest_start_date
+        else list(all_dates)
+    )
+    if not bt_dates:
         return {
             "equity_curve": [],
             "metrics": {
@@ -276,9 +373,15 @@ def simulate_revenue_satellite_v2(
                 "cost_pct_of_init": 0.0,
                 "trade_count": 0,
                 "annual_trades": 0.0,
+                "avg_exposure_pct": 0.0,
+                "avg_idle_cash_pct": 100.0,
+                "total_dividends_twd": 0.0,
+                "min_fee_trade_count": 0,
+                "min_fee_ratio_pct": 0.0,
             },
             "trades": [],
             "delisted_exits": [],
+            "dividend_events": [],
             "subperiod_2022_2023": None,
             "rebalance_log": [],
         }
@@ -286,9 +389,12 @@ def simulate_revenue_satellite_v2(
     norm_bars: Dict[str, Dict[str, Dict[str, float]]] = {
         _normalize_code(k): v for k, v in (bars_by_code or {}).items()
     }
+    norm_divs: Dict[str, Dict[str, float]] = {
+        _normalize_code(k): v for k, v in (dividends_by_code or {}).items()
+    }
     indexed_revenues = index_monthly_revenues(raw_revenues_by_code)
 
-    # 若未傳入動態 PIT 母池，自動依無前視流動性排名建立
+    # 若未傳入動態 PIT 母池，自動依完整暖機＋回測期之無前視流動性排名建立
     if pit_universe_by_date is None:
         pit_map: Dict[str, List[str]] = build_pit_universe_by_date(norm_bars)
     else:
@@ -297,12 +403,16 @@ def simulate_revenue_satellite_v2(
             for d, codes in pit_universe_by_date.items()
         }
 
-    universe_summary = summarize_universe_turnover(pit_map)
-    delisting_map = detect_delisting_dates(norm_bars, dates)
+    bt_pit_map = {d: pit_map.get(d, []) for d in bt_dates}
+    universe_summary = summarize_universe_turnover(bt_pit_map)
+    delisting_map = detect_delisting_dates(norm_bars, all_dates)
 
-    price_features = _precompute_causal_features(dates, norm_bars, ma_period=ma_period)
-    regime_flags = _precompute_regime_flags(dates, bench_0050_bars, regime_ma_period)
-    rebal_signal_set = set(build_monthly_rebalance_dates(dates, anchor_day=11))
+    # 嚴格因果預計算：使用完整 all_dates（含暖機期），避免首季 60MA 為 0 強制空手
+    price_features = _precompute_causal_features(
+        all_dates, norm_bars, ma_period=ma_period, dividends_by_code=norm_divs
+    )
+    regime_flags = _precompute_regime_flags(all_dates, bench_0050_bars, regime_ma_period)
+    rebal_signal_set = set(build_monthly_rebalance_dates(bt_dates, anchor_day=11))
 
     slippage_pct = float(slippage_rate) * 100.0
     k_limit = max(1, int(top_k))
@@ -319,12 +429,34 @@ def simulate_revenue_satellite_v2(
     metric_curve: List[Dict[str, Any]] = []
     trades: List[Dict[str, Any]] = []
     delisted_exits: List[Dict[str, Any]] = []
+    dividend_events: List[Dict[str, Any]] = []
     rebalance_log: List[Dict[str, Any]] = []
 
     total_cost_twd = 0.0
+    total_dividends_twd = 0.0
     trade_count = 0
+    min_fee_trade_count = 0
 
-    for d in dates:
+    for d in bt_dates:
+        # -------------------------------------------------------------
+        # 步驟 0：除息日現金股利入帳（除息前一日持有之股數皆參與配息）
+        # -------------------------------------------------------------
+        for code, sh in list(holdings.items()):
+            if sh <= 0:
+                continue
+            dv = float(norm_divs.get(code, {}).get(d, 0.0) or 0.0)
+            if dv > 0.0:
+                div_cash = round(sh * dv, 2)
+                cash += div_cash
+                total_dividends_twd += div_cash
+                dividend_events.append({
+                    "date": d,
+                    "code": code,
+                    "shares": sh,
+                    "div_per_share": round(dv, 4),
+                    "cash_twd": div_cash,
+                })
+
         # -------------------------------------------------------------
         # 步驟 1：執行前一日收盤確認之月度調倉指令（於當日 T+1 開盤價換股）
         # -------------------------------------------------------------
@@ -344,7 +476,7 @@ def simulate_revenue_satellite_v2(
                 if sell_px <= 0:
                     continue
                 holdings.pop(code, None)
-                cost = calc_trade_cost(
+                cost_det = calc_trade_cost_detail(
                     price=sell_px,
                     shares=sh,
                     side="SELL",
@@ -352,6 +484,10 @@ def simulate_revenue_satellite_v2(
                     fee_discount=fee_discount,
                     slippage_pct=slippage_pct,
                 )
+                cost = cost_det["total"]
+                min_fee_line = 20.0 if sh >= 1000 else 1.0
+                if cost_det["fee"] <= min_fee_line + 1e-6:
+                    min_fee_trade_count += 1
                 proceeds = max(0.0, sell_px * sh - cost)
                 cash += proceeds
                 total_cost_twd += cost
@@ -396,7 +532,7 @@ def simulate_revenue_satellite_v2(
                     )
                     if add_sh <= 0:
                         continue
-                    cost = calc_trade_cost(
+                    cost_det = calc_trade_cost_detail(
                         price=buy_px,
                         shares=add_sh,
                         side="BUY",
@@ -404,6 +540,10 @@ def simulate_revenue_satellite_v2(
                         fee_discount=fee_discount,
                         slippage_pct=slippage_pct,
                     )
+                    cost = cost_det["total"]
+                    min_fee_line = 20.0 if add_sh >= 1000 else 1.0
+                    if cost_det["fee"] <= min_fee_line + 1e-6:
+                        min_fee_trade_count += 1
                     cash -= buy_px * add_sh + cost
                     holdings[code] = holdings.get(code, 0) + add_sh
                     last_known_close[code] = buy_px
@@ -503,11 +643,12 @@ def simulate_revenue_satellite_v2(
                 if not f_day:
                     continue
                 c_px = f_day["close"]
+                adj_c = f_day.get("adj_close", c_px)
                 ma_val = f_day["ma"]
                 if c_px <= 0:
                     continue
-                # 均線濾網：未跌破 ma_period（收盤 >= MA）
-                if ma_period > 1 and (ma_val <= 0 or c_px < ma_val):
+                # 含息還原均線濾網：未跌破 ma_period（含息還原收盤 >= 含息還原 MA，避免除息假破線誤賣）
+                if ma_period > 1 and (ma_val <= 0 or adj_c < ma_val):
                     continue
                 rev_rec = get_latest_known_revenue(indexed_revenues.get(code, ()), d)
                 if not rev_rec or rev_rec.get("yoy_pct") is None:
@@ -578,13 +719,23 @@ def simulate_revenue_satellite_v2(
         closed_trades=[],
         initial_capital=initial_capital,
     )
-    years = max(len(dates) / 252.0, 1.0 / 252.0)
+    years = max(len(bt_dates) / 252.0, 1.0 / 252.0)
     cost_pct = (
         round((total_cost_twd / float(initial_capital)) * 100.0, 2)
         if initial_capital > 0
         else 0.0
     )
     annual_trades = round(trade_count / years, 2)
+    avg_exp = (
+        round(sum(float(r["exposure_pct"]) for r in metric_curve) / len(metric_curve), 2)
+        if metric_curve
+        else 0.0
+    )
+    min_fee_ratio = (
+        round((min_fee_trade_count / float(trade_count)) * 100.0, 2)
+        if trade_count > 0
+        else 0.0
+    )
 
     metrics["calmar"] = metrics.get("calmar_ratio", 0.0)
     metrics["total_cost_twd"] = round(total_cost_twd, 2)
@@ -595,6 +746,11 @@ def simulate_revenue_satellite_v2(
     metrics["annual_trades"] = annual_trades
     metrics["annualized_trades"] = annual_trades
     metrics["delisted_count"] = len(delisted_exits)
+    metrics["avg_exposure_pct"] = avg_exp
+    metrics["avg_idle_cash_pct"] = round(max(0.0, 100.0 - avg_exp), 2)
+    metrics["total_dividends_twd"] = round(total_dividends_twd, 2)
+    metrics["min_fee_trade_count"] = min_fee_trade_count
+    metrics["min_fee_ratio_pct"] = min_fee_ratio
 
     subperiod_2022_2023 = _calc_subperiod_metrics(
         equity_curve, start_date="2022-01-01", end_date="2023-12-31"
@@ -605,9 +761,214 @@ def simulate_revenue_satellite_v2(
         "metrics": metrics,
         "trades": trades,
         "delisted_exits": delisted_exits,
+        "dividend_events": dividend_events,
         "subperiod_2022_2023": subperiod_2022_2023,
         "rebalance_log": rebalance_log,
         "universe_summary": universe_summary,
+    }
+
+
+def _percentile(sorted_vals: Sequence[float], p: float) -> float:
+    """線性插值百分位數（純標準庫）。"""
+    if not sorted_vals:
+        return 0.0
+    if len(sorted_vals) == 1:
+        return float(sorted_vals[0])
+    pos = (len(sorted_vals) - 1) * max(0.0, min(1.0, float(p)))
+    lo = int(pos)
+    hi = min(lo + 1, len(sorted_vals) - 1)
+    frac = pos - lo
+    return float(sorted_vals[lo] * (1.0 - frac) + sorted_vals[hi] * frac)
+
+
+def simulate_random_monkey_benchmark(
+    bars_by_code: Dict[str, Dict[str, Dict[str, float]]],
+    market_dates: Sequence[str],
+    bench_0050_bars: Optional[Dict[str, Dict[str, float]]] = None,
+    pit_universe_by_date: Optional[Dict[str, Sequence[str]]] = None,
+    dividends_by_code: Optional[Dict[str, Dict[str, float]]] = None,
+    backtest_start_date: Optional[str] = None,
+    top_k: int = 5,
+    regime_ma_period: Optional[int] = 60,
+    delisting_haircut: float = 0.0,
+    initial_capital: float = 200_000.0,
+    slippage_rate: float = 0.003,
+    fee_discount: float = 0.6,
+    trials: int = 300,
+    seed: int = 42,
+) -> Dict[str, Any]:
+    """隨機選股對照（Monkey Benchmark）：於相同母池＋相同大盤開關下，每月隨機抽 top_k 檔重跑 N 次。
+
+    輸出中位數（P50）與 P90 之總報酬、CAGR、MDD、Calmar 與 2022–2023 子期間報酬，
+    用於檢驗月營收 YoY 濾網是否具有真實選股 Alpha（而非單純受惠於母池或大盤開關）。
+    """
+    all_dates = [str(d) for d in (market_dates or ())]
+    bt_dates = (
+        [d for d in all_dates if d >= str(backtest_start_date)]
+        if backtest_start_date
+        else list(all_dates)
+    )
+    n_trials = max(1, int(trials))
+    if not bt_dates:
+        return {"trials": 0, "seed": int(seed), "median": {}, "p90": {}}
+
+    norm_bars = {_normalize_code(k): v for k, v in (bars_by_code or {}).items()}
+    norm_divs = {_normalize_code(k): v for k, v in (dividends_by_code or {}).items()}
+    if pit_universe_by_date is None:
+        pit_map = build_pit_universe_by_date(norm_bars)
+    else:
+        pit_map = {
+            str(d): [_normalize_code(c) for c in codes]
+            for d, codes in pit_universe_by_date.items()
+        }
+
+    delisting_map = detect_delisting_dates(norm_bars, all_dates)
+    regime_flags = _precompute_regime_flags(all_dates, bench_0050_bars, regime_ma_period)
+    rebal_signal_set = set(build_monthly_rebalance_dates(bt_dates, anchor_day=11))
+    slippage_pct = float(slippage_rate) * 100.0
+    k_limit = max(1, int(top_k))
+    years = max(len(bt_dates) / 252.0, 1.0 / 252.0)
+
+    rng = random.Random(int(seed))
+    tot_rets: List[float] = []
+    cagrs: List[float] = []
+    mdds: List[float] = []
+    calmars: List[float] = []
+    sub22_rets: List[float] = []
+
+    for _ in range(n_trials):
+        cash = float(initial_capital)
+        holdings: Dict[str, int] = {}
+        last_known_close: Dict[str, float] = {}
+        pending_sells: List[str] = []
+        pending_buys: List[str] = []
+        eq_curve: List[Tuple[str, float]] = []
+
+        for d in bt_dates:
+            for code, sh in list(holdings.items()):
+                if sh > 0:
+                    dv = float(norm_divs.get(code, {}).get(d, 0.0) or 0.0)
+                    if dv > 0.0:
+                        cash += round(sh * dv, 2)
+
+            if pending_sells or pending_buys:
+                sells = pending_sells
+                buys = pending_buys
+                pending_sells = []
+                pending_buys = []
+
+                for code in sells:
+                    sh = holdings.get(code, 0)
+                    if sh <= 0:
+                        continue
+                    sell_px = _extract_exec_open_price(norm_bars.get(code, {}).get(d))
+                    if sell_px <= 0:
+                        continue
+                    holdings.pop(code, None)
+                    cost = calc_trade_cost(sell_px, sh, "SELL", False, fee_discount, slippage_pct)
+                    cash += max(0.0, sell_px * sh - cost)
+
+                valid_buys: List[Tuple[str, float]] = []
+                for code in buys:
+                    if holdings.get(code, 0) > 0:
+                        continue
+                    buy_px = _extract_exec_open_price(norm_bars.get(code, {}).get(d))
+                    if buy_px > 0:
+                        valid_buys.append((code, buy_px))
+
+                if valid_buys and cash > 0:
+                    stock_open = sum(
+                        sh_h * (_extract_exec_open_price(norm_bars.get(c_h, {}).get(d)) or last_known_close.get(c_h, 0.0))
+                        for c_h, sh_h in holdings.items()
+                    )
+                    slot_budget = (cash + stock_open) / float(k_limit)
+                    for idx_b, (code, buy_px) in enumerate(valid_buys):
+                        rem = len(valid_buys) - idx_b
+                        budget = min(slot_budget, cash / float(rem))
+                        add_sh = _calc_max_buy_shares(budget, buy_px, fee_discount, slippage_pct)
+                        if add_sh <= 0:
+                            continue
+                        cost = calc_trade_cost(buy_px, add_sh, "BUY", False, fee_discount, slippage_pct)
+                        cash -= buy_px * add_sh + cost
+                        holdings[code] = holdings.get(code, 0) + add_sh
+                        last_known_close[code] = buy_px
+
+            for code in list(holdings.keys()):
+                b = norm_bars.get(code, {}).get(d)
+                if b and float(b.get("close", 0.0) or 0.0) > 0:
+                    last_known_close[code] = float(b["close"])
+                if delisting_map.get(code) == d and holdings.get(code, 0) > 0:
+                    sh = holdings.pop(code)
+                    settle_px = calc_delisting_settlement_price(last_known_close.get(code, 0.0), delisting_haircut)
+                    cost = calc_trade_cost(settle_px, sh, "SELL", False, fee_discount, slippage_pct) if settle_px > 0 else 0.0
+                    cash += max(0.0, settle_px * sh - cost)
+
+            eq = cash + sum(sh * last_known_close.get(c, 0.0) for c, sh in holdings.items() if sh > 0)
+            eq_curve.append((d, round(eq, 2)))
+
+            if d in rebal_signal_set:
+                pool = [
+                    c for c in pit_map.get(d, [])
+                    if norm_bars.get(c, {}).get(d, {}).get("close", 0.0) > 0
+                ]
+                if regime_flags.get(d, True) and pool:
+                    picked = rng.sample(pool, min(k_limit, len(pool)))
+                    picked_set = set(picked)
+                    pending_sells = [c for c in holdings.keys() if c not in picked_set]
+                    pending_buys = [c for c in picked if c not in holdings]
+                else:
+                    # 大盤開關關閉：暫停開新倉，僅保留仍在當期母池之既有持股
+                    pool_set = set(pool)
+                    pending_sells = [c for c in holdings.keys() if c not in pool_set]
+                    pending_buys = []
+
+        eq0 = float(initial_capital)
+        eq1 = eq_curve[-1][1] if eq_curve else eq0
+        tot_ret = ((eq1 / eq0) - 1.0) * 100.0 if eq0 > 0 else 0.0
+        cagr = (((eq1 / eq0) ** (1.0 / years)) - 1.0) * 100.0 if eq0 > 0 and eq1 > 0 else -100.0
+        peak = eq0
+        mdd = 0.0
+        for _, v in eq_curve:
+            if v >= peak:
+                peak = v
+            elif peak > 0:
+                dd = ((v - peak) / peak) * 100.0
+                if dd < mdd:
+                    mdd = dd
+        calmar = (cagr / abs(mdd)) if mdd < -1e-6 else (99.0 if cagr > 0 else 0.0)
+        tot_rets.append(tot_ret)
+        cagrs.append(cagr)
+        mdds.append(mdd)
+        calmars.append(calmar)
+        sp22 = _calc_subperiod_metrics(eq_curve, "2022-01-01", "2023-12-31")
+        if sp22 is not None:
+            sub22_rets.append(float(sp22["total_ret_pct"]))
+
+    tot_rets.sort()
+    cagrs.sort()
+    mdds.sort()  # 負值由深到淺；中位數與 P90（較淺回撤）均清晰
+    calmars.sort()
+    sub22_rets.sort()
+
+    return {
+        "trials": n_trials,
+        "seed": int(seed),
+        "top_k": k_limit,
+        "regime_ma_period": regime_ma_period,
+        "median": {
+            "total_ret_pct": round(statistics.median(tot_rets), 2),
+            "cagr_pct": round(statistics.median(cagrs), 2),
+            "mdd_pct": round(statistics.median(mdds), 2),
+            "calmar": round(statistics.median(calmars), 2),
+            "subperiod_2022_2023_ret_pct": round(statistics.median(sub22_rets), 2) if sub22_rets else None,
+        },
+        "p90": {
+            "total_ret_pct": round(_percentile(tot_rets, 0.90), 2),
+            "cagr_pct": round(_percentile(cagrs, 0.90), 2),
+            "mdd_pct": round(_percentile(mdds, 0.90), 2),
+            "calmar": round(_percentile(calmars, 0.90), 2),
+            "subperiod_2022_2023_ret_pct": round(_percentile(sub22_rets, 0.90), 2) if sub22_rets else None,
+        },
     }
 
 

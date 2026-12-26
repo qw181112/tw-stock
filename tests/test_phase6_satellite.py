@@ -31,8 +31,11 @@ from research.phase6_satellite_universe import (  # noqa: E402
     summarize_universe_turnover,
 )
 from research.phase6_satellite_engine import (  # noqa: E402
+    format_price_anomalies_markdown,
     format_satellite_v2_markdown,
+    scan_price_anomalies,
     simulate_core_satellite_blend,
+    simulate_random_monkey_benchmark,
     simulate_revenue_satellite_v2,
 )
 
@@ -471,6 +474,122 @@ class TestSatelliteV2(unittest.TestCase):
         self.assertGreater(blend_real["metrics"]["total_cost_twd"], 0.0)
         self.assertGreater(blend_real["metrics"]["cost_pct_of_init"], 0.0)
         self.assertLess(blend_real["equity_curve"][-1][1], blend_zero["equity_curve"][-1][1])
+
+    def test_08_warmup_period_eliminates_first_quarter_empty_hand(self) -> None:
+        """驗證提供暖機日線＋backtest_start_date 後，起算首月（2021-01）即有完整 60MA 進場不空手。"""
+        all_dates = _gen_weekdays("2020-06-01", "2021-06-30")
+        bt_start = "2021-01-04"
+        bars = {
+            "2330": {d: _make_bar(100.0 + i * 0.1, 3_000_000.0) for i, d in enumerate(all_dates)}
+        }
+        revs = {
+            "2330": _gen_monthly_revenues(2019, 2021, base_rev=1_000_000.0, yoy_fn=lambda y, m: 35.0)
+        }
+        pit = build_pit_universe_by_date(bars, top_n=10, liquidity_window=20, min_avg_turnover=100_000_000.0)
+
+        res_warm = simulate_revenue_satellite_v2(
+            bars_by_code=bars,
+            raw_revenues_by_code=revs,
+            market_dates=all_dates,
+            pit_universe_by_date=pit,
+            backtest_start_date=bt_start,
+            top_k=1,
+            hold_rank_buffer=5,
+            ma_period=60,
+        )
+        # 淨值起算日必須精確為 bt_start（不含暖機期）
+        self.assertEqual(res_warm["equity_curve"][0][0], bt_start)
+        # 首月 2021-01 訊號日即完成進場（不再因 60MA 未滿 60 天而拖到 4 月）
+        first_log = res_warm["rebalance_log"][0]
+        self.assertTrue(first_log["signal_date"].startswith("2021-01"))
+        self.assertIn("2330", first_log["new_buy_codes"])
+
+    def test_09_dividends_credit_cash_and_prevent_false_ma_breakdown(self) -> None:
+        """驗證除息日現金股利入帳，且含息還原 60MA 避免除息日假破季線誤賣。"""
+        all_dates = _gen_weekdays("2020-06-01", "2021-08-31")
+        bt_start = "2021-01-04"
+        ex_div_date = "2021-06-10"  # 除息前一日為平盤 100 元，除息 8 元後名目價變 92 元（會低於名目 60MA）
+        bars: Dict[str, Dict[str, Dict[str, float]]] = {"2330": {}}
+        for d in all_dates:
+            px = 100.0 if d < ex_div_date else 92.0
+            bars["2330"][d] = _make_bar(px, 3_000_000.0)
+        divs = {"2330": {ex_div_date: 8.0}}
+        revs = {
+            "2330": _gen_monthly_revenues(2019, 2021, base_rev=1_000_000.0, yoy_fn=lambda y, m: 30.0)
+        }
+        pit = build_pit_universe_by_date(bars, top_n=10, liquidity_window=20, min_avg_turnover=100_000_000.0)
+
+        res_no_div = simulate_revenue_satellite_v2(
+            bars_by_code=bars, raw_revenues_by_code=revs, market_dates=all_dates,
+            pit_universe_by_date=pit, backtest_start_date=bt_start, top_k=1, hold_rank_buffer=5, ma_period=60,
+        )
+        res_with_div = simulate_revenue_satellite_v2(
+            bars_by_code=bars, raw_revenues_by_code=revs, market_dates=all_dates,
+            dividends_by_code=divs, pit_universe_by_date=pit, backtest_start_date=bt_start,
+            top_k=1, hold_rank_buffer=5, ma_period=60,
+        )
+        # 未含息版本會於 2021-06 誤判跌破 60MA 賣出；含息版本會入帳股利且續抱不誤賣
+        self.assertGreater(res_with_div["metrics"]["total_dividends_twd"], 0.0)
+        self.assertEqual(len(res_with_div["dividend_events"]), 1)
+        jun_log_with = next(x for x in res_with_div["rebalance_log"] if x["signal_date"].startswith("2021-06"))
+        jun_log_no = next(x for x in res_no_div["rebalance_log"] if x["signal_date"].startswith("2021-06"))
+        self.assertIn("2330", jun_log_with["kept_codes"])
+        self.assertIn("2330", jun_log_no["sell_codes"])
+        self.assertGreater(res_with_div["equity_curve"][-1][1], res_no_div["equity_curve"][-1][1])
+
+    def test_10_scan_price_anomalies_detects_30pct_jump_without_dropping(self) -> None:
+        """驗證 scan_price_anomalies 可正確偵測 >= ±30% 異常跳空並輸出健檢表。"""
+        bars = {
+            "2330": {
+                "2022-01-03": _make_bar(100.0, 1_000_000.0),
+                "2022-01-04": _make_bar(105.0, 1_000_000.0),
+            },
+            "2603": {
+                "2022-09-16": _make_bar(80.0, 1_000_000.0),
+                "2022-09-19": _make_bar(185.0, 1_000_000.0),  # 現金減資假跳空 +131.25%
+            },
+        }
+        anomalies = scan_price_anomalies(bars, threshold_pct=30.0)
+        self.assertEqual(len(anomalies), 1)
+        self.assertEqual(anomalies[0]["code"], "2603")
+        self.assertGreater(anomalies[0]["change_pct"], 100.0)
+        md = format_price_anomalies_markdown(anomalies)
+        self.assertIn("2603", md)
+        self.assertIn("不自動剔除", md)
+
+    def test_11_small_capital_40k_and_random_monkey_reproducible(self) -> None:
+        """驗證 40,000 元衛星本金指標與 300 次（測試用 20 次）隨機猴子對照固定 seed 可重現。"""
+        all_dates = _gen_weekdays("2020-06-01", "2022-06-30")
+        bt_start = "2021-01-04"
+        codes = ["2330", "2317", "2454", "2308", "2882"]
+        bars = {
+            c: {d: _make_bar(100.0 + idx * 30.0 + i * 0.05, 3_000_000.0) for i, d in enumerate(all_dates)}
+            for idx, c in enumerate(codes)
+        }
+        revs = {
+            c: _gen_monthly_revenues(2019, 2022, base_rev=1_000_000.0, yoy_fn=lambda y, m, k=idx: 25.0 + k * 5.0)
+            for idx, c in enumerate(codes)
+        }
+        pit = build_pit_universe_by_date(bars, top_n=10, liquidity_window=20, min_avg_turnover=100_000_000.0)
+        res_40k = simulate_revenue_satellite_v2(
+            bars_by_code=bars, raw_revenues_by_code=revs, market_dates=all_dates,
+            pit_universe_by_date=pit, backtest_start_date=bt_start, top_k=5,
+            hold_rank_buffer=15, initial_capital=40_000.0, slippage_rate=0.003,
+        )
+        self.assertIn("avg_exposure_pct", res_40k["metrics"])
+        self.assertIn("avg_idle_cash_pct", res_40k["metrics"])
+        self.assertGreater(res_40k["metrics"]["avg_exposure_pct"], 0.0)
+
+        m1 = simulate_random_monkey_benchmark(
+            bars_by_code=bars, market_dates=all_dates, pit_universe_by_date=pit,
+            backtest_start_date=bt_start, top_k=3, trials=20, seed=42,
+        )
+        m2 = simulate_random_monkey_benchmark(
+            bars_by_code=bars, market_dates=all_dates, pit_universe_by_date=pit,
+            backtest_start_date=bt_start, top_k=3, trials=20, seed=42,
+        )
+        self.assertEqual(m1["median"], m2["median"])
+        self.assertEqual(m1["p90"], m2["p90"])
 
 
 if __name__ == "__main__":

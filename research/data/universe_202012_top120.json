@@ -1,0 +1,973 @@
+{
+  "as_of_month": "2020-12",
+  "description": "TWSE + TPEx 2020-12 真實成交值前 120 大非 ETF 普通股靜態基準母池（去存活者偏差）",
+  "sources": [
+    "TWSE:20201207(944)",
+    "TWSE:20201215(948)",
+    "TWSE:20201223(949)",
+    "TWSE:20201231(947)"
+  ],
+  "count": 120,
+  "items": [
+    {
+      "rank": 1,
+      "code": "2330",
+      "name": "台積電",
+      "market": "TWSE",
+      "avg_sample_turnover": 17695664914.25,
+      "days_seen": 4
+    },
+    {
+      "rank": 2,
+      "code": "2303",
+      "name": "聯電",
+      "market": "TWSE",
+      "avg_sample_turnover": 14901818136.25,
+      "days_seen": 4
+    },
+    {
+      "rank": 3,
+      "code": "2603",
+      "name": "長榮",
+      "market": "TWSE",
+      "avg_sample_turnover": 10046052743.75,
+      "days_seen": 4
+    },
+    {
+      "rank": 4,
+      "code": "3481",
+      "name": "群創",
+      "market": "TWSE",
+      "avg_sample_turnover": 7856742208.0,
+      "days_seen": 4
+    },
+    {
+      "rank": 5,
+      "code": "2344",
+      "name": "華邦電",
+      "market": "TWSE",
+      "avg_sample_turnover": 7268478567.5,
+      "days_seen": 4
+    },
+    {
+      "rank": 6,
+      "code": "2327",
+      "name": "國巨*",
+      "market": "TWSE",
+      "avg_sample_turnover": 6863769584.0,
+      "days_seen": 4
+    },
+    {
+      "rank": 7,
+      "code": "2317",
+      "name": "鴻海",
+      "market": "TWSE",
+      "avg_sample_turnover": 6371345873.5,
+      "days_seen": 4
+    },
+    {
+      "rank": 8,
+      "code": "2409",
+      "name": "友達",
+      "market": "TWSE",
+      "avg_sample_turnover": 5163921296.0,
+      "days_seen": 4
+    },
+    {
+      "rank": 9,
+      "code": "2492",
+      "name": "華新科",
+      "market": "TWSE",
+      "avg_sample_turnover": 3966021061.25,
+      "days_seen": 4
+    },
+    {
+      "rank": 10,
+      "code": "3037",
+      "name": "欣興",
+      "market": "TWSE",
+      "avg_sample_turnover": 3822318738.5,
+      "days_seen": 4
+    },
+    {
+      "rank": 11,
+      "code": "2454",
+      "name": "聯發科",
+      "market": "TWSE",
+      "avg_sample_turnover": 3698984299.0,
+      "days_seen": 4
+    },
+    {
+      "rank": 12,
+      "code": "2337",
+      "name": "旺宏",
+      "market": "TWSE",
+      "avg_sample_turnover": 3375463816.25,
+      "days_seen": 4
+    },
+    {
+      "rank": 13,
+      "code": "8046",
+      "name": "南電",
+      "market": "TWSE",
+      "avg_sample_turnover": 3194963978.75,
+      "days_seen": 4
+    },
+    {
+      "rank": 14,
+      "code": "2609",
+      "name": "陽明",
+      "market": "TWSE",
+      "avg_sample_turnover": 2818819301.25,
+      "days_seen": 4
+    },
+    {
+      "rank": 15,
+      "code": "2308",
+      "name": "台達電",
+      "market": "TWSE",
+      "avg_sample_turnover": 2741907737.5,
+      "days_seen": 4
+    },
+    {
+      "rank": 16,
+      "code": "2615",
+      "name": "萬海",
+      "market": "TWSE",
+      "avg_sample_turnover": 2717482953.25,
+      "days_seen": 4
+    },
+    {
+      "rank": 17,
+      "code": "3406",
+      "name": "玉晶光",
+      "market": "TWSE",
+      "avg_sample_turnover": 2493109429.25,
+      "days_seen": 4
+    },
+    {
+      "rank": 18,
+      "code": "6116",
+      "name": "彩晶",
+      "market": "TWSE",
+      "avg_sample_turnover": 2349236950.5,
+      "days_seen": 4
+    },
+    {
+      "rank": 19,
+      "code": "4968",
+      "name": "立積",
+      "market": "TWSE",
+      "avg_sample_turnover": 2261904587.25,
+      "days_seen": 4
+    },
+    {
+      "rank": 20,
+      "code": "3661",
+      "name": "世芯-KY",
+      "market": "TWSE",
+      "avg_sample_turnover": 2133386411.75,
+      "days_seen": 4
+    },
+    {
+      "rank": 21,
+      "code": "3006",
+      "name": "晶豪科",
+      "market": "TWSE",
+      "avg_sample_turnover": 2131207412.75,
+      "days_seen": 4
+    },
+    {
+      "rank": 22,
+      "code": "3034",
+      "name": "聯詠",
+      "market": "TWSE",
+      "avg_sample_turnover": 2078483512.75,
+      "days_seen": 4
+    },
+    {
+      "rank": 23,
+      "code": "2481",
+      "name": "強茂",
+      "market": "TWSE",
+      "avg_sample_turnover": 2034319553.25,
+      "days_seen": 4
+    },
+    {
+      "rank": 24,
+      "code": "2610",
+      "name": "華航",
+      "market": "TWSE",
+      "avg_sample_turnover": 1940754022.0,
+      "days_seen": 4
+    },
+    {
+      "rank": 25,
+      "code": "3711",
+      "name": "日月光投控",
+      "market": "TWSE",
+      "avg_sample_turnover": 1812331492.75,
+      "days_seen": 4
+    },
+    {
+      "rank": 26,
+      "code": "3008",
+      "name": "大立光",
+      "market": "TWSE",
+      "avg_sample_turnover": 1800884381.25,
+      "days_seen": 4
+    },
+    {
+      "rank": 27,
+      "code": "6533",
+      "name": "晶心科",
+      "market": "TWSE",
+      "avg_sample_turnover": 1756352371.0,
+      "days_seen": 4
+    },
+    {
+      "rank": 28,
+      "code": "1513",
+      "name": "中興電",
+      "market": "TWSE",
+      "avg_sample_turnover": 1659056107.0,
+      "days_seen": 4
+    },
+    {
+      "rank": 29,
+      "code": "2408",
+      "name": "南亞科",
+      "market": "TWSE",
+      "avg_sample_turnover": 1653474558.5,
+      "days_seen": 4
+    },
+    {
+      "rank": 30,
+      "code": "2371",
+      "name": "大同",
+      "market": "TWSE",
+      "avg_sample_turnover": 1600853839.25,
+      "days_seen": 4
+    },
+    {
+      "rank": 31,
+      "code": "2448",
+      "name": "晶電",
+      "market": "TWSE",
+      "avg_sample_turnover": 2084298271.0,
+      "days_seen": 3
+    },
+    {
+      "rank": 32,
+      "code": "3545",
+      "name": "敦泰",
+      "market": "TWSE",
+      "avg_sample_turnover": 1510898195.0,
+      "days_seen": 4
+    },
+    {
+      "rank": 33,
+      "code": "2027",
+      "name": "大成鋼",
+      "market": "TWSE",
+      "avg_sample_turnover": 1428846193.75,
+      "days_seen": 4
+    },
+    {
+      "rank": 34,
+      "code": "2368",
+      "name": "金像電",
+      "market": "TWSE",
+      "avg_sample_turnover": 1362390987.75,
+      "days_seen": 4
+    },
+    {
+      "rank": 35,
+      "code": "1314",
+      "name": "中石化",
+      "market": "TWSE",
+      "avg_sample_turnover": 1309079015.25,
+      "days_seen": 4
+    },
+    {
+      "rank": 36,
+      "code": "2618",
+      "name": "長榮航",
+      "market": "TWSE",
+      "avg_sample_turnover": 1249849858.0,
+      "days_seen": 4
+    },
+    {
+      "rank": 37,
+      "code": "1309",
+      "name": "台達化",
+      "market": "TWSE",
+      "avg_sample_turnover": 1246504935.0,
+      "days_seen": 4
+    },
+    {
+      "rank": 38,
+      "code": "4958",
+      "name": "臻鼎-KY",
+      "market": "TWSE",
+      "avg_sample_turnover": 1150927220.0,
+      "days_seen": 4
+    },
+    {
+      "rank": 39,
+      "code": "1325",
+      "name": "恆大",
+      "market": "TWSE",
+      "avg_sample_turnover": 1125327057.25,
+      "days_seen": 4
+    },
+    {
+      "rank": 40,
+      "code": "2881",
+      "name": "富邦金",
+      "market": "TWSE",
+      "avg_sample_turnover": 1098954342.25,
+      "days_seen": 4
+    },
+    {
+      "rank": 41,
+      "code": "2014",
+      "name": "中鴻",
+      "market": "TWSE",
+      "avg_sample_turnover": 1082031847.5,
+      "days_seen": 4
+    },
+    {
+      "rank": 42,
+      "code": "3443",
+      "name": "創意",
+      "market": "TWSE",
+      "avg_sample_turnover": 1048326907.75,
+      "days_seen": 4
+    },
+    {
+      "rank": 43,
+      "code": "5243",
+      "name": "乙盛-KY",
+      "market": "TWSE",
+      "avg_sample_turnover": 1043238969.5,
+      "days_seen": 4
+    },
+    {
+      "rank": 44,
+      "code": "2456",
+      "name": "奇力新",
+      "market": "TWSE",
+      "avg_sample_turnover": 1032455287.25,
+      "days_seen": 4
+    },
+    {
+      "rank": 45,
+      "code": "8261",
+      "name": "富鼎",
+      "market": "TWSE",
+      "avg_sample_turnover": 1013403160.0,
+      "days_seen": 4
+    },
+    {
+      "rank": 46,
+      "code": "4938",
+      "name": "和碩",
+      "market": "TWSE",
+      "avg_sample_turnover": 1003252775.75,
+      "days_seen": 4
+    },
+    {
+      "rank": 47,
+      "code": "2002",
+      "name": "中鋼",
+      "market": "TWSE",
+      "avg_sample_turnover": 951467865.75,
+      "days_seen": 4
+    },
+    {
+      "rank": 48,
+      "code": "6443",
+      "name": "元晶",
+      "market": "TWSE",
+      "avg_sample_turnover": 942336785.75,
+      "days_seen": 4
+    },
+    {
+      "rank": 49,
+      "code": "2338",
+      "name": "光罩",
+      "market": "TWSE",
+      "avg_sample_turnover": 934450086.5,
+      "days_seen": 4
+    },
+    {
+      "rank": 50,
+      "code": "2436",
+      "name": "偉詮電",
+      "market": "TWSE",
+      "avg_sample_turnover": 923436560.0,
+      "days_seen": 4
+    },
+    {
+      "rank": 51,
+      "code": "5269",
+      "name": "祥碩",
+      "market": "TWSE",
+      "avg_sample_turnover": 921843652.5,
+      "days_seen": 4
+    },
+    {
+      "rank": 52,
+      "code": "6278",
+      "name": "台表科",
+      "market": "TWSE",
+      "avg_sample_turnover": 907236720.0,
+      "days_seen": 4
+    },
+    {
+      "rank": 53,
+      "code": "2379",
+      "name": "瑞昱",
+      "market": "TWSE",
+      "avg_sample_turnover": 900601033.75,
+      "days_seen": 4
+    },
+    {
+      "rank": 54,
+      "code": "2345",
+      "name": "智邦",
+      "market": "TWSE",
+      "avg_sample_turnover": 892664212.75,
+      "days_seen": 4
+    },
+    {
+      "rank": 55,
+      "code": "1605",
+      "name": "華新",
+      "market": "TWSE",
+      "avg_sample_turnover": 883424886.75,
+      "days_seen": 4
+    },
+    {
+      "rank": 56,
+      "code": "2375",
+      "name": "凱美",
+      "market": "TWSE",
+      "avg_sample_turnover": 878695662.0,
+      "days_seen": 4
+    },
+    {
+      "rank": 57,
+      "code": "6271",
+      "name": "同欣電",
+      "market": "TWSE",
+      "avg_sample_turnover": 876851458.0,
+      "days_seen": 4
+    },
+    {
+      "rank": 58,
+      "code": "2412",
+      "name": "中華電",
+      "market": "TWSE",
+      "avg_sample_turnover": 871251758.75,
+      "days_seen": 4
+    },
+    {
+      "rank": 59,
+      "code": "6415",
+      "name": "矽力*-KY",
+      "market": "TWSE",
+      "avg_sample_turnover": 866943995.0,
+      "days_seen": 4
+    },
+    {
+      "rank": 60,
+      "code": "2882",
+      "name": "國泰金",
+      "market": "TWSE",
+      "avg_sample_turnover": 855886972.75,
+      "days_seen": 4
+    },
+    {
+      "rank": 61,
+      "code": "6531",
+      "name": "愛普*",
+      "market": "TWSE",
+      "avg_sample_turnover": 849088775.0,
+      "days_seen": 4
+    },
+    {
+      "rank": 62,
+      "code": "4961",
+      "name": "天鈺",
+      "market": "TWSE",
+      "avg_sample_turnover": 841430345.25,
+      "days_seen": 4
+    },
+    {
+      "rank": 63,
+      "code": "6477",
+      "name": "安集",
+      "market": "TWSE",
+      "avg_sample_turnover": 814967404.0,
+      "days_seen": 4
+    },
+    {
+      "rank": 64,
+      "code": "2049",
+      "name": "上銀",
+      "market": "TWSE",
+      "avg_sample_turnover": 800074973.75,
+      "days_seen": 4
+    },
+    {
+      "rank": 65,
+      "code": "3704",
+      "name": "合勤控",
+      "market": "TWSE",
+      "avg_sample_turnover": 794202694.0,
+      "days_seen": 4
+    },
+    {
+      "rank": 66,
+      "code": "2377",
+      "name": "微星",
+      "market": "TWSE",
+      "avg_sample_turnover": 791037772.25,
+      "days_seen": 4
+    },
+    {
+      "rank": 67,
+      "code": "2382",
+      "name": "廣達",
+      "market": "TWSE",
+      "avg_sample_turnover": 787036564.75,
+      "days_seen": 4
+    },
+    {
+      "rank": 68,
+      "code": "4919",
+      "name": "新唐",
+      "market": "TWSE",
+      "avg_sample_turnover": 782867313.0,
+      "days_seen": 4
+    },
+    {
+      "rank": 69,
+      "code": "2313",
+      "name": "華通",
+      "market": "TWSE",
+      "avg_sample_turnover": 778764249.25,
+      "days_seen": 4
+    },
+    {
+      "rank": 70,
+      "code": "1301",
+      "name": "台塑",
+      "market": "TWSE",
+      "avg_sample_turnover": 775767413.0,
+      "days_seen": 4
+    },
+    {
+      "rank": 71,
+      "code": "2455",
+      "name": "全新",
+      "market": "TWSE",
+      "avg_sample_turnover": 768861695.75,
+      "days_seen": 4
+    },
+    {
+      "rank": 72,
+      "code": "8150",
+      "name": "南茂",
+      "market": "TWSE",
+      "avg_sample_turnover": 767607194.25,
+      "days_seen": 4
+    },
+    {
+      "rank": 73,
+      "code": "3035",
+      "name": "智原",
+      "market": "TWSE",
+      "avg_sample_turnover": 766039156.75,
+      "days_seen": 4
+    },
+    {
+      "rank": 74,
+      "code": "2458",
+      "name": "義隆",
+      "market": "TWSE",
+      "avg_sample_turnover": 754373090.75,
+      "days_seen": 4
+    },
+    {
+      "rank": 75,
+      "code": "2474",
+      "name": "可成",
+      "market": "TWSE",
+      "avg_sample_turnover": 721105977.0,
+      "days_seen": 4
+    },
+    {
+      "rank": 76,
+      "code": "4142",
+      "name": "國光生",
+      "market": "TWSE",
+      "avg_sample_turnover": 681018320.5,
+      "days_seen": 4
+    },
+    {
+      "rank": 77,
+      "code": "1304",
+      "name": "台聚",
+      "market": "TWSE",
+      "avg_sample_turnover": 670881652.0,
+      "days_seen": 4
+    },
+    {
+      "rank": 78,
+      "code": "3189",
+      "name": "景碩",
+      "market": "TWSE",
+      "avg_sample_turnover": 666167318.5,
+      "days_seen": 4
+    },
+    {
+      "rank": 79,
+      "code": "2883",
+      "name": "凱基金",
+      "market": "TWSE",
+      "avg_sample_turnover": 664455530.75,
+      "days_seen": 4
+    },
+    {
+      "rank": 80,
+      "code": "4967",
+      "name": "十銓",
+      "market": "TWSE",
+      "avg_sample_turnover": 664444177.25,
+      "days_seen": 4
+    },
+    {
+      "rank": 81,
+      "code": "2357",
+      "name": "華碩",
+      "market": "TWSE",
+      "avg_sample_turnover": 651076440.5,
+      "days_seen": 4
+    },
+    {
+      "rank": 82,
+      "code": "2363",
+      "name": "矽統",
+      "market": "TWSE",
+      "avg_sample_turnover": 647628065.75,
+      "days_seen": 4
+    },
+    {
+      "rank": 83,
+      "code": "6213",
+      "name": "聯茂",
+      "market": "TWSE",
+      "avg_sample_turnover": 647060028.75,
+      "days_seen": 4
+    },
+    {
+      "rank": 84,
+      "code": "9919",
+      "name": "康那香",
+      "market": "TWSE",
+      "avg_sample_turnover": 640695666.25,
+      "days_seen": 4
+    },
+    {
+      "rank": 85,
+      "code": "4976",
+      "name": "佳凌",
+      "market": "TWSE",
+      "avg_sample_turnover": 637315911.5,
+      "days_seen": 4
+    },
+    {
+      "rank": 86,
+      "code": "2352",
+      "name": "佳世達",
+      "market": "TWSE",
+      "avg_sample_turnover": 631297800.75,
+      "days_seen": 4
+    },
+    {
+      "rank": 87,
+      "code": "2888",
+      "name": "新光金",
+      "market": "TWSE",
+      "avg_sample_turnover": 623090364.0,
+      "days_seen": 4
+    },
+    {
+      "rank": 88,
+      "code": "1802",
+      "name": "台玻",
+      "market": "TWSE",
+      "avg_sample_turnover": 618485815.25,
+      "days_seen": 4
+    },
+    {
+      "rank": 89,
+      "code": "2417",
+      "name": "圓剛",
+      "market": "TWSE",
+      "avg_sample_turnover": 617232712.25,
+      "days_seen": 4
+    },
+    {
+      "rank": 90,
+      "code": "2383",
+      "name": "台光電",
+      "market": "TWSE",
+      "avg_sample_turnover": 604527589.5,
+      "days_seen": 4
+    },
+    {
+      "rank": 91,
+      "code": "6669",
+      "name": "緯穎",
+      "market": "TWSE",
+      "avg_sample_turnover": 584172815.0,
+      "days_seen": 4
+    },
+    {
+      "rank": 92,
+      "code": "2231",
+      "name": "為升",
+      "market": "TWSE",
+      "avg_sample_turnover": 577585373.75,
+      "days_seen": 4
+    },
+    {
+      "rank": 93,
+      "code": "8028",
+      "name": "昇陽半導體",
+      "market": "TWSE",
+      "avg_sample_turnover": 571131255.0,
+      "days_seen": 4
+    },
+    {
+      "rank": 94,
+      "code": "2340",
+      "name": "台亞",
+      "market": "TWSE",
+      "avg_sample_turnover": 570470552.5,
+      "days_seen": 4
+    },
+    {
+      "rank": 95,
+      "code": "2354",
+      "name": "鴻準",
+      "market": "TWSE",
+      "avg_sample_turnover": 550986847.5,
+      "days_seen": 4
+    },
+    {
+      "rank": 96,
+      "code": "3231",
+      "name": "緯創",
+      "market": "TWSE",
+      "avg_sample_turnover": 549973541.75,
+      "days_seen": 4
+    },
+    {
+      "rank": 97,
+      "code": "2884",
+      "name": "玉山金",
+      "market": "TWSE",
+      "avg_sample_turnover": 545554122.25,
+      "days_seen": 4
+    },
+    {
+      "rank": 98,
+      "code": "1326",
+      "name": "台化",
+      "market": "TWSE",
+      "avg_sample_turnover": 539341742.5,
+      "days_seen": 4
+    },
+    {
+      "rank": 99,
+      "code": "1216",
+      "name": "統一",
+      "market": "TWSE",
+      "avg_sample_turnover": 538123185.5,
+      "days_seen": 4
+    },
+    {
+      "rank": 100,
+      "code": "6706",
+      "name": "惠特",
+      "market": "TWSE",
+      "avg_sample_turnover": 536128671.0,
+      "days_seen": 4
+    },
+    {
+      "rank": 101,
+      "code": "2009",
+      "name": "第一銅",
+      "market": "TWSE",
+      "avg_sample_turnover": 531616920.5,
+      "days_seen": 4
+    },
+    {
+      "rank": 102,
+      "code": "1101",
+      "name": "台泥",
+      "market": "TWSE",
+      "avg_sample_turnover": 531199330.5,
+      "days_seen": 4
+    },
+    {
+      "rank": 103,
+      "code": "3533",
+      "name": "嘉澤",
+      "market": "TWSE",
+      "avg_sample_turnover": 529677984.5,
+      "days_seen": 4
+    },
+    {
+      "rank": 104,
+      "code": "1909",
+      "name": "榮成",
+      "market": "TWSE",
+      "avg_sample_turnover": 527870423.0,
+      "days_seen": 4
+    },
+    {
+      "rank": 105,
+      "code": "6491",
+      "name": "晶碩",
+      "market": "TWSE",
+      "avg_sample_turnover": 523793241.5,
+      "days_seen": 4
+    },
+    {
+      "rank": 106,
+      "code": "1305",
+      "name": "華夏",
+      "market": "TWSE",
+      "avg_sample_turnover": 522673101.75,
+      "days_seen": 4
+    },
+    {
+      "rank": 107,
+      "code": "1536",
+      "name": "和大",
+      "market": "TWSE",
+      "avg_sample_turnover": 519410018.25,
+      "days_seen": 4
+    },
+    {
+      "rank": 108,
+      "code": "2886",
+      "name": "兆豐金",
+      "market": "TWSE",
+      "avg_sample_turnover": 519175308.5,
+      "days_seen": 4
+    },
+    {
+      "rank": 109,
+      "code": "6191",
+      "name": "精成科",
+      "market": "TWSE",
+      "avg_sample_turnover": 512684994.25,
+      "days_seen": 4
+    },
+    {
+      "rank": 110,
+      "code": "5871",
+      "name": "中租-KY",
+      "market": "TWSE",
+      "avg_sample_turnover": 509793123.75,
+      "days_seen": 4
+    },
+    {
+      "rank": 111,
+      "code": "2353",
+      "name": "宏碁",
+      "market": "TWSE",
+      "avg_sample_turnover": 507048019.75,
+      "days_seen": 4
+    },
+    {
+      "rank": 112,
+      "code": "3576",
+      "name": "聯合再生",
+      "market": "TWSE",
+      "avg_sample_turnover": 506179009.0,
+      "days_seen": 4
+    },
+    {
+      "rank": 113,
+      "code": "6239",
+      "name": "力成",
+      "market": "TWSE",
+      "avg_sample_turnover": 502692833.5,
+      "days_seen": 4
+    },
+    {
+      "rank": 114,
+      "code": "6451",
+      "name": "訊芯-KY",
+      "market": "TWSE",
+      "avg_sample_turnover": 500888316.0,
+      "days_seen": 4
+    },
+    {
+      "rank": 115,
+      "code": "3059",
+      "name": "華晶科",
+      "market": "TWSE",
+      "avg_sample_turnover": 498945423.0,
+      "days_seen": 4
+    },
+    {
+      "rank": 116,
+      "code": "3708",
+      "name": "上緯控股",
+      "market": "TWSE",
+      "avg_sample_turnover": 497283193.5,
+      "days_seen": 4
+    },
+    {
+      "rank": 117,
+      "code": "1590",
+      "name": "亞德客-KY",
+      "market": "TWSE",
+      "avg_sample_turnover": 496593943.5,
+      "days_seen": 4
+    },
+    {
+      "rank": 118,
+      "code": "3413",
+      "name": "京鼎",
+      "market": "TWSE",
+      "avg_sample_turnover": 496117568.5,
+      "days_seen": 4
+    },
+    {
+      "rank": 119,
+      "code": "2449",
+      "name": "京元電子",
+      "market": "TWSE",
+      "avg_sample_turnover": 494447021.75,
+      "days_seen": 4
+    },
+    {
+      "rank": 120,
+      "code": "2885",
+      "name": "元大金",
+      "market": "TWSE",
+      "avg_sample_turnover": 493119671.0,
+      "days_seen": 4
+    }
+  ]
+}

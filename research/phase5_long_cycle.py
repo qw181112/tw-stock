@@ -62,6 +62,8 @@ __all__ = [
     "calc_multi_horizon_rolling",
     "format_phase5_long_cycle_markdown",
     "run_phase5_long_cycle",
+    "splice_twii_backfill_0050",
+    "calc_twd_appreciation_shock",
 ]
 
 DEFAULT_ANNUAL_FEE_DRAG_BPS: float = 25.0
@@ -1377,3 +1379,83 @@ def run_phase5_long_cycle(
     }
     report["markdown"] = format_phase5_long_cycle_markdown(report)
     return report
+
+
+def splice_twii_backfill_0050(
+    bars_0050: Dict[str, Dict[str, float]],
+    bars_twii: Dict[str, Dict[str, float]],
+) -> Tuple[Dict[str, Dict[str, float]], Dict[str, Any]]:
+    """以 ^TWII 真實日報酬反向接合補齊 0050 最早有效日之前之歷史日線（補足 2008 金融海嘯回撤）。"""
+    out = dict(bars_0050 or {})
+    if not out or not bars_twii:
+        return out, {"applied": False, "backfilled_days": 0, "anchor_date": None, "earliest_date": None}
+
+    valid_0050_dates = sorted(d for d, b in out.items() if float(b.get("close", 0.0) or 0.0) > 0)
+    if not valid_0050_dates:
+        return out, {"applied": False, "backfilled_days": 0, "anchor_date": None, "earliest_date": None}
+
+    anchor_date = valid_0050_dates[0]
+    anchor_close = float(out[anchor_date]["close"])
+
+    # 找 ^TWII 在 <= anchor_date 的所有有效交易日
+    twii_valid = sorted(
+        d for d, b in bars_twii.items()
+        if d <= anchor_date and float(b.get("close", 0.0) or 0.0) > 0
+    )
+    if len(twii_valid) < 2:
+        return out, {"applied": False, "backfilled_days": 0, "anchor_date": anchor_date, "earliest_date": anchor_date}
+
+    anchor_twii_date = twii_valid[-1]
+    anchor_twii_close = float(bars_twii[anchor_twii_date]["close"])
+    if anchor_twii_close <= 0:
+        return out, {"applied": False, "backfilled_days": 0, "anchor_date": anchor_date, "earliest_date": anchor_date}
+
+    scale = anchor_close / anchor_twii_close
+    backfilled = 0
+    for d in twii_valid:
+        if d >= anchor_date or d in out:
+            continue
+        tb = bars_twii[d]
+        tc = float(tb.get("close", 0.0) or 0.0)
+        if tc <= 0:
+            continue
+        to = float(tb.get("open", tc) or tc)
+        th = float(tb.get("high", tc) or tc)
+        tl = float(tb.get("low", tc) or tc)
+        out[d] = {
+            "open": round(to * scale, 4),
+            "high": round(th * scale, 4),
+            "low": round(tl * scale, 4),
+            "close": round(tc * scale, 4),
+            "volume": float(tb.get("volume", 1_000_000.0) or 1_000_000.0),
+        }
+        backfilled += 1
+
+    earliest = min(out.keys()) if out else anchor_date
+    return out, {
+        "applied": backfilled > 0,
+        "backfilled_days": backfilled,
+        "anchor_date": anchor_date,
+        "earliest_date": earliest,
+    }
+
+
+def calc_twd_appreciation_shock(
+    allocations: Sequence[Tuple[str, float]],
+    twd_appreciation_pct: float = 10.0,
+) -> List[Dict[str, Any]]:
+    """計算台幣急升 shock%（USD/TWD 急貶）對不同美股權重組合之即時靜態淨值衝擊。"""
+    shock = abs(float(twd_appreciation_pct)) / 100.0
+    rows: List[Dict[str, Any]] = []
+    for name, us_w in allocations:
+        w = max(0.0, min(1.0, float(us_w)))
+        # 台幣升值 s（例如 USD/TWD 由 32 降至 28.8，降幅 10%）：美元計價資產換算台幣縮水 s
+        impact_pct = round(-w * shock * 100.0, 2)
+        rows.append({
+            "name": name,
+            "us_weight_pct": round(w * 100.0, 1),
+            "twd_appreciation_pct": round(shock * 100.0, 1),
+            "portfolio_impact_pct": impact_pct,
+        })
+    return rows
+

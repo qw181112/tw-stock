@@ -24,16 +24,35 @@ ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if ROOT_DIR not in sys.path:
     sys.path.insert(0, ROOT_DIR)
 
-from research.phase5_long_cycle import run_phase5_long_cycle, sanitize_yf_0050_split_glitch
+from research.household_exposure import (
+    build_household_exposure_scenarios,
+    format_household_exposure_markdown,
+)
+from research.phase5_long_cycle import (
+    calc_twd_appreciation_shock,
+    run_phase5_long_cycle,
+    sanitize_yf_0050_split_glitch,
+    splice_twii_backfill_0050,
+)
 from research.phase5_revenue_lab import run_phase5_revenue_comparison
+from research.phase6_historical_universe import (
+    fetch_and_save_universe_202012,
+    fetch_finmind_stock_price_cached,
+    format_universe_load_stats_markdown,
+    load_universe_202012,
+)
 from research.phase6_satellite_engine import (
     calc_subperiod_metrics,
+    format_price_anomalies_markdown,
     format_satellite_v2_markdown,
+    scan_price_anomalies,
     simulate_core_satellite_blend,
+    simulate_random_monkey_benchmark,
     simulate_revenue_satellite_v2,
 )
 from research.phase6_satellite_universe import (
     build_pit_universe_by_date,
+    detect_delisting_dates,
     summarize_universe_turnover,
 )
 from research.report_exporter import ReportBundle, create_timestamped_bundle
@@ -168,11 +187,20 @@ def run_task_phase5_etf(
         p5_bars["0050"] = clean_b
         p5_divs["0050"] = clean_d
         if fix_info["applied"]:
-            fix_note = (
+            fix_note += (
                 f"> [0050 髒資料自動修復] 偵測到 {fix_info['price_split_date']} 假跳空 "
                 f"({fix_info['price_jump_pct']}%)，已將其前 {fix_info['price_fixed_days']} 日股價除以 4；"
                 f"配息修正 {fix_info['div_fixed_count']} 筆。\n\n"
             )
+        if "^TWII" in p5_bars and p5_bars["^TWII"]:
+            spliced_0050, splice_info = splice_twii_backfill_0050(p5_bars["0050"], p5_bars["^TWII"])
+            if splice_info["applied"]:
+                p5_bars["0050"] = spliced_0050
+                fix_note += (
+                    f"> [2008 金融海嘯回補] 已以 `^TWII` 真實日報酬反向接合 `0050`（補齊 `{splice_info['earliest_date']}` ～ "
+                    f"`{splice_info['anchor_date']}` 共 {splice_info['backfilled_days']} 個交易日），"
+                    f"**本專案規劃心理與風控底線明訂 MDD `-50%`**。\n\n"
+                )
 
     trading_dates = sorted(set(p5_bars.get("0050", {}).keys()) | set(p5_bars.get("^TWII", {}).keys()))
     report = run_phase5_long_cycle(
@@ -190,9 +218,82 @@ def run_task_phase5_etf(
         include_spy_ref=True,
         use_common_span=True,
     )
+
+    # P1-3 補強：並列 70/30 (0050/SPY 對應 00646) vs (0050/QQQ 對應 00662)，補測美股內扣＋股息稅拖累 25 / 50 / 70 bps
+    drag_lines = [
+        "### 補強表 A｜美股內扣＋股息稅拖累敏感度對照（`25 / 50 / 70 bps`｜`70/30 SPY(00646)` vs `70/30 QQQ(00662)`）",
+        "- 含 `^TWII` 反向接合補齊之 **2008 金融海嘯回撤**（規劃底線明訂 MDD `-50%`）。",
+        "",
+        "| 策略組合 | 美股拖累(bps) | 總報酬 | CAGR | 全期間 MDD | 2008 海嘯 MDD | Calmar | 是否守住 -50% 底線 |",
+        "| --- | ---: | ---: | ---: | ---: | ---: | ---: | :---: |",
+    ]
+    for bps in (25.0, 50.0, 70.0):
+        rep_bps = report if bps == 25.0 else run_phase5_long_cycle(
+            trading_dates=trading_dates,
+            bars_by_code=p5_bars,
+            dividends_by_code=p5_divs,
+            fx_bars=fx_bars,
+            initial_capital=200000.0,
+            fee_discount=0.6,
+            slippage_pct=0.1,
+            annual_fee_drag_bps=bps,
+            us_fx_friction_pct=0.1,
+            rebalance_freq="annual",
+            ma_filter_modes=(),
+            include_spy_ref=True,
+            use_common_span=True,
+        )
+        for target_code, label_suffix in (("SPY", "對應 00646"), ("QQQ", "對應 00662")):
+            matched = [
+                r for r in rep_bps["results"]
+                if "70/30" in r["name"] and target_code in r["name"]
+            ]
+            if not matched:
+                continue
+            r0 = matched[0]
+            m0 = r0["metrics"]
+            c2008 = next((c for c in r0.get("crises", []) if "2008" in str(c.get("label", c.get("name", "")))), None)
+            mdd_2008 = c2008.get("mdd_pct") if c2008 else None
+            mdd_2008_str = f"{mdd_2008:+.2f}%" if mdd_2008 is not None else "-"
+            pass_flag = "✅ 守住" if (m0.get("mdd_pct", 0.0) >= -50.0) else "⚠️ 突破 -50%"
+            drag_lines.append(
+                f"| 台美 70/30 (`0050/{target_code}` · {label_suffix}) | {int(bps)} bps | "
+                f"{m0.get('total_ret_pct', 0.0):+.2f}% | {m0.get('cagr_pct', 0.0):+.2f}% | "
+                f"{m0.get('mdd_pct', 0.0):+.2f}% | {mdd_2008_str} | {m0.get('calmar_ratio', 0.0):.2f} | {pass_flag} |"
+            )
+
+    # 台幣急升 10% 靜態衝擊表
+    shock_rows = calc_twd_appreciation_shock(
+        [
+            ("台美靜態 80/20（20% 美股）", 0.20),
+            ("80/20 核心＋衛星（56% 台核 / 24% 美股 / 20% 台衛星）", 0.24),
+            ("台美靜態 70/30（30% 美股）", 0.30),
+        ],
+        twd_appreciation_pct=10.0,
+    )
+    shock_lines = [
+        "### 補強表 B｜台幣急升 `10%`（USD/TWD 急貶）即時靜態衝擊",
+        "| 配置組合 | 美元／美股權重 | 假設台幣急升 | 總資產即時靜態衝擊 |",
+        "| --- | ---: | ---: | ---: |",
+    ]
+    for sr in shock_rows:
+        shock_lines.append(
+            f"| {sr['name']} | {sr['us_weight_pct']:.1f}% | +{sr['twd_appreciation_pct']:.1f}% | {sr['portfolio_impact_pct']:+.2f}% |"
+        )
+
+    # P1-4 家庭總曝險穿透 3 組規模對照表
+    hh_md = format_household_exposure_markdown(build_household_exposure_scenarios(active_capital_twd=200000.0))
+
     bundle.add_section(
-        "Phase 5（路線 A）台美 ETF 全週期壓力測試",
-        fix_note + report["markdown"],
+        "Phase 5（路線 A）台美 ETF 全週期壓力測試（含 2008 接合＋拖累敏感度＋家庭總曝險）",
+        fix_note
+        + report["markdown"]
+        + "\n\n"
+        + "\n".join(drag_lines)
+        + "\n\n"
+        + "\n".join(shock_lines)
+        + "\n\n"
+        + hh_md,
     )
 
     if make_chart and "plt" in deps:
@@ -354,55 +455,117 @@ def run_task_phase6_sat(
     bundle: ReportBundle,
     deps: Dict[str, Any],
     cache_dir: str,
-    max_stocks: int = 60,
+    max_stocks: int = 120,
     finmind_token: str = "",
     make_chart: bool = True,
 ) -> None:
-    """執行 Phase 6 月營收衛星倉 v2（去存活者偏差 PIT 母池＋降換手＋大盤開關＋穩健性對照）。"""
+    """執行 Phase 6 月營收衛星倉 v2（2020-12 歷史前 120 大無存活者偏差母池＋暖機＋含息＋跳空健檢＋猴子對照＋4 萬實測）。"""
     yf, pd, requests = deps["yf"], deps["pd"], deps["requests"]
     start_data = "2020-06-01"
-    start_bt = "2021-01-01"
+    start_bt = "2021-01-04"
     os.makedirs(cache_dir, exist_ok=True)
-    # 同時相容既有 research/outputs/cache/finmind_month_revenue_cache.json 快取
-    alt_cache = os.path.join(ROOT_DIR, "research", "outputs", "cache", "finmind_month_revenue_cache.json")
-    rev_cache_path = alt_cache if os.path.exists(alt_cache) else os.path.join(cache_dir, "finmind_month_revenue_cache.json")
+    alt_rev_cache = os.path.join(ROOT_DIR, "research", "outputs", "cache", "finmind_month_revenue_cache.json")
+    rev_cache_path = alt_rev_cache if os.path.exists(alt_rev_cache) else os.path.join(cache_dir, "finmind_month_revenue_cache.json")
+    price_cache_path = os.path.join(ROOT_DIR, "research", "outputs", "cache", "finmind_price_cache.json")
+    univ_202012_path = os.path.join(ROOT_DIR, "research", "data", "universe_202012_top120.json")
 
-    top100_path = os.path.join(ROOT_DIR, "top100.json")
-    with open(top100_path, "r", encoding="utf-8") as f:
-        top100_payload = json.load(f)
+    # 1) 載入或一次性抓取 2020-12 真實成交值前 120 大非 ETF 靜態歷史母池
+    univ_payload = load_universe_202012(univ_202012_path)
+    if not univ_payload:
+        print("[Phase 6 衛星倉 v2] 首次抓取 TWSE/TPEx 2020-12 真實成交值前 120 大非 ETF 母池...", flush=True)
+        univ_payload = fetch_and_save_universe_202012(univ_202012_path, requests, top_n=120)
 
     pool_items: List[Tuple[str, str]] = []
-    for item in top100_payload.get("items", []):
-        code = str(item.get("code", "")).strip()
-        if len(code) == 4 and code.isdigit() and not code.startswith("00"):
-            pool_items.append((code, str(item.get("market", "TWSE")).upper()))
-    pool_items = pool_items[:max_stocks]
+    univ_source_note = "2020-12 TWSE/TPEx 真實成交值前 120 大非 ETF 靜態歷史母池（無存活者偏差）"
+    if univ_payload and univ_payload.get("items"):
+        for item in univ_payload["items"][:max_stocks]:
+            pool_items.append((str(item["code"]).strip(), str(item.get("market", "TWSE")).upper()))
+    else:
+        univ_source_note = "⚠️ 無法取得 2020-12 歷史清單，暫退回現行 top100.json"
+        top100_path = os.path.join(ROOT_DIR, "top100.json")
+        with open(top100_path, "r", encoding="utf-8") as f:
+            top100_payload = json.load(f)
+        for item in top100_payload.get("items", []):
+            code = str(item.get("code", "")).strip()
+            if len(code) == 4 and code.isdigit() and not code.startswith("00"):
+                pool_items.append((code, str(item.get("market", "TWSE")).upper()))
+        pool_items = pool_items[:max_stocks]
 
-    print(f"[Phase 6 衛星倉 v2] 下載 {len(pool_items)} 檔台股與 0050 / QQQ / USD-TWD 近 5 年日線...", flush=True)
+    fm_price_cache: Dict[str, Dict[str, Dict[str, float]]] = {}
+    if os.path.exists(price_cache_path):
+        try:
+            with open(price_cache_path, "r", encoding="utf-8") as f:
+                fm_price_cache = json.load(f)
+        except Exception:
+            fm_price_cache = {}
+
+    print(f"[Phase 6 衛星倉 v2] 下載 {len(pool_items)} 檔歷史母池（2020-06-01 暖機起）＋ 0050 / QQQ / USD-TWD 日線與股息...", flush=True)
     bars_by_code: Dict[str, Dict[str, Dict[str, float]]] = {}
+    divs_by_code: Dict[str, Dict[str, float]] = {}
+    yf_loaded_count = 0
+    fm_fallback_codes: List[str] = []
+    missing_codes: List[str] = []
+    rate_limited = False
+
     for code, mkt in pool_items:
         suffix = ".TWO" if mkt == "TPEX" else ".TW"
-        b_map, _ = _download_yf_bars_and_divs(yf, pd, f"{code}{suffix}", start_data)
+        b_map, d_map = _download_yf_bars_and_divs(yf, pd, f"{code}{suffix}", start_data)
         if not b_map:
             alt = ".TW" if suffix == ".TWO" else ".TWO"
-            b_map, _ = _download_yf_bars_and_divs(yf, pd, f"{code}{alt}", start_data)
+            b_map, d_map = _download_yf_bars_and_divs(yf, pd, f"{code}{alt}", start_data)
         if b_map:
             bars_by_code[code] = b_map
+            if d_map:
+                divs_by_code[code] = d_map
+            yf_loaded_count += 1
+        else:
+            # yfinance 無資料（常見於已下市／合併股）：自動 fallback 至 FinMind TaiwanStockPrice
+            if not rate_limited:
+                fb_bars, hit_limit = fetch_finmind_stock_price_cached(
+                    code=code,
+                    start_date=start_data,
+                    price_cache=fm_price_cache,
+                    requests_mod=requests,
+                    finmind_token=finmind_token,
+                )
+                if hit_limit:
+                    rate_limited = True
+                if fb_bars:
+                    bars_by_code[code] = fb_bars
+                    fm_fallback_codes.append(code)
+                else:
+                    missing_codes.append(code)
+                time.sleep(0.15)
+            else:
+                if code in fm_price_cache and fm_price_cache[code]:
+                    bars_by_code[code] = fm_price_cache[code]
+                    fm_fallback_codes.append(code)
+                else:
+                    missing_codes.append(code)
+
+    os.makedirs(os.path.dirname(price_cache_path), exist_ok=True)
+    with open(price_cache_path, "w", encoding="utf-8") as f:
+        json.dump(fm_price_cache, f, ensure_ascii=False)
 
     b0050, d0050 = _download_yf_bars_and_divs(yf, pd, "0050.TW", start_data)
     b0050, d0050, _ = sanitize_yf_0050_split_glitch(b0050, d0050)
     bqqq, dqqq = _download_yf_bars_and_divs(yf, pd, "QQQ", start_data)
     bfx, _ = _download_yf_bars_and_divs(yf, pd, "TWD=X", start_data)
 
-    market_dates = [d for d in sorted(b0050.keys()) if d >= start_bt]
+    all_market_dates = sorted(b0050.keys())
+    bt_market_dates = [d for d in all_market_dates if d >= start_bt]
+
+    # 2) 下載／續傳月營收快取（具 HTTP 402/429 斷點保留防呆）
     rev_cache: Dict[str, List[Dict[str, Any]]] = {}
     if os.path.exists(rev_cache_path):
         with open(rev_cache_path, "r", encoding="utf-8") as f:
             rev_cache = json.load(f)
 
     for code in bars_by_code.keys():
-        if code in rev_cache and len(rev_cache[code]) >= 24:
+        if code in rev_cache and len(rev_cache[code]) >= 12:
             continue
+        if rate_limited:
+            break
         params: Dict[str, Any] = {
             "dataset": "TaiwanStockMonthRevenue",
             "data_id": code,
@@ -412,6 +575,9 @@ def run_task_phase6_sat(
             params["token"] = finmind_token
         try:
             resp = requests.get("https://api.finmindtrade.com/api/v4/data", params=params, timeout=20)
+            if resp.status_code in (402, 429):
+                rate_limited = True
+                break
             if resp.status_code == 200:
                 rows = (resp.json() or {}).get("data") or []
                 cleaned = [
@@ -435,16 +601,33 @@ def run_task_phase6_sat(
         json.dump(rev_cache, f, ensure_ascii=False)
     revs_by_code = {c: rev_cache[c] for c in bars_by_code if c in rev_cache}
 
+    # 3) 完整暖機期（2020-06-01 起）建構 PIT 動態母池＋下市偵測＋單日 >= ±30% 跳空健檢
     pit_univ = build_pit_universe_by_date(
         bars_by_code=bars_by_code,
         top_n=120,
         liquidity_window=20,
         min_avg_turnover=100_000_000.0,
     )
-    univ_summary = summarize_universe_turnover(pit_univ)
+    bt_pit_univ = {d: pit_univ.get(d, []) for d in bt_market_dates}
+    univ_summary = summarize_universe_turnover(bt_pit_univ)
+    delisted_map = detect_delisting_dates(bars_by_code, all_market_dates, gap_days=20)
+    anomalies = scan_price_anomalies(bars_by_code, threshold_pct=30.0, start_date=start_bt)
 
+    load_stats_md = format_universe_load_stats_markdown({
+        "target_count": len(pool_items),
+        "yf_loaded_count": yf_loaded_count,
+        "finmind_fallback_codes": fm_fallback_codes,
+        "total_loaded_count": len(bars_by_code),
+        "with_revenue_count": len(revs_by_code),
+        "delisted_codes": sorted(delisted_map.keys()),
+        "missing_codes": missing_codes,
+        "rate_limited": rate_limited,
+    })
+    anomalies_md = format_price_anomalies_markdown(anomalies, threshold_pct=30.0)
+
+    # 4) 基準 A/B（於相同 bt_market_dates 2021-01-04 起算）
     p5_core = run_phase5_long_cycle(
-        trading_dates=market_dates,
+        trading_dates=bt_market_dates,
         bars_by_code={"0050": b0050, "QQQ": bqqq},
         dividends_by_code={"0050": d0050, "QQQ": dqqq},
         fx_bars=bfx,
@@ -481,51 +664,48 @@ def run_task_phase6_sat(
             "subperiod_2022_2023": calc_subperiod_metrics(curve, "2022-01-01", "2023-12-31"),
         }
 
-    sat_raw = simulate_revenue_satellite_v2(
-        bars_by_code=bars_by_code, raw_revenues_by_code=revs_by_code, market_dates=market_dates,
-        bench_0050_bars=b0050, pit_universe_by_date=pit_univ, top_k=5, hold_rank_buffer=5,
-        buy_min_yoy=20.0, hold_min_yoy=20.0, ma_period=60, regime_ma_period=None,
+    # 5) 主組策略（零股基準滑價 0.3%、完整 2020-06-01 暖機、2021-01-04 起算、含個股股息）
+    common_kw = dict(
+        bars_by_code=bars_by_code,
+        raw_revenues_by_code=revs_by_code,
+        market_dates=all_market_dates,
+        bench_0050_bars=b0050,
+        pit_universe_by_date=pit_univ,
+        dividends_by_code=divs_by_code,
+        backtest_start_date=start_bt,
+        ma_period=60,
+        slippage_rate=0.003,
     )
-    sat_buf15 = simulate_revenue_satellite_v2(
-        bars_by_code=bars_by_code, raw_revenues_by_code=revs_by_code, market_dates=market_dates,
-        bench_0050_bars=b0050, pit_universe_by_date=pit_univ, top_k=5, hold_rank_buffer=15,
-        buy_min_yoy=20.0, hold_min_yoy=0.0, ma_period=60, regime_ma_period=None,
-    )
-    sat_reg60 = simulate_revenue_satellite_v2(
-        bars_by_code=bars_by_code, raw_revenues_by_code=revs_by_code, market_dates=market_dates,
-        bench_0050_bars=b0050, pit_universe_by_date=pit_univ, top_k=5, hold_rank_buffer=15,
-        buy_min_yoy=20.0, hold_min_yoy=0.0, ma_period=60, regime_ma_period=60,
-    )
-    sat_reg120 = simulate_revenue_satellite_v2(
-        bars_by_code=bars_by_code, raw_revenues_by_code=revs_by_code, market_dates=market_dates,
-        bench_0050_bars=b0050, pit_universe_by_date=pit_univ, top_k=5, hold_rank_buffer=15,
-        buy_min_yoy=20.0, hold_min_yoy=0.0, ma_period=60, regime_ma_period=120,
-    )
+    sat_raw = simulate_revenue_satellite_v2(**common_kw, top_k=5, hold_rank_buffer=5, buy_min_yoy=20.0, hold_min_yoy=20.0, regime_ma_period=None)
+    sat_buf15 = simulate_revenue_satellite_v2(**common_kw, top_k=5, hold_rank_buffer=15, buy_min_yoy=20.0, hold_min_yoy=0.0, regime_ma_period=None)
+    sat_reg60 = simulate_revenue_satellite_v2(**common_kw, top_k=5, hold_rank_buffer=15, buy_min_yoy=20.0, hold_min_yoy=0.0, regime_ma_period=60)
+    sat_reg120 = simulate_revenue_satellite_v2(**common_kw, top_k=5, hold_rank_buffer=15, buy_min_yoy=20.0, hold_min_yoy=0.0, regime_ma_period=120)
     blend_buf15 = simulate_core_satellite_blend(core_7030_curve, sat_buf15["equity_curve"], 0.80, 0.20, "annual", 200000.0, 0.004)
     blend_reg60 = simulate_core_satellite_blend(core_7030_curve, sat_reg60["equity_curve"], 0.80, 0.20, "annual", 200000.0, 0.004)
 
     results_main = {
         "基準 A｜0050 買進持有（含息）": _wrap_core(core_0050_res, core_0050_curve),
         "基準 B｜台美靜態 70/30（0050/QQQ 年調）": _wrap_core(core_7030_res, core_7030_curve),
-        "對照 C｜原版月營收衛星（無緩衝 buf=5）": sat_raw,
-        "改良 D｜降換手月營收衛星（緩衝 buf=15）": sat_buf15,
-        "改良 E｜降換手＋大盤 60MA 開關（buf=15）": sat_reg60,
-        "改良 F｜降換手＋大盤 120MA 開關（buf=15）": sat_reg120,
+        "對照 C｜原版月營收衛星（buf=5，滑價0.3%）": sat_raw,
+        "改良 D｜降換手月營收衛星（buf=15，滑價0.3%）": sat_buf15,
+        "改良 E｜降換手＋大盤 60MA 開關（buf=15，滑價0.3%）": sat_reg60,
+        "改良 F｜降換手＋大盤 120MA 開關（buf=15，滑價0.3%）": sat_reg120,
         "混合 G｜80% 台美 70/30 ＋ 20% 降換手衛星": blend_buf15,
         "混合 H｜80% 台美 70/30 ＋ 20% 降換手+60MA": blend_reg60,
     }
 
-    # 表 3｜穩健性敏感度對照（buf=10/15/20 × 滑價 0.1% / 0.3%，均含大盤 60MA 開關）
+    # 表 3｜穩健性敏感度對照（buf=10/15/20 × 零股滑價 0.3% / 0.5%）
     robust_lines = [
-        "### 表 3｜穩健性敏感度對照（大盤 60MA 開關：`buf=10 / 15 / 20` × 滑價 `0.1% / 0.3%`）",
-        "| 緩衝帶 / 滑價 | 總報酬 | CAGR | MDD | Calmar | 年化交易 | 成本佔比 | 2022–2023 報酬 |",
+        "### 表 3｜穩健性敏感度對照（大盤 60MA 開關：`buf=10 / 15 / 20` × 零股滑價 `0.3% / 0.5%`）",
+        "| 緩衝帶 / 零股滑價 | 總報酬 | CAGR | MDD | Calmar | 年化交易 | 成本佔比 | 2022–2023 報酬 |",
         "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
     ]
     for buf_n in (10, 15, 20):
-        for slip in (0.001, 0.003):
+        for slip in (0.003, 0.005):
             r = simulate_revenue_satellite_v2(
-                bars_by_code=bars_by_code, raw_revenues_by_code=revs_by_code, market_dates=market_dates,
-                bench_0050_bars=b0050, pit_universe_by_date=pit_univ, top_k=5, hold_rank_buffer=buf_n,
+                bars_by_code=bars_by_code, raw_revenues_by_code=revs_by_code, market_dates=all_market_dates,
+                bench_0050_bars=b0050, pit_universe_by_date=pit_univ, dividends_by_code=divs_by_code,
+                backtest_start_date=start_bt, top_k=5, hold_rank_buffer=buf_n,
                 buy_min_yoy=20.0, hold_min_yoy=0.0, ma_period=60, regime_ma_period=60, slippage_rate=slip,
             )
             rm = r["metrics"]
@@ -536,14 +716,93 @@ def run_task_phase6_sat(
                 f"{rm['cost_pct_of_init']:.2f}% | {sp22.get('total_ret_pct', 0.0):+.2f}% |"
             )
 
+    # 表 4｜下市清算折價敏感度（0% / 30% / 50%）
+    delist_lines = [
+        "### 表 4｜已下市股清算折價壓力測試（改良 E：`haircut = 0% / 30% / 50%`）",
+        "| 清算折價 | 總報酬 | CAGR | MDD | Calmar | 觸發下市清算 |",
+        "| --- | ---: | ---: | ---: | ---: | ---: |",
+    ]
+    for hc in (0.0, 0.30, 0.50):
+        rd = simulate_revenue_satellite_v2(
+            **common_kw, top_k=5, hold_rank_buffer=15, buy_min_yoy=20.0, hold_min_yoy=0.0,
+            regime_ma_period=60, delisting_haircut=hc,
+        )
+        rdm = rd["metrics"]
+        delist_lines.append(
+            f"| 折價 {int(hc*100)}% | {rdm['total_ret_pct']:+.2f}% | {rdm['cagr_pct']:+.2f}% | "
+            f"{rdm['mdd_pct']:+.2f}% | {rdm['calmar']:.2f} | {len(rd['delisted_exits'])} 筆 |"
+        )
+
+    # 表 5｜40,000 元真實衛星本金零股模擬（top_k=3 vs 5，滑價 0.3% vs 0.5%）
+    small_lines = [
+        "### 表 5｜40,000 元真實衛星本金零股模擬（`top_k=3` vs `5`｜盤中零股低消 1 元）",
+        "| 參數組合 | 總報酬 | CAGR | MDD | Calmar | 平均持股比例 | 平均剩餘可動用資金 | 低消交易占比 | 累計股息(元) |",
+        "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+    ]
+    for tk in (3, 5):
+        for slip in (0.003, 0.005):
+            r40 = simulate_revenue_satellite_v2(
+                bars_by_code=bars_by_code, raw_revenues_by_code=revs_by_code, market_dates=all_market_dates,
+                bench_0050_bars=b0050, pit_universe_by_date=pit_univ, dividends_by_code=divs_by_code,
+                backtest_start_date=start_bt, top_k=tk, hold_rank_buffer=15,
+                buy_min_yoy=20.0, hold_min_yoy=0.0, ma_period=60, regime_ma_period=60,
+                initial_capital=40000.0, slippage_rate=slip,
+            )
+            m40 = r40["metrics"]
+            small_lines.append(
+                f"| 4萬 / top_k={tk} / 滑價{slip*100:.1f}% | {m40['total_ret_pct']:+.2f}% | {m40['cagr_pct']:+.2f}% | "
+                f"{m40['mdd_pct']:+.2f}% | {m40['calmar']:.2f} | {m40['avg_exposure_pct']:.1f}% | "
+                f"{m40['avg_idle_cash_pct']:.1f}% | {m40['min_fee_ratio_pct']:.1f}% | {m40['total_dividends_twd']:,.0f} |"
+            )
+
+    # 表 6｜隨機選股對照（Monkey Benchmark：300 次固定 seed=42，同母池＋同大盤 60MA 開關）
+    print("[Phase 6 衛星倉 v2] 正在執行 300 次隨機選股對照（Monkey Benchmark, seed=42）...", flush=True)
+    monkey_k5 = simulate_random_monkey_benchmark(
+        bars_by_code=bars_by_code, market_dates=all_market_dates, bench_0050_bars=b0050,
+        pit_universe_by_date=pit_univ, dividends_by_code=divs_by_code, backtest_start_date=start_bt,
+        top_k=5, regime_ma_period=60, initial_capital=200000.0, slippage_rate=0.003, trials=300, seed=42,
+    )
+    e_m = sat_reg60["metrics"]
+    e_sp22 = (sat_reg60.get("subperiod_2022_2023") or {}).get("total_ret_pct", 0.0)
+    mk_med = monkey_k5["median"]
+    mk_p90 = monkey_k5["p90"]
+    alpha_verdict = (
+        "✅ 擊敗 90% 隨機猴子（具顯著選股 Alpha）"
+        if e_m["cagr_pct"] > mk_p90["cagr_pct"]
+        else ("⚠️ 勝過中位數但未達 P90（選股 Alpha 偏溫和）" if e_m["cagr_pct"] > mk_med["cagr_pct"] else "❌ 未勝過隨機中位數（無選股 Alpha）")
+    )
+    monkey_lines = [
+        "### 表 6｜隨機選股對照（Monkey Benchmark：`300` 次固定 `seed=42`，同母池＋同大盤 60MA 開關＋滑價 `0.3%`）",
+        f"- **選股 Alpha 判讀（改良 E vs 隨機 `top_k=5`）**：{alpha_verdict}",
+        "",
+        "| 對照對象 | 總報酬 | CAGR | MDD | Calmar | 2022–2023 報酬 |",
+        "| --- | ---: | ---: | ---: | ---: | ---: |",
+        f"| 🎲 隨機猴子中位數（P50，300 次） | {mk_med['total_ret_pct']:+.2f}% | {mk_med['cagr_pct']:+.2f}% | {mk_med['mdd_pct']:+.2f}% | {mk_med['calmar']:.2f} | {mk_med['subperiod_2022_2023_ret_pct']:+.2f}% |",
+        f"| 🎲 隨機猴子前 10%（P90，300 次） | {mk_p90['total_ret_pct']:+.2f}% | {mk_p90['cagr_pct']:+.2f}% | {mk_p90['mdd_pct']:+.2f}% | {mk_p90['calmar']:.2f} | {mk_p90['subperiod_2022_2023_ret_pct']:+.2f}% |",
+        f"| 🚀 改良 E｜月營收衛星（buf=15+60MA） | {e_m['total_ret_pct']:+.2f}% | {e_m['cagr_pct']:+.2f}% | {e_m['mdd_pct']:+.2f}% | {e_m['calmar']:.2f} | {e_sp22:+.2f}% |",
+    ]
+
     intro = (
-        f"- **回測區間**：`{market_dates[0]}` ～ `{market_dates[-1]}`（共 {len(market_dates)} 個交易日，有效個股 {len(revs_by_code)} 檔，PIT 母池均 {univ_summary['avg_pool_size']} 檔）\n"
-        "- **混合組年調成本口徑**：每次年度再平衡對實際移轉金額扣除 `0.40%` 綜合移轉摩擦（含元大 6 折手續費＋證交稅＋雙邊滑價），不再顯示 0 元。\n"
-        "- **誠實偏差揭露**：母體取自現行 `top100.json` 前 60 檔非 ETF（含現行存活者偏差），重點檢驗降換手與大盤開關之相對結構穩健性，正式實盤待 2027/4 與線上 T86 數據同台評估。\n\n"
+        f"- **母池來源**：{univ_source_note}\n"
+        f"- **暖機與回測區間**：日線暖機 `{all_market_dates[0]}` 起，交易與淨值嚴格自 `{bt_market_dates[0]}` ～ `{bt_market_dates[-1]}` 起算（共 {len(bt_market_dates)} 個交易日，PIT 母池均 {univ_summary['avg_pool_size']} 檔）。\n"
+        "- **交易成本與股息口徑**：零股基準滑價 `0.3%`（壓力對照 `0.5%`）、盤中零股低消 1 元／整股低消 20 元（6 折、賣出證交稅 0.3%）；個股除息日現金入帳並以因果含息還原價計算 60MA；混合組年度再平衡扣除 `0.40%` 移轉摩擦。\n\n"
     )
     bundle.add_section(
-        "Phase 6 月營收衛星倉 v2（去存活者偏差 PIT＋降換手＋大盤開關＋穩健性對照）",
-        intro + format_satellite_v2_markdown(results_main) + "\n\n" + "\n".join(robust_lines),
+        "Phase 6 月營收衛星倉 v2（紅隊修正完整版：2020-12 歷史母池＋暖機含息＋猴子對照＋4 萬實測）",
+        intro
+        + load_stats_md
+        + "\n\n"
+        + anomalies_md
+        + "\n\n"
+        + format_satellite_v2_markdown(results_main)
+        + "\n\n"
+        + "\n".join(robust_lines)
+        + "\n\n"
+        + "\n".join(delist_lines)
+        + "\n\n"
+        + "\n".join(small_lines)
+        + "\n\n"
+        + "\n".join(monkey_lines),
     )
 
     if make_chart and "plt" in deps:
@@ -552,8 +811,8 @@ def run_task_phase6_sat(
         fig, ax = plt.subplots(figsize=(13, 5.5))
         for name in (
             "基準 B｜台美靜態 70/30（0050/QQQ 年調）",
-            "對照 C｜原版月營收衛星（無緩衝 buf=5）",
-            "改良 E｜降換手＋大盤 60MA 開關（buf=15）",
+            "對照 C｜原版月營收衛星（buf=5，滑價0.3%）",
+            "改良 E｜降換手＋大盤 60MA 開關（buf=15，滑價0.3%）",
             "混合 H｜80% 台美 70/30 ＋ 20% 降換手+60MA",
         ):
             r = results_main[name]
@@ -561,7 +820,7 @@ def run_task_phase6_sat(
             ys = [eq for _, eq in r["equity_curve"]]
             m = r["metrics"]
             ax.plot(xs, ys, label=f"{name} (CAGR {m['cagr_pct']:+.1f}%, MDD {m['mdd_pct']:.1f}%, Calmar {m['calmar']:.2f})", linewidth=1.7)
-        ax.set_title("Phase 6 月營收衛星倉 v2：降換手＋60MA 開關＋80/20 混合淨值對照（20 萬本金）")
+        ax.set_title("Phase 6 月營收衛星倉 v2（2020-12 歷史母池＋暖機含息＋0.3% 滑價）")
         ax.set_ylabel("總資產 (TWD)")
         ax.legend(loc="upper left", fontsize=8.5)
         ax.grid(True, alpha=0.28)
@@ -587,7 +846,7 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
     )
     parser.add_argument("--no-chart", action="store_true", help="略過 PNG 圖表繪製，僅輸出 Markdown 報表")
     parser.add_argument("--no-zip", action="store_true", help="不額外打包 .zip 壓縮檔")
-    parser.add_argument("--max-stocks", type=int, default=80, help="衛星倉股票池上限（預設 80）")
+    parser.add_argument("--max-stocks", type=int, default=120, help="衛星倉股票池上限（預設 120）")
     parser.add_argument("--finmind-token", default="", help="選填 FinMind 免費帳號 Token")
     return parser.parse_args(argv)
 
@@ -622,7 +881,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             bundle,
             deps,
             cache_dir=cache_dir,
-            max_stocks=min(args.max_stocks, 60),
+            max_stocks=args.max_stocks,
             finmind_token=args.finmind_token,
             make_chart=not args.no_chart,
         )
