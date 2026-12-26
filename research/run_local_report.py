@@ -26,6 +26,16 @@ if ROOT_DIR not in sys.path:
 
 from research.phase5_long_cycle import run_phase5_long_cycle, sanitize_yf_0050_split_glitch
 from research.phase5_revenue_lab import run_phase5_revenue_comparison
+from research.phase6_satellite_engine import (
+    calc_subperiod_metrics,
+    format_satellite_v2_markdown,
+    simulate_core_satellite_blend,
+    simulate_revenue_satellite_v2,
+)
+from research.phase6_satellite_universe import (
+    build_pit_universe_by_date,
+    summarize_universe_turnover,
+)
 from research.report_exporter import ReportBundle, create_timestamped_bundle
 
 
@@ -340,13 +350,233 @@ def run_task_phase5_rev(
         plt.close(fig)
 
 
+def run_task_phase6_sat(
+    bundle: ReportBundle,
+    deps: Dict[str, Any],
+    cache_dir: str,
+    max_stocks: int = 60,
+    finmind_token: str = "",
+    make_chart: bool = True,
+) -> None:
+    """執行 Phase 6 月營收衛星倉 v2（去存活者偏差 PIT 母池＋降換手＋大盤開關＋穩健性對照）。"""
+    yf, pd, requests = deps["yf"], deps["pd"], deps["requests"]
+    start_data = "2020-06-01"
+    start_bt = "2021-01-01"
+    os.makedirs(cache_dir, exist_ok=True)
+    # 同時相容既有 research/outputs/cache/finmind_month_revenue_cache.json 快取
+    alt_cache = os.path.join(ROOT_DIR, "research", "outputs", "cache", "finmind_month_revenue_cache.json")
+    rev_cache_path = alt_cache if os.path.exists(alt_cache) else os.path.join(cache_dir, "finmind_month_revenue_cache.json")
+
+    top100_path = os.path.join(ROOT_DIR, "top100.json")
+    with open(top100_path, "r", encoding="utf-8") as f:
+        top100_payload = json.load(f)
+
+    pool_items: List[Tuple[str, str]] = []
+    for item in top100_payload.get("items", []):
+        code = str(item.get("code", "")).strip()
+        if len(code) == 4 and code.isdigit() and not code.startswith("00"):
+            pool_items.append((code, str(item.get("market", "TWSE")).upper()))
+    pool_items = pool_items[:max_stocks]
+
+    print(f"[Phase 6 衛星倉 v2] 下載 {len(pool_items)} 檔台股與 0050 / QQQ / USD-TWD 近 5 年日線...", flush=True)
+    bars_by_code: Dict[str, Dict[str, Dict[str, float]]] = {}
+    for code, mkt in pool_items:
+        suffix = ".TWO" if mkt == "TPEX" else ".TW"
+        b_map, _ = _download_yf_bars_and_divs(yf, pd, f"{code}{suffix}", start_data)
+        if not b_map:
+            alt = ".TW" if suffix == ".TWO" else ".TWO"
+            b_map, _ = _download_yf_bars_and_divs(yf, pd, f"{code}{alt}", start_data)
+        if b_map:
+            bars_by_code[code] = b_map
+
+    b0050, d0050 = _download_yf_bars_and_divs(yf, pd, "0050.TW", start_data)
+    b0050, d0050, _ = sanitize_yf_0050_split_glitch(b0050, d0050)
+    bqqq, dqqq = _download_yf_bars_and_divs(yf, pd, "QQQ", start_data)
+    bfx, _ = _download_yf_bars_and_divs(yf, pd, "TWD=X", start_data)
+
+    market_dates = [d for d in sorted(b0050.keys()) if d >= start_bt]
+    rev_cache: Dict[str, List[Dict[str, Any]]] = {}
+    if os.path.exists(rev_cache_path):
+        with open(rev_cache_path, "r", encoding="utf-8") as f:
+            rev_cache = json.load(f)
+
+    for code in bars_by_code.keys():
+        if code in rev_cache and len(rev_cache[code]) >= 24:
+            continue
+        params: Dict[str, Any] = {
+            "dataset": "TaiwanStockMonthRevenue",
+            "data_id": code,
+            "start_date": "2019-12-01",
+        }
+        if finmind_token:
+            params["token"] = finmind_token
+        try:
+            resp = requests.get("https://api.finmindtrade.com/api/v4/data", params=params, timeout=20)
+            if resp.status_code == 200:
+                rows = (resp.json() or {}).get("data") or []
+                cleaned = [
+                    {
+                        "year": int(r.get("revenue_year") or 0),
+                        "month": int(r.get("revenue_month") or 0),
+                        "revenue": float(r.get("revenue") or 0.0),
+                        "announcement_date": str(r.get("date") or "")[:10],
+                    }
+                    for r in rows
+                    if int(r.get("revenue_year") or 0) > 0 and float(r.get("revenue") or 0.0) > 0
+                ]
+                if cleaned:
+                    rev_cache[code] = cleaned
+        except Exception:
+            pass
+        time.sleep(0.15)
+
+    os.makedirs(os.path.dirname(rev_cache_path), exist_ok=True)
+    with open(rev_cache_path, "w", encoding="utf-8") as f:
+        json.dump(rev_cache, f, ensure_ascii=False)
+    revs_by_code = {c: rev_cache[c] for c in bars_by_code if c in rev_cache}
+
+    pit_univ = build_pit_universe_by_date(
+        bars_by_code=bars_by_code,
+        top_n=120,
+        liquidity_window=20,
+        min_avg_turnover=100_000_000.0,
+    )
+    univ_summary = summarize_universe_turnover(pit_univ)
+
+    p5_core = run_phase5_long_cycle(
+        trading_dates=market_dates,
+        bars_by_code={"0050": b0050, "QQQ": bqqq},
+        dividends_by_code={"0050": d0050, "QQQ": dqqq},
+        fx_bars=bfx,
+        initial_capital=200000.0,
+        fee_discount=0.6,
+        slippage_pct=0.1,
+        annual_fee_drag_bps=25.0,
+        us_fx_friction_pct=0.1,
+        rebalance_freq="annual",
+        ma_filter_modes=(),
+        include_spy_ref=False,
+        use_common_span=True,
+    )
+    core_0050_res = next(r for r in p5_core["results"] if "0050" in r["name"] and "買進持有" in r["name"])
+    core_7030_res = next(r for r in p5_core["results"] if "70/30" in r["name"])
+    core_0050_curve = [(r["date"], float(r["equity"])) for r in core_0050_res["equity_curve"]]
+    core_7030_curve = [(r["date"], float(r["equity"])) for r in core_7030_res["equity_curve"]]
+
+    def _wrap_core(res: Dict[str, Any], curve: List[Tuple[str, float]]) -> Dict[str, Any]:
+        m = res["metrics"]
+        tot_ret = round(((curve[-1][1] / curve[0][1]) - 1.0) * 100.0, 2) if len(curve) >= 2 and curve[0][1] > 0 else 0.0
+        return {
+            "equity_curve": curve,
+            "metrics": {
+                "total_ret_pct": tot_ret,
+                "cagr_pct": m.get("cagr_pct", 0.0),
+                "mdd_pct": m.get("mdd_pct", 0.0),
+                "calmar": m.get("calmar_ratio", 0.0),
+                "total_cost_twd": m.get("total_cost_twd", 0.0),
+                "cost_pct_of_init": m.get("cost_pct_of_initial", round((float(m.get("total_cost_twd", 0.0)) / 200000.0) * 100.0, 2)),
+                "trade_count": m.get("total_trades", 0),
+                "annual_trades": m.get("annual_trades", 0.0),
+            },
+            "subperiod_2022_2023": calc_subperiod_metrics(curve, "2022-01-01", "2023-12-31"),
+        }
+
+    sat_raw = simulate_revenue_satellite_v2(
+        bars_by_code=bars_by_code, raw_revenues_by_code=revs_by_code, market_dates=market_dates,
+        bench_0050_bars=b0050, pit_universe_by_date=pit_univ, top_k=5, hold_rank_buffer=5,
+        buy_min_yoy=20.0, hold_min_yoy=20.0, ma_period=60, regime_ma_period=None,
+    )
+    sat_buf15 = simulate_revenue_satellite_v2(
+        bars_by_code=bars_by_code, raw_revenues_by_code=revs_by_code, market_dates=market_dates,
+        bench_0050_bars=b0050, pit_universe_by_date=pit_univ, top_k=5, hold_rank_buffer=15,
+        buy_min_yoy=20.0, hold_min_yoy=0.0, ma_period=60, regime_ma_period=None,
+    )
+    sat_reg60 = simulate_revenue_satellite_v2(
+        bars_by_code=bars_by_code, raw_revenues_by_code=revs_by_code, market_dates=market_dates,
+        bench_0050_bars=b0050, pit_universe_by_date=pit_univ, top_k=5, hold_rank_buffer=15,
+        buy_min_yoy=20.0, hold_min_yoy=0.0, ma_period=60, regime_ma_period=60,
+    )
+    sat_reg120 = simulate_revenue_satellite_v2(
+        bars_by_code=bars_by_code, raw_revenues_by_code=revs_by_code, market_dates=market_dates,
+        bench_0050_bars=b0050, pit_universe_by_date=pit_univ, top_k=5, hold_rank_buffer=15,
+        buy_min_yoy=20.0, hold_min_yoy=0.0, ma_period=60, regime_ma_period=120,
+    )
+    blend_buf15 = simulate_core_satellite_blend(core_7030_curve, sat_buf15["equity_curve"], 0.80, 0.20, "annual", 200000.0, 0.004)
+    blend_reg60 = simulate_core_satellite_blend(core_7030_curve, sat_reg60["equity_curve"], 0.80, 0.20, "annual", 200000.0, 0.004)
+
+    results_main = {
+        "基準 A｜0050 買進持有（含息）": _wrap_core(core_0050_res, core_0050_curve),
+        "基準 B｜台美靜態 70/30（0050/QQQ 年調）": _wrap_core(core_7030_res, core_7030_curve),
+        "對照 C｜原版月營收衛星（無緩衝 buf=5）": sat_raw,
+        "改良 D｜降換手月營收衛星（緩衝 buf=15）": sat_buf15,
+        "改良 E｜降換手＋大盤 60MA 開關（buf=15）": sat_reg60,
+        "改良 F｜降換手＋大盤 120MA 開關（buf=15）": sat_reg120,
+        "混合 G｜80% 台美 70/30 ＋ 20% 降換手衛星": blend_buf15,
+        "混合 H｜80% 台美 70/30 ＋ 20% 降換手+60MA": blend_reg60,
+    }
+
+    # 表 3｜穩健性敏感度對照（buf=10/15/20 × 滑價 0.1% / 0.3%，均含大盤 60MA 開關）
+    robust_lines = [
+        "### 表 3｜穩健性敏感度對照（大盤 60MA 開關：`buf=10 / 15 / 20` × 滑價 `0.1% / 0.3%`）",
+        "| 緩衝帶 / 滑價 | 總報酬 | CAGR | MDD | Calmar | 年化交易 | 成本佔比 | 2022–2023 報酬 |",
+        "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+    ]
+    for buf_n in (10, 15, 20):
+        for slip in (0.001, 0.003):
+            r = simulate_revenue_satellite_v2(
+                bars_by_code=bars_by_code, raw_revenues_by_code=revs_by_code, market_dates=market_dates,
+                bench_0050_bars=b0050, pit_universe_by_date=pit_univ, top_k=5, hold_rank_buffer=buf_n,
+                buy_min_yoy=20.0, hold_min_yoy=0.0, ma_period=60, regime_ma_period=60, slippage_rate=slip,
+            )
+            rm = r["metrics"]
+            sp22 = r.get("subperiod_2022_2023") or {}
+            robust_lines.append(
+                f"| buf={buf_n} / 滑價 {slip*100:.1f}% | {rm['total_ret_pct']:+.2f}% | {rm['cagr_pct']:+.2f}% | "
+                f"{rm['mdd_pct']:+.2f}% | {rm['calmar']:.2f} | {rm['annual_trades']:.1f} | "
+                f"{rm['cost_pct_of_init']:.2f}% | {sp22.get('total_ret_pct', 0.0):+.2f}% |"
+            )
+
+    intro = (
+        f"- **回測區間**：`{market_dates[0]}` ～ `{market_dates[-1]}`（共 {len(market_dates)} 個交易日，有效個股 {len(revs_by_code)} 檔，PIT 母池均 {univ_summary['avg_pool_size']} 檔）\n"
+        "- **混合組年調成本口徑**：每次年度再平衡對實際移轉金額扣除 `0.40%` 綜合移轉摩擦（含元大 6 折手續費＋證交稅＋雙邊滑價），不再顯示 0 元。\n"
+        "- **誠實偏差揭露**：母體取自現行 `top100.json` 前 60 檔非 ETF（含現行存活者偏差），重點檢驗降換手與大盤開關之相對結構穩健性，正式實盤待 2027/4 與線上 T86 數據同台評估。\n\n"
+    )
+    bundle.add_section(
+        "Phase 6 月營收衛星倉 v2（去存活者偏差 PIT＋降換手＋大盤開關＋穩健性對照）",
+        intro + format_satellite_v2_markdown(results_main) + "\n\n" + "\n".join(robust_lines),
+    )
+
+    if make_chart and "plt" in deps:
+        plt = deps["plt"]
+        _setup_cjk_font(plt)
+        fig, ax = plt.subplots(figsize=(13, 5.5))
+        for name in (
+            "基準 B｜台美靜態 70/30（0050/QQQ 年調）",
+            "對照 C｜原版月營收衛星（無緩衝 buf=5）",
+            "改良 E｜降換手＋大盤 60MA 開關（buf=15）",
+            "混合 H｜80% 台美 70/30 ＋ 20% 降換手+60MA",
+        ):
+            r = results_main[name]
+            xs = pd.to_datetime([d for d, _ in r["equity_curve"]])
+            ys = [eq for _, eq in r["equity_curve"]]
+            m = r["metrics"]
+            ax.plot(xs, ys, label=f"{name} (CAGR {m['cagr_pct']:+.1f}%, MDD {m['mdd_pct']:.1f}%, Calmar {m['calmar']:.2f})", linewidth=1.7)
+        ax.set_title("Phase 6 月營收衛星倉 v2：降換手＋60MA 開關＋80/20 混合淨值對照（20 萬本金）")
+        ax.set_ylabel("總資產 (TWD)")
+        ax.legend(loc="upper left", fontsize=8.5)
+        ax.grid(True, alpha=0.28)
+        plt.tight_layout()
+        bundle.save_figure(fig, "phase6_satellite_v2_equity.png", "Phase 6 月營收衛星倉 v2 淨值對照圖")
+        plt.close(fig)
+
+
 def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Meridian 子午線 · 本機一鍵研究報告產生器（免開 Colab、自動存 Markdown + PNG）"
     )
     parser.add_argument(
         "--task",
-        choices=("phase5-etf", "phase5-rev", "all"),
+        choices=("phase5-etf", "phase5-rev", "phase6-sat", "all"),
         default="phase5-etf",
         help="要執行的回測任務（預設 phase5-etf）",
     )
@@ -364,7 +594,7 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
 
 def main(argv: Optional[List[str]] = None) -> int:
     args = parse_args(argv)
-    need_requests = args.task in ("phase5-rev", "all")
+    need_requests = args.task in ("phase5-rev", "phase6-sat", "all")
     deps = _import_market_deps(need_chart=not args.no_chart, need_requests=need_requests)
 
     bundle = create_timestamped_bundle(
@@ -383,6 +613,16 @@ def main(argv: Optional[List[str]] = None) -> int:
             deps,
             cache_dir=cache_dir,
             max_stocks=args.max_stocks,
+            finmind_token=args.finmind_token,
+            make_chart=not args.no_chart,
+        )
+    if args.task in ("phase6-sat", "all"):
+        cache_dir = os.path.join(args.output_dir, "_cache")
+        run_task_phase6_sat(
+            bundle,
+            deps,
+            cache_dir=cache_dir,
+            max_stocks=min(args.max_stocks, 60),
             finmind_token=args.finmind_token,
             make_chart=not args.no_chart,
         )
