@@ -7,10 +7,12 @@
  * 3. 三處顯示版號（Splash / 說明彈窗 / 設定彈窗）一致無殘留舊版號
  * 4. 關鍵容器與雙風格／雙分頁結構存在
  * 5. 嚴格禁止已淘汰的舊版 Gemini 模型名稱（1.5 / 2.0 / 2.5）
+ * 6. 關鍵持股健檢函式 (isPrototypeEtf / evaluateHoldingHealthWeb) 執行期回歸測試
  */
 
 const fs = require('fs');
 const path = require('path');
+const vm = require('vm');
 
 const htmlPath = path.resolve(__dirname, '..', 'index.html');
 const html = fs.readFileSync(htmlPath, 'utf8');
@@ -81,6 +83,67 @@ if (/gemini-(?:1\.5|2\.0|2\.5)/i.test(html)) {
   throw new Error('偵測到已禁用的舊版 Gemini 模型字串 (1.5 / 2.0 / 2.5)');
 }
 
+// 6. 關鍵持股健檢函式執行期回歸測試（防 ReferenceError 如 holding is not defined）
+function extractFunctionSource(source, fnName) {
+  const start = source.indexOf(`function ${fnName}(`);
+  if (start === -1) throw new Error(`找不到函式定義: ${fnName}`);
+  const bodyOpen = source.indexOf('{', start);
+  let depth = 0;
+  for (let i = bodyOpen; i < source.length; i++) {
+    const ch = source[i];
+    if (ch === '{') depth++;
+    else if (ch === '}') {
+      depth--;
+      if (depth === 0) return source.slice(start, i + 1);
+    }
+  }
+  throw new Error(`函式大括號未閉合: ${fnName}`);
+}
+
+const mainScript = inlineScripts.reduce((a, b) => (b.length > a.length ? b : a), '');
+const healthSandbox = { STOCK_META: {} };
+vm.runInNewContext(
+  `${extractFunctionSource(mainScript, 'isPrototypeEtf')}\n${extractFunctionSource(mainScript, 'evaluateHoldingHealthWeb')}`,
+  healthSandbox
+);
+if (typeof healthSandbox.evaluateHoldingHealthWeb !== 'function') {
+  throw new Error('evaluateHoldingHealthWeb 載入失敗');
+}
+// 6a. 原型 ETF vs 槓反 ETF
+const etfRes = healthSandbox.evaluateHoldingHealthWeb(
+  { code: '0050', avgCost: 180 },
+  { name: '元大台灣50', sector: 'ETF' },
+  { safeBuyLow: 175, safeBuyHigh: 185, maLong: 170, trendLabel: '多頭', maSummary: '站上季線', reasonText: '回測支撐' },
+  null,
+  182
+);
+if (etfRes.mode !== 'ETF') throw new Error(`0050 應判定為 ETF，實得 ${etfRes.mode}`);
+if (healthSandbox.isPrototypeEtf('00631L', '元大台灣50正2', 'ETF')) {
+  throw new Error('00631L 不應判定為原型 ETF');
+}
+// 6b. 非 ETF 個股：除息日前買進 → 應正常豁免除息貼息且無 ReferenceError
+const exBeforeRes = healthSandbox.evaluateHoldingHealthWeb(
+  { code: '2330', avgCost: 1000, strategy: 'STEADY', entryDate: '2026-12-10' },
+  { name: '台積電', sector: '科技電子' },
+  { stopLoss: 960, targetSell: 1120, ma10: 980 },
+  { recentExDiv: { date: '2026-12-18', gap: 15 }, stopLoss: 960, targetSell: 1120 },
+  950
+);
+if (exBeforeRes.label !== '除息貼息觀察中') {
+  throw new Error(`除息前買進應豁免除息假破線，實得 ${exBeforeRes.label}`);
+}
+// 6c. 非 ETF 個股：除息日當天或之後買進 → 不可豁免除息假破線
+const exAfterRes = healthSandbox.evaluateHoldingHealthWeb(
+  { code: '2330', avgCost: 1000, strategy: 'STEADY', entryDate: '2026-12-18' },
+  { name: '台積電', sector: '科技電子' },
+  { stopLoss: 960, targetSell: 1120, ma10: 980 },
+  { recentExDiv: { date: '2026-12-18', gap: 15 }, stopLoss: 960, targetSell: 1120 },
+  950
+);
+if (exAfterRes.label === '除息貼息觀察中') {
+  throw new Error('除息日當天買進不應豁免除息假破線');
+}
+
 console.log(
-  `[FRONTEND_OK] version=${currentVer} | inlineScripts=${inlineScripts.length} | uniqueDomIds=${seen.size}`
+  `[FRONTEND_OK] version=${currentVer} | inlineScripts=${inlineScripts.length} | uniqueDomIds=${seen.size} | runtimeChecks=3`
 );

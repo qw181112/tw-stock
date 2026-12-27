@@ -710,7 +710,7 @@
         <div class="splash-shimmer w-14 h-full rounded-full bg-slate-500/70"></div>
       </div>
     </div>
-    <div class="absolute bottom-8 text-[11px] opacity-40 tracking-wider font-mono">MERIDIAN · v6.6.1</div>
+    <div class="absolute bottom-8 text-[11px] opacity-40 tracking-wider font-mono">MERIDIAN · v6.6.2</div>
   </div>
 
   <!-- Toast -->
@@ -799,7 +799,7 @@
         </div>
         <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400 font-mono">
           <span>Meridian 子午線 · 台股策略與紀律看板</span>
-          <span>v6.6.1</span>
+          <span>v6.6.2</span>
         </div>
       </div>
     </div>
@@ -867,7 +867,7 @@
       </div>
       <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400 font-mono">
         <span>Meridian 子午線</span>
-        <span>v6.6.1</span>
+        <span>v6.6.2</span>
       </div>
     </div>
   </div>
@@ -2789,7 +2789,7 @@ function doPost(e) {
       const keyBullLow20 = (topItem && typeof topItem.keyBullLow20 === 'number') ? Number(topItem.keyBullLow20) : (a && a.keyBullLow20 ? a.keyBullLow20 : null);
       const targetSell = (topItem && Number(topItem.targetSell) > 0) ? Number(topItem.targetSell) : (a ? a.targetSell : Number((avgCost * 1.1).toFixed(1)));
       const recEx = (topItem && topItem.recentExDiv && Number(topItem.recentExDiv.gap) > 0) ? topItem.recentExDiv : null;
-      const entryDateStr = String((holding && holding.entryDate) || '').trim().slice(0, 10);
+      const entryDateStr = String((h && h.entryDate) || '').trim().slice(0, 10);
       const exDateStr = String((recEx && recEx.date) || '').trim().slice(0, 10);
       // #05 若持股有買進日期，僅限買進日早於除息日（真正參與除息）才豁免除息貼息假破線
       const exEligible = Boolean(recEx && (!entryDateStr || (exDateStr && entryDateStr < exDateStr)));
