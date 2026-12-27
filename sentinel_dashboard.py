@@ -22,11 +22,27 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import intraday_sentinel as sentinel
 import sentinel_remote_auth as remote_auth
 import sentinel_tunnel as remote_tunnel
+try:
+    import health_check as _health_check
+except Exception:
+    _health_check = None
 
 DEFAULT_HOST = "127.0.0.1"
 DEFAULT_PORT = 8765
 DEFAULT_CLOUD_PROXY_URL = "https://meridian-proxy.stillread.workers.dev"
 NEWS_MUSEUM_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "local_lab", "news_tags.jsonl")
+
+
+def load_system_health():
+    """唯讀呼叫 0 AI 額度全系統健康檢查器，失敗時優雅降級不影響哨兵主畫面。"""
+    if _health_check is None:
+        return {"available": False}
+    try:
+        res = _health_check.run_health_check()
+        res["available"] = True
+        return res
+    except Exception as exc:
+        return {"available": False, "error": str(exc)}
 
 
 def sync_tunnel_url_to_worker(tunnel_url, token, proxy_url=DEFAULT_CLOUD_PROXY_URL, timeout=6.0):
@@ -473,6 +489,7 @@ DASHBOARD_HTML = """<!DOCTYPE html>
         <button id="tab-steady" class="tab-btn active" onclick="switchTab('steady')">穩健低接 Top 5</button>
         <button id="tab-breakout" class="tab-btn" onclick="switchTab('breakout')">強勢突破 Top 5</button>
         <button id="tab-museum" class="tab-btn" onclick="switchTab('museum')">消息博物館 (<span id="museum-count">--</span>)</button>
+        <button id="tab-health" class="tab-btn" onclick="switchTab('health')">系統健檢 (<span id="health-badge">--</span>)</button>
       </div>
     </div>
     <div id="cand-box" class="table-wrap"></div>
@@ -646,6 +663,7 @@ DASHBOARD_HTML = """<!DOCTYPE html>
     document.getElementById('tab-steady').className = tab === 'steady' ? 'tab-btn active' : 'tab-btn';
     document.getElementById('tab-breakout').className = tab === 'breakout' ? 'tab-btn active' : 'tab-btn';
     document.getElementById('tab-museum').className = tab === 'museum' ? 'tab-btn active' : 'tab-btn';
+    document.getElementById('tab-health').className = tab === 'health' ? 'tab-btn active' : 'tab-btn';
     renderCandidates();
   }
 
@@ -727,14 +745,87 @@ DASHBOARD_HTML = """<!DOCTYPE html>
     `;
   }
 
+  function renderSystemHealth(cBox) {
+    const h = (latestData || {}).systemHealth || {};
+    if (!h.available) {
+      cBox.innerHTML = '<div class="empty">系統健檢模組未啟用或暫時無法讀取</div>';
+      return;
+    }
+    const items = h.items || [];
+    const c = h.counts || {};
+    const statusTag = (st) => {
+      if (st === 'OK') return '<span class="tag xs good">🟢 正常</span>';
+      if (st === 'WARN') return '<span class="tag xs warn">🟡 注意</span>';
+      if (st === 'FAIL') return '<span class="tag xs danger">🔴 異常</span>';
+      return '<span class="tag xs">⚪ 略過</span>';
+    };
+    const overallTag = statusTag(h.overall || 'OK');
+    const summaryBar = `
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;margin-bottom:12px;border:1px solid var(--border);border-radius:10px;background:#F8FAFC;font-size:12px;">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;">
+          <span>總體狀態：${overallTag}</span>
+          <span style="color:var(--border)">|</span>
+          <span>正常 <strong class="num">${esc(c.OK || 0)}</strong> · 注意 <strong class="num">${esc(c.WARN || 0)}</strong> · 異常 <strong class="num">${esc(c.FAIL || 0)}</strong></span>
+        </div>
+        <div style="color:var(--muted)">檢查時間：<span class="num">${esc(h.checkedAt || '--')}</span>（0 AI 額度）</div>
+      </div>
+    `;
+    cBox.innerHTML = summaryBar + `
+      <table class="desktop-table" style="min-width:680px">
+        <thead>
+          <tr>
+            <th style="width:14%">分類</th>
+            <th style="width:24%">檢查項目</th>
+            <th class="c" style="width:12%">狀態</th>
+            <th>詳細資訊</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${items.map(it => `
+            <tr>
+              <td style="font-size:12px;color:var(--muted)">${esc(it.category)}</td>
+              <td class="cell-main" style="font-size:13px">${esc(it.name)}</td>
+              <td class="c">${statusTag(it.status)}</td>
+              <td style="font-size:13px;color:var(--text)">${esc(it.detail)}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+      <div class="m-cards">
+        ${items.map(it => `
+          <div class="m-item">
+            <div class="m-item-top" style="margin-bottom:6px">
+              <div style="font-size:12px;font-weight:700;color:var(--text)">${esc(it.name)} <span style="font-weight:400;color:var(--muted)">· ${esc(it.category)}</span></div>
+              ${statusTag(it.status)}
+            </div>
+            <div style="font-size:12px;line-height:1.45;color:#374151;word-break:break-word">${esc(it.detail)}</div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+
   function renderCandidates() {
     const cBox = document.getElementById('cand-box');
     const mCount = document.getElementById('museum-count');
     if (mCount && latestData && latestData.newsMuseum) {
       mCount.textContent = latestData.newsMuseum.available ? latestData.newsMuseum.total : '0';
     }
+    const hBadge = document.getElementById('health-badge');
+    if (hBadge && latestData && latestData.systemHealth && latestData.systemHealth.available) {
+      const sh = latestData.systemHealth;
+      const cc = sh.counts || {};
+      const total = (sh.items || []).length;
+      if ((cc.FAIL || 0) > 0) hBadge.textContent = '異常 ' + cc.FAIL;
+      else if ((cc.WARN || 0) > 0) hBadge.textContent = '注意 ' + cc.WARN;
+      else hBadge.textContent = (cc.OK || 0) + '/' + total;
+    }
     if (activeTab === 'museum') {
       renderMuseum(cBox);
+      return;
+    }
+    if (activeTab === 'health') {
+      renderSystemHealth(cBox);
       return;
     }
     const cands = ((latestData || {}).candidates || {})[activeTab] || [];
@@ -1002,6 +1093,7 @@ class DashboardController:
         snap["notifyEnabled"] = self.notify_enabled
         snap["pollInterval"] = self.interval
         snap["newsMuseum"] = load_news_museum()
+        snap["systemHealth"] = load_system_health()
         snap["remoteTunnel"] = self.get_tunnel_public_status()
         with self._lock:
             self._snapshot = snap
@@ -1016,6 +1108,7 @@ class DashboardController:
         out["notifyEnabled"] = self.notify_enabled
         out["pollInterval"] = self.interval
         out["newsMuseum"] = load_news_museum()
+        out["systemHealth"] = load_system_health()
         out["remoteTunnel"] = self.get_tunnel_public_status()
         return out
 
