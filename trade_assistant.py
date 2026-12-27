@@ -11,6 +11,7 @@
 
 import argparse
 import json
+import math
 import os
 import ssl
 import time
@@ -261,6 +262,7 @@ def rebuild_journal_from_trades(journal):
                 new_sh = old_sh + sh
                 pos["avgCost"] = round((old_sh * pos["avgCost"] + gross) / new_sh, 2)
                 pos["shares"] = new_sh
+                pos["maxShares"] = max(int(pos.get("maxShares") or old_sh), new_sh)
                 pos["totalFee"] = round(pos.get("totalFee", 0.0) + fee, 2)
                 if tr.get("stopLoss") is not None:
                     pos["stopLoss"] = tr.get("stopLoss")
@@ -272,6 +274,8 @@ def rebuild_journal_from_trades(journal):
                     "name": tr.get("name") or code,
                     "strategy": tr.get("strategy") or "穩健",
                     "shares": sh,
+                    "maxShares": sh,
+                    "soldShares": 0,
                     "avgCost": round(px, 2),
                     "totalFee": fee,
                     "stopLoss": tr.get("stopLoss"),
@@ -292,7 +296,12 @@ def rebuild_journal_from_trades(journal):
                 if pos["shares"] <= 0:
                     del positions[code]
                 else:
-                    pos["halfSold"] = True
+                    sold_total = int(pos.get("soldShares") or 0) + sh
+                    pos["soldShares"] = sold_total
+                    peak_sh = max(int(pos.get("maxShares") or (pos["shares"] + sold_total)), pos["shares"] + sold_total)
+                    pos["maxShares"] = peak_sh
+                    if peak_sh > 0 and (sold_total / peak_sh) >= 0.35:
+                        pos["halfSold"] = True
         elif act == "DIVIDEND":
             cash += float(tr.get("amount") or 0.0)
     journal["cashBalance"] = round(cash, 2)
@@ -1079,7 +1088,7 @@ def cmd_buy(args):
     _, by_code, _, _ = load_top100()
     item = by_code.get(code) or {}
     name = item.get("name") or code
-    is_etf = code.startswith("00")
+    is_etf = _is_proto_etf(code, name)
     strat = args.strategy or ("ETF" if is_etf else "穩健")
 
     gross = shares * price
@@ -1097,6 +1106,7 @@ def cmd_buy(args):
         new_sh = old_sh + shares
         new_avg = (old_cost_total + gross) / new_sh
         pos["shares"] = new_sh
+        pos["maxShares"] = max(int(pos.get("maxShares") or old_sh), new_sh)
         pos["avgCost"] = round(new_avg, 2)
         pos["totalFee"] = round(pos.get("totalFee", 0) + fee, 2)
         if stop_p is not None:
@@ -1109,6 +1119,8 @@ def cmd_buy(args):
             "name": name,
             "strategy": strat,
             "shares": shares,
+            "maxShares": shares,
+            "soldShares": 0,
             "avgCost": round(price, 2),
             "totalFee": fee,
             "stopLoss": stop_p,
@@ -1145,6 +1157,9 @@ def cmd_sell(args):
     code = str(args.code).strip().upper()
     shares = int(args.shares)
     price = float(args.price)
+    if not math.isfinite(price) or price <= 0:
+        print("❌ 賣出價格必須為有限正數")
+        return
     pos = journal["positions"].get(code)
     if not pos or pos["shares"] < shares or shares <= 0:
         print(f"❌ 帳本中 {code} 持股不足（目前僅 {pos['shares'] if pos else 0} 股）")
@@ -1166,7 +1181,12 @@ def cmd_sell(args):
     if pos["shares"] <= 0:
         del journal["positions"][code]
     else:
-        pos["halfSold"] = True
+        sold_total = int(pos.get("soldShares") or 0) + shares
+        pos["soldShares"] = sold_total
+        peak_sh = max(int(pos.get("maxShares") or (pos["shares"] + sold_total)), pos["shares"] + sold_total)
+        pos["maxShares"] = peak_sh
+        if peak_sh > 0 and (sold_total / peak_sh) >= 0.35:
+            pos["halfSold"] = True
 
     journal["trades"].append({
         "time": datetime.now(TZ_TW).strftime("%Y-%m-%d %H:%M"),
@@ -1284,7 +1304,10 @@ def evaluate_position_health(code, pos, item, curr):
     bull_low = safe_float((item or {}).get("keyBullLow20"))
     target_p = safe_float((pos or {}).get("targetSell")) or safe_float((item or {}).get("targetSell"))
     rec_ex = (item or {}).get("recentExDiv") if isinstance((item or {}).get("recentExDiv"), dict) else None
-    ex_gap = safe_float((rec_ex or {}).get("gap"), 0.0) or 0.0
+    ex_date = str((rec_ex or {}).get("date") or "").strip()[:10]
+    entry_date = str((pos or {}).get("entryDate") or "").strip()[:10]
+    ex_eligible = bool(rec_ex and (not entry_date or (len(ex_date) == 10 and entry_date < ex_date)))
+    ex_gap = (safe_float((rec_ex or {}).get("gap"), 0.0) or 0.0) if ex_eligible else 0.0
     ex_adj_curr = round(curr + ex_gap, 2) if ex_gap > 0 else curr
 
     if is_breakout:
@@ -1372,7 +1395,16 @@ def print_report(weekly_mode=False):
         stop_p = pos.get("stopLoss") or (safe_float(item.get("breakoutStop")) if str(pos.get("strategy") or "") in ("強勢", "BREAKOUT") else safe_float(item.get("stopLoss")))
         target_p = pos.get("targetSell") or safe_float(item.get("targetSell"))
         _, status, _ = evaluate_position_health(code, pos, item, curr)
-        eff_stop = pos["avgCost"] if (not _is_proto_etf(code, pos.get("name", "")) and (pos.get("halfSold") or ((curr - pos["avgCost"]) / pos["avgCost"] * 100.0 if pos["avgCost"] > 0 else 0) >= 8.0)) else stop_p
+        be_active = (
+            not _is_proto_etf(code, pos.get("name", ""))
+            and (
+                bool(pos.get("halfSold"))
+                or bool(pos.get("breakevenLocked"))
+                or (((curr - pos["avgCost"]) / pos["avgCost"] * 100.0) if pos["avgCost"] > 0 else 0.0) >= 8.0
+            )
+        )
+        # #26 只升不降：若原防守價已高於成本，絕不降回成本
+        eff_stop = (max(stop_p, pos["avgCost"]) if stop_p else pos["avgCost"]) if be_active else stop_p
         atr_s = safe_float(item.get("atrStop"))
         stop_disp = f"{eff_stop}{' (保本)' if eff_stop == pos['avgCost'] and stop_p != pos['avgCost'] else ''}{f'/ATR {atr_s}' if atr_s and str(pos.get('strategy') or '') not in ('強勢', 'BREAKOUT') else ''}" if eff_stop else "--"
 

@@ -73,7 +73,7 @@ def extract_warnings(item: Dict[str, Any], for_breakout: bool = False) -> List[s
             warns.append("前波壓力")
         if "急漲" in sig_text or "追高" in sig_text or "漲停" in sig_text:
             warns.append("急漲")
-        if "5日" in sig_text and "5日大漲" not in warns:
+        if ("5日已大漲" in sig_text or "5日大漲" in sig_text or "5日漲" in sig_text) and "5日大漲" not in warns:
             warns.append("5日大漲")
         if "爆量" in sig_text or "放量滯漲" in sig_text:
             warns.append("爆量")
@@ -238,16 +238,18 @@ def build_snapshot_from_top100(data: Dict[str, Any]) -> Optional[Dict[str, Any]]
     return snap_out
 
 
-def load_history() -> Dict[str, Any]:
-    if os.path.exists(HISTORY_PATH):
-        try:
-            with open(HISTORY_PATH, "r", encoding="utf-8") as f:
-                h = json.load(f)
-            if isinstance(h, dict) and isinstance(h.get("days"), dict):
-                return h
-        except Exception:
-            pass
-    return {"schemaVersion": 1, "updatedAt": "", "tradingDates": [], "days": {}}
+def load_history(history_path: str = HISTORY_PATH) -> Dict[str, Any]:
+    """載入選股歷史；檔案不存在時回傳空骨架，檔案損毀或結構異常時拋錯拒寫防洗白。"""
+    if not os.path.exists(history_path):
+        return {"schemaVersion": 1, "updatedAt": "", "tradingDates": [], "days": {}}
+    try:
+        with open(history_path, "r", encoding="utf-8") as f:
+            h = json.load(f)
+    except Exception as exc:
+        raise RuntimeError(f"pick_history.json 解析失敗，已中止以避免覆蓋原始歷史：{exc}") from exc
+    if not isinstance(h, dict) or not isinstance(h.get("days"), dict):
+        raise RuntimeError("pick_history.json 結構無效（缺少 days 物件），已中止以避免覆蓋原始歷史。")
+    return h
 
 
 def save_history(history: Dict[str, Any]) -> None:
@@ -269,15 +271,77 @@ def _parse_positive_price(raw_val: Any) -> Optional[float]:
     return px if px > 0 else None
 
 
+def _normalize_market_date(raw_val: Any) -> Optional[str]:
+    """將證交所／櫃買常見日期格式（民國 YYYMMDD、YYY/MM/DD 或西元 YYYY-MM-DD / YYYYMMDD）正規化為 YYYY-MM-DD。"""
+    s = str(raw_val or "").strip()
+    if not s:
+        return None
+    digits = "".join(ch for ch in s if ch.isdigit())
+    if len(digits) == 7:
+        # 民國年 YYYMMDD，例如 1151224 -> 2026-12-24
+        y = int(digits[:3]) + 1911
+        m, d = int(digits[3:5]), int(digits[5:7])
+    elif len(digits) == 8:
+        y, m, d = int(digits[:4]), int(digits[4:6]), int(digits[6:8])
+    else:
+        return None
+    if not (2000 <= y <= 2100 and 1 <= m <= 12 and 1 <= d <= 31):
+        return None
+    return f"{y:04d}-{m:02d}-{d:02d}"
+
+
+def _is_endpoint_stale_for_date(
+    rows: List[Dict[str, Any]],
+    target_date: str,
+    c_key: str,
+    p_key: str,
+    ref_price_map: Dict[str, float],
+) -> bool:
+    """雙重防呆檢查補價來源是否屬於 target_date（避免盤後介面尚未更新而混入前一日報價）：
+    1. 若回傳資料具 Date 欄位，最新有效日期必須與 target_date 相符。
+    2. 與當日 top100 priceMap 重疊標的收盤價交叉核對，若顯著不符比例 > 20% 則整批拒收。
+    """
+    if not rows or not target_date:
+        return True
+    parsed_dates = set()
+    for row in rows[:50]:
+        d_norm = _normalize_market_date(row.get("Date") or row.get("date"))
+        if d_norm:
+            parsed_dates.add(d_norm)
+    if parsed_dates and target_date not in parsed_dates:
+        return True
+
+    overlap = 0
+    mismatched = 0
+    for row in rows:
+        c = str(row.get(c_key) or "").strip().upper()
+        if not c or c not in ref_price_map:
+            continue
+        px = _parse_positive_price(row.get(p_key))
+        ref_px = _parse_positive_price(ref_price_map.get(c))
+        if px is None or ref_px is None:
+            continue
+        overlap += 1
+        if abs(px - ref_px) > max(0.05, ref_px * 0.002):
+            mismatched += 1
+        if overlap >= 20:
+            break
+    if overlap >= 3 and (mismatched / overlap) > 0.2:
+        return True
+    return False
+
+
 def supplement_missing_pick_prices(history: Dict[str, Any], snap: Dict[str, Any]) -> int:
     """針對過去 15 個交易日曾入選過、但當日量縮滑出 Top 120 的標的，
     透過證交所 STOCK_DAY_ALL 與櫃買 mainboard_quotes（0 FinMind 額度）補齊當日收盤價至 priceMap，
     並同步擷取當日盤中 High / Low / Close 寫入可選欄位 ohlcMap（供背景 T+10 MFE / MAE 計算）。
+    嚴格核對回傳日期與既有收盤價，避免介面尚未更新時混入前一日髒價。
     """
     price_map = snap.setdefault("priceMap", {})
     ohlc_map = snap.setdefault("ohlcMap", {})
+    target_date = str(snap.get("date") or "").strip()[:10]
     days_dict = history.get("days") or {}
-    recent_dates = sorted(d for d in days_dict.keys() if d < snap["date"])[-15:]
+    recent_dates = sorted(d for d in days_dict.keys() if d < target_date)[-15:]
     needed = set()
     for d in recent_dates:
         old_snap = days_dict.get(d) or {}
@@ -308,13 +372,16 @@ def supplement_missing_pick_prices(history: Dict[str, Any], snap: Dict[str, Any]
                 if getattr(resp, "status", 200) != 200:
                     continue
                 rows = json.loads(resp.read().decode("utf-8", errors="replace"))
-            for row in rows or []:
+            if not isinstance(rows, list) or _is_endpoint_stale_for_date(rows, target_date, c_key, p_key, price_map):
+                continue
+            for row in rows:
+                row_date = _normalize_market_date(row.get("Date") or row.get("date"))
+                if row_date and target_date and row_date != target_date:
+                    continue
                 c = str(row.get(c_key) or "").strip().upper()
                 if not c or (c not in needed and c not in ohlc_needed):
                     continue
                 px = _parse_positive_price(row.get(p_key))
-                if px is None:
-                    px = _parse_positive_price(price_map.get(c))
                 if px is None:
                     continue
                 if c in needed:
@@ -322,12 +389,16 @@ def supplement_missing_pick_prices(history: Dict[str, Any], snap: Dict[str, Any]
                     needed.discard(c)
                     added += 1
                 if c in ohlc_needed:
-                    hi = _parse_positive_price(row.get(h_key)) or px
-                    lo = _parse_positive_price(row.get(l_key)) or px
-                    # 防呆：確保 high >= close >= low，避免無成交欄位造成異常極值
-                    hi = max(hi, px)
-                    lo = min(lo, px)
-                    ohlc_map[c] = {"h": round(hi, 2), "l": round(lo, 2), "c": round(px, 2)}
+                    ref_px = _parse_positive_price(price_map.get(c))
+                    if ref_px is not None and abs(px - ref_px) > max(0.05, ref_px * 0.002):
+                        continue
+                    hi_raw = _parse_positive_price(row.get(h_key))
+                    lo_raw = _parse_positive_price(row.get(l_key))
+                    hi = hi_raw if hi_raw is not None else px
+                    lo = lo_raw if lo_raw is not None else px
+                    if hi < lo or not (lo - 0.05 <= px <= hi + 0.05):
+                        continue
+                    ohlc_map[c] = {"h": round(max(hi, px), 2), "l": round(min(lo, px), 2), "c": round(px, 2)}
                     ohlc_needed.discard(c)
         except Exception:
             continue

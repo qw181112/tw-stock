@@ -710,7 +710,7 @@
         <div class="splash-shimmer w-14 h-full rounded-full bg-slate-500/70"></div>
       </div>
     </div>
-    <div class="absolute bottom-8 text-[11px] opacity-40 tracking-wider font-mono">MERIDIAN · v6.6</div>
+    <div class="absolute bottom-8 text-[11px] opacity-40 tracking-wider font-mono">MERIDIAN · v6.6.1</div>
   </div>
 
   <!-- Toast -->
@@ -799,7 +799,7 @@
         </div>
         <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400 font-mono">
           <span>Meridian 子午線 · 台股策略與紀律看板</span>
-          <span>v6.6</span>
+          <span>v6.6.1</span>
         </div>
       </div>
     </div>
@@ -867,7 +867,7 @@
       </div>
       <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400 font-mono">
         <span>Meridian 子午線</span>
-        <span>v6.6</span>
+        <span>v6.6.1</span>
       </div>
     </div>
   </div>
@@ -2789,7 +2789,11 @@ function doPost(e) {
       const keyBullLow20 = (topItem && typeof topItem.keyBullLow20 === 'number') ? Number(topItem.keyBullLow20) : (a && a.keyBullLow20 ? a.keyBullLow20 : null);
       const targetSell = (topItem && Number(topItem.targetSell) > 0) ? Number(topItem.targetSell) : (a ? a.targetSell : Number((avgCost * 1.1).toFixed(1)));
       const recEx = (topItem && topItem.recentExDiv && Number(topItem.recentExDiv.gap) > 0) ? topItem.recentExDiv : null;
-      const exGap = recEx ? Number(recEx.gap) : 0;
+      const entryDateStr = String((holding && holding.entryDate) || '').trim().slice(0, 10);
+      const exDateStr = String((recEx && recEx.date) || '').trim().slice(0, 10);
+      // #05 若持股有買進日期，僅限買進日早於除息日（真正參與除息）才豁免除息貼息假破線
+      const exEligible = Boolean(recEx && (!entryDateStr || (exDateStr && entryDateStr < exDateStr)));
+      const exGap = exEligible ? Number(recEx.gap) : 0;
       const exAdjCurr = exGap > 0 ? Number((currPrice + exGap).toFixed(2)) : currPrice;
 
       if (isBreakout) {
@@ -7082,31 +7086,43 @@ function doPost(e) {
       }
 
       const px = customPx > 0 ? customPx : Number(item.price || 0);
-      const isEtf = Boolean(item.etfMode || String(item.code).startsWith('00'));
+      // #14 統一原型 ETF 判斷（排除 00631L / 00632R 等槓桿與反向商品）
+      const codeUpper = String(item.code || '').trim().toUpperCase();
+      const nameUpper = String(item.name || '').toUpperCase();
+      const isLeveragedOrInv = codeUpper.endsWith('L') || codeUpper.endsWith('R') || /正2|反1|槓桿|反向/.test(nameUpper);
+      const isEtf = Boolean(!isLeveragedOrInv && (item.etfMode || codeUpper.startsWith('00')));
       const strat = stratSel === 'AUTO' ? (isEtf ? 'ETF' : (item.isBreakout ? '強勢' : '穩健')) : stratSel;
       const shares = px > 0 ? Math.floor(budget / px) : 0;
       const estCost = shares * px;
       const feeDisc = (typeof state.feeDiscount === 'number' && state.feeDiscount > 0) ? state.feeDiscount : 0.6;
       const estFee = shares > 0 ? Math.max(1, Math.floor(estCost * 0.001425 * feeDisc)) : 0;
-      const ratioPct = cap > 0 ? (estCost / cap) * 100 : 0;
 
-      // Sector concentration with existing portfolio if any
+      // #13 單檔與同族群集中度皆須加計既有同代號部位
+      let existingStockVal = 0;
       let existingCatVal = 0;
       const targetCat = isEtf ? 'ETF' : (item.cat || 'TRAD');
       (state.portfolio || []).forEach(h => {
         const hItem = items.find(x => x.code === h.code);
-        const hCat = String(h.code).startsWith('00') ? 'ETF' : ((hItem && hItem.cat) || (STOCK_DB[h.code] && STOCK_DB[h.code].cat) || 'OTHER');
+        const hPx = (hItem && Number(hItem.price)) || (STOCK_DB[h.code] && Number(STOCK_DB[h.code].price)) || Number(h.avgCost || 0);
+        const hVal = Number(h.shares || 0) * hPx;
+        if (String(h.code || '').trim().toUpperCase() === codeUpper) {
+          existingStockVal += hVal;
+        }
+        const hCodeU = String(h.code || '').trim().toUpperCase();
+        const hNameU = String((hItem && hItem.name) || h.name || '').toUpperCase();
+        const hIsLev = hCodeU.endsWith('L') || hCodeU.endsWith('R') || /正2|反1|槓桿|反向/.test(hNameU);
+        const hCat = (!hIsLev && hCodeU.startsWith('00')) ? 'ETF' : ((hItem && hItem.cat) || (STOCK_DB[h.code] && STOCK_DB[h.code].cat) || 'OTHER');
         if (hCat === targetCat) {
-          const hPx = (hItem && Number(hItem.price)) || (STOCK_DB[h.code] && Number(STOCK_DB[h.code].price)) || Number(h.avgCost || 0);
-          existingCatVal += Number(h.shares || 0) * hPx;
+          existingCatVal += hVal;
         }
       });
+      const ratioPct = cap > 0 ? ((existingStockVal + estCost) / cap) * 100 : 0;
       const catRatioPct = cap > 0 ? ((existingCatVal + estCost) / cap) * 100 : 0;
 
       const feeDiscLabel = feeDisc === 1 ? '原價' : `${(feeDisc * 10).toFixed(1).replace(/\.0$/, '')}折`;
       document.getElementById('cp-kpi-shares').textContent = `${shares.toLocaleString('zh-TW')} 股（手續費 ${estFee} 元 · ${feeDiscLabel}）`;
       document.getElementById('cp-kpi-cost').textContent = `成交額約 ${Math.round(estCost).toLocaleString('zh-TW')} 元（參考價 ${px} 元）`;
-      document.getElementById('cp-kpi-ratio').textContent = `${ratioPct.toFixed(1)}%`;
+      document.getElementById('cp-kpi-ratio').textContent = existingStockVal > 0 ? `${ratioPct.toFixed(1)}%（含原持股）` : `${ratioPct.toFixed(1)}%`;
       document.getElementById('cp-kpi-strat').textContent = `${item.code} ${item.name} · ${strat}`;
       document.getElementById('cp-kpi-thermo').textContent = `溫度計：${thermo.label}`;
 

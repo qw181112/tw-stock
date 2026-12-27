@@ -235,6 +235,8 @@ def evaluate_bucket(
     n_boot: int = DEFAULT_BOOTSTRAP_SAMPLES,
     ci_level: float = DEFAULT_CI_LEVEL,
     seed: int = DEFAULT_BOOTSTRAP_SEED,
+    observed_trading_days: Optional[int] = None,
+    min_trading_days_required: int = 0,
     lookup_cache: Optional[Tuple[List[str], Dict[str, int], Dict[str, Dict[str, float]], Dict[str, Dict[str, float]]]] = None,
 ) -> Tuple[BucketVerdict, List[IndependentEvent]]:
     """對單一策略分組執行同標的 5 日去重、T+1 扣費稅滑價淨超額與 Bootstrap 90% CI 憲法判定。"""
@@ -346,8 +348,15 @@ def evaluate_bucket(
         win_rate = beat_rate = avg_gross = avg_net = avg_bench = avg_excess = None
         ci_lo_r = ci_hi_r = None
 
-    # 2027/4 事前驗收憲法判決
-    if matured < min_events_required:
+    # 2027/4 事前驗收憲法判決（強制雙重門檻：觀察交易日滿額 ＋ 去重獨立事件 >= 40 筆）
+    if (
+        observed_trading_days is not None
+        and min_trading_days_required > 0
+        and observed_trading_days < min_trading_days_required
+    ):
+        status = "PENDING"
+        status_label = f"⏳ 觀察期未滿（{observed_trading_days}/{min_trading_days_required} 交易日，續鎖影子追蹤）"
+    elif matured < min_events_required:
         status = "PENDING"
         status_label = f"⏳ 樣本不足（{matured}/{min_events_required}，續鎖影子追蹤）"
     elif avg_excess is not None and ci_lo_r is not None and avg_excess > 0.0 and ci_lo_r > 0.0:
@@ -425,6 +434,8 @@ def run_constitution_validation(
                     n_boot=n_boot,
                     ci_level=ci_level,
                     seed=seed,
+                    observed_trading_days=len(v61_dates) if v_mode == "v6.1" else None,
+                    min_trading_days_required=60 if v_mode == "v6.1" else 0,
                     lookup_cache=lookup_cache,
                 )
                 verdicts.append(asdict(v_obj))

@@ -124,15 +124,18 @@ def check_core_data(root: Path, now: datetime) -> List[CheckItem]:
     else:
         v61 = (pick.get("scopes") or {}).get("v61") or {}
         days_cnt = v61.get("daysCount", 0)
-        latest_mkt = pick.get("latestMarketDate") or "未知"
-        items.append(
-            CheckItem(
-                "線上核心",
-                "pick_summary.json",
-                "OK",
-                f"最新交易日：{latest_mkt}｜v6.1 累積 {days_cnt}/60 交易日",
-            )
-        )
+        latest_mkt = str(pick.get("latestMarketDate") or "").strip()[:10]
+        top100_mkt = str(((top100 or {}).get("macro") or {}).get("latestMarketDate") or "").strip()[:10]
+        pick_age = _days_old(latest_mkt, now) if latest_mkt else None
+        is_behind_top100 = bool(top100_mkt and latest_mkt and latest_mkt < top100_mkt)
+        if not latest_mkt or (pick_age is not None and pick_age > 4) or is_behind_top100:
+            lag_note = f"（落後 top100 {top100_mkt}）" if is_behind_top100 else "（資料過期或缺少交易日）"
+            pick_status = "WARN"
+            pick_detail = f"最新交易日：{latest_mkt or '未知'}{lag_note}｜v6.1 累積 {days_cnt}/60 交易日"
+        else:
+            pick_status = "OK"
+            pick_detail = f"最新交易日：{latest_mkt}｜v6.1 累積 {days_cnt}/60 交易日"
+        items.append(CheckItem("線上核心", "pick_summary.json", pick_status, pick_detail))
 
     return items
 

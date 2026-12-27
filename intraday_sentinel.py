@@ -83,15 +83,33 @@ def align_tw_tick(price, is_etf=False):
     return aligned, fmt
 
 
-def calc_effective_stop(pos, item, curr, is_breakout=False, is_etf=False):
-    """計算有效防守價（對齊 trade_assistant v6.2 保本階梯）：
-    非原型 ETF 若已減半 (halfSold) 或獲利 >= +8%，防守價自動上移至 max(原防守價, 成本均價)。
+def _is_eligible_for_exdiv_exempt(pos, rec_ex):
+    """#05 除息豁免資格檢核：若持股有買進日期，僅限買進日早於除息日（真正參與除息）時才適用。"""
+    if not isinstance(rec_ex, dict):
+        return False
+    ex_gap = safe_float(rec_ex.get("gap"), 0.0) or 0.0
+    if ex_gap <= 0:
+        return False
+    ex_date = str(rec_ex.get("date") or "").strip()[:10]
+    entry_date = str((pos or {}).get("entryDate") or "").strip()[:10]
+    if not entry_date:
+        return True
+    if len(ex_date) != 10:
+        return False
+    return entry_date < ex_date
+
+
+def calc_effective_stop(pos, item, curr, is_breakout=False, is_etf=False, breakeven_locked=False):
+    """計算有效防守價（對齊 trade_assistant v6.2 保本階梯，#04/#26 只升不降）：
+    非原型 ETF 若已減半 (halfSold)、曾達 +8% 鎖定保本 (breakeven_locked) 或當下獲利 >= +8%，
+    防守價自動上移至 max(原防守價, 成本均價)。
     回傳：(effective_stop, is_breakeven)
     """
     if is_etf:
         return None, False
     avg_cost = safe_float((pos or {}).get("avgCost"), 0.0) or 0.0
     half_sold = bool((pos or {}).get("halfSold"))
+    locked = bool(breakeven_locked or (pos or {}).get("breakevenLocked"))
     price_roi = ((curr - avg_cost) / avg_cost * 100.0) if (avg_cost > 0 and curr > 0) else 0.0
 
     if is_breakout:
@@ -107,13 +125,14 @@ def calc_effective_stop(pos, item, curr, is_breakout=False, is_etf=False):
             or (round(avg_cost * 0.93, 1) if avg_cost > 0 else None)
         )
 
-    if avg_cost > 0 and (half_sold or price_roi >= 8.0):
+    if avg_cost > 0 and (half_sold or locked or price_roi >= 8.0):
         if base_stop is None or avg_cost > base_stop:
             return round(avg_cost, 2), True
+        return round(base_stop, 2), True
     return (round(base_stop, 2) if base_stop else None), False
 
 
-def evaluate_position_alerts(code, pos, item, quote, fee_discount=0.6, min_fee=1):
+def evaluate_position_alerts(code, pos, item, quote, fee_discount=0.6, min_fee=1, breakeven_locked=False):
     """依分析師裁決規則 1 檢查單一持股是否觸發盤中即時警報。
     回傳 list[dict]，每筆含：code, alertType, severity, title, message
     """
@@ -153,13 +172,16 @@ def evaluate_position_alerts(code, pos, item, quote, fee_discount=0.6, min_fee=1
     bull_low = safe_float((item or {}).get("keyBullLow20"))
     target_p = safe_float(pos.get("targetSell")) or safe_float((item or {}).get("targetSell"))
 
-    # 近 15 日除息假破線豁免
+    # 近 15 日除息假破線豁免（#05 僅限買進日期早於除息日之真正參與除息部位）
     rec_ex = (item or {}).get("recentExDiv") if isinstance((item or {}).get("recentExDiv"), dict) else None
-    ex_gap = safe_float((rec_ex or {}).get("gap"), 0.0) or 0.0
+    ex_eligible = _is_eligible_for_exdiv_exempt(pos, rec_ex)
+    ex_gap = (safe_float((rec_ex or {}).get("gap"), 0.0) or 0.0) if ex_eligible else 0.0
     ex_adj_curr = round(curr + ex_gap, 2) if ex_gap > 0 else curr
 
     # 1) 持股防守：兩級分流（同步採用上移後的保本防守價；僅破防逾 2% 或單筆虧損逼近 -3,000 元才盤中即響；0%–2% 靜音留 13:05）
-    eff_stop, is_breakeven = calc_effective_stop(pos, item, curr, is_breakout=is_breakout, is_etf=False)
+    eff_stop, is_breakeven = calc_effective_stop(
+        pos, item, curr, is_breakout=is_breakout, is_etf=False, breakeven_locked=breakeven_locked
+    )
     if eff_stop and curr <= eff_stop * 0.98:
         exempt = bool(ex_gap > 0 and ex_adj_curr > eff_stop)
         if not exempt:
@@ -357,23 +379,70 @@ class SentinelStateStore:
 
     def _load(self):
         if not os.path.exists(self.path):
-            return {"date": "", "sentKeys": [], "history": []}
+            return {"date": "", "sentKeys": [], "history": [], "breakevenLocks": {}}
         try:
             with open(self.path, "r", encoding="utf-8") as f:
                 obj = json.load(f)
             if isinstance(obj, dict):
+                locks = obj.get("breakevenLocks")
                 return {
                     "date": str(obj.get("date") or ""),
                     "sentKeys": list(obj.get("sentKeys") or []),
                     "history": list(obj.get("history") or []),
+                    "breakevenLocks": dict(locks) if isinstance(locks, dict) else {},
                 }
         except Exception:
             pass
-        return {"date": "", "sentKeys": [], "history": []}
+        return {"date": "", "sentKeys": [], "history": [], "breakevenLocks": {}}
 
     def _ensure_date(self, today_iso):
         if self.data.get("date") != today_iso:
-            self.data = {"date": today_iso, "sentKeys": [], "history": []}
+            # 跨日僅重置當日警報冷卻與歷史，保留持倉保本鎖定狀態（#04 只升不降）
+            locks = self.data.get("breakevenLocks")
+            self.data = {
+                "date": today_iso,
+                "sentKeys": [],
+                "history": [],
+                "breakevenLocks": dict(locks) if isinstance(locks, dict) else {},
+            }
+
+    def is_breakeven_locked(self, code, entry_date=""):
+        locks = self.data.get("breakevenLocks") or {}
+        rec = locks.get(str(code or "").strip().upper())
+        if not isinstance(rec, dict):
+            return False
+        rec_entry = str(rec.get("entryDate") or "").strip()[:10]
+        cur_entry = str(entry_date or "").strip()[:10]
+        # 清倉後重新建倉（entryDate 變更）不得沿用舊部位保本鎖定
+        if rec_entry and cur_entry and rec_entry != cur_entry:
+            return False
+        return True
+
+    def mark_breakeven_locked(self, code, entry_date="", avg_cost=0.0):
+        c = str(code or "").strip().upper()
+        if not c:
+            return False
+        locks = self.data.setdefault("breakevenLocks", {})
+        cur_entry = str(entry_date or "").strip()[:10]
+        prev = locks.get(c)
+        if isinstance(prev, dict) and str(prev.get("entryDate") or "").strip()[:10] == cur_entry:
+            return False
+        locks[c] = {
+            "entryDate": cur_entry,
+            "avgCost": round(float(avg_cost or 0.0), 2),
+            "lockedAt": datetime.now(TZ_TW).strftime("%Y-%m-%d %H:%M"),
+        }
+        return True
+
+    def prune_closed_positions(self, open_codes):
+        locks = self.data.get("breakevenLocks")
+        if not isinstance(locks, dict) or not locks:
+            return False
+        open_set = {str(c).strip().upper() for c in open_codes}
+        removed = [k for k in list(locks.keys()) if k not in open_set]
+        for k in removed:
+            del locks[k]
+        return bool(removed)
 
     def get_today_history(self, today_iso):
         self._ensure_date(today_iso)
@@ -763,6 +832,9 @@ def build_dashboard_snapshot(now_tw=None, state_store=None, notify=False, trigge
         if iq:
             index_quote = iq
 
+    store = state_store or SentinelStateStore()
+    locks_dirty = store.prune_closed_positions(set(positions.keys()))
+
     # 計算風控／停利／洗盤警報（僅盯持股與大盤，絕不含候選股買點）
     raw_alerts = []
     pos_alert_map = {}
@@ -770,6 +842,20 @@ def build_dashboard_snapshot(now_tw=None, state_store=None, notify=False, trigge
         q = quotes.get(code)
         if not q:
             continue
+        live_px = safe_float(q.get("price"))
+        avg_c = safe_float(pos.get("avgCost"), 0.0) or 0.0
+        p_name = str(pos.get("name") or (by_code.get(code) or {}).get("name") or code)
+        p_entry = str(pos.get("entryDate") or "").strip()[:10]
+        if (
+            live_px
+            and live_px > 0
+            and avg_c > 0
+            and not _is_proto_etf(code, p_name)
+            and ((live_px - avg_c) / avg_c * 100.0) >= 8.0
+        ):
+            if store.mark_breakeven_locked(code, entry_date=p_entry, avg_cost=avg_c):
+                locks_dirty = True
+        be_locked = store.is_breakeven_locked(code, entry_date=p_entry)
         al = evaluate_position_alerts(
             code=code,
             pos=pos,
@@ -777,6 +863,7 @@ def build_dashboard_snapshot(now_tw=None, state_store=None, notify=False, trigge
             quote=q,
             fee_discount=fee_disc,
             min_fee=min_fee,
+            breakeven_locked=be_locked,
         )
         raw_alerts.extend(al)
         if al:
@@ -785,12 +872,11 @@ def build_dashboard_snapshot(now_tw=None, state_store=None, notify=False, trigge
     mkt_alerts = evaluate_market_washout_alerts(quotes, index_quote=index_quote)
     raw_alerts.extend(mkt_alerts)
 
-    store = state_store or SentinelStateStore()
     new_alerts = []
     if trigger_alerts and in_window:
         new_alerts = store.filter_new_alerts(raw_alerts, today_iso, time_hms=time_hms)
         if new_alerts:
-            store.save()
+            locks_dirty = True
             append_alert_log(new_alerts, t, log_path=log_path)
             for a in new_alerts:
                 print(f"[{time_hms}] {a['title']}｜{a['message']}")
@@ -801,6 +887,8 @@ def build_dashboard_snapshot(now_tw=None, state_store=None, notify=False, trigge
                         severity=a.get("severity", "WARN"),
                         alert_time=a.get("time", ""),
                     )
+    if locks_dirty:
+        store.save()
 
     # 1) 大盤與權值雙大哥卡片
     market_cards = []
@@ -844,7 +932,9 @@ def build_dashboard_snapshot(now_tw=None, state_store=None, notify=False, trigge
     for code, pos in positions.items():
         item = by_code.get(code) or {}
         q = quotes.get(code) or {}
-        curr = safe_float(q.get("price")) or safe_float(item.get("price")) or safe_float(pos.get("avgCost"), 0.0) or 0.0
+        live_px = safe_float(q.get("price"))
+        has_live_quote = bool(live_px and live_px > 0)
+        curr = live_px if has_live_quote else (safe_float(item.get("price")) or safe_float(pos.get("avgCost"), 0.0) or 0.0)
         shares = int(pos.get("shares") or 0)
         avg_cost = safe_float(pos.get("avgCost"), 0.0) or 0.0
         name = str(pos.get("name") or item.get("name") or code)
@@ -857,21 +947,24 @@ def build_dashboard_snapshot(now_tw=None, state_store=None, notify=False, trigge
         roi = (net_pnl / cost_val * 100.0) if cost_val > 0 else 0.0
         raw_strat = str(pos.get("strategy") or "穩健")
         is_brk = raw_strat.strip().upper() in ("強勢", "BREAKOUT")
-        eff_stop, is_breakeven = calc_effective_stop(pos, item, curr, is_breakout=is_brk, is_etf=is_etf)
+        be_locked = store.is_breakeven_locked(code, entry_date=str(pos.get("entryDate") or "").strip()[:10])
+        eff_stop, is_breakeven = calc_effective_stop(
+            pos, item, curr, is_breakout=is_brk, is_etf=is_etf, breakeven_locked=be_locked
+        )
         atr_stop = None if (is_etf or is_brk) else safe_float(item.get("atrStop"))
         ma10_h = None if is_etf else safe_float(item.get("ma10"))
         bias10_h = round(((curr - ma10_h) / ma10_h) * 100.0, 1) if (ma10_h and ma10_h > 0 and curr > 0) else None
         bias10_hot = bool(bias10_h is not None and bias10_h >= (15.0 if is_brk else 8.0))
+        # #27 儀表板顯示實際觸發警報之目標價（與 evaluate_position_alerts 100% 一致）
         pos_target = safe_float(pos.get("targetSell"))
         item_target = safe_float(item.get("targetSell"))
-        if pos_target and item_target:
-            target_p = max(pos_target, item_target)
-        else:
-            target_p = item_target or pos_target
+        target_p = pos_target or item_target
 
-        # 狀態燈號
+        # 狀態燈號（#08 缺即時報價明確亮燈，不以舊價顯示守穩續抱）
         code_alerts = pos_alert_map.get(code) or []
-        if is_etf:
+        if not has_live_quote:
+            st_label, st_tone = "缺即時價（未監控）", "warn"
+        elif is_etf:
             st_label, st_tone = "ETF 長期續抱", "neutral"
         elif any(a.get("severity") == "CRITICAL" for a in code_alerts):
             st_label, st_tone = "急殺警戒", "danger"
@@ -891,6 +984,7 @@ def build_dashboard_snapshot(now_tw=None, state_store=None, notify=False, trigge
             "shares": shares,
             "avgCost": round(avg_cost, 2),
             "price": round(curr, 2),
+            "quoteMissing": not has_live_quote,
             "chgPct": round(safe_float(q.get("chgPct"), 0.0) or 0.0, 2),
             "netPnl": round(net_pnl),
             "roiPct": round(roi, 2),

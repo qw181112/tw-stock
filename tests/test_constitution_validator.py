@@ -204,6 +204,53 @@ class TestConstitutionValidator(unittest.TestCase):
         self.assertIn("2027/4 事前驗收憲法進度裁判表", md)
         self.assertIn("Bootstrap 90% CI", md)
 
+    def test_08_v61_requires_60_trading_days_before_pass(self):
+        # 驗證 #19：即使已累積 >= 40 筆正超額事件，v6.1 第 59 個交易日仍須判 PENDING，滿 60 日才可判 PASS
+        codes = [f"{3100 + i}" for i in range(40)]
+        picks = {
+            0: {"B": [{"code": c, "name": f"股{c}", "isEtf": False, "breakoutTier": "MAIN", "coreWarning": False} for c in codes]}
+        }
+
+        def _prices(idx, _d):
+            pm = {"0050": 100.0}
+            for i, c in enumerate(codes):
+                pm[c] = 100.0 if idx <= 1 else (106.0 + (i % 4) * 0.5)
+            return pm
+
+        # 建立 59 個與 60 個合法交易日
+        def _make_n_days(n: int):
+            dates = []
+            y, m, d = 2027, 1, 1
+            for _ in range(n):
+                dates.append(f"{y:04d}-{m:02d}-{d:02d}")
+                d += 1
+                if d > 28:
+                    d = 1
+                    m += 1
+            days = {}
+            for idx, ds in enumerate(dates):
+                pm = _prices(idx, ds)
+                days[ds] = {
+                    "date": ds,
+                    "strategyVersion": "v6.1",
+                    "benchmark0050": pm["0050"],
+                    "strategyA": [],
+                    "strategyB": picks.get(idx, {}).get("B", []),
+                    "priceMap": pm,
+                }
+            return {"schemaVersion": 1, "updatedAt": "2027-04-01 16:30", "tradingDates": dates, "days": days}
+
+        rep59 = cv.run_constitution_validation(_make_n_days(59), version_modes=("v6.1",), horizons=(5,), n_boot=300, seed=42)
+        b_main_59 = [v for v in rep59["sections"][0]["verdicts"] if v["bucket_key"] == "B_main"][0]
+        self.assertEqual(b_main_59["matured_events"], 40)
+        self.assertEqual(b_main_59["status"], "PENDING")
+        self.assertIn("59/60", b_main_59["status_label"])
+
+        rep60 = cv.run_constitution_validation(_make_n_days(60), version_modes=("v6.1",), horizons=(5,), n_boot=300, seed=42)
+        b_main_60 = [v for v in rep60["sections"][0]["verdicts"] if v["bucket_key"] == "B_main"][0]
+        self.assertEqual(b_main_60["matured_events"], 40)
+        self.assertEqual(b_main_60["status"], "PASS")
+
 
 if __name__ == "__main__":
     unittest.main()

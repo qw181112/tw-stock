@@ -101,6 +101,26 @@ class TestHealthCheck(unittest.TestCase):
         self.assertIn("tab-health", sd.DASHBOARD_HTML)
         self.assertIn("renderSystemHealth", sd.DASHBOARD_HTML)
 
+    def test_05_stale_pick_summary_behind_top100_triggers_warn(self) -> None:
+        now = datetime(2026, 12, 27, 12, 45, tzinfo=TZ_TW)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self._build_healthy_workspace(root)
+            (root / "top100.json").write_text(
+                json.dumps(
+                    {
+                        "updatedAt": "2026-12-26 16:20",
+                        "strategyVersion": "v6.1",
+                        "macro": {"latestMarketDate": "2026-12-26"},
+                    }
+                ),
+                encoding="utf-8",
+            )
+            res = hc.run_health_check(root, now=now)
+            pick_item = [it for it in res["items"] if it["name"] == "pick_summary.json"][0]
+            self.assertEqual(pick_item["status"], "WARN")
+            self.assertIn("落後 top100", pick_item["detail"])
+
 
 if __name__ == "__main__":
     unittest.main()
