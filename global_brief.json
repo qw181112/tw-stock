@@ -1,61 +1,61 @@
 {
-  "updatedAt": "2026-12-29 03:00",
+  "updatedAt": "2026-12-29 03:30",
   "globalQuotes": [
     {
       "sym": "NQ=F",
       "label": "那斯達克期指 (NQ=F)",
-      "price": 28147.0,
-      "diff": -125.5,
-      "chgPct": -0.44
+      "price": 28154.5,
+      "diff": -118.0,
+      "chgPct": -0.42
     },
     {
       "sym": "ES=F",
       "label": "標普500期指 (ES=F)",
-      "price": 7478.0,
-      "diff": -16.25,
-      "chgPct": -0.22
+      "price": 7478.5,
+      "diff": -15.75,
+      "chgPct": -0.21
     },
     {
       "sym": "^SOX",
       "label": "費城半導體 (^SOX)",
-      "price": 9714.21,
-      "diff": -29.04,
-      "chgPct": -0.3
+      "price": 9745.58,
+      "diff": 2.33,
+      "chgPct": 0.02
     },
     {
       "sym": "TSM",
       "label": "台積電 ADR (TSM)",
-      "price": 345.08,
-      "diff": -3.03,
-      "chgPct": -0.87
+      "price": 345.95,
+      "diff": -2.16,
+      "chgPct": -0.62
     },
     {
       "sym": "NVDA",
       "label": "輝達 (NVDA)",
-      "price": 140.47,
-      "diff": -1.37,
-      "chgPct": -0.96
+      "price": 140.97,
+      "diff": -0.86,
+      "chgPct": -0.6
     },
     {
       "sym": "AAPL",
       "label": "蘋果 (AAPL)",
-      "price": 344.42,
-      "diff": -1.25,
-      "chgPct": -0.36
+      "price": 344.71,
+      "diff": -0.96,
+      "chgPct": -0.28
     },
     {
       "sym": "^TNX",
       "label": "美10年債殖利率 (^TNX)",
-      "price": 5.04,
-      "diff": 0.012,
-      "chgPct": 0.24
+      "price": 5.03,
+      "diff": 0.002,
+      "chgPct": 0.04
     },
     {
       "sym": "DX-Y.NYB",
       "label": "美元指數 (DXY)",
-      "price": 106.46,
-      "diff": 0.4,
-      "chgPct": 0.37
+      "price": 106.38,
+      "diff": 0.32,
+      "chgPct": 0.3
     },
     {
       "sym": "TWD=X",
@@ -66,6 +66,13 @@
     }
   ],
   "news": [
+    {
+      "source": "工商時報",
+      "title": "陸明年關稅定調聚焦四方向- 日報",
+      "pubDate": "Mon, 28 Dec 2026 19:00:00 GMT",
+      "link": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE50VlhlNFd1SDlJb3dzS0c4MktfWjlQa1YxQm05ZVpGVnE0Sm1qQTY5ZUVWT0E2ME1nZHhsdElLN0t1SDBMTzJkb0V3NjFmYlFNSmRrMU1vNzlqbmNKUlFB?oc=5",
+      "isRed": true
+    },
     {
       "source": "CMoney投資網誌",
       "title": "【即時新聞】輝達(NVDA)盤前跌近2%！川普放行AI晶片輸中禁令元旦生效",
@@ -95,10 +102,38 @@
       "isRed": true
     },
     {
-      "source": "天下雜誌",
-      "title": "漢測吸金逾200億奪台股籌資王 半導體廠、外資怎麼都往上櫃跑？",
-      "pubDate": "Mon, 28 Dec 2026 18:48:34 GMT",
-      "link": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE1iMVpfd0RUN3ZqM0VfMHRfSUFUY19NS1FKZ2ZYVndIT3picElrMU9zX3Q4UFJyWkpGS1RBc1JWSWxTa0xIbzdJbEpYYUxsdw?oc=5",
+      "source": "Yahoo 台股新聞",
+      "title": "年末外資回頭 台股單週吸金居亞股之冠",
+      "pubDate": "Mon, 28 Dec 2026 19:23:57 GMT",
+      "link": "https://tw.news.yahoo.com/%E5%B9%B4%E6%9C%AB%E5%A4%96%E8%B3%87%E5%9B%9E%E9%A0%AD-%E5%8F%B0%E8%82%A1%E5%96%AE%E9%80%B1%E5%90%B8%E9%87%91%E5%B1%85%E4%BA%9E%E8%82%A1%E4%B9%8B%E5%86%A0-192357799.html",
+      "isRed": false
+    },
+    {
+      "source": "Yahoo 國際財經",
+      "title": "美股1隱憂浮現 外媒揭密2027配置策略",
+      "pubDate": "Mon, 28 Dec 2026 19:15:00 GMT",
+      "link": "https://tw.news.yahoo.com/%E7%BE%8E%E8%82%A11%E9%9A%B1%E6%86%82%E6%B5%AE%E7%8F%BE-%E5%A4%96%E5%AA%92%E6%8F%AD%E5%AF%862027%E9%85%8D%E7%BD%AE%E7%AD%96%E7%95%A5-191500467.html",
+      "isRed": false
+    },
+    {
+      "source": "工商時報",
+      "title": "台股ETF受益人續創高連3周增- 日報",
+      "pubDate": "Mon, 28 Dec 2026 19:00:00 GMT",
+      "link": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE5OSFpnelNvQU9oN0c2YTA3MnB5SUZjNkxsZDlXVTBlbFQ3ZU5uZ2N3LVlKVXZjVldnazhtaVVSQUx6bWtVWEN6VGsxUFBFTHJxOUF6VDFfaXhrNU12TlQw?oc=5",
+      "isRed": false
+    },
+    {
+      "source": "工商時報",
+      "title": "5檔高配息ETF優受益人追捧- 日報",
+      "pubDate": "Mon, 28 Dec 2026 19:00:00 GMT",
+      "link": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE5KMlY5Y2dtbGJtSWxiRUVReGIzR3lLOUFiWEZ3a1pjRUF2S0pJQUpUd29OUkhqM0JPQ3pnbU01QU9IWU0wOUxYZ2tlQ01xYkdfNXZNZVVxc2ZPOHZGb013?oc=5",
+      "isRed": false
+    },
+    {
+      "source": "Facebook",
+      "title": "【台股大V轉拉回！郭哲榮喊台股明年「衝6萬」 10檔潛力股曝光】 錢包已經快空空了QQ （#起啵）",
+      "pubDate": "Mon, 28 Dec 2026 18:49:21 GMT",
+      "link": "https://news.google.com/rss/articles/CBMi9ANBVV95cUxNOXhnUm1DYVNUYmRxaVJsV0hJSXF2V3dlNUZ3ekRGTzk3WTdpS0VYZ3U5MjZzckduQ0Fva1hLbUdYSUpnZ0ZqTWpDR2FJZWxiMlFuMnR2WW5CczFiblhLWmpvVW1pVFMyNUpZQTZhR01EYWNoeGxvR3dvY0dfWDBOYjl3Mk1MN1hNSWpSel9fYTNOaVhiY1ZfaUhXRkZxVTlING42YjRZb1BBakhhZHpyakQ4TjdkSjBwaEtwcy1rM0tSOXRNdEFZeEpPMUpKRmxIbFV3bWRmZW5Hb083VmY3NEhRanNaWG85dHdYby13RHN2RXdCOTBYdE0za3IxSU5LVTFOWVY4UVUzcWd6TURkcEU4UVdNR1hlLUtWOVdYZDJNZDNabEJBRFlMdUc4dnF5eUQySEFiaTBWNWxqOFdfS2xISXR5SVAzenZxTFIxd2ZmdWEzVWlHb2tOMFZrWXhRWE5ITlFSQW5ncHpPZ3FIQ1pRMDJIOGZuM0lLUDNkQk9WYm9oQ1VnOVJaM01fV0J2Q21GVjZDMWw1V0FyMl81a0VYLXBsdkN2TDBwV2FrM1l3M3huOVNrcXpJLWhYOG5nSG5yQUxwYmpFYy1TdU03cDRGM0JEN0c0akg3Tl80QmVGb0pBbW1aOWpVU0MwQTM5N0RwRw?oc=5",
       "isRed": false
     },
     {
@@ -109,10 +144,10 @@
       "isRed": false
     },
     {
-      "source": "經濟日報",
-      "title": "因應 AI 晶片設計愈來愈複雜 輝達重組晶片測試團隊",
+      "source": "UDN",
+      "title": "因應AI晶片設計愈來愈複雜輝達重組晶片測試團隊| 全球財經| 全球",
       "pubDate": "Mon, 28 Dec 2026 18:43:13 GMT",
-      "link": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE5TTmhtbnotZUpRM1JMbVJzWUlzblFoLXNDN3U1SDFKSU1sTi03VzNFWnF4eEttMTZHb0J3WUdHRGREdHpEMnNHMTZmTW44RGs4bGtyb2M1ektqeUpv0gFiQVVfeXFMUDh3VVgzTk50dk5mZm1BYTZKQXJRS1gwTUFzeVBTNldxbTdTa2Y5YmJsbTNta3NIUENrNUJHckEyLTN1eGQzX0h4ek1oLUVpR3hIaVVmZnNseEhsVUkwclhsVkE?oc=5",
+      "link": "https://news.google.com/rss/articles/CBMiUEFVX3lxTFA5bVJJcDlXYVE4RnlwME1nTGE1dlpZbmtCNXpnSkdKQ2RVUHVTbVlDNklrNEdIdDUxYl9VMWRTUk9GY2F1ZndESWY5LWZtQ3Vo?oc=5",
       "isRed": false
     },
     {
@@ -134,41 +169,6 @@
       "title": "美股估值偏高引拉回隱憂 兩檔「股利王」連50年增發配息受矚目",
       "pubDate": "Mon, 28 Dec 2026 18:16:17 GMT",
       "link": "https://news.google.com/rss/articles/CBMijgNBVV95cUxPWjBHd3hLN3h5aURlNkloWFpVbm5zZk1QeTdVUEtkS1FMOTg1Qy1NbnRVY2JjbmJ0T3RYOE9mZExUa1pTcUhCUGlLTlpLR1NGX2VxM1NycV83MGxkQmRvOERBYjhOQWNpcE1ha0VKUEZ1aFhzOWgzVVFfR3pzUEtJbE5QbXViYmRYSVhXcnd1RGFtNHhoZWhCVGZrSkFVYkFWa1RFYkhiMFVfNm1IR29Ya2ZRT29uSzdpWnZKRUJXRmI2Vm9pUkhzdDhJdTRsTFZicnpONWNrWjFtWU1XMmN1UVBQV1NsRGtGbVhrMzNxQ2RjMmNBYTMtQ3VGdFNCcUJqMzhPQmoyM2p5TDVMNXRhaFF2NHQwanNva1FkWG03clhTYWQ4SFYtb3RkTVR6OUxSTzlnS1M3SFlqWWJsbTdybF9LaFpMRjBheUVBU1BSMWNQT3RpcVdNaDdDaVJ1UmhLNjZUa3JXQzlRS0prVWdma2hmQVI0UENMa05tTmNsOGVWVDl5cVdINVF2RFJSQQ?oc=5",
-      "isRed": false
-    },
-    {
-      "source": "Yahoo 國際財經",
-      "title": "2027最大泡沫不是AI！歷史示警美股「這風險」",
-      "pubDate": "Mon, 28 Dec 2026 18:15:00 GMT",
-      "link": "https://tw.news.yahoo.com/2027%E6%9C%80%E5%A4%A7%E6%B3%A1%E6%B2%AB%E4%B8%8D%E6%98%AFai-%E6%AD%B7%E5%8F%B2%E7%A4%BA%E8%AD%A6%E7%BE%8E%E8%82%A1-%E9%80%99%E9%A2%A8%E9%9A%AA-181500464.html",
-      "isRed": false
-    },
-    {
-      "source": "Yahoo 台股新聞",
-      "title": "13檔台股受益人創高 它今年狂飆近79％奪冠！",
-      "pubDate": "Mon, 28 Dec 2026 18:10:00 GMT",
-      "link": "https://tw.news.yahoo.com/13%E6%AA%94%E5%8F%B0%E8%82%A1%E5%8F%97%E7%9B%8A%E4%BA%BA%E5%89%B5%E9%AB%98-%E5%AE%83%E4%BB%8A%E5%B9%B4%E7%8B%82%E9%A3%86%E8%BF%9179-%E5%A5%AA%E5%86%A0-181000302.html",
-      "isRed": false
-    },
-    {
-      "source": "Yahoo 國際財經",
-      "title": "美股亮起11年來首見警訊！上次出現後標普500不到一個月慘跌13%",
-      "pubDate": "Mon, 28 Dec 2026 18:05:30 GMT",
-      "link": "https://tw.stock.yahoo.com/news/%E7%BE%8E%E8%82%A1%E4%BA%AE%E8%B5%B711%E5%B9%B4%E4%BE%86%E9%A6%96%E8%A6%8B%E8%AD%A6%E8%A8%8A-%E4%B8%8A%E6%AC%A1%E5%87%BA%E7%8F%BE%E5%BE%8C%E6%A8%99%E6%99%AE500%E4%B8%8D%E5%88%B0-%E5%80%8B%E6%9C%88%E6%85%98%E8%B7%8C13-180530080.html",
-      "isRed": false
-    },
-    {
-      "source": "Yahoo 台股新聞",
-      "title": "台股封關4萬點無望？外資暗中掃貨「4檔殺低股」 元月反彈名單曝",
-      "pubDate": "Mon, 28 Dec 2026 18:05:00 GMT",
-      "link": "https://tw.news.yahoo.com/%E5%8F%B0%E8%82%A1%E5%B0%81%E9%97%9C4%E8%90%AC%E9%BB%9E%E7%84%A1%E6%9C%9B-%E5%A4%96%E8%B3%87%E6%9A%97%E4%B8%AD%E6%8E%83%E8%B2%A8-4%E6%AA%94%E6%AE%BA%E4%BD%8E%E8%82%A1-%E5%85%83%E6%9C%88%E5%8F%8D%E5%BD%88%E5%90%8D%E5%96%AE%E6%9B%9D-180500224.html",
-      "isRed": false
-    },
-    {
-      "source": "優分析 UAnalyze",
-      "title": "美股盤中／那斯達克跌0.79% 美光跌3%、稀土股逆勢大漲",
-      "pubDate": "Mon, 28 Dec 2026 17:13:00 GMT",
-      "link": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE1SX0ZiQTM1S2VjU1JVbEM0Q3laUWZMZjlqRmtkS3BBbU1aZF9RYTZEOEtpT2M0ZjVuUmdiMzJLTzBabUV2TVJjY2hMV0ZrU2hWRjJtTVpR?oc=5",
       "isRed": false
     }
   ],
