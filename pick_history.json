@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-27 14:28",
+  "updatedAt": "2026-12-28 16:12",
   "tradingDates": [
     "2026-11-27",
     "2026-11-30",
@@ -21,7 +21,8 @@
     "2026-12-21",
     "2026-12-22",
     "2026-12-23",
-    "2026-12-24"
+    "2026-12-24",
+    "2026-12-28"
   ],
   "days": {
     "2026-11-27": {
@@ -6412,7 +6413,20 @@
           "momentumScore": 0,
           "breakoutTier": "",
           "warnings": [],
-          "hasWarning": false
+          "hasWarning": false,
+          "evalT10": {
+            "entryDate": "2026-12-11",
+            "exitDate": "2026-12-28",
+            "entryPrice": 5915.0,
+            "exitPriceAdj": 6025.0,
+            "t10RetPct": 1.86,
+            "bench0050RetPct": 3.13,
+            "t10ExcessPct": -1.27,
+            "mfePct": 16.57,
+            "maePct": 1.18,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 1
+          }
         },
         {
           "code": "2355",
@@ -6423,7 +6437,20 @@
           "momentumScore": 0,
           "breakoutTier": "",
           "warnings": [],
-          "hasWarning": false
+          "hasWarning": false,
+          "evalT10": {
+            "entryDate": "2026-12-11",
+            "exitDate": "2026-12-28",
+            "entryPrice": 60.1,
+            "exitPriceAdj": 55.3,
+            "t10RetPct": -7.99,
+            "bench0050RetPct": 3.13,
+            "t10ExcessPct": -11.12,
+            "mfePct": 5.49,
+            "maePct": -7.99,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 2
+          }
         },
         {
           "code": "2603",
@@ -6434,7 +6461,20 @@
           "momentumScore": 0,
           "breakoutTier": "",
           "warnings": [],
-          "hasWarning": false
+          "hasWarning": false,
+          "evalT10": {
+            "entryDate": "2026-12-11",
+            "exitDate": "2026-12-28",
+            "entryPrice": 251.5,
+            "exitPriceAdj": 255.5,
+            "t10RetPct": 1.59,
+            "bench0050RetPct": 3.13,
+            "t10ExcessPct": -1.54,
+            "mfePct": 4.17,
+            "maePct": -3.18,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 1
+          }
         },
         {
           "code": "3491",
@@ -6445,7 +6485,20 @@
           "momentumScore": 0,
           "breakoutTier": "",
           "warnings": [],
-          "hasWarning": false
+          "hasWarning": false,
+          "evalT10": {
+            "entryDate": "2026-12-11",
+            "exitDate": "2026-12-28",
+            "entryPrice": 1410.0,
+            "exitPriceAdj": 1505.0,
+            "t10RetPct": 6.74,
+            "bench0050RetPct": 3.13,
+            "t10ExcessPct": 3.6,
+            "mfePct": 23.4,
+            "maePct": -2.13,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 3
+          }
         },
         {
           "code": "6446",
@@ -6456,7 +6509,20 @@
           "momentumScore": 0,
           "breakoutTier": "",
           "warnings": [],
-          "hasWarning": false
+          "hasWarning": false,
+          "evalT10": {
+            "entryDate": "2026-12-11",
+            "exitDate": "2026-12-28",
+            "entryPrice": 1285.0,
+            "exitPriceAdj": 1445.0,
+            "t10RetPct": 12.45,
+            "bench0050RetPct": 3.13,
+            "t10ExcessPct": 9.32,
+            "mfePct": 14.79,
+            "maePct": -5.84,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 1
+          }
         },
         {
           "code": "6271",
@@ -6478,7 +6544,20 @@
           "momentumScore": 0,
           "breakoutTier": "",
           "warnings": [],
-          "hasWarning": false
+          "hasWarning": false,
+          "evalT10": {
+            "entryDate": "2026-12-11",
+            "exitDate": "2026-12-28",
+            "entryPrice": 70.7,
+            "exitPriceAdj": 59.8,
+            "t10RetPct": -15.42,
+            "bench0050RetPct": 3.13,
+            "t10ExcessPct": -18.55,
+            "mfePct": 5.09,
+            "maePct": -15.42,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 1
+          }
         },
         {
           "code": "2618",
@@ -6489,7 +6568,20 @@
           "momentumScore": 0,
           "breakoutTier": "",
           "warnings": [],
-          "hasWarning": false
+          "hasWarning": false,
+          "evalT10": {
+            "entryDate": "2026-12-11",
+            "exitDate": "2026-12-28",
+            "entryPrice": 42.7,
+            "exitPriceAdj": 45.9,
+            "t10RetPct": 7.49,
+            "bench0050RetPct": 3.13,
+            "t10ExcessPct": 4.36,
+            "mfePct": 11.59,
+            "maePct": 1.52,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 1
+          }
         }
       ],
       "strategyB": [
@@ -6502,7 +6594,20 @@
           "momentumScore": 70,
           "breakoutTier": "CANDIDATE",
           "warnings": [],
-          "hasWarning": false
+          "hasWarning": false,
+          "evalT10": {
+            "entryDate": "2026-12-11",
+            "exitDate": "2026-12-28",
+            "entryPrice": 134.0,
+            "exitPriceAdj": 147.5,
+            "t10RetPct": 10.07,
+            "bench0050RetPct": 3.13,
+            "t10ExcessPct": 6.94,
+            "mfePct": 13.81,
+            "maePct": -2.99,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 3
+          }
         },
         {
           "code": "7765",
@@ -6516,7 +6621,20 @@
             "5日大漲",
             "警示"
           ],
-          "hasWarning": true
+          "hasWarning": true,
+          "evalT10": {
+            "entryDate": "2026-12-11",
+            "exitDate": "2026-12-28",
+            "entryPrice": 416.0,
+            "exitPriceAdj": 643.0,
+            "t10RetPct": 54.57,
+            "bench0050RetPct": 3.13,
+            "t10ExcessPct": 51.43,
+            "mfePct": 75.48,
+            "maePct": 9.98,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 1
+          }
         },
         {
           "code": "3653",
@@ -6529,7 +6647,20 @@
           "warnings": [
             "警示"
           ],
-          "hasWarning": true
+          "hasWarning": true,
+          "evalT10": {
+            "entryDate": "2026-12-11",
+            "exitDate": "2026-12-28",
+            "entryPrice": 4720.0,
+            "exitPriceAdj": 5120.0,
+            "t10RetPct": 8.47,
+            "bench0050RetPct": 3.13,
+            "t10ExcessPct": 5.34,
+            "mfePct": 16.63,
+            "maePct": -5.08,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 1
+          }
         }
       ],
       "warnedHighScore": [
@@ -6544,7 +6675,20 @@
           "warnings": [
             "急漲"
           ],
-          "hasWarning": true
+          "hasWarning": true,
+          "evalT10": {
+            "entryDate": "2026-12-11",
+            "exitDate": "2026-12-28",
+            "entryPrice": 59.9,
+            "exitPriceAdj": 49.65,
+            "t10RetPct": -17.11,
+            "bench0050RetPct": 3.13,
+            "t10ExcessPct": -20.25,
+            "mfePct": 6.01,
+            "maePct": -18.03,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 2
+          }
         },
         {
           "code": "3044",
@@ -6570,7 +6714,20 @@
           "warnings": [
             "警示"
           ],
-          "hasWarning": true
+          "hasWarning": true,
+          "evalT10": {
+            "entryDate": "2026-12-11",
+            "exitDate": "2026-12-28",
+            "entryPrice": 785.0,
+            "exitPriceAdj": 795.0,
+            "t10RetPct": 1.27,
+            "bench0050RetPct": 3.13,
+            "t10ExcessPct": -1.86,
+            "mfePct": 8.15,
+            "maePct": 0.51,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 3
+          }
         },
         {
           "code": "3653",
@@ -6584,7 +6741,20 @@
             "急漲",
             "警示"
           ],
-          "hasWarning": true
+          "hasWarning": true,
+          "evalT10": {
+            "entryDate": "2026-12-11",
+            "exitDate": "2026-12-28",
+            "entryPrice": 4720.0,
+            "exitPriceAdj": 5120.0,
+            "t10RetPct": 8.47,
+            "bench0050RetPct": 3.13,
+            "t10ExcessPct": 5.34,
+            "mfePct": 16.63,
+            "maePct": -5.08,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 1
+          }
         },
         {
           "code": "7765",
@@ -6599,7 +6769,20 @@
             "急漲",
             "警示"
           ],
-          "hasWarning": true
+          "hasWarning": true,
+          "evalT10": {
+            "entryDate": "2026-12-11",
+            "exitDate": "2026-12-28",
+            "entryPrice": 416.0,
+            "exitPriceAdj": 643.0,
+            "t10RetPct": 54.57,
+            "bench0050RetPct": 3.13,
+            "t10ExcessPct": 51.43,
+            "mfePct": 75.48,
+            "maePct": 9.98,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 1
+          }
         },
         {
           "code": "4576",
@@ -6612,7 +6795,20 @@
           "warnings": [
             "急漲"
           ],
-          "hasWarning": true
+          "hasWarning": true,
+          "evalT10": {
+            "entryDate": "2026-12-11",
+            "exitDate": "2026-12-28",
+            "entryPrice": 230.5,
+            "exitPriceAdj": 287.0,
+            "t10RetPct": 24.51,
+            "bench0050RetPct": 3.13,
+            "t10ExcessPct": 21.38,
+            "mfePct": 37.74,
+            "maePct": -5.86,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 1
+          }
         },
         {
           "code": "3529",
@@ -6627,7 +6823,20 @@
             "5日大漲",
             "警示"
           ],
-          "hasWarning": true
+          "hasWarning": true,
+          "evalT10": {
+            "entryDate": "2026-12-11",
+            "exitDate": "2026-12-28",
+            "entryPrice": 3095.0,
+            "exitPriceAdj": 3825.0,
+            "t10RetPct": 23.59,
+            "bench0050RetPct": 3.13,
+            "t10ExcessPct": 20.45,
+            "mfePct": 35.22,
+            "maePct": 3.72,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 3
+          }
         }
       ],
       "priceMap": {
@@ -16106,6 +16315,745 @@
           "h": 1230.0,
           "l": 1110.0,
           "c": 1215.0
+        }
+      }
+    },
+    "2026-12-28": {
+      "date": "2026-12-28",
+      "strategyVersion": "v6.1",
+      "updatedAt": "2026-12-28 16:08",
+      "benchmark0050": 88.85,
+      "taiexClose": 37870.34,
+      "usdTwd": 33.045,
+      "aboveMa20Pct": 36.7,
+      "highVolatility": true,
+      "avgRange5Pct": 2.61,
+      "thermoLow": 25,
+      "thermoHigh": 40,
+      "thermoRegime": "弱勢整理",
+      "topSubSectors": [
+        {
+          "name": "通信網路",
+          "count": 12,
+          "upCount": 7,
+          "aboveMa20Count": 6,
+          "avgChgPct": 1.24,
+          "leaderCode": "6416",
+          "leaderName": "瑞祺電通",
+          "leaderChgPct": 9.89
+        },
+        {
+          "name": "光電",
+          "count": 5,
+          "upCount": 3,
+          "aboveMa20Count": 1,
+          "avgChgPct": 0.9,
+          "leaderCode": "3008",
+          "leaderName": "大立光",
+          "leaderChgPct": 4.91
+        },
+        {
+          "name": "航運",
+          "count": 2,
+          "upCount": 1,
+          "aboveMa20Count": 1,
+          "avgChgPct": 0.23,
+          "leaderCode": "2618",
+          "leaderName": "長榮航",
+          "leaderChgPct": 0.66
+        }
+      ],
+      "strategyA": [
+        {
+          "code": "2301",
+          "name": "光寶科",
+          "subSector": "電子工",
+          "price": 215.5,
+          "isEtf": false,
+          "score": 100,
+          "momentumScore": 0,
+          "breakoutTier": "",
+          "rs5": 3.61,
+          "rs20": 13.89,
+          "atrPct": 5.94,
+          "volPeakDistPct": 39.91,
+          "noPeWarning": false,
+          "marginKnifeWarning": false,
+          "marginNet5": 61,
+          "warnings": [],
+          "hasWarning": false,
+          "pressureWarning": false,
+          "coreWarning": false
+        },
+        {
+          "code": "2603",
+          "name": "長榮",
+          "subSector": "航運",
+          "price": 255.5,
+          "isEtf": false,
+          "score": 100,
+          "momentumScore": 0,
+          "breakoutTier": "",
+          "rs5": 3.07,
+          "rs20": 6.27,
+          "atrPct": 2.96,
+          "volPeakDistPct": 3.33,
+          "noPeWarning": false,
+          "marginKnifeWarning": false,
+          "marginNet5": -258,
+          "warnings": [],
+          "hasWarning": false,
+          "pressureWarning": false,
+          "coreWarning": false
+        },
+        {
+          "code": "3715",
+          "name": "定穎投控",
+          "subSector": "電子工",
+          "price": 149.0,
+          "isEtf": false,
+          "score": 93,
+          "momentumScore": 0,
+          "breakoutTier": "",
+          "rs5": -5.69,
+          "rs20": 10.47,
+          "atrPct": 10.45,
+          "volPeakDistPct": 1.01,
+          "noPeWarning": true,
+          "marginKnifeWarning": false,
+          "marginNet5": -2393,
+          "warnings": [],
+          "hasWarning": false,
+          "pressureWarning": false,
+          "coreWarning": false
+        },
+        {
+          "code": "3293",
+          "name": "鈊象",
+          "subSector": "文化創意",
+          "price": 795.0,
+          "isEtf": false,
+          "score": 93,
+          "momentumScore": 0,
+          "breakoutTier": "",
+          "rs5": -1.21,
+          "rs20": 5.45,
+          "atrPct": 3.45,
+          "volPeakDistPct": 2.39,
+          "noPeWarning": false,
+          "marginKnifeWarning": false,
+          "marginNet5": null,
+          "warnings": [],
+          "hasWarning": false,
+          "pressureWarning": false,
+          "coreWarning": false
+        },
+        {
+          "code": "3023",
+          "name": "信邦",
+          "subSector": "電子工",
+          "price": 309.0,
+          "isEtf": false,
+          "score": 91,
+          "momentumScore": 0,
+          "breakoutTier": "",
+          "rs5": 10.28,
+          "rs20": 19.17,
+          "atrPct": 5.94,
+          "volPeakDistPct": 12.14,
+          "noPeWarning": false,
+          "marginKnifeWarning": false,
+          "marginNet5": 10,
+          "warnings": [],
+          "hasWarning": false,
+          "pressureWarning": false,
+          "coreWarning": false
+        },
+        {
+          "code": "3029",
+          "name": "零壹",
+          "subSector": "資訊服務",
+          "price": 164.0,
+          "isEtf": false,
+          "score": 91,
+          "momentumScore": 0,
+          "breakoutTier": "",
+          "rs5": 3.03,
+          "rs20": 50.09,
+          "atrPct": 7.54,
+          "volPeakDistPct": -3.66,
+          "noPeWarning": false,
+          "marginKnifeWarning": false,
+          "marginNet5": -150,
+          "warnings": [],
+          "hasWarning": false,
+          "pressureWarning": false,
+          "coreWarning": false
+        },
+        {
+          "code": "6199",
+          "name": "天品",
+          "subSector": "傳產其他",
+          "price": 190.5,
+          "isEtf": false,
+          "score": 91,
+          "momentumScore": 0,
+          "breakoutTier": "",
+          "rs5": 5.29,
+          "rs20": 13.78,
+          "atrPct": 1.24,
+          "volPeakDistPct": -10.24,
+          "noPeWarning": false,
+          "marginKnifeWarning": false,
+          "marginNet5": null,
+          "warnings": [],
+          "hasWarning": false,
+          "pressureWarning": false,
+          "coreWarning": false
+        },
+        {
+          "code": "3008",
+          "name": "大立光",
+          "subSector": "光電",
+          "price": 4060.0,
+          "isEtf": false,
+          "score": 90,
+          "momentumScore": 0,
+          "breakoutTier": "",
+          "rs5": 2.22,
+          "rs20": -0.47,
+          "atrPct": 7.64,
+          "volPeakDistPct": 80.42,
+          "noPeWarning": false,
+          "marginKnifeWarning": false,
+          "marginNet5": -23,
+          "warnings": [],
+          "hasWarning": false,
+          "pressureWarning": false,
+          "coreWarning": false
+        },
+        {
+          "code": "3105",
+          "name": "穩懋",
+          "subSector": "半導體",
+          "price": 525.0,
+          "isEtf": false,
+          "score": 88,
+          "momentumScore": 0,
+          "breakoutTier": "",
+          "rs5": -8.93,
+          "rs20": 21.77,
+          "atrPct": 10.78,
+          "volPeakDistPct": 21.14,
+          "noPeWarning": false,
+          "marginKnifeWarning": false,
+          "marginNet5": null,
+          "warnings": [],
+          "hasWarning": false,
+          "pressureWarning": false,
+          "coreWarning": false
+        },
+        {
+          "code": "3491",
+          "name": "昇達科",
+          "subSector": "通信網路",
+          "price": 1505.0,
+          "isEtf": false,
+          "score": 88,
+          "momentumScore": 0,
+          "breakoutTier": "",
+          "rs5": -6.75,
+          "rs20": 5.35,
+          "atrPct": 9.09,
+          "volPeakDistPct": 18.6,
+          "noPeWarning": false,
+          "marginKnifeWarning": false,
+          "marginNet5": null,
+          "warnings": [],
+          "hasWarning": false,
+          "pressureWarning": false,
+          "coreWarning": false
+        }
+      ],
+      "strategyB": [
+        {
+          "code": "6416",
+          "name": "瑞祺電通",
+          "subSector": "通信網路",
+          "price": 194.5,
+          "isEtf": false,
+          "score": 76,
+          "momentumScore": 84,
+          "breakoutTier": "MAIN",
+          "rs5": 23.42,
+          "rs20": 89.78,
+          "atrPct": 8.03,
+          "volPeakDistPct": 0.0,
+          "noPeWarning": false,
+          "marginKnifeWarning": false,
+          "marginNet5": -73,
+          "warnings": [
+            "5日大漲",
+            "急漲"
+          ],
+          "hasWarning": true,
+          "pressureWarning": false,
+          "coreWarning": true
+        },
+        {
+          "code": "5388",
+          "name": "中磊",
+          "subSector": "通信網路",
+          "price": 112.5,
+          "isEtf": false,
+          "score": 76,
+          "momentumScore": 81,
+          "breakoutTier": "MAIN",
+          "rs5": 47.39,
+          "rs20": 68.62,
+          "atrPct": 4.7,
+          "volPeakDistPct": -8.89,
+          "noPeWarning": false,
+          "marginKnifeWarning": false,
+          "marginNet5": 4037,
+          "warnings": [
+            "5日大漲"
+          ],
+          "hasWarning": true,
+          "pressureWarning": false,
+          "coreWarning": true
+        },
+        {
+          "code": "2464",
+          "name": "盟立",
+          "subSector": "其他電子",
+          "price": 193.0,
+          "isEtf": false,
+          "score": 73,
+          "momentumScore": 66,
+          "breakoutTier": "MAIN",
+          "rs5": -1.29,
+          "rs20": 46.62,
+          "atrPct": 8.94,
+          "volPeakDistPct": 8.81,
+          "noPeWarning": false,
+          "marginKnifeWarning": false,
+          "marginNet5": 4274,
+          "warnings": [
+            "上影線"
+          ],
+          "hasWarning": true,
+          "pressureWarning": false,
+          "coreWarning": true
+        },
+        {
+          "code": "2316",
+          "name": "楠梓電",
+          "subSector": "電子工",
+          "price": 157.5,
+          "isEtf": false,
+          "score": 76,
+          "momentumScore": 71,
+          "breakoutTier": "CANDIDATE",
+          "rs5": 31.65,
+          "rs20": 32.23,
+          "atrPct": 7.46,
+          "volPeakDistPct": -2.22,
+          "noPeWarning": false,
+          "marginKnifeWarning": false,
+          "marginNet5": -490,
+          "warnings": [
+            "5日大漲"
+          ],
+          "hasWarning": true,
+          "pressureWarning": false,
+          "coreWarning": true
+        },
+        {
+          "code": "3702",
+          "name": "大聯大",
+          "subSector": "電子工",
+          "price": 95.3,
+          "isEtf": false,
+          "score": 61,
+          "momentumScore": 58,
+          "breakoutTier": "CANDIDATE",
+          "rs5": 13.33,
+          "rs20": 24.75,
+          "atrPct": 3.96,
+          "volPeakDistPct": 4.09,
+          "noPeWarning": false,
+          "marginKnifeWarning": false,
+          "marginNet5": -5494,
+          "warnings": [
+            "前波壓力",
+            "上影線"
+          ],
+          "hasWarning": true,
+          "pressureWarning": true,
+          "coreWarning": true
+        }
+      ],
+      "warnedHighScore": [
+        {
+          "code": "2618",
+          "name": "長榮航",
+          "subSector": "航運",
+          "price": 45.9,
+          "isEtf": false,
+          "score": 90,
+          "momentumScore": 0,
+          "breakoutTier": "",
+          "rs5": 3.37,
+          "rs20": 4.65,
+          "atrPct": 4.31,
+          "volPeakDistPct": 8.82,
+          "noPeWarning": false,
+          "marginKnifeWarning": false,
+          "marginNet5": -1295,
+          "warnings": [
+            "警示"
+          ],
+          "hasWarning": true,
+          "pressureWarning": false,
+          "coreWarning": true
+        },
+        {
+          "code": "6446",
+          "name": "藥華藥",
+          "subSector": "生技醫療",
+          "price": 1445.0,
+          "isEtf": false,
+          "score": 76,
+          "momentumScore": 0,
+          "breakoutTier": "",
+          "rs5": 19.44,
+          "rs20": 28.23,
+          "atrPct": 5.71,
+          "volPeakDistPct": 0.69,
+          "noPeWarning": false,
+          "marginKnifeWarning": false,
+          "marginNet5": 344,
+          "warnings": [
+            "5日大漲"
+          ],
+          "hasWarning": true,
+          "pressureWarning": false,
+          "coreWarning": true
+        },
+        {
+          "code": "5388",
+          "name": "中磊",
+          "subSector": "通信網路",
+          "price": 112.5,
+          "isEtf": false,
+          "score": 76,
+          "momentumScore": 81,
+          "breakoutTier": "MAIN",
+          "rs5": 47.39,
+          "rs20": 68.62,
+          "atrPct": 4.7,
+          "volPeakDistPct": -8.89,
+          "noPeWarning": false,
+          "marginKnifeWarning": false,
+          "marginNet5": 4037,
+          "warnings": [
+            "5日大漲"
+          ],
+          "hasWarning": true,
+          "pressureWarning": false,
+          "coreWarning": true
+        },
+        {
+          "code": "2379",
+          "name": "瑞昱",
+          "subSector": "半導體",
+          "price": 890.0,
+          "isEtf": false,
+          "score": 76,
+          "momentumScore": 0,
+          "breakoutTier": "",
+          "rs5": 28.08,
+          "rs20": 21.54,
+          "atrPct": 5.81,
+          "volPeakDistPct": -4.49,
+          "noPeWarning": false,
+          "marginKnifeWarning": false,
+          "marginNet5": 618,
+          "warnings": [
+            "5日大漲"
+          ],
+          "hasWarning": true,
+          "pressureWarning": false,
+          "coreWarning": true
+        },
+        {
+          "code": "3036",
+          "name": "文曄",
+          "subSector": "電子工",
+          "price": 224.0,
+          "isEtf": false,
+          "score": 76,
+          "momentumScore": 0,
+          "breakoutTier": "",
+          "rs5": 16.94,
+          "rs20": 33.14,
+          "atrPct": 4.46,
+          "volPeakDistPct": -13.84,
+          "noPeWarning": false,
+          "marginKnifeWarning": false,
+          "marginNet5": -1372,
+          "warnings": [
+            "5日大漲"
+          ],
+          "hasWarning": true,
+          "pressureWarning": false,
+          "coreWarning": true
+        },
+        {
+          "code": "6416",
+          "name": "瑞祺電通",
+          "subSector": "通信網路",
+          "price": 194.5,
+          "isEtf": false,
+          "score": 76,
+          "momentumScore": 84,
+          "breakoutTier": "MAIN",
+          "rs5": 23.42,
+          "rs20": 89.78,
+          "atrPct": 8.03,
+          "volPeakDistPct": 0.0,
+          "noPeWarning": false,
+          "marginKnifeWarning": false,
+          "marginNet5": -73,
+          "warnings": [
+            "5日大漲",
+            "急漲"
+          ],
+          "hasWarning": true,
+          "pressureWarning": false,
+          "coreWarning": true
+        },
+        {
+          "code": "2316",
+          "name": "楠梓電",
+          "subSector": "電子工",
+          "price": 157.5,
+          "isEtf": false,
+          "score": 76,
+          "momentumScore": 71,
+          "breakoutTier": "CANDIDATE",
+          "rs5": 31.65,
+          "rs20": 32.23,
+          "atrPct": 7.46,
+          "volPeakDistPct": -2.22,
+          "noPeWarning": false,
+          "marginKnifeWarning": false,
+          "marginNet5": -490,
+          "warnings": [
+            "5日大漲",
+            "爆量"
+          ],
+          "hasWarning": true,
+          "pressureWarning": false,
+          "coreWarning": true
+        },
+        {
+          "code": "2464",
+          "name": "盟立",
+          "subSector": "其他電子",
+          "price": 193.0,
+          "isEtf": false,
+          "score": 73,
+          "momentumScore": 66,
+          "breakoutTier": "MAIN",
+          "rs5": -1.29,
+          "rs20": 46.62,
+          "atrPct": 8.94,
+          "volPeakDistPct": 8.81,
+          "noPeWarning": false,
+          "marginKnifeWarning": false,
+          "marginNet5": 4274,
+          "warnings": [
+            "上影線"
+          ],
+          "hasWarning": true,
+          "pressureWarning": false,
+          "coreWarning": true
+        },
+        {
+          "code": "3596",
+          "name": "智易",
+          "subSector": "通信網路",
+          "price": 214.5,
+          "isEtf": false,
+          "score": 71,
+          "momentumScore": 0,
+          "breakoutTier": "",
+          "rs5": 38.1,
+          "rs20": 60.23,
+          "atrPct": 4.88,
+          "volPeakDistPct": -3.03,
+          "noPeWarning": false,
+          "marginKnifeWarning": false,
+          "marginNet5": 608,
+          "warnings": [
+            "5日大漲"
+          ],
+          "hasWarning": true,
+          "pressureWarning": false,
+          "coreWarning": true
+        },
+        {
+          "code": "3406",
+          "name": "玉晶光",
+          "subSector": "光電",
+          "price": 662.0,
+          "isEtf": false,
+          "score": 70,
+          "momentumScore": 0,
+          "breakoutTier": "",
+          "rs5": -0.59,
+          "rs20": -2.84,
+          "atrPct": 7.79,
+          "volPeakDistPct": 84.29,
+          "noPeWarning": false,
+          "marginKnifeWarning": false,
+          "marginNet5": 233,
+          "warnings": [
+            "警示"
+          ],
+          "hasWarning": true,
+          "pressureWarning": false,
+          "coreWarning": true
+        }
+      ],
+      "priceMap": {
+        "2301": 215.5,
+        "2603": 255.5,
+        "3715": 149.0,
+        "3293": 795.0,
+        "3023": 309.0,
+        "3029": 164.0,
+        "6199": 190.5,
+        "3008": 4060.0,
+        "3105": 525.0,
+        "3491": 1505.0,
+        "6690": 338.5,
+        "3653": 5120.0,
+        "2330": 2120.0,
+        "2882": 92.9,
+        "3661": 3810.0,
+        "3443": 6025.0,
+        "2471": 84.9,
+        "2049": 384.5,
+        "6526": 878.0,
+        "2451": 298.0,
+        "2454": 3475.0,
+        "1303": 180.5,
+        "2357": 779.0,
+        "4916": 94.1,
+        "2468": 59.8,
+        "2464": 193.0,
+        "6285": 262.0,
+        "6669": 1585.0,
+        "6213": 410.0,
+        "3017": 2435.0,
+        "3231": 146.5,
+        "8996": 1135.0,
+        "2887": 31.35,
+        "2382": 295.5,
+        "3711": 498.0,
+        "0050": 88.85,
+        "2105": 27.95,
+        "4979": 268.0,
+        "3702": 95.3,
+        "2395": 806.0,
+        "3704": 52.5,
+        "8299": 1650.0,
+        "6488": 532.0,
+        "6245": 159.0,
+        "2313": 175.5,
+        "2308": 1045.0,
+        "6770": 46.5,
+        "6442": 924.0,
+        "2317": 223.0,
+        "4576": 287.0,
+        "2376": 250.5,
+        "6214": 214.5,
+        "3529": 3825.0,
+        "8046": 453.5,
+        "2303": 81.6,
+        "2449": 160.5,
+        "6805": 1215.0,
+        "3260": 328.0,
+        "8069": 147.5,
+        "3189": 356.0,
+        "4958": 258.5,
+        "1802": 49.65,
+        "3665": 1130.0,
+        "3167": 467.0,
+        "2337": 58.2,
+        "6274": 511.0,
+        "6223": 2950.0,
+        "1815": 84.2,
+        "2345": 1635.0,
+        "2492": 209.0,
+        "7750": 1535.0,
+        "3324": 800.0,
+        "2327": 327.0,
+        "3037": 553.0,
+        "2383": 3185.0,
+        "2368": 603.0,
+        "2344": 96.5,
+        "00406A": 5.99,
+        "00981A": 19.37,
+        "3026": 311.5,
+        "2360": 887.0,
+        "3481": 29.9,
+        "8358": 222.0,
+        "6472": 372.0,
+        "4919": 112.5,
+        "3706": 69.3,
+        "2409": 20.7,
+        "2618": 45.9,
+        "6446": 1445.0,
+        "5388": 112.5,
+        "2379": 890.0,
+        "3036": 224.0,
+        "6416": 194.5,
+        "2316": 157.5,
+        "3596": 214.5,
+        "3406": 662.0,
+        "2355": 55.3,
+        "00632R": 11.48,
+        "6505": 73.3,
+        "3533": 1725.0,
+        "7765": 643.0,
+        "2359": 122.5,
+        "2881": 122.5,
+        "2408": 270.0,
+        "00631L": 23.16,
+        "00685L": 7.42,
+        "2455": 258.5,
+        "2059": 5870.0,
+        "2884": 36.2,
+        "2890": 32.2,
+        "2891": 55.7,
+        "5274": 9605.0,
+        "2886": 42.3,
+        "3081": 1320.0,
+        "2880": 35.9,
+        "6515": 2650.0,
+        "7769": 2405.0,
+        "6510": 1675.0,
+        "1519": 610.0,
+        "5269": 1215.0
+      },
+      "exDivEvents": {
+        "8299": {
+          "date": "2026-12-15",
+          "gap": 60.47
         }
       }
     }
