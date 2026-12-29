@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-29 16:13",
+  "updatedAt": "2026-12-30 00:33",
   "tradingDates": [
     "2026-11-27",
     "2026-11-30",
@@ -7057,7 +7057,20 @@
           "momentumScore": 0,
           "breakoutTier": "",
           "warnings": [],
-          "hasWarning": false
+          "hasWarning": false,
+          "evalT10": {
+            "entryDate": "2026-12-14",
+            "exitDate": "2026-12-29",
+            "entryPrice": 136.0,
+            "exitPriceAdj": 109.0,
+            "t10RetPct": -19.85,
+            "bench0050RetPct": 4.31,
+            "t10ExcessPct": -24.16,
+            "mfePct": 0.74,
+            "maePct": -22.06,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 4
+          }
         },
         {
           "code": "3661",
@@ -7127,7 +7140,20 @@
           "momentumScore": 0,
           "breakoutTier": "",
           "warnings": [],
-          "hasWarning": false
+          "hasWarning": false,
+          "evalT10": {
+            "entryDate": "2026-12-14",
+            "exitDate": "2026-12-29",
+            "entryPrice": 795.0,
+            "exitPriceAdj": 818.0,
+            "t10RetPct": 2.89,
+            "bench0050RetPct": 4.31,
+            "t10ExcessPct": -1.41,
+            "mfePct": 6.79,
+            "maePct": -0.75,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 4
+          }
         },
         {
           "code": "6150",
@@ -7138,7 +7164,20 @@
           "momentumScore": 98,
           "breakoutTier": "",
           "warnings": [],
-          "hasWarning": false
+          "hasWarning": false,
+          "evalT10": {
+            "entryDate": "2026-12-14",
+            "exitDate": "2026-12-29",
+            "entryPrice": 89.0,
+            "exitPriceAdj": 82.0,
+            "t10RetPct": -7.87,
+            "bench0050RetPct": 4.31,
+            "t10ExcessPct": -12.17,
+            "mfePct": 6.18,
+            "maePct": -11.01,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 4
+          }
         },
         {
           "code": "6526",
@@ -7199,7 +7238,20 @@
           "momentumScore": 98,
           "breakoutTier": "MAIN",
           "warnings": [],
-          "hasWarning": false
+          "hasWarning": false,
+          "evalT10": {
+            "entryDate": "2026-12-14",
+            "exitDate": "2026-12-29",
+            "entryPrice": 89.0,
+            "exitPriceAdj": 82.0,
+            "t10RetPct": -7.87,
+            "bench0050RetPct": 4.31,
+            "t10ExcessPct": -12.17,
+            "mfePct": 6.18,
+            "maePct": -11.01,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 4
+          }
         }
       ],
       "warnedHighScore": [
@@ -7396,7 +7448,20 @@
           "warnings": [
             "警示"
           ],
-          "hasWarning": true
+          "hasWarning": true,
+          "evalT10": {
+            "entryDate": "2026-12-14",
+            "exitDate": "2026-12-29",
+            "entryPrice": 683.0,
+            "exitPriceAdj": 748.0,
+            "t10RetPct": 9.52,
+            "bench0050RetPct": 4.31,
+            "t10ExcessPct": 5.21,
+            "mfePct": 17.57,
+            "maePct": -0.15,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 4
+          }
         }
       ],
       "priceMap": {
@@ -17256,7 +17321,7 @@
     "2026-12-29": {
       "date": "2026-12-29",
       "strategyVersion": "v6.1",
-      "updatedAt": "2026-12-29 16:08",
+      "updatedAt": "2026-12-30 00:29",
       "benchmark0050": 90.8,
       "taiexClose": 38774.44,
       "usdTwd": 33.03,
@@ -17314,7 +17379,7 @@
           "volPeakDistPct": -16.22,
           "noPeWarning": true,
           "marginKnifeWarning": false,
-          "marginNet5": null,
+          "marginNet5": -639,
           "warnings": [],
           "hasWarning": false,
           "pressureWarning": false,
@@ -17335,7 +17400,7 @@
           "volPeakDistPct": -2.59,
           "noPeWarning": true,
           "marginKnifeWarning": false,
-          "marginNet5": null,
+          "marginNet5": -650,
           "warnings": [],
           "hasWarning": false,
           "pressureWarning": false,
@@ -17356,7 +17421,7 @@
           "volPeakDistPct": 1.15,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": null,
+          "marginNet5": -159,
           "warnings": [],
           "hasWarning": false,
           "pressureWarning": false,
@@ -17377,7 +17442,7 @@
           "volPeakDistPct": 7.62,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": null,
+          "marginNet5": -226,
           "warnings": [],
           "hasWarning": false,
           "pressureWarning": false,
@@ -17398,7 +17463,7 @@
           "volPeakDistPct": 73.79,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": null,
+          "marginNet5": 131,
           "warnings": [],
           "hasWarning": false,
           "pressureWarning": false,
@@ -17419,7 +17484,7 @@
           "volPeakDistPct": -0.87,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": null,
+          "marginNet5": -163,
           "warnings": [],
           "hasWarning": false,
           "pressureWarning": false,
@@ -17440,7 +17505,7 @@
           "volPeakDistPct": 4.48,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": null,
+          "marginNet5": 2916,
           "warnings": [],
           "hasWarning": false,
           "pressureWarning": false,
@@ -17461,7 +17526,7 @@
           "volPeakDistPct": 17.25,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": null,
+          "marginNet5": 35,
           "warnings": [],
           "hasWarning": false,
           "pressureWarning": false,
@@ -17481,8 +17546,8 @@
           "atrPct": 8.5,
           "volPeakDistPct": 4.98,
           "noPeWarning": false,
-          "marginKnifeWarning": false,
-          "marginNet5": null,
+          "marginKnifeWarning": true,
+          "marginNet5": 1567,
           "warnings": [],
           "hasWarning": false,
           "pressureWarning": false,
@@ -17503,7 +17568,7 @@
           "volPeakDistPct": 3.09,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": null,
+          "marginNet5": -88,
           "warnings": [],
           "hasWarning": false,
           "pressureWarning": false,
@@ -17526,7 +17591,7 @@
           "volPeakDistPct": -0.27,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": null,
+          "marginNet5": 1466,
           "warnings": [],
           "hasWarning": false,
           "pressureWarning": false,
@@ -17547,7 +17612,7 @@
           "volPeakDistPct": 7.11,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": null,
+          "marginNet5": -150,
           "warnings": [],
           "hasWarning": false,
           "pressureWarning": false,
@@ -17568,7 +17633,7 @@
           "volPeakDistPct": -0.87,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": null,
+          "marginNet5": -163,
           "warnings": [],
           "hasWarning": false,
           "pressureWarning": false,
@@ -17589,7 +17654,7 @@
           "volPeakDistPct": 12.66,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": null,
+          "marginNet5": 260,
           "warnings": [],
           "hasWarning": false,
           "pressureWarning": false,
@@ -17610,7 +17675,7 @@
           "volPeakDistPct": 31.09,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": null,
+          "marginNet5": -436,
           "warnings": [],
           "hasWarning": false,
           "pressureWarning": false,
@@ -17631,7 +17696,7 @@
           "volPeakDistPct": 24.9,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": null,
+          "marginNet5": 933,
           "warnings": [],
           "hasWarning": false,
           "pressureWarning": false,
@@ -17652,7 +17717,7 @@
           "volPeakDistPct": 0.0,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": null,
+          "marginNet5": -531,
           "warnings": [
             "5日大漲"
           ],
@@ -17675,7 +17740,7 @@
           "volPeakDistPct": -19.61,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": null,
+          "marginNet5": -386,
           "warnings": [
             "5日大漲"
           ],
@@ -17698,7 +17763,7 @@
           "volPeakDistPct": 35.89,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": null,
+          "marginNet5": 0,
           "warnings": [
             "急漲"
           ],
@@ -17723,7 +17788,7 @@
           "volPeakDistPct": 10.23,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": null,
+          "marginNet5": -2528,
           "warnings": [
             "急漲"
           ],
@@ -17746,7 +17811,7 @@
           "volPeakDistPct": -19.77,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": null,
+          "marginNet5": -120,
           "warnings": [
             "急漲"
           ],
@@ -17769,7 +17834,7 @@
           "volPeakDistPct": 7.63,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": null,
+          "marginNet5": 136,
           "warnings": [
             "急漲"
           ],
@@ -17792,7 +17857,7 @@
           "volPeakDistPct": -6.59,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": null,
+          "marginNet5": 604,
           "warnings": [
             "5日大漲"
           ],
@@ -17815,8 +17880,9 @@
           "volPeakDistPct": -9.29,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": null,
+          "marginNet5": -1326,
           "warnings": [
+            "處置",
             "5日大漲"
           ],
           "hasWarning": true,
@@ -17838,7 +17904,7 @@
           "volPeakDistPct": 0.0,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": null,
+          "marginNet5": -531,
           "warnings": [
             "5日大漲"
           ],
@@ -17861,7 +17927,7 @@
           "volPeakDistPct": 13.83,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": null,
+          "marginNet5": 96,
           "warnings": [
             "警示"
           ],
@@ -17884,7 +17950,7 @@
           "volPeakDistPct": -11.26,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": null,
+          "marginNet5": -1127,
           "warnings": [
             "5日大漲"
           ],
@@ -17907,7 +17973,7 @@
           "volPeakDistPct": 0.0,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": null,
+          "marginNet5": -39,
           "warnings": [
             "5日大漲"
           ],
@@ -17930,7 +17996,7 @@
           "volPeakDistPct": -0.95,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": null,
+          "marginNet5": -8,
           "warnings": [
             "5日大漲"
           ],
@@ -18059,7 +18125,16 @@
         "3680": 416.0,
         "7769": 2555.0,
         "5274": 9995.0,
-        "2891": 57.4
+        "2891": 57.4,
+        "2221": 109.0,
+        "3147": 342.0,
+        "3293": 818.0,
+        "3564": 60.4,
+        "6148": 40.5,
+        "6150": 82.0,
+        "7717": 748.0,
+        "8069": 150.0,
+        "8234": 83.1
       },
       "exDivEvents": {
         "2330": {
@@ -18081,6 +18156,153 @@
         "6488": {
           "date": "2026-12-29",
           "gap": 6.0
+        }
+      },
+      "ohlcMap": {
+        "1815": {
+          "h": 90.1,
+          "l": 84.2,
+          "c": 88.6
+        },
+        "2221": {
+          "h": 109.0,
+          "l": 106.0,
+          "c": 109.0
+        },
+        "3081": {
+          "h": 1390.0,
+          "l": 1305.0,
+          "c": 1390.0
+        },
+        "3105": {
+          "h": 577.0,
+          "l": 531.0,
+          "c": 577.0
+        },
+        "3147": {
+          "h": 351.5,
+          "l": 335.0,
+          "c": 342.0
+        },
+        "3260": {
+          "h": 325.0,
+          "l": 313.0,
+          "c": 313.0
+        },
+        "3293": {
+          "h": 822.0,
+          "l": 799.0,
+          "c": 818.0
+        },
+        "3324": {
+          "h": 880.0,
+          "l": 827.0,
+          "c": 880.0
+        },
+        "3491": {
+          "h": 1560.0,
+          "l": 1470.0,
+          "c": 1490.0
+        },
+        "3529": {
+          "h": 4000.0,
+          "l": 3740.0,
+          "c": 3985.0
+        },
+        "3564": {
+          "h": 61.5,
+          "l": 58.3,
+          "c": 60.4
+        },
+        "3680": {
+          "h": 448.0,
+          "l": 415.0,
+          "c": 416.0
+        },
+        "4979": {
+          "h": 294.5,
+          "l": 271.5,
+          "c": 294.5
+        },
+        "5274": {
+          "h": 10150.0,
+          "l": 9700.0,
+          "c": 9995.0
+        },
+        "5347": {
+          "h": 123.5,
+          "l": 115.5,
+          "c": 120.5
+        },
+        "5483": {
+          "h": 163.0,
+          "l": 151.0,
+          "c": 163.0
+        },
+        "6148": {
+          "h": 41.0,
+          "l": 38.1,
+          "c": 40.5
+        },
+        "6150": {
+          "h": 82.8,
+          "l": 79.2,
+          "c": 82.0
+        },
+        "6199": {
+          "h": 192.5,
+          "l": 191.0,
+          "c": 191.0
+        },
+        "6223": {
+          "h": 3190.0,
+          "l": 3015.0,
+          "c": 3130.0
+        },
+        "6245": {
+          "h": 170.0,
+          "l": 152.0,
+          "c": 165.5
+        },
+        "6274": {
+          "h": 562.0,
+          "l": 522.0,
+          "c": 555.0
+        },
+        "6488": {
+          "h": 578.0,
+          "l": 548.0,
+          "c": 578.0
+        },
+        "6690": {
+          "h": 372.0,
+          "l": 323.5,
+          "c": 372.0
+        },
+        "7717": {
+          "h": 748.0,
+          "l": 682.0,
+          "c": 748.0
+        },
+        "8050": {
+          "h": 79.5,
+          "l": 71.5,
+          "c": 78.5
+        },
+        "8069": {
+          "h": 153.0,
+          "l": 148.5,
+          "c": 150.0
+        },
+        "8234": {
+          "h": 85.4,
+          "l": 80.5,
+          "c": 83.1
+        },
+        "8299": {
+          "h": 1815.0,
+          "l": 1630.0,
+          "c": 1785.0
         }
       }
     }
