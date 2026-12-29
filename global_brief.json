@@ -1,47 +1,47 @@
 {
-  "updatedAt": "2026-12-30 00:33",
+  "updatedAt": "2026-12-30 00:51",
   "globalQuotes": [
     {
       "sym": "NQ=F",
       "label": "那斯達克期指 (NQ=F)",
-      "price": 28136.75,
-      "diff": -48.0,
-      "chgPct": -0.17
+      "price": 28124.0,
+      "diff": -60.75,
+      "chgPct": -0.22
     },
     {
       "sym": "ES=F",
       "label": "標普500期指 (ES=F)",
-      "price": 7458.75,
-      "diff": -21.5,
-      "chgPct": -0.29
+      "price": 7456.25,
+      "diff": -24.0,
+      "chgPct": -0.32
     },
     {
       "sym": "^SOX",
       "label": "費城半導體 (^SOX)",
-      "price": 9680.72,
-      "diff": -144.35,
-      "chgPct": -1.47
+      "price": 9694.75,
+      "diff": -130.32,
+      "chgPct": -1.33
     },
     {
       "sym": "TSM",
       "label": "台積電 ADR (TSM)",
-      "price": 343.96,
-      "diff": -4.07,
-      "chgPct": -1.17
+      "price": 344.06,
+      "diff": -3.97,
+      "chgPct": -1.14
     },
     {
       "sym": "NVDA",
       "label": "輝達 (NVDA)",
-      "price": 140.9,
-      "diff": -0.96,
-      "chgPct": -0.67
+      "price": 141.04,
+      "diff": -0.81,
+      "chgPct": -0.57
     },
     {
       "sym": "AAPL",
       "label": "蘋果 (AAPL)",
-      "price": 344.05,
-      "diff": 0.29,
-      "chgPct": 0.08
+      "price": 343.73,
+      "diff": -0.03,
+      "chgPct": -0.01
     },
     {
       "sym": "^TNX",
@@ -53,31 +53,31 @@
     {
       "sym": "DX-Y.NYB",
       "label": "美元指數 (DXY)",
-      "price": 106.56,
-      "diff": 0.16,
-      "chgPct": 0.15
+      "price": 106.66,
+      "diff": 0.26,
+      "chgPct": 0.24
     },
     {
       "sym": "TWD=X",
       "label": "美元兌台幣 (USD/TWD)",
-      "price": 32.988,
-      "diff": 0.003,
-      "chgPct": 0.01
+      "price": 32.99,
+      "diff": 0.005,
+      "chgPct": 0.02
     }
   ],
   "news": [
+    {
+      "source": "Yahoo股市",
+      "title": "歷史回測示警美股2027恐迎動盪 專家提2招化解升息熊市風險",
+      "pubDate": "Tue, 29 Dec 2026 16:11:18 GMT",
+      "link": "https://news.google.com/rss/articles/CBMigwNBVV95cUxNQ2htNkpNU3lhRXpsaFNTQ2VhR3lVUURJQ2dFTWpxZFhuSWxvRktnRXNROGdGamtnVklENGtFQVIzczdsZ0VFaXJJcHFEcjNSM1FfNzl4WXh4NURNRGlEYkpRTGlUaUJrREMybnRlMGJYSERFbEsyNjV6WDR3aEVQRmJuOW5MWEl4Yjk5WWdIUy02MU52ejhaWjE3T19nRUdubXlLRXJiMUZ2dmlNbEZtMTA3MlozNktya0wwQlNwRm9ZZ21iSWFUNlZjaWRXSlhiSENXQ2VyRG9RZEdsS1pvZGVSd2FnU1cxQW5UWElvajEwVW52TFhoQXgxVndWX0I2VHdCWW5PcWhFTGJUd0hkNmJIcldNNEVWM19tQWFiYXlGeWVfelZKQnAxYk82d1BXcmQ0UTBVZ1lVVjdnNG1qN21TV3VkZ3h0c2dyMVRkeG1iRjdTUnVTTlNmTElfTEVIN0p2Zm9oTnVZZnBWZXExNUdCZTQydVV1OHRoWHFySkFMSTg?oc=5",
+      "isRed": true
+    },
     {
       "source": "風傳媒",
       "title": "美股要崩了？專家點名2027年主跌段 市場最怕的竟是「這一步」 | 林子靖 | 新聞",
       "pubDate": "Tue, 29 Dec 2026 15:36:00 GMT",
       "link": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE5rNnQ4M0xYbzFYbkVlZGV4MUZ0a2FxZTYyZzFCdFFrOXZpb0lVTVBWdGNtaFF5eDExYTc4anBSNHRocl9odV9RbWxTVVRIZw?oc=5",
-      "isRed": true
-    },
-    {
-      "source": "SUN MEDIA",
-      "title": "聯準會主席凱文·沃什終止前瞻指引 保留利率快速轉向空間 - 商傳媒",
-      "pubDate": "Tue, 29 Dec 2026 15:22:08 GMT",
-      "link": "https://news.google.com/rss/articles/CBMilwNBVV95cUxQcVNSbXREa0NHel8zVGw1MXZJckI0bERqUml1aFIyZ0xNUE4yZXhScWZHalV0QVZUUi00ZmVXTnNJZGFCbE9OQ0dlTXczMkpqMGprZzlFdDFGcG5DcHk4SEN1UWtKLXBoSXR3R3FBLWM3WHQtN0NaWjhna0drMHZsa1dRbUkweTg2NXl1ZVZwZmFHbWQtQWhDWG11Zkt5akVqUndIWF8xckluRFBHNDc4eTk1R1lZY1R4RFpaNl9IcmoyRzJiLUQ1Q3FDSTdkV3BaUWxPUi1vUEV4TzNhYThhaEtjMmpxZW03UUhjMUhkay00QldtUy1LTGNESmlRQkttVGJsZms1U0QxNGlaSXZBRFV3d1dNVTFUSXM4VUtUdUxmSnAtZ3gwdW5jZThfRUJTakQ1amREWE9YWTlRdUhOZER6Qlg2MTNiZFRycGxmSGpJOWNVX1FnSTVaZzliaE9zbzlFbmRXMmZ2Vnl4REl4Qjg3cG90X0pTZ29wZDFYQWMzNmh1SzJycmdRYWNEMTJCNFF4cjB0VQ?oc=5",
       "isRed": true
     },
     {
