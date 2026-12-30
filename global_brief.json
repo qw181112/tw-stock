@@ -1,71 +1,78 @@
 {
-  "updatedAt": "2026-12-31 00:07",
+  "updatedAt": "2026-12-31 00:39",
   "globalQuotes": [
     {
       "sym": "NQ=F",
       "label": "那斯達克期指 (NQ=F)",
-      "price": 27929.5,
-      "diff": -91.25,
-      "chgPct": -0.33
+      "price": 27931.75,
+      "diff": -210.75,
+      "chgPct": -0.75
     },
     {
       "sym": "ES=F",
       "label": "標普500期指 (ES=F)",
-      "price": 7424.75,
-      "diff": -30.25,
-      "chgPct": -0.41
+      "price": 7425.0,
+      "diff": -16.5,
+      "chgPct": -0.22
     },
     {
       "sym": "^SOX",
       "label": "費城半導體 (^SOX)",
-      "price": 9550.78,
-      "diff": -84.02,
-      "chgPct": -0.87
+      "price": 9534.31,
+      "diff": -100.49,
+      "chgPct": -1.04
     },
     {
       "sym": "TSM",
       "label": "台積電 ADR (TSM)",
-      "price": 342.58,
-      "diff": -0.01,
-      "chgPct": -0.0
+      "price": 342.26,
+      "diff": -0.33,
+      "chgPct": -0.1
     },
     {
       "sym": "NVDA",
       "label": "輝達 (NVDA)",
-      "price": 137.57,
-      "diff": -2.54,
-      "chgPct": -1.81
+      "price": 137.06,
+      "diff": -3.05,
+      "chgPct": -2.18
     },
     {
       "sym": "AAPL",
       "label": "蘋果 (AAPL)",
-      "price": 340.04,
-      "diff": -3.36,
-      "chgPct": -0.98
+      "price": 339.93,
+      "diff": -3.47,
+      "chgPct": -1.01
     },
     {
       "sym": "^TNX",
       "label": "美10年債殖利率 (^TNX)",
-      "price": 5.074,
-      "diff": 0.01,
-      "chgPct": 0.2
+      "price": 5.064,
+      "diff": -0.0,
+      "chgPct": -0.0
     },
     {
       "sym": "DX-Y.NYB",
       "label": "美元指數 (DXY)",
-      "price": 106.81,
-      "diff": 0.01,
-      "chgPct": 0.0
+      "price": 106.9,
+      "diff": 0.09,
+      "chgPct": 0.09
     },
     {
       "sym": "TWD=X",
       "label": "美元兌台幣 (USD/TWD)",
-      "price": 33.061,
-      "diff": 0.0,
-      "chgPct": 0.0
+      "price": 33.078,
+      "diff": 0.017,
+      "chgPct": 0.05
     }
   ],
   "news": [
+    {
+      "source": "經濟日報",
+      "title": "AI 股回穩 美股標普500、那指開高 Fed 會議紀錄公布前投資人態度仍審慎",
+      "pubDate": "Wed, 30 Dec 2026 14:54:23 GMT",
+      "link": "https://news.google.com/rss/articles/CBMiXEFVX3lxTFBtQi1vOG1ZWGo1MjU5Zk9CX2l2bS1xS2h2SWpUVkNESDVGZ1dnUGZfNEd3WUpDQVpsRXQ1RFBXV0RHbzZ5TDBiOFRzRTlsSDFsRHdNYkhZaGVwc0ZY0gFiQVVfeXFMT204amlqUDJTQllScjlBQ3BiLWM0S09BdzNCTW9UT3NnbzdWcHFnNkk4R1ZwT2hCc2lGTXZNcmw4RHdYZ0VXNGd6Y0owNHl2WVBEU2ZyRkdkOXljRlVuN1NKOXc?oc=5",
+      "isRed": true
+    },
     {
       "source": "Yahoo 國際財經",
       "title": "美股開盤／台積電ADR漲逾1％、輝達開高後急殺！Google遭駭 資安股逆勢噴逾7％",
@@ -88,10 +95,10 @@
       "isRed": true
     },
     {
-      "source": "Yahoo 國際財經",
+      "source": "鉅亨網",
       "title": "〈美股早盤〉聖誕行情還有戲？AI股回神助攻標普、那指開高 今晚緊盯Fed",
       "pubDate": "Wed, 30 Dec 2026 14:38:00 GMT",
-      "link": "https://tw.stock.yahoo.com/news/%E7%BE%8E%E8%82%A1%E6%97%A9%E7%9B%A4-%E8%81%96%E8%AA%95%E8%A1%8C%E6%83%85%E9%82%84%E6%9C%89%E6%88%B2-ai%E8%82%A1%E5%9B%9E%E7%A5%9E%E5%8A%A9%E6%94%BB%E6%A8%99%E6%99%AE-%E9%82%A3%E6%8C%87%E9%96%8B%E9%AB%98-%E4%BB%8A%E6%99%9A%E7%B7%8A%E7%9B%AFfed-143800560.html",
+      "link": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE5SblJMNnZrZ1JZcmlqWDdDdWtYSGtsbnVGWm5sOVl4Q29sakhFR3lsWG1IZ3ozZ1EwM3NpNms0VG5zdnNZZ25pV0xtZEp2QjQ?oc=5",
       "isRed": true
     },
     {
@@ -102,11 +109,11 @@
       "isRed": true
     },
     {
-      "source": "Yahoo新聞",
-      "title": "【美股盤前】美債殖利率破5%衝擊AI股！盯Fed紀要",
-      "pubDate": "Wed, 30 Dec 2026 14:15:00 GMT",
-      "link": "https://news.google.com/rss/articles/CBMinwJBVV95cUxOTEZ4UGpQb1g3TXdVc1BDaDlybXUzd3c5RTBpYUtSX0h4c0M3aHhuTWZhVTA0by1qUTU1dklGcGMyOTVCUy1BaU5XZ3NQRkp1VXYtdWpneVc0MTVXQVp1OUlsYWZFb0FFcDBxTHdWdGIyRXpwWEl3MXU4TVV4R0s0b1NhSVU2di1WQmpuYWNVNEdlTmhnVnpBZ1A0WjVDRjFQY0FjeF9VdjRBQ0JialFyQXFCNlgxUlI1aXYzZWRoQy1iV2xYTVlmd0hrdzhDNDFCak9fa1NuRjRSXzg0MnBpUVpFa0E5Z3VUTU0tVTVJU1FoVDhQLUVabWswUGlxNmpUMXd6em9WbDBxQy1GOFgzY0tJZk1tMUU3cmdoSlF5SQ?oc=5",
-      "isRed": true
+      "source": "Yahoo 台股新聞",
+      "title": "專家看台股行情嘆「散戶被割到沒錢」：改研究超市折扣",
+      "pubDate": "Wed, 30 Dec 2026 15:58:00 GMT",
+      "link": "https://tw.news.yahoo.com/%E5%B0%88%E5%AE%B6%E7%9C%8B%E5%8F%B0%E8%82%A1%E8%A1%8C%E6%83%85%E5%98%86-%E6%95%A3%E6%88%B6%E8%A2%AB%E5%89%B2%E5%88%B0%E6%B2%92%E9%8C%A2-%E6%94%B9%E7%A0%94%E7%A9%B6%E8%B6%85%E5%B8%82%E6%8A%98%E6%89%A3-155800221.html",
+      "isRed": false
     },
     {
       "source": "Yahoo 台股新聞",
@@ -120,6 +127,20 @@
       "title": "印尼否認轉運輝達晶片至中國 雅加達強調設備用於本土資料中心",
       "pubDate": "Wed, 30 Dec 2026 15:45:00 GMT",
       "link": "https://tw.news.yahoo.com/%E5%8D%B0%E5%B0%BC%E5%90%A6%E8%AA%8D%E8%BD%89%E9%81%8B%E8%BC%9D%E9%81%94%E6%99%B6%E7%89%87%E8%87%B3%E4%B8%AD%E5%9C%8B-%E9%9B%85%E5%8A%A0%E9%81%94%E5%BC%B7%E8%AA%BF%E8%A8%AD%E5%82%99%E7%94%A8%E6%96%BC%E6%9C%AC%E5%9C%9F%E8%B3%87%E6%96%99%E4%B8%AD%E5%BF%83-154500309.html",
+      "isRed": false
+    },
+    {
+      "source": "Yahoo 國際財經",
+      "title": "《跌勢美股特報》SKYD,ULTA,WY,UHS等10檔",
+      "pubDate": "Wed, 30 Dec 2026 15:23:00 GMT",
+      "link": "https://tw.stock.yahoo.com/news/%E8%B7%8C%E5%8B%A2%E7%BE%8E%E8%82%A1%E7%89%B9%E5%A0%B1-skyd-ulta-wy-uhs%E7%AD%8910%E6%AA%94-152300800.html",
+      "isRed": false
+    },
+    {
+      "source": "AASTOCKS.com",
+      "title": "美股異動｜英偉達跌超2%，AI芯片市場主導地位面臨挑戰美股US Stocks Quote - 外圍新聞內容Golbal News Content",
+      "pubDate": "Wed, 30 Dec 2026 15:17:00 GMT",
+      "link": "https://news.google.com/rss/articles/CBMiigFBVV95cUxQZWRtcjN4UVdJWTBaZko2MmtMRlZ3TEVoRUpheld4SEptT3FvT3lHTGdSc01xOVdCZmFLYk52bm9FY3pVRWVycWw1Tkx4QkNhdUdGaDBmR2dEN3lZVml4ZmdCemY3NkZUX1ZrVk5OYnliNzNzM2xCV3VSWllCMEtfeV9INHoyOUZlR0E?oc=5",
       "isRed": false
     },
     {
@@ -148,27 +169,6 @@
       "title": "耶誕老人行情勉強出現 美股週三開盤上漲",
       "pubDate": "Wed, 30 Dec 2026 14:55:01 GMT",
       "link": "https://tw.news.yahoo.com/%E8%80%B6%E8%AA%95%E8%80%81%E4%BA%BA%E8%A1%8C%E6%83%85%E5%8B%89%E5%BC%B7%E5%87%BA%E7%8F%BE-%E7%BE%8E%E8%82%A1%E9%80%B1%E4%B8%89%E9%96%8B%E7%9B%A4%E4%B8%8A%E6%BC%B2-145501575.html",
-      "isRed": false
-    },
-    {
-      "source": "Yahoo 國際財經",
-      "title": "AI股回穩 美股標普500、那指開高",
-      "pubDate": "Wed, 30 Dec 2026 14:49:38 GMT",
-      "link": "https://tw.stock.yahoo.com/news/ai%E8%82%A1%E5%9B%9E%E7%A9%A9-%E7%BE%8E%E8%82%A1%E6%A8%99%E6%99%AE500-%E9%82%A3%E6%8C%87%E9%96%8B%E9%AB%98-144938924.html",
-      "isRed": false
-    },
-    {
-      "source": "Yahoo 國際財經",
-      "title": "美股開盤／4大指數漲跌互見！台積電ADR升1.64%、台指期夜盤守住39K",
-      "pubDate": "Wed, 30 Dec 2026 14:44:00 GMT",
-      "link": "https://tw.news.yahoo.com/%E7%BE%8E%E8%82%A1%E9%96%8B%E7%9B%A4-4%E5%A4%A7%E6%8C%87%E6%95%B8%E6%BC%B2%E8%B7%8C%E4%BA%92%E8%A6%8B-%E5%8F%B0%E7%A9%8D%E9%9B%BBadr%E5%8D%871-64-%E5%8F%B0%E6%8C%87%E6%9C%9F%E5%A4%9C%E7%9B%A4%E5%AE%88%E4%BD%8F39k-144400682.html",
-      "isRed": false
-    },
-    {
-      "source": "Yahoo 台股新聞",
-      "title": "台股築底反彈持續？封關行情這邊看",
-      "pubDate": "Wed, 30 Dec 2026 14:07:03 GMT",
-      "link": "https://tw.stock.yahoo.com/news/%E5%8F%B0%E8%82%A1%E7%AF%89%E5%BA%95%E5%8F%8D%E5%BD%88%E6%8C%81%E7%BA%8C-%E5%B0%81%E9%97%9C%E8%A1%8C%E6%83%85%E9%80%99%E9%82%8A%E7%9C%8B-140703288.html",
       "isRed": false
     }
   ],
