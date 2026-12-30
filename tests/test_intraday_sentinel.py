@@ -409,6 +409,55 @@ class TestIntradaySentinel(unittest.TestCase):
             self.assertEqual((res["posCount"], res["negCount"], res["neuCount"]), (1, 1, 1))
             self.assertEqual([x["title"] for x in res["recent"]], ["C", "B"])
 
+    def test_fugle_index_depth_and_intraday_volume_estimation(self):
+        # 1) 富果 IX0001 完整量能與委買賣欄位解析
+        idx_payload = {
+            "date": "2026-12-30",
+            "symbol": "IX0001",
+            "name": "發行量加權股價指數",
+            "referencePrice": 38600.0,
+            "openPrice": 38718.55,
+            "highPrice": 38868.53,
+            "lowPrice": 38373.31,
+            "closePrice": 38550.0,
+            "total": {
+                "transaction": 1250000,
+                "tradeValue": 316644740770,
+                "tradeVolume": 5000000,
+                "bidOrders": 16000000,
+                "askOrders": 18500000,
+                "bidVolume": 42560000,
+                "askVolume": 26300000,
+            },
+        }
+        iq = fugle_quote.parse_fugle_quote_payload(idx_payload)
+        self.assertIsNotNone(iq)
+        self.assertAlmostEqual(iq["tradeBillion"], 3166.45, places=2)
+        self.assertEqual(iq["volLots"], 5000000)
+        self.assertEqual(iq["transaction"], 1250000)
+        self.assertEqual(iq["bidVolume"], 42560000)
+        self.assertEqual(iq["askVolume"], 26300000)
+
+        # 2) 盤中估量：09:03 不亂估、11:58 合理估量、13:35 等於實際總量
+        tz = sentinel.TZ_TW
+        self.assertIsNone(sentinel.estimate_taiex_full_day_billion(500.0, datetime(2026, 12, 30, 9, 3, tzinfo=tz)))
+        est_noon = sentinel.estimate_taiex_full_day_billion(3161.25, datetime(2026, 12, 30, 11, 58, tzinfo=tz))
+        self.assertIsNotNone(est_noon)
+        self.assertTrue(4150.0 <= est_noon <= 4450.0, f"unexpected est_noon={est_noon}")
+        self.assertEqual(sentinel.estimate_taiex_full_day_billion(4500.5, datetime(2026, 12, 30, 13, 35, tzinfo=tz)), 4500.5)
+
+        # 3) build_market_depth 計算成均／買均／賣均與縮量判定
+        macro = {"latestMarketDate": "2026-12-29", "taiexMoneyBillion": 5467.2}
+        depth = sentinel.build_market_depth(iq, macro=macro, now_tw=datetime(2026, 12, 30, 11, 58, tzinfo=tz))
+        self.assertIsNotNone(depth)
+        self.assertTrue(depth["isIntraday"])
+        self.assertEqual(depth["avgTradeLots"], 4.0)
+        self.assertEqual(depth["avgBidLots"], 2.66)
+        self.assertEqual(depth["avgAskLots"], 1.42)
+        self.assertEqual(depth["avgDiff"], 1.24)
+        self.assertEqual(depth["forceLabel"], "買盤偏強")
+        self.assertIn("縮量", depth["volLabel"])
+
 
 if __name__ == "__main__":
     unittest.main()

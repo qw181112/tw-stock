@@ -289,9 +289,65 @@ DASHBOARD_HTML = """<!DOCTYPE html>
   .mcard-code { font-size: 11px; color: var(--subtle); }
   .mcard-price { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
   .mcard-sub { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; font-size: 12px; }
+  .mcard-vol {
+    display: flex; justify-content: space-between; align-items: center; gap: 6px;
+    margin-top: 8px; padding-top: 7px;
+    border-top: 1px solid var(--border-soft);
+    font-size: 11px; color: var(--muted);
+  }
   .up { color: var(--up); }
   .down { color: var(--down); }
   .flat { color: var(--muted); }
+
+  /* 大盤盤中量能與委買賣明細條（可收合） */
+  .depth-panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+  }
+  .depth-head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; flex-wrap: wrap;
+  }
+  .depth-head-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .depth-title { font-size: 13px; font-weight: 700; color: var(--text); }
+  .depth-summary { font-size: 12px; color: var(--muted); }
+  .depth-toggle {
+    border: 1px solid var(--border); background: #FFFFFF; color: var(--muted);
+    font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 7px;
+    cursor: pointer;
+  }
+  .depth-toggle:hover { background: #F3F4F6; color: var(--text); }
+  .depth-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-soft);
+  }
+  @media (max-width: 960px) { .depth-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 520px) { .depth-grid { grid-template-columns: 1fr; } }
+  .depth-col {
+    background: #F8FAFC;
+    border: 1px solid var(--border-soft);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+  .depth-col-title {
+    font-size: 11px; font-weight: 700; color: var(--muted);
+    margin-bottom: 6px; letter-spacing: 0.02em;
+  }
+  .depth-row {
+    display: flex; justify-content: space-between; align-items: baseline;
+    gap: 8px; font-size: 12px; padding: 2px 0;
+  }
+  .depth-k { color: var(--muted); }
+  .depth-v { font-weight: 600; color: var(--text); }
+  .depth-v.est { color: #0369A1; }
 
   /* 主雙欄 */
   .main-grid {
@@ -461,6 +517,8 @@ DASHBOARD_HTML = """<!DOCTYPE html>
 
   <div id="market-grid" class="market-grid"></div>
 
+  <section id="market-depth-panel" class="depth-panel" style="display:none"></section>
+
   <div class="main-grid">
     <section class="panel">
       <div class="panel-head">
@@ -566,9 +624,17 @@ DASHBOARD_HTML = """<!DOCTYPE html>
             <span class="num ${clsByNum(c.chgPct)}">${fmtPct(c.chgPct)}</span>
             <span style="color:var(--muted)">${esc(c.subInfo || '')}</span>
           </div>
+          ${c.volLine ? `
+            <div class="mcard-vol num">
+              <span>${esc(c.volLine)}</span>
+              ${c.volBadge ? `<span class="tag xs ${esc(c.volBadge.tone)}">${esc(c.volBadge.label)}</span>` : ''}
+            </div>
+          ` : ''}
         </div>
       `).join('');
     }
+
+    renderMarketDepth(data.marketDepth || null);
 
     // 2) 持股即時防線
     const hBox = document.getElementById('holdings-box');
@@ -656,6 +722,93 @@ DASHBOARD_HTML = """<!DOCTYPE html>
     }
 
     renderCandidates();
+  }
+
+  function fmtWan(v) {
+    if (v === null || v === undefined || isNaN(v)) return '--';
+    const n = Number(v);
+    if (n >= 10000) return (n / 10000).toFixed(0).replace(/\\B(?=(\\d{3})+(?!\\d))/g, ',') + '萬';
+    return Math.round(n).toLocaleString('en-US');
+  }
+  function fmtBillion(v) {
+    if (v === null || v === undefined || isNaN(v)) return '--';
+    return Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '億';
+  }
+  function clsVsRef(v, ref) {
+    if (v === null || v === undefined || ref === null || ref === undefined) return '';
+    if (Number(v) > Number(ref)) return 'up';
+    if (Number(v) < Number(ref)) return 'down';
+    return 'flat';
+  }
+
+  let depthCollapsed = false;
+  try { depthCollapsed = localStorage.getItem('meridian_sentinel_depth_collapsed') === '1'; } catch (_) {}
+
+  function toggleMarketDepth() {
+    depthCollapsed = !depthCollapsed;
+    try { localStorage.setItem('meridian_sentinel_depth_collapsed', depthCollapsed ? '1' : '0'); } catch (_) {}
+    renderMarketDepth((latestData || {}).marketDepth || null);
+  }
+
+  function renderMarketDepth(d) {
+    const panel = document.getElementById('market-depth-panel');
+    if (!panel) return;
+    if (!d) {
+      panel.style.display = 'none';
+      panel.innerHTML = '';
+      return;
+    }
+    panel.style.display = 'block';
+    const summaryParts = [];
+    if (d.tradeBillion != null) summaryParts.push('總量 ' + fmtBillion(d.tradeBillion));
+    if (d.isIntraday && d.estBillion != null) summaryParts.push('估量 ' + fmtBillion(d.estBillion));
+    if (d.prevBillion != null) summaryParts.push('昨量 ' + fmtBillion(d.prevBillion));
+    const diffText = d.avgDiff != null ? ((d.avgDiff > 0 ? '+' : '') + Number(d.avgDiff).toFixed(2)) : '--';
+    const diffCls = d.avgDiff != null ? (d.avgDiff > 0 ? 'up' : (d.avgDiff < 0 ? 'down' : 'flat')) : '';
+
+    panel.innerHTML = `
+      <div class="depth-head">
+        <div class="depth-head-left">
+          <span class="depth-title">大盤量能與委買賣明細</span>
+          ${d.volLabel ? `<span class="tag xs ${esc(d.volTone || 'neutral')}">${esc(d.volLabel)}</span>` : ''}
+          ${d.forceLabel ? `<span class="tag xs ${esc(d.forceTone || 'neutral')}">${esc(d.forceLabel)}</span>` : ''}
+          <span class="depth-summary num">${esc(summaryParts.join(' · '))}</span>
+        </div>
+        <button class="depth-toggle" onclick="toggleMarketDepth()">${depthCollapsed ? '展開明細 ▾' : '收合明細 ▴'}</button>
+      </div>
+      ${depthCollapsed ? '' : `
+        <div class="depth-grid num">
+          <div class="depth-col">
+            <div class="depth-col-title">大盤量能</div>
+            <div class="depth-row"><span class="depth-k">總量</span><span class="depth-v">${fmtBillion(d.tradeBillion)}</span></div>
+            <div class="depth-row"><span class="depth-k">${d.isIntraday ? '估量（盤中）' : '全日總量'}</span><span class="depth-v est">${fmtBillion(d.estBillion)}</span></div>
+            <div class="depth-row"><span class="depth-k">成張 / 成筆</span><span class="depth-v">${fmtWan(d.volLots)} / ${fmtWan(d.transaction)}</span></div>
+            <div class="depth-row"><span class="depth-k">成均（張/筆）</span><span class="depth-v">${d.avgTradeLots != null ? Number(d.avgTradeLots).toFixed(2) : '--'}</span></div>
+          </div>
+          <div class="depth-col">
+            <div class="depth-col-title">委買掛單</div>
+            <div class="depth-row"><span class="depth-k">買張</span><span class="depth-v">${fmtWan(d.bidVolume)}</span></div>
+            <div class="depth-row"><span class="depth-k">買筆</span><span class="depth-v">${fmtWan(d.bidOrders)}</span></div>
+            <div class="depth-row"><span class="depth-k">買均（張/筆）</span><span class="depth-v">${d.avgBidLots != null ? Number(d.avgBidLots).toFixed(2) : '--'}</span></div>
+            <div class="depth-row"><span class="depth-k">昨日總量</span><span class="depth-v">${fmtBillion(d.prevBillion)}</span></div>
+          </div>
+          <div class="depth-col">
+            <div class="depth-col-title">委賣掛單</div>
+            <div class="depth-row"><span class="depth-k">賣張</span><span class="depth-v">${fmtWan(d.askVolume)}</span></div>
+            <div class="depth-row"><span class="depth-k">賣筆</span><span class="depth-v">${fmtWan(d.askOrders)}</span></div>
+            <div class="depth-row"><span class="depth-k">賣均（張/筆）</span><span class="depth-v">${d.avgAskLots != null ? Number(d.avgAskLots).toFixed(2) : '--'}</span></div>
+            <div class="depth-row"><span class="depth-k">買均 − 賣均</span><span class="depth-v ${diffCls}">${diffText}</span></div>
+          </div>
+          <div class="depth-col">
+            <div class="depth-col-title">今日區間</div>
+            <div class="depth-row"><span class="depth-k">開盤</span><span class="depth-v ${clsVsRef(d.open, d.prevClose)}">${fmtPrice(d.open)}</span></div>
+            <div class="depth-row"><span class="depth-k">最高</span><span class="depth-v ${clsVsRef(d.high, d.prevClose)}">${fmtPrice(d.high)}</span></div>
+            <div class="depth-row"><span class="depth-k">最低</span><span class="depth-v ${clsVsRef(d.low, d.prevClose)}">${fmtPrice(d.low)}</span></div>
+            <div class="depth-row"><span class="depth-k">昨收</span><span class="depth-v">${fmtPrice(d.prevClose)}</span></div>
+          </div>
+        </div>
+      `}
+    `;
   }
 
   function switchTab(tab) {

@@ -83,6 +83,150 @@ def align_tw_tick(price, is_etf=False):
     return aligned, fmt
 
 
+# 台股現貨盤中 U 型分時累計量能曲線（09:00–13:30，共 270 分鐘）
+_TAIEX_INTRADAY_VOL_CURVE = (
+    (0.0, 0.0),
+    (15.0, 0.13),
+    (30.0, 0.22),
+    (60.0, 0.36),
+    (90.0, 0.48),
+    (120.0, 0.58),
+    (150.0, 0.66),
+    (180.0, 0.74),
+    (210.0, 0.81),
+    (240.0, 0.89),
+    (270.0, 1.0),
+)
+
+
+def estimate_taiex_full_day_billion(curr_billion, now_tw=None):
+    """依台股 U 型分時量曲線換算大盤盤中預估全日成交金額（億元）。
+    - 09:00–09:04 開盤前 5 分鐘波動大，回傳 None 避免失真
+    - 13:30 收盤後或假日直接回傳實際總量
+    """
+    val = safe_float(curr_billion)
+    if val is None or val <= 0:
+        return None
+    t = now_tw or datetime.now(TZ_TW)
+    if t.weekday() >= 5:
+        return round(val, 2)
+    hm = t.hour * 100 + t.minute
+    if hm < 900 or hm >= 1330:
+        return round(val, 2)
+    elapsed = (t.hour - 9) * 60 + t.minute + (t.second / 60.0)
+    if elapsed < 5.0:
+        return None
+    if elapsed >= 270.0:
+        return round(val, 2)
+    ratio = 1.0
+    for idx in range(1, len(_TAIEX_INTRADAY_VOL_CURVE)):
+        x0, y0 = _TAIEX_INTRADAY_VOL_CURVE[idx - 1]
+        x1, y1 = _TAIEX_INTRADAY_VOL_CURVE[idx]
+        if elapsed <= x1:
+            ratio = y0 + (elapsed - x0) / (x1 - x0) * (y1 - y0)
+            break
+    if ratio <= 0:
+        return None
+    return round(val / ratio, 2)
+
+
+def _format_lots_short(vol_lots):
+    v = safe_float(vol_lots)
+    if v is None or v <= 0:
+        return ""
+    if v >= 10000:
+        return f"量 {v / 10000.0:.2f}萬張"
+    return f"量 {int(round(v)):,}張"
+
+
+def build_market_depth(index_quote, macro=None, now_tw=None):
+    """由富果加權指數（IX0001）組裝大盤量能與委買賣明細（0 額外 API 請求）。"""
+    if not isinstance(index_quote, dict):
+        return None
+    t = now_tw or datetime.now(TZ_TW)
+    today_iso = t.strftime("%Y-%m-%d")
+    quote_date = str(index_quote.get("date") or "").strip()[:10]
+    hm = t.hour * 100 + t.minute
+    is_intraday = (
+        t.weekday() < 5
+        and 900 <= hm < 1330
+        and (not quote_date or quote_date == today_iso)
+    )
+
+    trade_b = safe_float(index_quote.get("tradeBillion"))
+    if trade_b is None:
+        raw_val = safe_float(index_quote.get("tradeValue"))
+        if raw_val and raw_val > 0:
+            trade_b = round(raw_val / 1e8, 2)
+    est_b = estimate_taiex_full_day_billion(trade_b, t) if is_intraday else (round(trade_b, 2) if trade_b else None)
+
+    latest_mkt_date = str((macro or {}).get("latestMarketDate") or "").strip()[:10]
+    prev_b = safe_float((macro or {}).get("taiexMoneyBillion"))
+    vs_prev_pct = None
+    vol_label = ""
+    vol_tone = "neutral"
+    compare_b = est_b if (is_intraday and est_b) else trade_b
+    if compare_b and prev_b and prev_b > 0 and (not quote_date or quote_date != latest_mkt_date):
+        vs_prev_pct = round((compare_b - prev_b) / prev_b * 100.0, 1)
+        if vs_prev_pct >= 15.0:
+            vol_label, vol_tone = f"出量 {vs_prev_pct:+.0f}%", "danger"
+        elif vs_prev_pct <= -15.0:
+            vol_label, vol_tone = f"縮量 {vs_prev_pct:+.0f}%", "mid"
+        else:
+            vol_label, vol_tone = f"平量 {vs_prev_pct:+.0f}%", "neutral"
+
+    vol_lots = safe_float(index_quote.get("volLots"))
+    tx_cnt = safe_float(index_quote.get("transaction"))
+    bid_vol = safe_float(index_quote.get("bidVolume"))
+    ask_vol = safe_float(index_quote.get("askVolume"))
+    bid_ord = safe_float(index_quote.get("bidOrders"))
+    ask_ord = safe_float(index_quote.get("askOrders"))
+
+    avg_trade = round(vol_lots / tx_cnt, 2) if (vol_lots and tx_cnt and tx_cnt > 0) else None
+    avg_bid = round(bid_vol / bid_ord, 2) if (bid_vol and bid_ord and bid_ord > 0) else None
+    avg_ask = round(ask_vol / ask_ord, 2) if (ask_vol and ask_ord and ask_ord > 0) else None
+    avg_diff = round(avg_bid - avg_ask, 2) if (avg_bid is not None and avg_ask is not None) else None
+    if avg_diff is None:
+        force_label, force_tone = "", "neutral"
+    elif avg_diff >= 0.15:
+        force_label, force_tone = "買盤偏強", "danger"
+    elif avg_diff <= -0.15:
+        force_label, force_tone = "賣壓偏重", "good"
+    else:
+        force_label, force_tone = "多空拉鋸", "neutral"
+
+    # 若完全沒有量能或委買賣資料則不顯示明細條
+    if trade_b is None and vol_lots is None and bid_vol is None:
+        return None
+
+    return {
+        "isIntraday": is_intraday,
+        "tradeBillion": round(trade_b, 2) if trade_b is not None else None,
+        "estBillion": round(est_b, 2) if est_b is not None else None,
+        "prevBillion": round(prev_b, 2) if (prev_b and prev_b > 0) else None,
+        "vsPrevPct": vs_prev_pct,
+        "volLabel": vol_label,
+        "volTone": vol_tone,
+        "volLots": int(round(vol_lots)) if (vol_lots is not None and vol_lots > 0) else None,
+        "transaction": int(round(tx_cnt)) if (tx_cnt is not None and tx_cnt > 0) else None,
+        "avgTradeLots": avg_trade,
+        "bidVolume": int(round(bid_vol)) if (bid_vol is not None and bid_vol >= 0) else None,
+        "bidOrders": int(round(bid_ord)) if (bid_ord is not None and bid_ord >= 0) else None,
+        "avgBidLots": avg_bid,
+        "askVolume": int(round(ask_vol)) if (ask_vol is not None and ask_vol >= 0) else None,
+        "askOrders": int(round(ask_ord)) if (ask_ord is not None and ask_ord >= 0) else None,
+        "avgAskLots": avg_ask,
+        "avgDiff": avg_diff,
+        "forceLabel": force_label,
+        "forceTone": force_tone,
+        "open": safe_float(index_quote.get("open")),
+        "high": safe_float(index_quote.get("high")),
+        "low": safe_float(index_quote.get("low")),
+        "prevClose": safe_float(index_quote.get("prevClose")),
+        "quoteTime": index_quote.get("quoteTime", ""),
+    }
+
+
 def _is_eligible_for_exdiv_exempt(pos, rec_ex):
     """#05 除息豁免資格檢核：若持股有買進日期，僅限買進日早於除息日（真正參與除息）時才適用。"""
     if not isinstance(rec_ex, dict):
@@ -890,12 +1034,27 @@ def build_dashboard_snapshot(now_tw=None, state_store=None, notify=False, trigge
     if locks_dirty:
         store.save()
 
-    # 1) 大盤與權值雙大哥卡片
+    # 1) 大盤與權值雙大哥卡片 ＋ 大盤量能與委買賣明細
+    market_depth = build_market_depth(index_quote, macro=macro, now_tw=t)
     market_cards = []
     if index_quote:
         ih = safe_float(index_quote.get("high"))
         il = safe_float(index_quote.get("low"))
         pts_amp = round(ih - il, 1) if (ih and il and ih >= il) else 0.0
+        idx_vol_line = ""
+        idx_vol_badge = None
+        if market_depth and market_depth.get("tradeBillion") is not None:
+            tb = market_depth["tradeBillion"]
+            eb = market_depth.get("estBillion")
+            if market_depth.get("isIntraday") and eb:
+                idx_vol_line = f"總量 {tb:,.0f}億 · 估 {eb:,.0f}億"
+            else:
+                idx_vol_line = f"總量 {tb:,.0f}億"
+            if market_depth.get("volLabel"):
+                idx_vol_badge = {
+                    "label": market_depth["volLabel"],
+                    "tone": market_depth.get("volTone", "neutral"),
+                }
         market_cards.append({
             "code": "IX0001",
             "name": "加權指數",
@@ -903,6 +1062,8 @@ def build_dashboard_snapshot(now_tw=None, state_store=None, notify=False, trigge
             "diff": index_quote.get("diff", 0.0),
             "chgPct": index_quote.get("chgPct", 0.0),
             "subInfo": f"振幅 {pts_amp:.0f} 點",
+            "volLine": idx_vol_line,
+            "volBadge": idx_vol_badge,
             "source": index_quote.get("source", ""),
             "quoteTime": index_quote.get("quoteTime", ""),
             "warn": any(a.get("code") == "IX0001" for a in mkt_alerts),
@@ -922,6 +1083,8 @@ def build_dashboard_snapshot(now_tw=None, state_store=None, notify=False, trigge
             "diff": q.get("diff", 0.0),
             "chgPct": q.get("chgPct", 0.0),
             "subInfo": f"振幅 {amp:.2f}%",
+            "volLine": _format_lots_short(q.get("volLots")),
+            "volBadge": None,
             "source": q.get("source", ""),
             "quoteTime": q.get("quoteTime", ""),
             "warn": any(a.get("code") == c for a in mkt_alerts),
@@ -1089,6 +1252,7 @@ def build_dashboard_snapshot(now_tw=None, state_store=None, notify=False, trigge
             "top100Date": str((macro or {}).get("latestMarketDate") or "--"),
         },
         "marketCards": market_cards,
+        "marketDepth": market_depth,
         "holdings": holding_rows,
         "candidates": {
             "steady": steady_rows,

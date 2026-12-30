@@ -144,6 +144,12 @@ def parse_fugle_quote_payload(data, symbol_hint=""):
 
     total_obj = data.get("total") if isinstance(data.get("total"), dict) else {}
     vol_lots = _safe_float(total_obj.get("tradeVolume"), 0.0) or 0.0
+    trade_val = _safe_float(total_obj.get("tradeValue"))
+    tx_cnt = _safe_float(total_obj.get("transaction"))
+    bid_vol = _safe_float(total_obj.get("bidVolume"))
+    ask_vol = _safe_float(total_obj.get("askVolume"))
+    bid_ord = _safe_float(total_obj.get("bidOrders"))
+    ask_ord = _safe_float(total_obj.get("askOrders"))
 
     is_trial = bool(data.get("isTrial"))
     raw_ts = data.get("lastUpdated") or data.get("closeTime") or data.get("lastTime")
@@ -167,6 +173,13 @@ def parse_fugle_quote_payload(data, symbol_hint=""):
         "diff": round(diff, 2),
         "chgPct": round(chg_pct, 2),
         "volLots": int(round(vol_lots)),
+        "tradeValue": round(trade_val, 2) if (trade_val is not None and trade_val > 0) else None,
+        "tradeBillion": round(trade_val / 1e8, 2) if (trade_val is not None and trade_val > 0) else None,
+        "transaction": int(round(tx_cnt)) if (tx_cnt is not None and tx_cnt >= 0) else None,
+        "bidVolume": int(round(bid_vol)) if (bid_vol is not None and bid_vol >= 0) else None,
+        "askVolume": int(round(ask_vol)) if (ask_vol is not None and ask_vol >= 0) else None,
+        "bidOrders": int(round(bid_ord)) if (bid_ord is not None and bid_ord >= 0) else None,
+        "askOrders": int(round(ask_ord)) if (ask_ord is not None and ask_ord >= 0) else None,
         "bestBid": best_bid,
         "bestAsk": best_ask,
         "date": d_iso,
