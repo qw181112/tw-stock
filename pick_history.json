@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2027-01-01 00:24",
+  "updatedAt": "2027-01-01 00:49",
   "tradingDates": [
     "2026-11-27",
     "2026-11-30",
@@ -19553,7 +19553,7 @@
     "2026-12-31": {
       "date": "2026-12-31",
       "strategyVersion": "v6.1",
-      "updatedAt": "2027-01-01 00:21",
+      "updatedAt": "2027-01-01 00:46",
       "benchmark0050": 90.9,
       "taiexClose": 38835.27,
       "usdTwd": 33.09,
@@ -19566,10 +19566,10 @@
       "topSubSectors": [
         {
           "name": "資訊服務",
-          "count": 6,
-          "upCount": 6,
-          "aboveMa20Count": 5,
-          "avgChgPct": 7.69,
+          "count": 7,
+          "upCount": 7,
+          "aboveMa20Count": 6,
+          "avgChgPct": 8.01,
           "leaderCode": "2471",
           "leaderName": "資通",
           "leaderChgPct": 9.95
@@ -19746,7 +19746,7 @@
         {
           "code": "4904",
           "name": "遠傳",
-          "subSector": "電子工",
+          "subSector": "通信網路",
           "price": 103.0,
           "isEtf": false,
           "score": 93,
@@ -19942,7 +19942,7 @@
         {
           "code": "2480",
           "name": "敦陽科",
-          "subSector": "電子工",
+          "subSector": "資訊服務",
           "price": 255.5,
           "isEtf": false,
           "score": 76,
@@ -20228,7 +20228,7 @@
         {
           "code": "2480",
           "name": "敦陽科",
-          "subSector": "電子工",
+          "subSector": "資訊服務",
           "price": 255.5,
           "isEtf": false,
           "score": 76,
