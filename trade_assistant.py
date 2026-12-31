@@ -1356,6 +1356,228 @@ def evaluate_position_health(code, pos, item, curr):
     return "OK", "站穩月線續抱", f"防守 {base_stop or '--'}{atr_txt}"
 
 
+DEFAULT_RISK_R_TWD = 3000.0
+ACTIVE_HWM_YELLOW_TWD = -8000.0
+ACTIVE_HWM_RED_TWD = -15000.0
+
+
+def calc_reconciliation_metrics(
+    init_cap,
+    cash_bal,
+    total_mv,
+    est_sell_friction,
+    total_realized,
+    total_unrealized,
+    total_div=0.0,
+):
+    """計算市價總資產 vs 清算淨值（扣除預計賣出費稅）對帳指標。"""
+    init_c = float(init_cap or 0.0)
+    market_equity = float(cash_bal or 0.0) + float(total_mv or 0.0)
+    market_pnl = market_equity - init_c
+    market_roi = (market_pnl / init_c * 100.0) if init_c > 0 else 0.0
+
+    friction = max(0.0, float(est_sell_friction or 0.0))
+    liq_equity = market_equity - friction
+    liq_pnl = liq_equity - init_c
+    liq_roi = (liq_pnl / init_c * 100.0) if init_c > 0 else 0.0
+
+    comp_sum = float(total_realized or 0.0) + float(total_unrealized or 0.0) + float(total_div or 0.0)
+    return {
+        "marketEquity": round(market_equity, 2),
+        "marketPnl": round(market_pnl, 2),
+        "marketRoiPct": round(market_roi, 2),
+        "estSellFriction": round(friction, 2),
+        "liquidationEquity": round(liq_equity, 2),
+        "liquidationPnl": round(liq_pnl, 2),
+        "liquidationRoiPct": round(liq_roi, 2),
+        "componentsSum": round(comp_sum, 2),
+        "reconcileDiff": round(liq_pnl - comp_sum, 2),
+    }
+
+
+def _parse_iso_date(val):
+    s = str(val or "").strip()[:10]
+    if len(s) != 10:
+        return None
+    try:
+        return datetime.strptime(s, "%Y-%m-%d").date()
+    except Exception:
+        return None
+
+
+def calc_time_weighted_avg_exposure(journal, end_date=None):
+    """依帳本起始日與逐日 BUY/SELL 交易紀錄，計算時間加權平均持股曝險比例（投入成本 / 初始資金）。"""
+    init_cap = safe_float((journal or {}).get("initialCapital"), 0.0) or 0.0
+    if init_cap <= 0:
+        return 0.0, 0
+
+    if isinstance(end_date, datetime):
+        end_d = end_date.date()
+    elif hasattr(end_date, "year") and hasattr(end_date, "month"):
+        end_d = end_date
+    else:
+        end_d = _parse_iso_date(end_date) or datetime.now(TZ_TW).date()
+
+    trades = sorted(
+        (journal or {}).get("trades") or [],
+        key=lambda x: str(x.get("time") or ""),
+    )
+    start_d = _parse_iso_date((journal or {}).get("startDate"))
+    if start_d is None:
+        for t in trades:
+            td = _parse_iso_date(t.get("time"))
+            if td is not None:
+                start_d = td
+                break
+    if start_d is None or end_d < start_d:
+        start_d = end_d
+
+    by_day = {}
+    for t in trades:
+        act = str(t.get("action") or "").upper()
+        if act not in ("BUY", "SELL"):
+            continue
+        td = _parse_iso_date(t.get("time"))
+        if td is None or td > end_d:
+            continue
+        by_day.setdefault(td, []).append(t)
+
+    # 追蹤各標的投入成本（以成交本金計算，部分賣出按剩餘股數比例遞減）
+    pos_shares = {}
+    pos_cost = {}
+
+    def _apply_trade(t):
+        act = str(t.get("action") or "").upper()
+        code = str(t.get("code") or "").strip().upper()
+        sh = int(t.get("shares") or 0)
+        px = safe_float(t.get("price"), 0.0) or 0.0
+        if not code or sh <= 0:
+            return
+        if act == "BUY":
+            pos_shares[code] = pos_shares.get(code, 0) + sh
+            pos_cost[code] = pos_cost.get(code, 0.0) + sh * px
+        elif act == "SELL":
+            prev_sh = pos_shares.get(code, 0)
+            if prev_sh <= 0:
+                return
+            rem_sh = max(0, prev_sh - sh)
+            if rem_sh == 0:
+                pos_shares[code] = 0
+                pos_cost[code] = 0.0
+            else:
+                pos_cost[code] = pos_cost.get(code, 0.0) * (rem_sh / prev_sh)
+                pos_shares[code] = rem_sh
+
+    # 若有早於 start_d 的交易先套用
+    for td in sorted(d for d in by_day if d < start_d):
+        for t in by_day[td]:
+            _apply_trade(t)
+
+    total_days = (end_d - start_d).days + 1
+    exp_sum = 0.0
+    cur_d = start_d
+    for _ in range(total_days):
+        for t in by_day.get(cur_d, ()):
+            _apply_trade(t)
+        day_cost = sum(pos_cost.values())
+        exp_sum += max(0.0, day_cost / init_cap)
+        cur_d += timedelta(days=1)
+
+    return round(exp_sum / total_days, 4), total_days
+
+
+def calc_two_factor_attribution(total_roi_pct, bm_roi_pct, avg_exposure):
+    """雙因子歸因與等曝險基準拆解：
+    - 等曝險基準報酬 = avg_exposure * bm_roi_pct
+    - 低持股避險貢獻（Beta）= 等曝險基準報酬 - bm_roi_pct = -(1 - avg_exposure) * bm_roi_pct
+    - 持股部位選股超額（Alpha）= total_roi_pct - 等曝險基準報酬
+    恆等式：Beta + Alpha == total_roi_pct - bm_roi_pct（總超額報酬）
+    """
+    w = max(0.0, float(avg_exposure or 0.0))
+    r_tot = float(total_roi_pct or 0.0)
+    r_bm = float(bm_roi_pct or 0.0)
+    eq_bm = w * r_bm
+    excess = r_tot - r_bm
+    beta_c = eq_bm - r_bm
+    alpha_c = r_tot - eq_bm
+    invested_roi = (r_tot / w) if w >= 0.01 else None
+    return {
+        "avgExposurePct": round(w * 100.0, 1),
+        "equalExposureBmPct": round(eq_bm, 2),
+        "excessPct": round(excess, 2),
+        "betaContribPct": round(beta_c, 2),
+        "alphaContribPct": round(alpha_c, 2),
+        "investedRoiPct": round(invested_roi, 2) if invested_roi is not None else None,
+    }
+
+
+def calc_active_r_and_hwm(trades, positions, pos_unrealized_map, default_risk_r=DEFAULT_RISK_R_TWD):
+    """計算主動個股（排除原型 ETF）已平倉真實 R 倍數與獨立 HWM 高點回落。"""
+    base_r = float(default_risk_r or DEFAULT_RISK_R_TWD)
+    r_list = []
+    cum_realized = 0.0
+    hwm = 0.0
+
+    for t in sorted(trades or [], key=lambda x: str(x.get("time") or "")):
+        act = str(t.get("action") or "").upper()
+        code = str(t.get("code") or "").strip().upper()
+        name = str(t.get("name") or "")
+        if _is_proto_etf(code, name):
+            continue
+        if act == "SELL":
+            pnl = safe_float(t.get("realizedPnl"), 0.0) or 0.0
+            custom_r = safe_float(t.get("riskBudget"))
+            denom = custom_r if (custom_r and custom_r > 0) else base_r
+            if denom > 0:
+                r_list.append(pnl / denom)
+            cum_realized += pnl
+            if cum_realized > hwm:
+                hwm = cum_realized
+        elif act == "DIVIDEND":
+            amt = safe_float(t.get("amount"), 0.0) or 0.0
+            cum_realized += amt
+            if cum_realized > hwm:
+                hwm = cum_realized
+
+    active_unrealized = 0.0
+    for code, pos in (positions or {}).items():
+        if _is_proto_etf(code, (pos or {}).get("name", "")):
+            continue
+        active_unrealized += float((pos_unrealized_map or {}).get(code, 0.0) or 0.0)
+
+    active_cum_pnl = cum_realized + active_unrealized
+    if active_cum_pnl > hwm:
+        hwm = active_cum_pnl
+    drawdown = active_cum_pnl - hwm
+
+    if drawdown <= ACTIVE_HWM_RED_TWD:
+        dd_level = "RED"
+        dd_label = f"🔴 主動紅燈（已達 {ACTIVE_HWM_RED_TWD:,.0f} 元，強制停權 10 交易日復盤）"
+    elif drawdown <= ACTIVE_HWM_YELLOW_TWD:
+        dd_level = "YELLOW"
+        dd_label = f"🟡 主動黃燈（已達 {ACTIVE_HWM_YELLOW_TWD:,.0f} 元，單筆風險減半至 1,500 元）"
+    else:
+        buf = abs(ACTIVE_HWM_YELLOW_TWD) + drawdown
+        dd_level = "OK"
+        dd_label = f"🟢 正常（距 -8,000 黃燈緩衝 {buf:,.0f} 元）"
+
+    return {
+        "defaultRiskR": base_r,
+        "closedCount": len(r_list),
+        "totalR": round(sum(r_list), 2) if r_list else 0.0,
+        "avgR": round(sum(r_list) / len(r_list), 2) if r_list else 0.0,
+        "bestR": round(max(r_list), 2) if r_list else None,
+        "worstR": round(min(r_list), 2) if r_list else None,
+        "activeRealizedPnl": round(cum_realized, 2),
+        "activeUnrealizedPnl": round(active_unrealized, 2),
+        "activeCumPnl": round(active_cum_pnl, 2),
+        "hwm": round(hwm, 2),
+        "drawdown": round(drawdown, 2),
+        "statusLevel": dd_level,
+        "statusLabel": dd_label,
+    }
+
+
 def print_report(weekly_mode=False):
     journal = load_journal()
     now_tw = datetime.now(TZ_TW)
@@ -1376,8 +1598,10 @@ def print_report(weekly_mode=False):
     quotes = fetch_live_quotes_batch(all_codes, mkt_map)
 
     pos_rows = []
+    pos_unrealized_map = {}
     total_mv = 0.0
     total_unrealized = 0.0
+    est_sell_friction = 0.0
     for code, pos in positions.items():
         item = by_code.get(code) or {}
         q = quotes.get(code)
@@ -1391,6 +1615,8 @@ def print_report(weekly_mode=False):
         roi = (net_pnl / cost * 100.0) if cost > 0 else 0.0
         total_mv += mv
         total_unrealized += net_pnl
+        est_sell_friction += sell_fee + sell_tax
+        pos_unrealized_map[code] = net_pnl
 
         stop_p = pos.get("stopLoss") or (safe_float(item.get("breakoutStop")) if str(pos.get("strategy") or "") in ("強勢", "BREAKOUT") else safe_float(item.get("stopLoss")))
         target_p = pos.get("targetSell") or safe_float(item.get("targetSell"))
@@ -1423,24 +1649,47 @@ def print_report(weekly_mode=False):
             "status": status,
         })
 
-    sells = [t for t in (journal.get("trades") or []) if t.get("action") == "SELL"]
-    divs = [t for t in (journal.get("trades") or []) if t.get("action") == "DIVIDEND"]
+    trades = journal.get("trades") or []
+    sells = [t for t in trades if t.get("action") == "SELL"]
+    divs = [t for t in trades if t.get("action") == "DIVIDEND"]
     total_realized = sum(safe_float(t.get("realizedPnl"), 0.0) or 0.0 for t in sells)
     total_div = sum(safe_float(t.get("amount"), 0.0) or 0.0 for t in divs)
-    total_equity = cash_bal + total_mv
-    total_pnl = total_equity - init_cap
-    total_roi = (total_pnl / init_cap * 100.0) if init_cap > 0 else 0.0
+
+    rec = calc_reconciliation_metrics(
+        init_cap=init_cap,
+        cash_bal=cash_bal,
+        total_mv=total_mv,
+        est_sell_friction=est_sell_friction,
+        total_realized=total_realized,
+        total_unrealized=total_unrealized,
+        total_div=total_div,
+    )
+    total_equity = rec["marketEquity"]
+    total_pnl = rec["marketPnl"]
+    total_roi = rec["marketRoiPct"]
     holding_ratio = (total_mv / total_equity * 100.0) if total_equity > 0 else 0.0
     _, cb_msg = get_circuit_breaker_status(total_equity, init_cap)
+    active_stats = calc_active_r_and_hwm(trades, positions, pos_unrealized_map)
 
     title = "📊 20 萬系統實測週報" if weekly_mode else "💼 20 萬實測帳戶即時狀態"
     print(f"# {title}（{now_tw.strftime('%Y-%m-%d %H:%M')}）\n")
     print(f"- **初始資金**：{init_cap:,.0f} 元（起始日：{journal.get('startDate')}）")
-    print(f"- **目前總資產**：**{total_equity:,.0f} 元**（累計總損益 **{total_pnl:+,.0f} 元 / {total_roi:+.2f}%**）")
+    print(
+        f"- **市價總資產**：**{total_equity:,.0f} 元**（市價損益 **{total_pnl:+,.0f} 元 / {total_roi:+.2f}%**，未扣預計賣出費稅）"
+    )
+    print(
+        f"- **清算淨值（對平口徑）**：**{rec['liquidationEquity']:,.0f} 元**（清算損益 **{rec['liquidationPnl']:+,.0f} 元 / {rec['liquidationRoiPct']:+.2f}%**｜預計賣出費稅 {rec['estSellFriction']:,.0f} 元）"
+    )
     print(f"- **本金保護狀態**：{cb_msg}")
     print(f"- **目前持股比例**：**{holding_ratio:.1f}%**（持股總市值約 {total_mv:,.0f} 元｜剩餘可動用資金 {cash_bal:,.0f} 元｜大盤溫度計建議：{thermo_label}）")
     div_str = f"｜累計現金股息 +{total_div:,.0f} 元" if total_div > 0 else ""
-    print(f"- **損益拆分**：未實現淨損益 {total_unrealized:+,.0f} 元｜已實現淨損益 {total_realized:+,.0f} 元{div_str}")
+    print(
+        f"- **損益拆分（對平清算損益）**：未實現淨損益 {total_unrealized:+,.0f} 元 ＋ 已實現淨損益 {total_realized:+,.0f} 元{div_str} ＝ **{rec['componentsSum']:+,.0f} 元**"
+    )
+    dd_disp = "0 元" if abs(active_stats["drawdown"]) < 0.5 else f"{active_stats['drawdown']:,.0f} 元"
+    print(
+        f"- **主動單獨立回撤（不含原型 ETF）**：累計交易損益 {active_stats['activeCumPnl']:+,.0f} 元｜歷史高點 {active_stats['hwm']:+,.0f} 元｜HWM 回落 **{dd_disp}**（{active_stats['statusLabel']}）"
+    )
 
     if weekly_mode:
         bm_start = safe_float(journal.get("benchmarkStartPrice"))
@@ -1448,8 +1697,15 @@ def print_report(weekly_mode=False):
         bm_curr = (bm_q["price"] if bm_q else None) or safe_float((by_code.get("0050") or {}).get("price"))
         if bm_start and bm_curr:
             bm_roi = ((bm_curr - bm_start) / bm_start) * 100.0
-            alpha = total_roi - bm_roi
-            print(f"- **同期 0050 大盤對照**：0050 自 {bm_start} → {bm_curr}（{bm_roi:+.2f}%）｜實測超額報酬 **{alpha:+.2f}%**")
+            avg_exp, exp_days = calc_time_weighted_avg_exposure(journal, end_date=now_tw.date())
+            attr = calc_two_factor_attribution(total_roi, bm_roi, avg_exp)
+            print(f"- **同期 0050 大盤對照**：0050 自 {bm_start} → {bm_curr}（{bm_roi:+.2f}%）｜實測超額報酬 **{attr['excessPct']:+.2f}%**")
+            inv_txt = f"｜投入資金換算報酬 {attr['investedRoiPct']:+.2f}%" if attr["investedRoiPct"] is not None else ""
+            print(
+                f"- **雙因子歸因（{exp_days} 日時間加權平均持股 {attr['avgExposurePct']:.1f}%，期末 {holding_ratio:.1f}%）**："
+                f"等曝險 0050 基準 {attr['equalExposureBmPct']:+.2f}% → "
+                f"低持股避險貢獻（Beta）**{attr['betaContribPct']:+.2f}%** ＋ 選股超額（Alpha）**{attr['alphaContribPct']:+.2f}%**{inv_txt}"
+            )
 
     print("\n## 目前持倉明細")
     if pos_rows:
@@ -1466,6 +1722,12 @@ def print_report(weekly_mode=False):
         if sells:
             wins = [t for t in sells if (t.get("realizedPnl") or 0) > 0]
             print(f"- 累計平倉 **{len(sells)} 筆**｜勝率 **{len(wins) / len(sells) * 100:.1f}%**（{len(wins)} 勝 {len(sells) - len(wins)} 敗）")
+            if active_stats["closedCount"] > 0:
+                print(
+                    f"- **主動單真實 R 倍數**（1R = {active_stats['defaultRiskR']:,.0f} 元，不含原型 ETF）："
+                    f"共 {active_stats['closedCount']} 筆｜累計 **{active_stats['totalR']:+.2f} R**｜"
+                    f"平均 **{active_stats['avgR']:+.2f} R**（最佳 {active_stats['bestR']:+.2f} R / 最差 {active_stats['worstR']:+.2f} R）"
+                )
             by_strat = {}
             for t in sells:
                 s_key = t.get("strategy") or "其他"
