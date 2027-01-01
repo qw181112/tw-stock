@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2027-01-01 00:49",
+  "updatedAt": "2027-01-01 16:11",
   "tradingDates": [
     "2026-11-27",
     "2026-11-30",
@@ -532,7 +532,20 @@
           "momentumScore": 0,
           "breakoutTier": "",
           "warnings": [],
-          "hasWarning": false
+          "hasWarning": false,
+          "evalT10": {
+            "entryDate": "2026-12-01",
+            "exitDate": "2026-12-15",
+            "entryPrice": 30.7,
+            "exitPriceAdj": 26.95,
+            "t10RetPct": -12.21,
+            "bench0050RetPct": -13.18,
+            "t10ExcessPct": 0.96,
+            "mfePct": 0.16,
+            "maePct": -12.21,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "3045",
@@ -3827,7 +3840,20 @@
           "momentumScore": 0,
           "breakoutTier": "",
           "warnings": [],
-          "hasWarning": false
+          "hasWarning": false,
+          "evalT10": {
+            "entryDate": "2026-12-07",
+            "exitDate": "2026-12-21",
+            "entryPrice": 61.3,
+            "exitPriceAdj": 60.1,
+            "t10RetPct": -1.96,
+            "bench0050RetPct": 1.64,
+            "t10ExcessPct": -3.59,
+            "mfePct": 1.47,
+            "maePct": -10.28,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 0
+          }
         },
         {
           "code": "2603",
@@ -7714,7 +7740,20 @@
           "warnings": [],
           "hasWarning": false,
           "pressureWarning": false,
-          "coreWarning": false
+          "coreWarning": false,
+          "evalT10": {
+            "entryDate": "2026-12-15",
+            "exitDate": "2026-12-30",
+            "entryPrice": 43.35,
+            "exitPriceAdj": 47.5,
+            "t10RetPct": 9.57,
+            "bench0050RetPct": 7.65,
+            "t10ExcessPct": 1.93,
+            "mfePct": 9.92,
+            "maePct": 2.31,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 1
+          }
         },
         {
           "code": "2610",
@@ -8645,7 +8684,7 @@
             "mfePct": 4.45,
             "maePct": -15.24,
             "exDivGapTotal": 0.0,
-            "intradayOhlcDays": 1
+            "intradayOhlcDays": 2
           }
         },
         {
@@ -8679,7 +8718,7 @@
             "mfePct": 6.58,
             "maePct": -7.21,
             "exDivGapTotal": 0.0,
-            "intradayOhlcDays": 1
+            "intradayOhlcDays": 2
           }
         },
         {
@@ -8701,7 +8740,20 @@
           "warnings": [],
           "hasWarning": false,
           "pressureWarning": false,
-          "coreWarning": false
+          "coreWarning": false,
+          "evalT10": {
+            "entryDate": "2026-12-16",
+            "exitDate": "2026-12-31",
+            "entryPrice": 105.0,
+            "exitPriceAdj": 94.7,
+            "t10RetPct": -9.81,
+            "bench0050RetPct": 5.09,
+            "t10ExcessPct": -14.9,
+            "mfePct": 10.0,
+            "maePct": -11.05,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 2
+          }
         },
         {
           "code": "2466",
@@ -8731,10 +8783,10 @@
             "t10RetPct": 16.69,
             "bench0050RetPct": 5.09,
             "t10ExcessPct": 11.6,
-            "mfePct": 16.69,
+            "mfePct": 24.13,
             "maePct": -12.97,
             "exDivGapTotal": 0.0,
-            "intradayOhlcDays": 4
+            "intradayOhlcDays": 5
           }
         },
         {
@@ -8790,7 +8842,20 @@
           "warnings": [],
           "hasWarning": false,
           "pressureWarning": false,
-          "coreWarning": false
+          "coreWarning": false,
+          "evalT10": {
+            "entryDate": "2026-12-16",
+            "exitDate": "2026-12-31",
+            "entryPrice": 44.35,
+            "exitPriceAdj": 48.8,
+            "t10RetPct": 10.03,
+            "bench0050RetPct": 5.09,
+            "t10ExcessPct": 4.95,
+            "mfePct": 10.03,
+            "maePct": 1.58,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 2
+          }
         },
         {
           "code": "2355",
@@ -8811,7 +8876,20 @@
           "warnings": [],
           "hasWarning": false,
           "pressureWarning": false,
-          "coreWarning": false
+          "coreWarning": false,
+          "evalT10": {
+            "entryDate": "2026-12-16",
+            "exitDate": "2026-12-31",
+            "entryPrice": 58.6,
+            "exitPriceAdj": 59.0,
+            "t10RetPct": 0.68,
+            "bench0050RetPct": 5.09,
+            "t10ExcessPct": -4.4,
+            "mfePct": 8.19,
+            "maePct": -5.63,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 3
+          }
         },
         {
           "code": "2468",
@@ -8844,7 +8922,7 @@
             "mfePct": 5.09,
             "maePct": -15.42,
             "exDivGapTotal": 0.0,
-            "intradayOhlcDays": 1
+            "intradayOhlcDays": 2
           }
         },
         {
@@ -8866,7 +8944,20 @@
           "warnings": [],
           "hasWarning": false,
           "pressureWarning": false,
-          "coreWarning": false
+          "coreWarning": false,
+          "evalT10": {
+            "entryDate": "2026-12-16",
+            "exitDate": "2026-12-31",
+            "entryPrice": 129.5,
+            "exitPriceAdj": 129.0,
+            "t10RetPct": -0.39,
+            "bench0050RetPct": 5.09,
+            "t10ExcessPct": -5.47,
+            "mfePct": 0.0,
+            "maePct": -3.47,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 3
+          }
         },
         {
           "code": "3443",
@@ -8896,10 +8987,10 @@
             "t10RetPct": 3.1,
             "bench0050RetPct": 5.09,
             "t10ExcessPct": -1.98,
-            "mfePct": 4.39,
+            "mfePct": 4.77,
             "maePct": -8.78,
             "exDivGapTotal": 0.0,
-            "intradayOhlcDays": 1
+            "intradayOhlcDays": 2
           }
         }
       ],
@@ -8969,7 +9060,7 @@
             "mfePct": 0.86,
             "maePct": -2.59,
             "exDivGapTotal": 0.0,
-            "intradayOhlcDays": 4
+            "intradayOhlcDays": 5
           }
         },
         {
@@ -9003,7 +9094,7 @@
             "mfePct": 4.45,
             "maePct": -15.24,
             "exDivGapTotal": 0.0,
-            "intradayOhlcDays": 1
+            "intradayOhlcDays": 2
           }
         },
         {
@@ -9037,7 +9128,7 @@
             "mfePct": 5.09,
             "maePct": -15.42,
             "exDivGapTotal": 0.0,
-            "intradayOhlcDays": 1
+            "intradayOhlcDays": 2
           }
         },
         {
@@ -9068,10 +9159,10 @@
             "t10RetPct": 23.87,
             "bench0050RetPct": 5.09,
             "t10ExcessPct": 18.78,
-            "mfePct": 23.87,
+            "mfePct": 26.88,
             "maePct": 8.39,
             "exDivGapTotal": 0.0,
-            "intradayOhlcDays": 1
+            "intradayOhlcDays": 2
           }
         },
         {
@@ -9105,10 +9196,10 @@
             "t10RetPct": 54.42,
             "bench0050RetPct": 5.09,
             "t10ExcessPct": 49.34,
-            "mfePct": 54.42,
+            "mfePct": 59.86,
             "maePct": 5.78,
             "exDivGapTotal": 0.0,
-            "intradayOhlcDays": 1
+            "intradayOhlcDays": 2
           }
         },
         {
@@ -9133,7 +9224,20 @@
           ],
           "hasWarning": true,
           "pressureWarning": false,
-          "coreWarning": true
+          "coreWarning": true,
+          "evalT10": {
+            "entryDate": "2026-12-16",
+            "exitDate": "2026-12-31",
+            "entryPrice": 74.2,
+            "exitPriceAdj": 97.2,
+            "t10RetPct": 31.0,
+            "bench0050RetPct": 5.09,
+            "t10ExcessPct": 25.91,
+            "mfePct": 31.0,
+            "maePct": 5.26,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 4
+          }
         },
         {
           "code": "7765",
@@ -9169,7 +9273,7 @@
             "mfePct": 85.25,
             "maePct": 9.98,
             "exDivGapTotal": 0.0,
-            "intradayOhlcDays": 1
+            "intradayOhlcDays": 2
           }
         },
         {
@@ -9193,7 +9297,20 @@
           ],
           "hasWarning": true,
           "pressureWarning": false,
-          "coreWarning": true
+          "coreWarning": true,
+          "evalT10": {
+            "entryDate": "2026-12-16",
+            "exitDate": "2026-12-31",
+            "entryPrice": 1415.0,
+            "exitPriceAdj": 1660.0,
+            "t10RetPct": 17.31,
+            "bench0050RetPct": 5.09,
+            "t10ExcessPct": 12.23,
+            "mfePct": 26.5,
+            "maePct": 1.77,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 3
+          }
         },
         {
           "code": "1795",
@@ -9217,7 +9334,20 @@
           ],
           "hasWarning": true,
           "pressureWarning": false,
-          "coreWarning": true
+          "coreWarning": true,
+          "evalT10": {
+            "entryDate": "2026-12-16",
+            "exitDate": "2026-12-31",
+            "entryPrice": 153.0,
+            "exitPriceAdj": 175.0,
+            "t10RetPct": 14.38,
+            "bench0050RetPct": 5.09,
+            "t10ExcessPct": 9.29,
+            "mfePct": 21.24,
+            "maePct": 2.29,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 5
+          }
         }
       ],
       "warnedHighScore": [
@@ -9251,10 +9381,10 @@
             "t10RetPct": 11.29,
             "bench0050RetPct": 5.09,
             "t10ExcessPct": 6.21,
-            "mfePct": 11.29,
+            "mfePct": 11.7,
             "maePct": 3.29,
             "exDivGapTotal": 0.0,
-            "intradayOhlcDays": 1
+            "intradayOhlcDays": 2
           }
         },
         {
@@ -9290,7 +9420,7 @@
             "mfePct": 9.88,
             "maePct": -18.28,
             "exDivGapTotal": 0.0,
-            "intradayOhlcDays": 1
+            "intradayOhlcDays": 2
           }
         },
         {
@@ -9324,10 +9454,10 @@
             "t10RetPct": 54.42,
             "bench0050RetPct": 5.09,
             "t10ExcessPct": 49.34,
-            "mfePct": 54.42,
+            "mfePct": 59.86,
             "maePct": 5.78,
             "exDivGapTotal": 0.0,
-            "intradayOhlcDays": 1
+            "intradayOhlcDays": 2
           }
         },
         {
@@ -9352,7 +9482,20 @@
           ],
           "hasWarning": true,
           "pressureWarning": false,
-          "coreWarning": true
+          "coreWarning": true,
+          "evalT10": {
+            "entryDate": "2026-12-16",
+            "exitDate": "2026-12-31",
+            "entryPrice": 74.2,
+            "exitPriceAdj": 97.2,
+            "t10RetPct": 31.0,
+            "bench0050RetPct": 5.09,
+            "t10ExcessPct": 25.91,
+            "mfePct": 31.0,
+            "maePct": 5.26,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 4
+          }
         },
         {
           "code": "7765",
@@ -9388,7 +9531,7 @@
             "mfePct": 85.25,
             "maePct": 9.98,
             "exDivGapTotal": 0.0,
-            "intradayOhlcDays": 1
+            "intradayOhlcDays": 2
           }
         },
         {
@@ -9425,7 +9568,7 @@
             "mfePct": 9.41,
             "maePct": -15.94,
             "exDivGapTotal": 0.0,
-            "intradayOhlcDays": 1
+            "intradayOhlcDays": 2
           }
         },
         {
@@ -9458,10 +9601,10 @@
             "t10RetPct": 28.62,
             "bench0050RetPct": 5.09,
             "t10ExcessPct": 23.53,
-            "mfePct": 31.99,
+            "mfePct": 36.03,
             "maePct": 3.82,
             "exDivGapTotal": 0.0,
-            "intradayOhlcDays": 1
+            "intradayOhlcDays": 2
           }
         },
         {
@@ -9522,7 +9665,20 @@
           ],
           "hasWarning": true,
           "pressureWarning": false,
-          "coreWarning": true
+          "coreWarning": true,
+          "evalT10": {
+            "entryDate": "2026-12-16",
+            "exitDate": "2026-12-31",
+            "entryPrice": 1415.0,
+            "exitPriceAdj": 1660.0,
+            "t10RetPct": 17.31,
+            "bench0050RetPct": 5.09,
+            "t10ExcessPct": 12.23,
+            "mfePct": 26.5,
+            "maePct": 1.77,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 3
+          }
         },
         {
           "code": "1795",
@@ -9546,7 +9702,20 @@
           ],
           "hasWarning": true,
           "pressureWarning": false,
-          "coreWarning": true
+          "coreWarning": true,
+          "evalT10": {
+            "entryDate": "2026-12-16",
+            "exitDate": "2026-12-31",
+            "entryPrice": 153.0,
+            "exitPriceAdj": 175.0,
+            "t10RetPct": 14.38,
+            "bench0050RetPct": 5.09,
+            "t10ExcessPct": 9.29,
+            "mfePct": 21.24,
+            "maePct": 2.29,
+            "exDivGapTotal": 0.0,
+            "intradayOhlcDays": 5
+          }
         }
       ],
       "priceMap": {
@@ -19553,23 +19722,23 @@
     "2026-12-31": {
       "date": "2026-12-31",
       "strategyVersion": "v6.1",
-      "updatedAt": "2027-01-01 00:46",
+      "updatedAt": "2027-01-01 16:08",
       "benchmark0050": 90.9,
       "taiexClose": 38835.27,
       "usdTwd": 33.09,
-      "aboveMa20Pct": 59.2,
+      "aboveMa20Pct": 60.0,
       "highVolatility": true,
       "avgRange5Pct": 2.03,
-      "thermoLow": 45,
-      "thermoHigh": 60,
-      "thermoRegime": "中性震盪",
+      "thermoLow": 60,
+      "thermoHigh": 75,
+      "thermoRegime": "偏多積極",
       "topSubSectors": [
         {
           "name": "資訊服務",
           "count": 7,
           "upCount": 7,
           "aboveMa20Count": 6,
-          "avgChgPct": 8.01,
+          "avgChgPct": 7.92,
           "leaderCode": "2471",
           "leaderName": "資通",
           "leaderChgPct": 9.95
@@ -19577,22 +19746,22 @@
         {
           "name": "電機重電",
           "count": 5,
-          "upCount": 3,
+          "upCount": 4,
           "aboveMa20Count": 5,
-          "avgChgPct": 3.23,
+          "avgChgPct": 4.83,
           "leaderCode": "4540",
           "leaderName": "全球傳動",
           "leaderChgPct": 9.89
         },
         {
-          "name": "其他電子",
-          "count": 6,
-          "upCount": 4,
-          "aboveMa20Count": 4,
-          "avgChgPct": 1.5,
-          "leaderCode": "3450",
-          "leaderName": "聯鈞",
-          "leaderChgPct": 4.74
+          "name": "航運",
+          "count": 3,
+          "upCount": 3,
+          "aboveMa20Count": 3,
+          "avgChgPct": 3.95,
+          "leaderCode": "2634",
+          "leaderName": "漢翔",
+          "leaderChgPct": 8.56
         }
       ],
       "strategyA": [
@@ -19681,27 +19850,6 @@
           "coreWarning": false
         },
         {
-          "code": "3023",
-          "name": "信邦",
-          "subSector": "電子工",
-          "price": 307.5,
-          "isEtf": false,
-          "score": 98,
-          "momentumScore": 0,
-          "breakoutTier": "",
-          "rs5": -6.58,
-          "rs20": 16.27,
-          "atrPct": 7.09,
-          "volPeakDistPct": 12.68,
-          "noPeWarning": false,
-          "marginKnifeWarning": false,
-          "marginNet5": 27,
-          "warnings": [],
-          "hasWarning": false,
-          "pressureWarning": false,
-          "coreWarning": false
-        },
-        {
           "code": "2454",
           "name": "聯發科",
           "subSector": "半導體",
@@ -19717,48 +19865,6 @@
           "noPeWarning": false,
           "marginKnifeWarning": false,
           "marginNet5": -45,
-          "warnings": [],
-          "hasWarning": false,
-          "pressureWarning": false,
-          "coreWarning": false
-        },
-        {
-          "code": "3044",
-          "name": "健鼎",
-          "subSector": "電子工",
-          "price": 499.5,
-          "isEtf": false,
-          "score": 95,
-          "momentumScore": 0,
-          "breakoutTier": "",
-          "rs5": 0.63,
-          "rs20": 1.55,
-          "atrPct": 5.93,
-          "volPeakDistPct": 8.91,
-          "noPeWarning": false,
-          "marginKnifeWarning": false,
-          "marginNet5": 23,
-          "warnings": [],
-          "hasWarning": false,
-          "pressureWarning": false,
-          "coreWarning": false
-        },
-        {
-          "code": "4904",
-          "name": "遠傳",
-          "subSector": "通信網路",
-          "price": 103.0,
-          "isEtf": false,
-          "score": 93,
-          "momentumScore": 0,
-          "breakoutTier": "",
-          "rs5": -3.22,
-          "rs20": 5.86,
-          "atrPct": 2.32,
-          "volPeakDistPct": 7.77,
-          "noPeWarning": false,
-          "marginKnifeWarning": false,
-          "marginNet5": -56,
           "warnings": [],
           "hasWarning": false,
           "pressureWarning": false,
@@ -19805,9 +19911,93 @@
           "hasWarning": false,
           "pressureWarning": false,
           "coreWarning": false
+        },
+        {
+          "code": "2618",
+          "name": "長榮航",
+          "subSector": "航運",
+          "price": 48.8,
+          "isEtf": false,
+          "score": 91,
+          "momentumScore": 83,
+          "breakoutTier": "",
+          "rs5": 2.58,
+          "rs20": 10.02,
+          "atrPct": 4.02,
+          "volPeakDistPct": 2.36,
+          "noPeWarning": false,
+          "marginKnifeWarning": false,
+          "marginNet5": -623,
+          "warnings": [],
+          "hasWarning": false,
+          "pressureWarning": false,
+          "coreWarning": false
+        },
+        {
+          "code": "3147",
+          "name": "大綜",
+          "subSector": "資訊服務",
+          "price": 395.0,
+          "isEtf": false,
+          "score": 91,
+          "momentumScore": 88,
+          "breakoutTier": "",
+          "rs5": 7.86,
+          "rs20": 44.94,
+          "atrPct": 8.1,
+          "volPeakDistPct": 3.29,
+          "noPeWarning": false,
+          "marginKnifeWarning": true,
+          "marginNet5": 1027,
+          "warnings": [],
+          "hasWarning": false,
+          "pressureWarning": false,
+          "coreWarning": false
+        },
+        {
+          "code": "3661",
+          "name": "世芯-KY",
+          "subSector": "半導體",
+          "price": 3965.0,
+          "isEtf": false,
+          "score": 88,
+          "momentumScore": 0,
+          "breakoutTier": "",
+          "rs5": -9.8,
+          "rs20": 6.75,
+          "atrPct": 8.0,
+          "volPeakDistPct": 21.56,
+          "noPeWarning": false,
+          "marginKnifeWarning": false,
+          "marginNet5": -144,
+          "warnings": [],
+          "hasWarning": false,
+          "pressureWarning": false,
+          "coreWarning": false
         }
       ],
       "strategyB": [
+        {
+          "code": "2451",
+          "name": "創見",
+          "subSector": "半導體",
+          "price": 309.0,
+          "isEtf": false,
+          "score": 73,
+          "momentumScore": 96,
+          "breakoutTier": "MAIN",
+          "rs5": 1.8,
+          "rs20": 35.42,
+          "atrPct": 5.18,
+          "volPeakDistPct": -7.44,
+          "noPeWarning": false,
+          "marginKnifeWarning": false,
+          "marginNet5": -512,
+          "warnings": [],
+          "hasWarning": false,
+          "pressureWarning": false,
+          "coreWarning": false
+        },
         {
           "code": "2603",
           "name": "長榮",
@@ -19851,21 +20041,21 @@
           "coreWarning": false
         },
         {
-          "code": "2353",
-          "name": "宏碁",
-          "subSector": "電子工",
-          "price": 31.15,
+          "code": "2912",
+          "name": "統一超",
+          "subSector": "貿易百貨",
+          "price": 207.0,
           "isEtf": false,
-          "score": 76,
-          "momentumScore": 86,
+          "score": 53,
+          "momentumScore": 74,
           "breakoutTier": "CANDIDATE",
-          "rs5": 4.34,
-          "rs20": 18.11,
-          "atrPct": 2.89,
-          "volPeakDistPct": 10.59,
+          "rs5": -0.7,
+          "rs20": 8.08,
+          "atrPct": 1.4,
+          "volPeakDistPct": 0.24,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": -979,
+          "marginNet5": -54,
           "warnings": [],
           "hasWarning": false,
           "pressureWarning": false,
@@ -19893,6 +20083,30 @@
           "coreWarning": false
         },
         {
+          "code": "6214",
+          "name": "精誠",
+          "subSector": "資訊服務",
+          "price": 259.0,
+          "isEtf": false,
+          "score": 76,
+          "momentumScore": 88,
+          "breakoutTier": "MAIN",
+          "rs5": 6.01,
+          "rs20": 48.95,
+          "atrPct": 5.61,
+          "volPeakDistPct": 0.58,
+          "noPeWarning": false,
+          "marginKnifeWarning": false,
+          "marginNet5": 154,
+          "warnings": [
+            "前波壓力",
+            "急漲"
+          ],
+          "hasWarning": true,
+          "pressureWarning": true,
+          "coreWarning": true
+        },
+        {
           "code": "3147",
           "name": "大綜",
           "subSector": "資訊服務",
@@ -19916,24 +20130,46 @@
           "coreWarning": false
         },
         {
-          "code": "3022",
-          "name": "威強電",
-          "subSector": "電子工",
-          "price": 111.0,
+          "code": "2618",
+          "name": "長榮航",
+          "subSector": "航運",
+          "price": 48.8,
           "isEtf": false,
-          "score": 76,
-          "momentumScore": 84,
+          "score": 91,
+          "momentumScore": 83,
           "breakoutTier": "MAIN",
-          "rs5": 16.58,
-          "rs20": 68.86,
-          "atrPct": 5.66,
-          "volPeakDistPct": -2.25,
+          "rs5": 2.58,
+          "rs20": 10.02,
+          "atrPct": 4.02,
+          "volPeakDistPct": 2.36,
           "noPeWarning": false,
           "marginKnifeWarning": false,
-          "marginNet5": 1903,
+          "marginNet5": -623,
           "warnings": [
-            "5日大漲",
-            "急漲"
+            "前波壓力"
+          ],
+          "hasWarning": true,
+          "pressureWarning": true,
+          "coreWarning": false
+        },
+        {
+          "code": "6166",
+          "name": "凌華",
+          "subSector": "電子工",
+          "price": 139.0,
+          "isEtf": false,
+          "score": 76,
+          "momentumScore": 82,
+          "breakoutTier": "MAIN",
+          "rs5": 2.31,
+          "rs20": 58.44,
+          "atrPct": 7.5,
+          "volPeakDistPct": 8.63,
+          "noPeWarning": false,
+          "marginKnifeWarning": false,
+          "marginNet5": 146,
+          "warnings": [
+            "上影線"
           ],
           "hasWarning": true,
           "pressureWarning": false,
@@ -19942,7 +20178,7 @@
         {
           "code": "2480",
           "name": "敦陽科",
-          "subSector": "資訊服務",
+          "subSector": "電子工",
           "price": 255.5,
           "isEtf": false,
           "score": 76,
@@ -19961,78 +20197,6 @@
           ],
           "hasWarning": true,
           "pressureWarning": false,
-          "coreWarning": true
-        },
-        {
-          "code": "8099",
-          "name": "大世科",
-          "subSector": "資訊服務",
-          "price": 232.0,
-          "isEtf": false,
-          "score": 66,
-          "momentumScore": 79,
-          "breakoutTier": "MAIN",
-          "rs5": 39.45,
-          "rs20": 30.26,
-          "atrPct": 7.38,
-          "volPeakDistPct": -8.84,
-          "noPeWarning": false,
-          "marginKnifeWarning": false,
-          "marginNet5": 213,
-          "warnings": [
-            "5日大漲",
-            "急漲"
-          ],
-          "hasWarning": true,
-          "pressureWarning": false,
-          "coreWarning": true
-        },
-        {
-          "code": "2466",
-          "name": "冠西電",
-          "subSector": "光電",
-          "price": 454.5,
-          "isEtf": false,
-          "score": 71,
-          "momentumScore": 72,
-          "breakoutTier": "MAIN",
-          "rs5": 26.97,
-          "rs20": 16.44,
-          "atrPct": 7.49,
-          "volPeakDistPct": -24.42,
-          "noPeWarning": true,
-          "marginKnifeWarning": false,
-          "marginNet5": -620,
-          "warnings": [
-            "5日大漲",
-            "上影線"
-          ],
-          "hasWarning": true,
-          "pressureWarning": false,
-          "coreWarning": true
-        },
-        {
-          "code": "3029",
-          "name": "零壹",
-          "subSector": "資訊服務",
-          "price": 194.0,
-          "isEtf": false,
-          "score": 76,
-          "momentumScore": 71,
-          "breakoutTier": "MAIN",
-          "rs5": 13.73,
-          "rs20": 53.95,
-          "atrPct": 6.72,
-          "volPeakDistPct": 2.58,
-          "noPeWarning": false,
-          "marginKnifeWarning": false,
-          "marginNet5": 890,
-          "warnings": [
-            "5日大漲",
-            "前波壓力"
-          ],
-          "hasWarning": true,
-          "pressureWarning": true,
           "coreWarning": true
         }
       ],
@@ -20059,6 +20223,29 @@
           "hasWarning": true,
           "pressureWarning": false,
           "coreWarning": true
+        },
+        {
+          "code": "2618",
+          "name": "長榮航",
+          "subSector": "航運",
+          "price": 48.8,
+          "isEtf": false,
+          "score": 91,
+          "momentumScore": 83,
+          "breakoutTier": "MAIN",
+          "rs5": 2.58,
+          "rs20": 10.02,
+          "atrPct": 4.02,
+          "volPeakDistPct": 2.36,
+          "noPeWarning": false,
+          "marginKnifeWarning": false,
+          "marginNet5": -623,
+          "warnings": [
+            "前波壓力"
+          ],
+          "hasWarning": true,
+          "pressureWarning": true,
+          "coreWarning": false
         },
         {
           "code": "3147",
@@ -20107,6 +20294,29 @@
           "coreWarning": true
         },
         {
+          "code": "6166",
+          "name": "凌華",
+          "subSector": "電子工",
+          "price": 139.0,
+          "isEtf": false,
+          "score": 76,
+          "momentumScore": 82,
+          "breakoutTier": "MAIN",
+          "rs5": 2.31,
+          "rs20": 58.44,
+          "atrPct": 7.5,
+          "volPeakDistPct": 8.63,
+          "noPeWarning": false,
+          "marginKnifeWarning": false,
+          "marginNet5": 146,
+          "warnings": [
+            "上影線"
+          ],
+          "hasWarning": true,
+          "pressureWarning": false,
+          "coreWarning": true
+        },
+        {
           "code": "2464",
           "name": "盟立",
           "subSector": "其他電子",
@@ -20127,30 +20337,6 @@
           ],
           "hasWarning": true,
           "pressureWarning": false,
-          "coreWarning": true
-        },
-        {
-          "code": "6416",
-          "name": "瑞祺電通",
-          "subSector": "通信網路",
-          "price": 227.0,
-          "isEtf": false,
-          "score": 76,
-          "momentumScore": 62,
-          "breakoutTier": "CANDIDATE",
-          "rs5": 29.72,
-          "rs20": 103.25,
-          "atrPct": 7.54,
-          "volPeakDistPct": 0.88,
-          "noPeWarning": false,
-          "marginKnifeWarning": false,
-          "marginNet5": 331,
-          "warnings": [
-            "5日大漲",
-            "前波壓力"
-          ],
-          "hasWarning": true,
-          "pressureWarning": true,
           "coreWarning": true
         },
         {
@@ -20178,6 +20364,54 @@
           "coreWarning": true
         },
         {
+          "code": "6416",
+          "name": "瑞祺電通",
+          "subSector": "通信網路",
+          "price": 227.0,
+          "isEtf": false,
+          "score": 76,
+          "momentumScore": 62,
+          "breakoutTier": "CANDIDATE",
+          "rs5": 29.72,
+          "rs20": 103.25,
+          "atrPct": 7.54,
+          "volPeakDistPct": 0.88,
+          "noPeWarning": false,
+          "marginKnifeWarning": false,
+          "marginNet5": 331,
+          "warnings": [
+            "5日大漲",
+            "前波壓力"
+          ],
+          "hasWarning": true,
+          "pressureWarning": true,
+          "coreWarning": true
+        },
+        {
+          "code": "2480",
+          "name": "敦陽科",
+          "subSector": "電子工",
+          "price": 255.5,
+          "isEtf": false,
+          "score": 76,
+          "momentumScore": 81,
+          "breakoutTier": "MAIN",
+          "rs5": 23.23,
+          "rs20": 43.97,
+          "atrPct": 5.4,
+          "volPeakDistPct": 0.0,
+          "noPeWarning": false,
+          "marginKnifeWarning": true,
+          "marginNet5": 835,
+          "warnings": [
+            "5日大漲",
+            "急漲"
+          ],
+          "hasWarning": true,
+          "pressureWarning": false,
+          "coreWarning": true
+        },
+        {
           "code": "4540",
           "name": "全球傳動",
           "subSector": "電機重電",
@@ -20200,77 +20434,6 @@
           "hasWarning": true,
           "pressureWarning": false,
           "coreWarning": true
-        },
-        {
-          "code": "3022",
-          "name": "威強電",
-          "subSector": "電子工",
-          "price": 111.0,
-          "isEtf": false,
-          "score": 76,
-          "momentumScore": 84,
-          "breakoutTier": "MAIN",
-          "rs5": 16.58,
-          "rs20": 68.86,
-          "atrPct": 5.66,
-          "volPeakDistPct": -2.25,
-          "noPeWarning": false,
-          "marginKnifeWarning": false,
-          "marginNet5": 1903,
-          "warnings": [
-            "5日大漲",
-            "急漲"
-          ],
-          "hasWarning": true,
-          "pressureWarning": false,
-          "coreWarning": true
-        },
-        {
-          "code": "2480",
-          "name": "敦陽科",
-          "subSector": "資訊服務",
-          "price": 255.5,
-          "isEtf": false,
-          "score": 76,
-          "momentumScore": 81,
-          "breakoutTier": "MAIN",
-          "rs5": 23.23,
-          "rs20": 43.97,
-          "atrPct": 5.4,
-          "volPeakDistPct": 0.0,
-          "noPeWarning": false,
-          "marginKnifeWarning": true,
-          "marginNet5": 835,
-          "warnings": [
-            "5日大漲",
-            "急漲"
-          ],
-          "hasWarning": true,
-          "pressureWarning": false,
-          "coreWarning": true
-        },
-        {
-          "code": "6690",
-          "name": "安碁資訊",
-          "subSector": "資訊服務",
-          "price": 449.5,
-          "isEtf": false,
-          "score": 76,
-          "momentumScore": 0,
-          "breakoutTier": "",
-          "rs5": 9.31,
-          "rs20": 99.61,
-          "atrPct": 9.05,
-          "volPeakDistPct": -9.34,
-          "noPeWarning": false,
-          "marginKnifeWarning": false,
-          "marginNet5": -370,
-          "warnings": [
-            "急漲"
-          ],
-          "hasWarning": true,
-          "pressureWarning": false,
-          "coreWarning": true
         }
       ],
       "priceMap": {
@@ -20278,16 +20441,13 @@
         "2468": 69.0,
         "3105": 562.0,
         "2357": 801.0,
-        "3023": 307.5,
         "2454": 3740.0,
-        "3044": 499.5,
-        "4904": 103.0,
         "3443": 6810.0,
         "2301": 229.5,
+        "2618": 48.8,
         "3147": 395.0,
         "3661": 3965.0,
         "2603": 271.0,
-        "2609": 62.7,
         "8996": 1265.0,
         "3529": 4035.0,
         "3491": 1530.0,
@@ -20296,104 +20456,130 @@
         "3231": 150.5,
         "2379": 959.0,
         "4576": 317.5,
-        "2353": 31.15,
+        "6166": 139.0,
+        "6414": 395.0,
         "1303": 181.5,
         "0050": 90.9,
         "6505": 79.3,
         "6285": 288.0,
+        "2049": 396.5,
         "3017": 2385.0,
         "6213": 421.0,
+        "2451": 309.0,
         "6446": 1445.0,
-        "6442": 988.0,
-        "2049": 396.5,
         "2395": 801.0,
+        "6442": 988.0,
         "6526": 896.0,
         "6182": 62.9,
-        "4938": 92.4,
         "4979": 305.0,
+        "2882": 94.4,
         "3704": 57.3,
         "3036": 200.5,
-        "4977": 139.5,
-        "3711": 511.0,
         "00406A": 6.27,
-        "009816": 13.3,
-        "8046": 484.5,
+        "3711": 511.0,
         "3189": 393.5,
         "2383": 3370.0,
+        "8046": 484.5,
         "2360": 958.0,
         "3016": 78.3,
         "6274": 552.0,
         "2308": 1115.0,
+        "6139": 659.0,
         "2359": 124.5,
-        "2313": 183.0,
-        "2327": 334.0,
         "2368": 619.0,
-        "4958": 268.5,
+        "2313": 183.0,
         "1802": 51.6,
-        "2449": 170.0,
+        "2327": 334.0,
+        "4958": 268.5,
         "3665": 1200.0,
         "3406": 677.0,
+        "2449": 170.0,
         "3081": 1370.0,
         "2317": 224.5,
+        "3034": 443.5,
         "6245": 166.0,
         "2303": 83.0,
         "00981A": 20.25,
-        "2455": 275.0,
-        "6669": 1580.0,
         "2382": 283.5,
+        "6669": 1580.0,
         "2376": 255.0,
-        "3605": 96.5,
+        "2912": 207.0,
+        "7750": 1660.0,
         "2408": 272.5,
-        "2492": 218.0,
         "3026": 310.0,
-        "6770": 47.75,
         "3481": 30.05,
         "2344": 98.0,
         "3702": 89.1,
-        "1519": 642.0,
         "3293": 808.0,
         "2412": 174.5,
         "2464": 207.5,
-        "6416": 227.0,
         "3029": 194.0,
-        "4540": 81.1,
-        "3022": 111.0,
+        "6416": 227.0,
         "2480": 255.5,
+        "4540": 81.1,
+        "6214": 259.0,
+        "2634": 60.9,
         "6690": 449.5,
         "3450": 287.5,
-        "2471": 110.5,
-        "2466": 454.5,
+        "2404": 946.0,
         "3014": 158.5,
+        "2466": 454.5,
         "3596": 226.0,
+        "2471": 110.5,
         "2881": 127.0,
+        "2892": 32.4,
         "3363": 251.0,
         "8099": 232.0,
+        "2801": 22.8,
+        "2883": 27.85,
         "3374": 277.0,
         "2345": 1875.0,
         "5483": 167.5,
+        "2884": 36.9,
         "3532": 198.0,
         "3653": 5460.0,
         "7765": 854.0,
-        "00632R": 11.15,
         "2887": 30.65,
+        "00632R": 11.15,
         "8299": 1845.0,
         "00631L": 24.22,
+        "2885": 58.2,
         "00685L": 7.82,
-        "2880": 35.45,
+        "5434": 407.5,
         "3037": 627.0,
-        "2347": 73.3,
         "3163": 404.5,
         "2886": 43.15,
         "2890": 32.6,
         "2059": 6200.0,
         "6805": 1325.0,
-        "4919": 119.0,
         "2891": 57.9,
         "6488": 604.0,
-        "6515": 2625.0,
         "3324": 775.0,
-        "1907": 24.2,
+        "7769": 2510.0,
         "5274": 9915.0,
+        "1301": 58.9,
+        "1519": 642.0,
+        "1795": 175.0,
+        "2316": 145.0,
+        "2353": 31.15,
+        "2355": 59.0,
+        "2377": 126.0,
+        "2610": 22.1,
+        "3023": 307.5,
+        "3035": 190.5,
+        "3044": 499.5,
+        "3045": 129.0,
+        "3605": 96.5,
+        "3701": 47.85,
+        "3706": 71.0,
+        "4904": 103.0,
+        "4916": 94.7,
+        "4919": 119.0,
+        "4938": 92.4,
+        "5388": 120.0,
+        "6271": 211.0,
+        "6472": 389.5,
+        "6614": 97.2,
         "2221": 117.5,
         "3260": 292.5,
         "3564": 62.5,
@@ -20418,12 +20604,631 @@
           "date": "2026-12-15",
           "gap": 60.47
         },
+        "5434": {
+          "date": "2026-12-23",
+          "gap": 1.25
+        },
         "6488": {
           "date": "2026-12-29",
           "gap": 6.0
         }
       },
       "ohlcMap": {
+        "00406A": {
+          "h": 6.29,
+          "l": 6.12,
+          "c": 6.27
+        },
+        "0050": {
+          "h": 91.35,
+          "l": 89.95,
+          "c": 90.9
+        },
+        "00631L": {
+          "h": 24.55,
+          "l": 23.75,
+          "c": 24.22
+        },
+        "00632R": {
+          "h": 11.27,
+          "l": 11.09,
+          "c": 11.15
+        },
+        "00685L": {
+          "h": 7.91,
+          "l": 7.67,
+          "c": 7.82
+        },
+        "00981A": {
+          "h": 20.48,
+          "l": 19.88,
+          "c": 20.25
+        },
+        "1301": {
+          "h": 59.9,
+          "l": 58.5,
+          "c": 58.9
+        },
+        "1303": {
+          "h": 186.5,
+          "l": 178.0,
+          "c": 181.5
+        },
+        "1519": {
+          "h": 660.0,
+          "l": 642.0,
+          "c": 642.0
+        },
+        "1795": {
+          "h": 175.0,
+          "l": 156.5,
+          "c": 175.0
+        },
+        "1802": {
+          "h": 53.2,
+          "l": 50.1,
+          "c": 51.6
+        },
+        "2049": {
+          "h": 406.5,
+          "l": 375.5,
+          "c": 396.5
+        },
+        "2059": {
+          "h": 6255.0,
+          "l": 6075.0,
+          "c": 6200.0
+        },
+        "2301": {
+          "h": 233.5,
+          "l": 225.0,
+          "c": 229.5
+        },
+        "2303": {
+          "h": 84.3,
+          "l": 82.4,
+          "c": 83.0
+        },
+        "2308": {
+          "h": 1125.0,
+          "l": 1075.0,
+          "c": 1115.0
+        },
+        "2313": {
+          "h": 186.5,
+          "l": 177.0,
+          "c": 183.0
+        },
+        "2316": {
+          "h": 147.5,
+          "l": 141.5,
+          "c": 145.0
+        },
+        "2317": {
+          "h": 225.0,
+          "l": 222.5,
+          "c": 224.5
+        },
+        "2327": {
+          "h": 339.0,
+          "l": 328.5,
+          "c": 334.0
+        },
+        "2330": {
+          "h": 2165.0,
+          "l": 2135.0,
+          "c": 2150.0
+        },
+        "2344": {
+          "h": 101.0,
+          "l": 98.0,
+          "c": 98.0
+        },
+        "2345": {
+          "h": 1875.0,
+          "l": 1750.0,
+          "c": 1875.0
+        },
+        "2353": {
+          "h": 31.15,
+          "l": 30.25,
+          "c": 31.15
+        },
+        "2355": {
+          "h": 60.9,
+          "l": 56.2,
+          "c": 59.0
+        },
+        "2357": {
+          "h": 804.0,
+          "l": 792.0,
+          "c": 801.0
+        },
+        "2359": {
+          "h": 131.0,
+          "l": 119.5,
+          "c": 124.5
+        },
+        "2360": {
+          "h": 975.0,
+          "l": 904.0,
+          "c": 958.0
+        },
+        "2368": {
+          "h": 624.0,
+          "l": 596.0,
+          "c": 619.0
+        },
+        "2376": {
+          "h": 263.5,
+          "l": 255.0,
+          "c": 255.0
+        },
+        "2377": {
+          "h": 127.0,
+          "l": 123.5,
+          "c": 126.0
+        },
+        "2379": {
+          "h": 959.0,
+          "l": 904.0,
+          "c": 959.0
+        },
+        "2382": {
+          "h": 286.0,
+          "l": 282.5,
+          "c": 283.5
+        },
+        "2383": {
+          "h": 3455.0,
+          "l": 3315.0,
+          "c": 3370.0
+        },
+        "2395": {
+          "h": 830.0,
+          "l": 790.0,
+          "c": 801.0
+        },
+        "2404": {
+          "h": 987.0,
+          "l": 922.0,
+          "c": 946.0
+        },
+        "2408": {
+          "h": 280.0,
+          "l": 272.5,
+          "c": 272.5
+        },
+        "2412": {
+          "h": 175.0,
+          "l": 171.0,
+          "c": 174.5
+        },
+        "2449": {
+          "h": 171.5,
+          "l": 163.5,
+          "c": 170.0
+        },
+        "2451": {
+          "h": 315.0,
+          "l": 296.5,
+          "c": 309.0
+        },
+        "2454": {
+          "h": 3765.0,
+          "l": 3640.0,
+          "c": 3740.0
+        },
+        "2464": {
+          "h": 223.5,
+          "l": 198.5,
+          "c": 207.5
+        },
+        "2466": {
+          "h": 483.5,
+          "l": 448.0,
+          "c": 454.5
+        },
+        "2468": {
+          "h": 70.1,
+          "l": 65.5,
+          "c": 69.0
+        },
+        "2471": {
+          "h": 110.5,
+          "l": 103.5,
+          "c": 110.5
+        },
+        "2480": {
+          "h": 255.5,
+          "l": 230.5,
+          "c": 255.5
+        },
+        "2603": {
+          "h": 272.0,
+          "l": 262.5,
+          "c": 271.0
+        },
+        "2610": {
+          "h": 22.1,
+          "l": 20.9,
+          "c": 22.1
+        },
+        "2618": {
+          "h": 48.8,
+          "l": 47.0,
+          "c": 48.8
+        },
+        "2634": {
+          "h": 61.2,
+          "l": 55.9,
+          "c": 60.9
+        },
+        "2801": {
+          "h": 22.85,
+          "l": 22.25,
+          "c": 22.8
+        },
+        "2881": {
+          "h": 129.0,
+          "l": 124.5,
+          "c": 127.0
+        },
+        "2882": {
+          "h": 95.4,
+          "l": 93.3,
+          "c": 94.4
+        },
+        "2883": {
+          "h": 29.0,
+          "l": 27.85,
+          "c": 27.85
+        },
+        "2884": {
+          "h": 36.9,
+          "l": 35.85,
+          "c": 36.9
+        },
+        "2885": {
+          "h": 59.6,
+          "l": 58.0,
+          "c": 58.2
+        },
+        "2886": {
+          "h": 43.15,
+          "l": 41.8,
+          "c": 43.15
+        },
+        "2887": {
+          "h": 31.35,
+          "l": 29.9,
+          "c": 30.65
+        },
+        "2890": {
+          "h": 32.6,
+          "l": 31.55,
+          "c": 32.6
+        },
+        "2891": {
+          "h": 58.4,
+          "l": 57.0,
+          "c": 57.9
+        },
+        "2892": {
+          "h": 32.4,
+          "l": 31.3,
+          "c": 32.4
+        },
+        "2912": {
+          "h": 207.5,
+          "l": 202.5,
+          "c": 207.0
+        },
+        "3008": {
+          "h": 4470.0,
+          "l": 4150.0,
+          "c": 4355.0
+        },
+        "3014": {
+          "h": 162.0,
+          "l": 145.0,
+          "c": 158.5
+        },
+        "3016": {
+          "h": 83.8,
+          "l": 76.4,
+          "c": 78.3
+        },
+        "3017": {
+          "h": 2420.0,
+          "l": 2320.0,
+          "c": 2385.0
+        },
+        "3023": {
+          "h": 312.0,
+          "l": 294.0,
+          "c": 307.5
+        },
+        "3026": {
+          "h": 319.5,
+          "l": 308.0,
+          "c": 310.0
+        },
+        "3029": {
+          "h": 199.0,
+          "l": 183.0,
+          "c": 194.0
+        },
+        "3034": {
+          "h": 470.0,
+          "l": 437.5,
+          "c": 443.5
+        },
+        "3035": {
+          "h": 193.0,
+          "l": 185.0,
+          "c": 190.5
+        },
+        "3036": {
+          "h": 212.5,
+          "l": 200.5,
+          "c": 200.5
+        },
+        "3037": {
+          "h": 646.0,
+          "l": 600.0,
+          "c": 627.0
+        },
+        "3044": {
+          "h": 502.0,
+          "l": 487.0,
+          "c": 499.5
+        },
+        "3045": {
+          "h": 129.5,
+          "l": 126.0,
+          "c": 129.0
+        },
+        "3189": {
+          "h": 404.5,
+          "l": 377.0,
+          "c": 393.5
+        },
+        "3231": {
+          "h": 150.5,
+          "l": 146.5,
+          "c": 150.5
+        },
+        "3406": {
+          "h": 704.0,
+          "l": 672.0,
+          "c": 677.0
+        },
+        "3443": {
+          "h": 6920.0,
+          "l": 6695.0,
+          "c": 6810.0
+        },
+        "3450": {
+          "h": 292.5,
+          "l": 268.5,
+          "c": 287.5
+        },
+        "3481": {
+          "h": 30.75,
+          "l": 30.05,
+          "c": 30.05
+        },
+        "3532": {
+          "h": 217.5,
+          "l": 194.5,
+          "c": 198.0
+        },
+        "3596": {
+          "h": 226.0,
+          "l": 201.0,
+          "c": 226.0
+        },
+        "3605": {
+          "h": 97.8,
+          "l": 95.4,
+          "c": 96.5
+        },
+        "3653": {
+          "h": 5580.0,
+          "l": 5395.0,
+          "c": 5460.0
+        },
+        "3661": {
+          "h": 4040.0,
+          "l": 3835.0,
+          "c": 3965.0
+        },
+        "3665": {
+          "h": 1220.0,
+          "l": 1160.0,
+          "c": 1200.0
+        },
+        "3701": {
+          "h": 49.1,
+          "l": 47.85,
+          "c": 47.85
+        },
+        "3702": {
+          "h": 91.6,
+          "l": 87.0,
+          "c": 89.1
+        },
+        "3704": {
+          "h": 60.6,
+          "l": 57.3,
+          "c": 57.3
+        },
+        "3706": {
+          "h": 71.1,
+          "l": 68.7,
+          "c": 71.0
+        },
+        "3711": {
+          "h": 519.0,
+          "l": 500.0,
+          "c": 511.0
+        },
+        "3715": {
+          "h": 169.0,
+          "l": 154.0,
+          "c": 163.5
+        },
+        "4540": {
+          "h": 81.1,
+          "l": 72.6,
+          "c": 81.1
+        },
+        "4576": {
+          "h": 329.5,
+          "l": 294.0,
+          "c": 317.5
+        },
+        "4904": {
+          "h": 103.0,
+          "l": 100.5,
+          "c": 103.0
+        },
+        "4916": {
+          "h": 95.9,
+          "l": 93.4,
+          "c": 94.7
+        },
+        "4919": {
+          "h": 120.0,
+          "l": 114.5,
+          "c": 119.0
+        },
+        "4938": {
+          "h": 95.5,
+          "l": 92.4,
+          "c": 92.4
+        },
+        "4958": {
+          "h": 273.5,
+          "l": 261.5,
+          "c": 268.5
+        },
+        "5388": {
+          "h": 121.0,
+          "l": 110.5,
+          "c": 120.0
+        },
+        "5434": {
+          "h": 427.0,
+          "l": 405.0,
+          "c": 407.5
+        },
+        "6139": {
+          "h": 680.0,
+          "l": 613.0,
+          "c": 659.0
+        },
+        "6166": {
+          "h": 151.0,
+          "l": 136.0,
+          "c": 139.0
+        },
+        "6213": {
+          "h": 437.0,
+          "l": 413.0,
+          "c": 421.0
+        },
+        "6214": {
+          "h": 260.5,
+          "l": 238.0,
+          "c": 259.0
+        },
+        "6271": {
+          "h": 213.0,
+          "l": 203.0,
+          "c": 211.0
+        },
+        "6285": {
+          "h": 295.0,
+          "l": 263.0,
+          "c": 288.0
+        },
+        "6414": {
+          "h": 404.5,
+          "l": 367.0,
+          "c": 395.0
+        },
+        "6416": {
+          "h": 235.0,
+          "l": 219.0,
+          "c": 227.0
+        },
+        "6442": {
+          "h": 1005.0,
+          "l": 971.0,
+          "c": 988.0
+        },
+        "6446": {
+          "h": 1475.0,
+          "l": 1415.0,
+          "c": 1445.0
+        },
+        "6472": {
+          "h": 405.0,
+          "l": 371.5,
+          "c": 389.5
+        },
+        "6505": {
+          "h": 81.6,
+          "l": 78.6,
+          "c": 79.3
+        },
+        "6526": {
+          "h": 920.0,
+          "l": 884.0,
+          "c": 896.0
+        },
+        "6614": {
+          "h": 97.2,
+          "l": 93.0,
+          "c": 97.2
+        },
+        "6669": {
+          "h": 1625.0,
+          "l": 1580.0,
+          "c": 1580.0
+        },
+        "6805": {
+          "h": 1350.0,
+          "l": 1280.0,
+          "c": 1325.0
+        },
+        "7750": {
+          "h": 1710.0,
+          "l": 1530.0,
+          "c": 1660.0
+        },
+        "7765": {
+          "h": 854.0,
+          "l": 820.0,
+          "c": 854.0
+        },
+        "7769": {
+          "h": 2560.0,
+          "l": 2425.0,
+          "c": 2510.0
+        },
+        "8046": {
+          "h": 494.5,
+          "l": 471.5,
+          "c": 484.5
+        },
+        "8996": {
+          "h": 1290.0,
+          "l": 1215.0,
+          "c": 1265.0
+        },
         "2221": {
           "h": 123.0,
           "l": 112.5,

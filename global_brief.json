@@ -1,174 +1,174 @@
 {
-  "updatedAt": "2027-01-01 00:48",
+  "updatedAt": "2027-01-01 16:11",
   "globalQuotes": [
     {
       "sym": "NQ=F",
       "label": "那斯達克期指 (NQ=F)",
-      "price": 27434.25,
-      "diff": -750.5,
-      "chgPct": -2.66
+      "price": 27471.0,
+      "diff": -713.75,
+      "chgPct": -2.53
     },
     {
       "sym": "ES=F",
       "label": "標普500期指 (ES=F)",
-      "price": 7312.75,
-      "diff": -167.5,
-      "chgPct": -2.24
+      "price": 7306.0,
+      "diff": -174.25,
+      "chgPct": -2.33
     },
     {
       "sym": "^SOX",
       "label": "費城半導體 (^SOX)",
-      "price": 9323.85,
-      "diff": -167.5,
-      "chgPct": -1.76
+      "price": 9339.92,
+      "diff": -151.43,
+      "chgPct": -1.6
     },
     {
       "sym": "TSM",
       "label": "台積電 ADR (TSM)",
-      "price": 338.51,
-      "diff": -2.87,
-      "chgPct": -0.84
+      "price": 339.09,
+      "diff": -2.29,
+      "chgPct": -0.67
     },
     {
       "sym": "NVDA",
       "label": "輝達 (NVDA)",
-      "price": 135.09,
-      "diff": -1.58,
-      "chgPct": -1.16
+      "price": 134.85,
+      "diff": -1.82,
+      "chgPct": -1.33
     },
     {
       "sym": "AAPL",
       "label": "蘋果 (AAPL)",
-      "price": 336.43,
-      "diff": -3.56,
-      "chgPct": -1.05
+      "price": 337.33,
+      "diff": -2.65,
+      "chgPct": -0.78
     },
     {
       "sym": "^TNX",
       "label": "美10年債殖利率 (^TNX)",
-      "price": 5.187,
-      "diff": 0.131,
-      "chgPct": 2.59
+      "price": 5.2,
+      "diff": 0.144,
+      "chgPct": 2.85
     },
     {
       "sym": "DX-Y.NYB",
       "label": "美元指數 (DXY)",
-      "price": 107.33,
-      "diff": 0.33,
-      "chgPct": 0.31
+      "price": 107.45,
+      "diff": 0.45,
+      "chgPct": 0.42
     },
     {
       "sym": "TWD=X",
       "label": "美元兌台幣 (USD/TWD)",
-      "price": 33.129,
-      "diff": 0.123,
-      "chgPct": 0.37
+      "price": 33.114,
+      "diff": 0.047,
+      "chgPct": 0.14
     }
   ],
   "news": [
     {
-      "source": "永豐金證券",
-      "title": "【PRIME盤前判讀 1221】費半單週漲逾一成，升息與出口管制仍待觀察｜豐雲學堂 2026 年 12 月",
-      "pubDate": "Thu, 31 Dec 2026 16:16:19 GMT",
-      "link": "https://news.google.com/rss/articles/CBMiqgNBVV95cUxQQXlrV0NVS1hkdjlvWFR3VEhPQ3llNDRfcXk0LUczNTNQNVJhN2c1S3Nfb2N2NmNhVXEyMG9xTGFKa0Z5SmZvME42LW1zbWN5R09tcVY3bGVwc3R2OEpta0M4dHU0dy13RkEtTlJ2YUxRZk10RGJCMmkxWHVVdzl4NkJHM1dTTEozOXZ6SDJ5UXdrWlFJNzJKVDBHb3Q0UTFNVV9BM1lsSEwtQkktYzBKUlUyUE9wU0RSbVljWnNEVW10UU1IMVlJOG83aXp1OTlsUFBrQWxtb2VXMVBHanN4RkdhMHBhZld6MkhRS0ItTzZ1a20tQUVzWU55SXBFV3o5VXBOTGlPck1sYlNFajljY0RJWlBoOVNaX0ZZTkE3dGVNZDdhT3hJaWo4d2l4eExCV1JZV0o3WVFmYnUtM0ZxRTZNZUN3QVVvSVNhcEVXcmhkckRxekZ2X0tuS0dsU1M0bURuM2diVE80Um5OLURjZW1TYWdYU3JxSUE1c3VVRHNrZmNtY00yMU9CMDQzR0dXMlcxUElqcUZITkhTc2NUR19WY2tzN2Frdmc?oc=5",
+      "source": "Yahoo 國際財經",
+      "title": "民主黨奪眾院260席鎖定廢除川普關稅！參院仍差4票恐難成法，主戰場可能轉向監督調查",
+      "pubDate": "Fri, 01 Jan 2027 07:36:08 GMT",
+      "link": "https://tw.news.yahoo.com/%E6%B0%91%E4%B8%BB%E9%BB%A8%E5%A5%AA%E7%9C%BE%E9%99%A2260%E5%B8%AD%E9%8E%96%E5%AE%9A%E5%BB%A2%E9%99%A4%E5%B7%9D%E6%99%AE%E9%97%9C%E7%A8%85-%E5%8F%83%E9%99%A2%E4%BB%8D%E5%B7%AE4%E7%A5%A8%E6%81%90%E9%9B%A3%E6%88%90%E6%B3%95-%E4%B8%BB%E6%88%B0%E5%A0%B4%E5%8F%AF%E8%83%BD%E8%BD%89%E5%90%91%E7%9B%A3%E7%9D%A3%E8%AA%BF%E6%9F%A5-073608016.html",
       "isRed": true
     },
     {
-      "source": "永豐金證券",
-      "title": "【PRIME盤前判讀 1218】費半兩日漲15.2%，升息潮下跨年行情怎麼走｜豐雲學堂 2026 年 12 月",
-      "pubDate": "Thu, 31 Dec 2026 16:16:18 GMT",
-      "link": "https://news.google.com/rss/articles/CBMijANBVV95cUxNcmE0bm5QV2RPSWhsRHlBSDl5RDd6enlYdkxXOU5TUXhwV1dFTXE1WDdVd3B6c2FUSTZQSHNvUFd3dnpLM3MycVdabXVqVXc3cFBBNGdYdXBHRjcySXZIN0lIdm1pUDNyM3ZCeTNEeTM4Y3BiX0Y3REl0U0hFRTdnVThJbzBWU3ZJTi1lSktBVHFVWENrTHZtNndKZVpteTNQQ2Z2S01KRU9FMWNIT0pzNFRLSFZjc0ExT3VWTmJFcnpLZTk2bXdKSnJxLWk5ZlRNT3JoMnNYeXlNYzZUcEF2T1REcks5Ymd5T3JLWDlScGpZZ3hOY0JVeEwweDhYLWhwOVNYWjJpRTl0bnRrZFV4Y0NtR0tEcVVPM09NaU9HVERZRUdjdEMteUZyVUJiek93VlFSWks2SmEzVEllMk9ySmpTZkhPLTVTUU9XVDFhWHZYdko0UWhFc2hIc0owTWNnV2NOS3FBbFZuZi1KME1VOVpCYnVuN0ZxbVdwYnBPalFkN05XelN2cnpaN0k?oc=5",
-      "isRed": true
-    },
-    {
-      "source": "CMoney投資網誌",
-      "title": "【即時新聞】輝達(NVDA)市值摔至3.2兆美元，川普晶片禁令與AI隱憂重擊科技股",
-      "pubDate": "Thu, 31 Dec 2026 16:09:12 GMT",
-      "link": "https://news.google.com/rss/articles/CBMikAFBVV95cUxPWHdQNndiY2tCYTBlUkVsbEtvLXc0eGxHUkdXUFFiVXRpd19KU09OaXpJQWNhRThTbHc4OE5vcGVvcnRjZ0VaWDhyUDYtZ09PRjhVZUJSbUttMElRMmpoWGlXUHZyLURpTmkycmhQM2FmMTljZTZzb0FQUW1VNTV4bEdNbG9XT3NlVzJnNDBDWTU?oc=5",
-      "isRed": true
-    },
-    {
-      "source": "永豐金證券",
-      "title": "【PRIME盤前判讀1224】費半反彈1.75%，川普否決牌與Fed升息受關注｜豐雲學堂2026 年 12 月",
-      "pubDate": "Thu, 31 Dec 2026 16:07:02 GMT",
-      "link": "https://news.google.com/rss/articles/CBMihANBVV95cUxQWHlPRXZ3blBoenR0ZEJRRUppbmRzYUE5aldMNFkyN2I4dGE1bU95Rk94MTZkQTR4eExQeE92a21QejdKY09hWmllLVh0UGhvR1JOX3NGSjdnMTF4cHpjVEN0UEZKcktWYzVRSkM3Sm51Xy1OSkoxVHNmWmg5VmVZczNQMDgzbnY3bkNXNTNLam5aRVJNSlRjOU9ZWW1FWnVnUjdLMHlIbnJCd2I5MWFvZG4tcnhWOURWWWxHcmxFMktiOC1MRWZUWXkyR01wSnNLNDh5bnFqVUh1Mzg0Ym1qb3RRdlRFX1l0MkpMMmFMSXFkVmtocl9ZRXZZWjBDTVJQOTQxaWlENE5WREFkdzVqUTFmamhBWXhQSnI3Z0RiX3AxbVA1VUZoeDNVZzV3UVdXRG9NX0VjVU1rYWI3NWFKN0phNkxZNXQtOWcwQjc0cEhndGpycjZlaml1MzllbnQtUEh5NnMtMHhjN29fZlg1WVIxeURaOFQwaWE1X2dLOGRuVTlv?oc=5",
+      "source": "工商時報",
+      "title": "美債封關亮起「5％警訊」！知名經濟學家直言「遲早會有地方出問題」",
+      "pubDate": "Fri, 01 Jan 2027 05:39:00 GMT",
+      "link": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE9MUnlCcHpZYU9oczNTZEg5X2ExMUpEWXMtUjRkQlNLZkpfM2NiVG9oczVvRTFOS2VXeUhUajJmTUk1cUtITUNnczhDdWpmUjdWbUtKejh1UktKS3FFWWxV?oc=5",
       "isRed": true
     },
     {
       "source": "Yahoo 國際財經",
-      "title": "美股封關日失守！道瓊重挫逾300點 四大指數齊跌",
-      "pubDate": "Thu, 31 Dec 2026 15:08:00 GMT",
-      "link": "https://tw.news.yahoo.com/%E7%BE%8E%E8%82%A1%E5%B0%81%E9%97%9C%E6%97%A5%E5%A4%B1%E5%AE%88-%E9%81%93%E7%93%8A%E9%87%8D%E6%8C%AB%E9%80%BE300%E9%BB%9E-%E5%9B%9B%E5%A4%A7%E6%8C%87%E6%95%B8%E9%BD%8A%E8%B7%8C-150800453.html",
+      "title": "銅價單日大漲10.1%！川普對進口精煉銅開徵15%關稅，一年後稅率將翻倍",
+      "pubDate": "Fri, 01 Jan 2027 04:35:09 GMT",
+      "link": "https://tw.news.yahoo.com/%E9%8A%85%E5%83%B9%E5%96%AE%E6%97%A5%E5%A4%A7%E6%BC%B210-1-%E5%B7%9D%E6%99%AE%E5%B0%8D%E9%80%B2%E5%8F%A3%E7%B2%BE%E7%85%89%E9%8A%85%E9%96%8B%E5%BE%B515-%E9%97%9C%E7%A8%85-%E5%B9%B4%E5%BE%8C%E7%A8%85%E7%8E%87%E5%B0%87%E7%BF%BB%E5%80%8D-043509983.html",
       "isRed": true
     },
     {
-      "source": "鉅亨網",
-      "title": "聯準會2027年可能還要升息兩到三次，但AI有可能把計劃打亂",
-      "pubDate": "Thu, 31 Dec 2026 15:01:10 GMT",
-      "link": "https://news.google.com/rss/articles/CBMiS0FVX3lxTE03a1ZidlBhelg2enc0SkhxQUZtaWIxVUJsdkxJa3hpUmNJNl9MZFYtS0JoUTI4aUlfcWJ3RUQ5NnREcjdKVkRnLW1raw?oc=5",
+      "source": "Yahoo股市",
+      "title": "三大利空夾擊！美股封關日全面收黑 國際油價飆漲近7%",
+      "pubDate": "Thu, 31 Dec 2026 22:24:04 GMT",
+      "link": "https://news.google.com/rss/articles/CBMi5wJBVV95cUxNbjk0aUliQmpUWTVXNHBFMVJ1RDd2QTk2TU5jYlZnTk5GNTZpQ1lTcFpZNTlpMkJzSUxoaXczMkxRajdYTEs1dE1Oam83TUlFdDZxdFcyRmlITkladlM3dC1sVjJncFJsQWd6SFRzRnB3bzNTejh5TTIyaEVDSVpvOE01TWRqWGpLZXlKcFBUZl8wR1BGMTNoMW5sNkt4RHRSVTJsRHFNaWZsUXV3Y1ZiaG1BMzlzNjVCWmdMY1d0cTBfeTBzTzVNU3NQaWRkTk1aTDc0bjFDWjFFaVIyVElqS2E1NEo4cng2M3RSUjdlMTEwTUo3T2JKUWF2cU80Nk5zZmNCRy1DdlpMMmp3bFhyaTItdFBfTnBaWXFNUlo5NmctN2JMYTVJd1ZNWWJNX3BVaGNrODktVWZ0UU5TV3RyeDRsNE1RRjhRRTllUFlyX3hFRUo2UUpnbVpYY1N6N3lRcC1neHdOZw?oc=5",
       "isRed": true
     },
     {
-      "source": "經濟日報",
-      "title": "半導體三強市值暴增 台積、聯發科、日月光投控去年共成長逾20兆元",
-      "pubDate": "Thu, 31 Dec 2026 16:21:11 GMT",
-      "link": "https://news.google.com/rss/articles/CBMiWkFVX3lxTFBiNXQ5Qy1OVGhjV2lSUDY1V0YyZWU4TEZYQlJuRjYxMzFaZUxTTzZfbFFORDNSeVo4N2FvYUE0cEhjLU5zZk9vTHYyYjlWRmZmdkpyb1VzV3NKd9IBX0FVX3lxTE9Wck9wTFlQbG0zMmlJSGIydmkxcWUzS1NXTUVBNjU1UEFBcTNobWxzb0R3cmJFaGhGejZrNUpROVRGY1FmNFhnQWdqX3E3dXRHTkJuQWpoSEFkeUVLcXNR?oc=5",
+      "source": "Yahoo 國際財經",
+      "title": "市值蒸發1.8兆美元！輝達創4年最慘紀錄 華爾街卻瘋喊這驚人目標價",
+      "pubDate": "Fri, 01 Jan 2027 08:02:00 GMT",
+      "link": "https://tw.news.yahoo.com/%E5%B8%82%E5%80%BC%E8%92%B8%E7%99%BC1-8%E5%85%86%E7%BE%8E%E5%85%83-%E8%BC%9D%E9%81%94%E5%89%B54%E5%B9%B4%E6%9C%80%E6%85%98%E7%B4%80%E9%8C%84-%E8%8F%AF%E7%88%BE%E8%A1%97%E5%8D%BB%E7%98%8B%E5%96%8A%E9%80%99%E9%A9%9A%E4%BA%BA%E7%9B%AE%E6%A8%99%E5%83%B9-080200177.html",
       "isRed": false
     },
     {
-      "source": "永豐金證券",
-      "title": "【PRIME盤前判讀 1222】費半盤中跌破萬點，出口管制法案衝擊設備股｜豐雲學堂 2026 年 12 月",
-      "pubDate": "Thu, 31 Dec 2026 16:16:16 GMT",
-      "link": "https://news.google.com/rss/articles/CBMiqgNBVV95cUxPUlR6V2N2SWJPVlhsMVZBajBtbnJZbXJzdjA0RzVxcXZ4UUJnMmFCWFlKdTQ0c1hSTjVObmRYRUtWaF9CeG5FRmR3VkZ1LTFhQ2V3dGZJRFVSNmh3RVJvTHk0ZUhGZUs3WmhycDIyQnJTcFozcm5Bc2N4RkM2WF9tbkpPZTlONkc2U0hRUnhnd1hhdThqZmhmT1lkT1dQanhwS2lQRXR0Ym5hRVlCLXFkSVNQRHZiTGd0RkZmZXdleU1SUEdjdmlCaXJxVTBKczVKQzBIdG0tVUNBT2FRTk1neTNlUGg0dXhzdWpEU0pIMWFzNmY2Y3NqMHVxN0xzMzh6NzhFdUtfa3FtcHJIRjdleGJWOWFJSVFKUnlyRmtxV0ZKaHRIcDVTb0NaZi1uMEt1UmdzcDNHRFg1NV9NRjRGLTlIUkV6NFBzOWZRVUhBQTB5S1JjVDFRT2dPZExDWDF6UjVQX3p2ejVJWllWVVYySXNyMnVLU0VwbGY5bWxZdDMyYlpLaThCN1JNLWRObE9VVjQ3RDRpcXRla2F3TWRlcXhxQ0xvV2FDR0E?oc=5",
-      "isRed": false
-    },
-    {
-      "source": "永豐金證券",
-      "title": "Lumentum 財報炸裂、供需缺口持續擴大——台股光通訊三劍客，你抓到幾檔？｜豐雲學堂2026 年 12 月",
-      "pubDate": "Thu, 31 Dec 2026 16:15:12 GMT",
-      "link": "https://news.google.com/rss/articles/CBMi0ANBVV95cUxNVGtEYWk5ZWYxX2dNdzVnT1dmNjllZ3M4V1ppNUVtWUp6WGhBcjlXWm9mU1pmUDByU3BCSS1wQkxlLVBoQTNxZ0RYOTR1N0NHRDEzUEptN3lvZnFRdnVDeWlpQ2NuMEdkUHpoWFlidlBoTV9LYXRBSUxCUjdIOTdkVWRXS1d6WEdCbGtOd0Fkdm1FXzVGU0hNckVCb1dTZ2ZEV3BkNHhwUHFEUk02MFRLMl9zSXlRQjJ4WkhWTm5KWUZiMTIyUTVsMHNzMkV4M0gwQjJoY3BBYzRSeHpCbW9FQ0ZXZk5pWlg3OUVyQ0tVWVg1elp5WU9qdnNoSVBnaG9ReVFPTlYtNjRTTURjdFdjSlhRblFzLW1BVHFzeXBxZFJNNm1xWlhtUVZUS3NtcXBsRFdxMVo2aXB2X1NmUWlybVBkWnVOMzdVSnJrLVUtVnFISDRCNGVyeld4eWplQ25xcWczY3hPOEJyRTJuTFhpUm1Fa21XbU11bzFRN1piOU8xT2szWnB6RERoZmp1dTVmd3FnTnpxRTZTbDhtckpodERhbUp3V0ZJLVJGUElveEdFRW11VS12b1IyRC1RRnJ3UTB4LWNYcjdQQVJVdGp6Mw?oc=5",
-      "isRed": false
-    },
-    {
-      "source": "永豐金證券",
-      "title": "【PRIME盤前判讀 1228】標普漲、費半跌，晶片管制法案將生效｜豐雲學堂 2026 年 12 月",
-      "pubDate": "Thu, 31 Dec 2026 16:11:42 GMT",
-      "link": "https://news.google.com/rss/articles/CBMi-wJBVV95cUxNclVWUVJITEFjSDl6dU9oS0RlaUMweDJDM1owei11bkFMQ2VjWXcxa0EwcTI0ZURaUms0UkpnbEZtbVpGQlpBWFNkLTdtN1hTeHY3VHRnTTJrWlRqSjczR3dJNEd4ZFpmV2lNeVVZQ3dZbU1YZjR5NlhnMGNfSy1acFE3aFVnLXpuVFJXd0M5eWt6dmNObFpWTDFFSTZQLTkxT05VWVlCcDBBeHpnNGFMUkRDNVcxbWxfQjd5QkNTZ3pqWU8wcUxBa3Jlb3ZjaVZvUmUzcmtvOTA0eDRFTlVhWTI1Vk5hdm52SE1mX0JIT3dxcmxNSzMwQmdjTElnQlhCaFFiVmpIWXI3TmpaMVBIbVZDZEYzRkM4d1NGTU5TUmRWQ3R2N3dIMkpCVnNSbnVFVTVIUGVtSEZaUUhhX0ZMU0VPREk4S0dPUkNqb2NRUGtaY1ktMFF1VllxbmVvZ1RMYjZxcXhkUTlHandnNmhqZWNra1ZqdFlXdURF?oc=5",
-      "isRed": false
-    },
-    {
-      "source": "newsworld.com.tw",
-      "title": "主動式ETF期貨登場多空布局與避險再添利器| 品牌敘事",
-      "pubDate": "Thu, 31 Dec 2026 16:00:00 GMT",
-      "link": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE5JUjBrMVhDdF9mcXF2NTZaNlRrb0JqVUd5dHByNkJsQ3EtOTFrTXR5azJ0Uzgxd0Y5WndHTUxEeGpLM1pZV1ViRUttUEhlb3FfSDA2ZDJWNWo2UQ?oc=5",
+      "source": "優分析 UAnalyze",
+      "title": "AI資金壓力｜費半10月起急跌近3成 債市警報同步升高",
+      "pubDate": "Fri, 01 Jan 2027 08:01:00 GMT",
+      "link": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE5NZHRCWnh2OVpXdmlxY2NFUi1PSVVGTUoxeDVYemVuLUxUdzVFakRwU0Jud3RDSURBM0xfb0RxSGUyQVduWjlkQ0tpckpUMkpXbHo0OWdn?oc=5",
       "isRed": false
     },
     {
       "source": "Yahoo 台股新聞",
-      "title": "台股震盪股票打折打到頭期款！12月房市買氣急煞 六都加新竹雙減高雄雙料墊底",
-      "pubDate": "Thu, 31 Dec 2026 15:56:00 GMT",
-      "link": "https://tw.news.yahoo.com/%E5%8F%B0%E8%82%A1%E9%9C%87%E7%9B%AA%E8%82%A1%E7%A5%A8%E6%89%93%E6%8A%98%E6%89%93%E5%88%B0%E9%A0%AD%E6%9C%9F%E6%AC%BE-12%E6%9C%88%E6%88%BF%E5%B8%82%E8%B2%B7%E6%B0%A3%E6%80%A5%E7%85%9E-%E5%85%AD%E9%83%BD%E5%8A%A0%E6%96%B0%E7%AB%B9%E9%9B%99%E6%B8%9B%E9%AB%98%E9%9B%84%E9%9B%99%E6%96%99%E5%A2%8A%E5%BA%95-155600341.html",
+      "title": "影／李珠珢空降台積電尾牙！亮片裝大跳「32撞」工程師嗨翻",
+      "pubDate": "Fri, 01 Jan 2027 07:40:00 GMT",
+      "link": "https://tw.news.yahoo.com/%E5%BD%B1-%E6%9D%8E%E7%8F%A0%E7%8F%A2%E7%A9%BA%E9%99%8D%E5%8F%B0%E7%A9%8D%E9%9B%BB%E5%B0%BE%E7%89%99-%E4%BA%AE%E7%89%87%E8%A3%9D%E5%A4%A7%E8%B7%B3-32%E6%92%9E-%E5%B7%A5%E7%A8%8B%E5%B8%AB%E5%97%A8%E7%BF%BB-074000917.html",
       "isRed": false
     },
     {
-      "source": "Yahoo股市",
-      "title": "別再花錢買安心！「這幾檔ETF」撞臉率破70% 回檔時只會一起痛",
-      "pubDate": "Thu, 31 Dec 2026 15:42:00 GMT",
-      "link": "https://news.google.com/rss/articles/CBMi4wJBVV95cUxPZGNUbTBWamxPVGp5UEhEYzN5SVZPN3pSX1lFVWZlbzBpWk16b0VxUHhHSnJkc0g3UnJ6V1JMMUdvNzFVcDdBZVBUYlBXLWxYamEtRC1kSjBuSU9oMXQxVjI1NmZ2ODloTnE1ZEJDbk03WFFkZ1J4b2pBWUczYU5uOEk3cVFXeG9PeWh2cW0zZFAySHBEQWw1UklqVnZfUTlvR21jWEw2OVRoZjUtaTczNDdNSFpSNnAxVUEtdUpveFU5VG45cXB0bDNwSEp0UUdpNnRXVzR3M2xXX0xuZk5BRVhmZWRBQ1otNjQzZjVrVk9NOUpRV2pzbUxGSVlLYnJfY3NZeWEtUUhwMVhPYWdQbDJCLUw3aS02MlZCU0ZPZlZvZlpBUG9TeFpqNVRoa0l6SVVZeHp6d0ppQU0tMzIwTERsYWN6UFdHSlFKVjM5czlKbTFHdzlCajFYTHlnODUzT2dF?oc=5",
+      "source": "TVBS新聞",
+      "title": "輝達去年跌逾27%！專家揭最大威脅 華爾街仍看好估漲67%",
+      "pubDate": "Fri, 01 Jan 2027 07:22:00 GMT",
+      "link": "https://news.google.com/rss/articles/CBMiT0FVX3lxTFB0bVMtSnA3clhZTTl4aWgyTk5tSVoxWkc4ZGsyQS1VMzJ3MDhsUlgySWZxUHlFek9wMmp6WWt3bGJkX1NvWjA2eG96MGVBeXc?oc=5",
       "isRed": false
     },
     {
-      "source": "Yahoo股市",
-      "title": "買對冠軍ETF還是賠錢？ 達人點破散戶通病：受不了賺比別人少",
-      "pubDate": "Thu, 31 Dec 2026 15:19:00 GMT",
-      "link": "https://news.google.com/rss/articles/CBMiggNBVV95cUxPRFUwUWpMLUxMRFZKeXJfWkxITXBtX2ZLNEdkbkUtbDV6c1RGWHk3d1ZNV3VacHNIOUhGSV81elNVYVpxRnVkN0h5c210aVNYT0VHSkxJNHBlLXdkYzdIVHctX0dGRHlpSWh1MHVrQ0tSaERabldfTVRRTzdkUHFYaXE5REhjX2pHWFNDZng3NTdGeUlxOTlRaGhDU0llbTR6djEyOVUxQzM4ZWh2TnM4dEhKT0FqY05jS1I4RERlZ3Z0SGZQWk1DcUNtLWR1eDJfNklUQ2dHUGZrOUd3Q3J3ZkRFZHBZMzNNN0NBYjRkMXdYOU9oQzA1MDU1MlVKQ09LZ0hzd3gtSmZoTzM2MzdoeVpuWnpmaFlfMEZRc20yYlVnWFEzZmF3d1QtbnR2VmJ2NTd5WVV5dXBUSzVHYXotcnFYT2xZdVk4RnJQTXhIa29VNFMzUWNhLVB6dDRNRHp0dGlrZVlSNFBCX3lfeWZqRFRQNldvSnEzbEtVOVZGejZlUQ?oc=5",
+      "source": "Yahoo 台股新聞",
+      "title": "台積電勁敵現身？AI大廠拋震撼彈：不排除自建晶圓廠",
+      "pubDate": "Fri, 01 Jan 2027 07:14:00 GMT",
+      "link": "https://tw.news.yahoo.com/%E5%8F%B0%E7%A9%8D%E9%9B%BB%E5%8B%81%E6%95%B5%E7%8F%BE%E8%BA%AB-ai%E5%A4%A7%E5%BB%A0%E6%8B%8B%E9%9C%87%E6%92%BC%E5%BD%88-%E4%B8%8D%E6%8E%92%E9%99%A4%E8%87%AA%E5%BB%BA%E6%99%B6%E5%9C%93%E5%BB%A0-071400514.html",
       "isRed": false
     },
     {
       "source": "Yahoo 國際財經",
-      "title": "《跌勢美股特報》NCLH,CARR,CCL,LII等8檔",
-      "pubDate": "Thu, 31 Dec 2026 15:18:00 GMT",
-      "link": "https://tw.stock.yahoo.com/news/%E8%B7%8C%E5%8B%A2%E7%BE%8E%E8%82%A1%E7%89%B9%E5%A0%B1-nclh-carr-ccl-lii%E7%AD%898%E6%AA%94-151800968.html",
+      "title": "輝達股價創4年最差表現 華爾街仍看好2027翻身",
+      "pubDate": "Fri, 01 Jan 2027 07:12:22 GMT",
+      "link": "https://tw.stock.yahoo.com/news/%E8%BC%9D%E9%81%94%E8%82%A1%E5%83%B9%E5%89%B54%E5%B9%B4%E6%9C%80%E5%B7%AE%E8%A1%A8%E7%8F%BE-%E8%8F%AF%E7%88%BE%E8%A1%97%E4%BB%8D%E7%9C%8B%E5%A5%BD2027%E7%BF%BB%E8%BA%AB-071222923.html",
+      "isRed": false
+    },
+    {
+      "source": "Yahoo 台股新聞",
+      "title": "台股去年狂飆34%！阮慕驊點出「股民沒賺錢」3大教訓 2027年5件事必做",
+      "pubDate": "Fri, 01 Jan 2027 07:10:00 GMT",
+      "link": "https://tw.stock.yahoo.com/news/%E5%8F%B0%E8%82%A1%E5%8E%BB%E5%B9%B4%E7%8B%82%E9%A3%8634-%E9%98%AE%E6%85%95%E9%A9%8A%E9%BB%9E%E5%87%BA-%E8%82%A1%E6%B0%91%E6%B2%92%E8%B3%BA%E9%8C%A2-3%E5%A4%A7%E6%95%99%E8%A8%93-2027%E5%B9%B45%E4%BB%B6%E4%BA%8B%E5%BF%85%E5%81%9A-071000761.html",
+      "isRed": false
+    },
+    {
+      "source": "CMoney投資網誌",
+      "title": "2026年台股封關漲幅高達34.08%，市場震盪與題材輪動劇烈-財經焦點情報站",
+      "pubDate": "Fri, 01 Jan 2027 07:07:28 GMT",
+      "link": "https://news.google.com/rss/articles/CBMiggFBVV95cUxNT2xDU3RObXRKaXpPck1QZ2R6T3lubmt1bG9XdV83eGtGRzUxelZLWGdCS0J3Sm5OWnF0dHRETDYxOGlualBZTG01WlFvNGNtcERIcHNranN4a0hQcGpUV0tCU3FoNEEwUHk4djJrblNnVXA5c3lhaXBqeFRxd2hjTTN3?oc=5",
+      "isRed": false
+    },
+    {
+      "source": "Yahoo 台股新聞",
+      "title": "逢低加碼不管用？元股先生：台股恐整理到明Q3 資金轉向這「3族群」",
+      "pubDate": "Fri, 01 Jan 2027 07:05:00 GMT",
+      "link": "https://tw.news.yahoo.com/%E9%80%A2%E4%BD%8E%E5%8A%A0%E7%A2%BC%E4%B8%8D%E7%AE%A1%E7%94%A8-%E5%85%83%E8%82%A1%E5%85%88%E7%94%9F-%E5%8F%B0%E8%82%A1%E6%81%90%E6%95%B4%E7%90%86%E5%88%B0%E6%98%8Eq3-%E8%B3%87%E9%87%91%E8%BD%89%E5%90%91%E9%80%99-3%E6%97%8F%E7%BE%A4-070500008.html",
+      "isRed": false
+    },
+    {
+      "source": "Yahoo 國際財經",
+      "title": "美股2026大洗牌！能源股漲逾40%打敗科技股 莫德納飆764%成最大黑馬",
+      "pubDate": "Fri, 01 Jan 2027 06:55:00 GMT",
+      "link": "https://tw.stock.yahoo.com/news/%E7%BE%8E%E8%82%A12026%E5%A4%A7%E6%B4%97%E7%89%8C-%E8%83%BD%E6%BA%90%E8%82%A1%E6%BC%B2%E9%80%BE40-%E6%89%93%E6%95%97%E7%A7%91%E6%8A%80%E8%82%A1-%E8%8E%AB%E5%BE%B7%E7%B4%8D%E9%A3%86764-%E6%88%90%E6%9C%80%E5%A4%A7%E9%BB%91%E9%A6%AC-065500789.html",
+      "isRed": false
+    },
+    {
+      "source": "Yahoo 國際財經",
+      "title": "馬斯克身家一年暴增4000億美元！特斯拉股東卻沒跟上 全年股價跌13%",
+      "pubDate": "Fri, 01 Jan 2027 06:40:00 GMT",
+      "link": "https://tw.stock.yahoo.com/news/%E9%A6%AC%E6%96%AF%E5%85%8B%E8%BA%AB%E5%AE%B6-%E5%B9%B4%E6%9A%B4%E5%A2%9E4000%E5%84%84%E7%BE%8E%E5%85%83-%E7%89%B9%E6%96%AF%E6%8B%89%E8%82%A1%E6%9D%B1%E5%8D%BB%E6%B2%92%E8%B7%9F%E4%B8%8A-%E5%85%A8%E5%B9%B4%E8%82%A1%E5%83%B9%E8%B7%8C13-064000894.html",
       "isRed": false
     }
   ],
