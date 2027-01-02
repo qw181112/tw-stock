@@ -121,6 +121,46 @@ class TestHealthCheck(unittest.TestCase):
             self.assertEqual(pick_item["status"], "WARN")
             self.assertIn("落後 top100", pick_item["detail"])
 
+    def test_06_remote_cloud_priority_and_local_fallback(self) -> None:
+        now = datetime(2027, 1, 1, 11, 30, tzinfo=TZ_TW)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self._build_healthy_workspace(root)
+            # 模擬雲端已有 2026-12-31 最新封關日資料，本機還停在 12-24
+            cloud_data = {
+                "top100.json": {
+                    "updatedAt": "2027-01-01 00:49",
+                    "strategyVersion": "v6.1",
+                    "macro": {"latestMarketDate": "2026-12-31"},
+                },
+                "global_brief.json": {"updatedAt": "2027-01-01 00:49"},
+                "pick_summary.json": {
+                    "latestMarketDate": "2026-12-31",
+                    "scopes": {"v61": {"daysCount": 13}},
+                },
+            }
+            res_cloud = hc.run_health_check(
+                root,
+                now=now,
+                use_remote=True,
+                remote_fetcher=lambda fn: cloud_data.get(fn),
+            )
+            pick_c = [it for it in res_cloud["items"] if it["name"] == "pick_summary.json"][0]
+            self.assertEqual(pick_c["status"], "OK")
+            self.assertIn("2026-12-31（雲端）", pick_c["detail"])
+            self.assertIn("13/60", pick_c["detail"])
+
+            # 模擬斷網（remote_fetcher 回傳 None）自動降級回本機檔
+            res_fb = hc.run_health_check(
+                root,
+                now=datetime(2026, 12, 27, 12, 45, tzinfo=TZ_TW),
+                use_remote=True,
+                remote_fetcher=lambda fn: None,
+            )
+            pick_fb = [it for it in res_fb["items"] if it["name"] == "pick_summary.json"][0]
+            self.assertEqual(pick_fb["status"], "OK")
+            self.assertIn("（本機）", pick_fb["detail"])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -22,13 +22,18 @@ import argparse
 import json
 import re
 import sys
+import time
+import urllib.request
 from dataclasses import asdict, dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 TZ_TW = timezone(timedelta(hours=8))
 ROOT_DIR = Path(__file__).resolve().parent
+CLOUD_BASE_URL = "https://qw181112.github.io/tw-stock"
+REMOTE_CACHE_TTL_SEC = 300.0
+_REMOTE_JSON_CACHE: Dict[str, Tuple[float, Dict[str, Any]]] = {}
 
 if hasattr(sys.stdout, "reconfigure"):
     try:
@@ -74,6 +79,49 @@ def _read_json_safe(path: Path) -> Optional[Dict[str, Any]]:
         return None
 
 
+def _fetch_remote_json(filename: str, timeout: float = 5.0) -> Optional[Dict[str, Any]]:
+    now_mono = time.monotonic()
+    cached = _REMOTE_JSON_CACHE.get(filename)
+    if cached and (now_mono - cached[0]) < REMOTE_CACHE_TTL_SEC:
+        return cached[1]
+    url = f"{CLOUD_BASE_URL}/{filename}"
+    req = urllib.request.Request(
+        url,
+        headers={
+            "User-Agent": "Meridian-HealthCheck/6.6",
+            "Accept": "application/json",
+            "Cache-Control": "no-cache",
+        },
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            if getattr(resp, "status", 200) != 200:
+                return None
+            data = json.loads(resp.read().decode("utf-8", errors="replace"))
+            if isinstance(data, dict):
+                _REMOTE_JSON_CACHE[filename] = (now_mono, data)
+                return data
+    except Exception:
+        return None
+    return None
+
+
+def _load_core_json(
+    root: Path,
+    filename: str,
+    use_remote: bool = False,
+    remote_fetcher: Optional[Callable[[str], Optional[Dict[str, Any]]]] = None,
+) -> Tuple[Optional[Dict[str, Any]], str]:
+    """優先讀取雲端 GitHub Pages 最新核心 JSON，離線或失敗時自動退回本機檔案。"""
+    if use_remote:
+        fetcher = remote_fetcher or _fetch_remote_json
+        remote_data = fetcher(filename)
+        if isinstance(remote_data, dict):
+            return remote_data, "雲端"
+    local_data = _read_json_safe(root / filename)
+    return local_data, "本機"
+
+
 def _read_first_date_in_md(path: Path) -> Optional[str]:
     if not path.exists():
         return None
@@ -85,11 +133,15 @@ def _read_first_date_in_md(path: Path) -> Optional[str]:
         return None
 
 
-def check_core_data(root: Path, now: datetime) -> List[CheckItem]:
+def check_core_data(
+    root: Path,
+    now: datetime,
+    use_remote: bool = False,
+    remote_fetcher: Optional[Callable[[str], Optional[Dict[str, Any]]]] = None,
+) -> List[CheckItem]:
     items: List[CheckItem] = []
 
-    top100_path = root / "top100.json"
-    top100 = _read_json_safe(top100_path)
+    top100, top100_src = _load_core_json(root, "top100.json", use_remote=use_remote, remote_fetcher=remote_fetcher)
     if top100 is None:
         items.append(CheckItem("線上核心", "top100.json", "FAIL", "檔案缺失或 JSON 毀損"))
     else:
@@ -103,22 +155,20 @@ def check_core_data(root: Path, now: datetime) -> List[CheckItem]:
                 "線上核心",
                 "top100.json",
                 status,
-                f"更新：{updated or '未知'}｜策略版號：{ver}",
+                f"更新：{updated or '未知'}（{top100_src}）｜策略版號：{ver}",
             )
         )
 
-    brief_path = root / "global_brief.json"
-    brief = _read_json_safe(brief_path)
+    brief, brief_src = _load_core_json(root, "global_brief.json", use_remote=use_remote, remote_fetcher=remote_fetcher)
     if brief is None:
         items.append(CheckItem("線上核心", "global_brief.json", "FAIL", "檔案缺失或 JSON 毀損"))
     else:
         updated = str(brief.get("updatedAt") or brief.get("date") or "")
         age = _days_old(updated, now)
         status = "OK" if (age is not None and age <= 4) else "WARN"
-        items.append(CheckItem("線上核心", "global_brief.json", status, f"更新：{updated or '未知'}"))
+        items.append(CheckItem("線上核心", "global_brief.json", status, f"更新：{updated or '未知'}（{brief_src}）"))
 
-    pick_path = root / "pick_summary.json"
-    pick = _read_json_safe(pick_path)
+    pick, pick_src = _load_core_json(root, "pick_summary.json", use_remote=use_remote, remote_fetcher=remote_fetcher)
     if pick is None:
         items.append(CheckItem("線上核心", "pick_summary.json", "FAIL", "檔案缺失或 JSON 毀損"))
     else:
@@ -131,10 +181,10 @@ def check_core_data(root: Path, now: datetime) -> List[CheckItem]:
         if not latest_mkt or (pick_age is not None and pick_age > 4) or is_behind_top100:
             lag_note = f"（落後 top100 {top100_mkt}）" if is_behind_top100 else "（資料過期或缺少交易日）"
             pick_status = "WARN"
-            pick_detail = f"最新交易日：{latest_mkt or '未知'}{lag_note}｜v6.1 累積 {days_cnt}/60 交易日"
+            pick_detail = f"最新交易日：{latest_mkt or '未知'}{lag_note}（{pick_src}）｜v6.1 累積 {days_cnt}/60 交易日"
         else:
             pick_status = "OK"
-            pick_detail = f"最新交易日：{latest_mkt}｜v6.1 累積 {days_cnt}/60 交易日"
+            pick_detail = f"最新交易日：{latest_mkt}（{pick_src}）｜v6.1 累積 {days_cnt}/60 交易日"
         items.append(CheckItem("線上核心", "pick_summary.json", pick_status, pick_detail))
 
     return items
@@ -250,10 +300,17 @@ def check_desktop_dev_pipelines(root: Path, now: datetime) -> List[CheckItem]:
     return items
 
 
-def run_health_check(root: Path = ROOT_DIR, now: Optional[datetime] = None) -> Dict[str, Any]:
+def run_health_check(
+    root: Path = ROOT_DIR,
+    now: Optional[datetime] = None,
+    use_remote: Optional[bool] = None,
+    remote_fetcher: Optional[Callable[[str], Optional[Dict[str, Any]]]] = None,
+) -> Dict[str, Any]:
     now_dt = now or datetime.now(TZ_TW)
+    # 真實工作區預設優先檢查雲端最新 JSON（離線自動降級本機）；測試暫存目錄預設純離線
+    resolved_remote = (root.resolve() == ROOT_DIR.resolve()) if use_remote is None else bool(use_remote)
     checks: List[CheckItem] = []
-    checks.extend(check_core_data(root, now_dt))
+    checks.extend(check_core_data(root, now_dt, use_remote=resolved_remote, remote_fetcher=remote_fetcher))
     checks.extend(check_local_trading(root, now_dt))
     checks.extend(check_ollama_news_lab(root, now_dt))
     checks.extend(check_desktop_dev_pipelines(root, now_dt))
@@ -295,9 +352,10 @@ def format_report(result: Dict[str, Any]) -> str:
 def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(description="Meridian 子午線 0 AI 額度一鍵全系統健康檢查器")
     parser.add_argument("--json", action="store_true", help="以 JSON 格式輸出檢查結果")
+    parser.add_argument("--local-only", action="store_true", help="僅檢查本機檔案，不連網查詢雲端核心 JSON")
     args = parser.parse_args(argv)
 
-    result = run_health_check(ROOT_DIR)
+    result = run_health_check(ROOT_DIR, use_remote=not args.local_only)
     if args.json:
         print(json.dumps(result, ensure_ascii=False, indent=2))
     else:
